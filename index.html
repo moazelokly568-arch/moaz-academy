@@ -25695,7 +25695,7 @@
         const pinInputEl = document.getElementById('admin-pin-input');
         const enteredEmail = emailEl ? normalizeGmailInput(emailEl.value) : '';
         const pin = pinInputEl ? pinInputEl.value.trim() : '';
-        if (isOfficialAdminEmail(enteredEmail) && await adminLoginCheck(pin)) {
+        if (isOfficialAdminEmail(enteredEmail) && await adminLoginCheck(pin, enteredEmail)) {
           if (emailEl) emailEl.value = '';
           if (pinInputEl) pinInputEl.value = '';
           if (typeof activateOfficialAdminAccountSession === 'function') {
@@ -29217,10 +29217,11 @@
   window.fbSignOut = async function () {
     try { if (auth) await auth.signOut(); } catch (e) {}
   };
-  window.fbAdminLogin = async function (pw) {
+  window.fbAdminLogin = async function (pw, email) {
     try {
       await ready();
-      const cred = await auth.signInWithEmailAndPassword(ADMIN_MASTER_EMAIL, pw);
+      const mail = normalizeGmailInput(email || ADMIN_MASTER_EMAIL) || ADMIN_MASTER_EMAIL;
+      const cred = await auth.signInWithEmailAndPassword(mail, pw);
       const u = cred.user;
       /* The rules are the authority here; this only mirrors them so the UI does not open a panel
          that the database would refuse anyway. Admin = verified address on the admin list, or a
@@ -29238,8 +29239,8 @@
       return true;
     } catch (e) { return false; }
   };
-  window.adminLoginCheck = async function (pw) {
-    if (ON) return window.fbAdminLogin(pw);
+  window.adminLoginCheck = async function (pw, email) {
+    if (ON) return window.fbAdminLogin(pw, email);
     try {
       showToast('🔒 لوحة الإدارة مقفلة: تحتاج تسجيل الدخول الآمن (Firebase) قبل الاستخدام.', 'error');
     } catch (e) {}
