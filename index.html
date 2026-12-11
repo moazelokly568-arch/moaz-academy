@@ -29175,7 +29175,23 @@
         const db = {};
         const old = (typeof getStudentsDB === 'function') ? getStudentsDB() : {};
         snap.forEach(doc => { const d = doc.data(); applyDoc(db, doc.id, d, true); });
-        Object.keys(old).forEach(k => { /* الإدارة تعتمد على السيرفر فقط */ });
+        /* Keep one untouched copy of whatever was on this device before the cloud took over.
+           Without this, the first admin sign-in replaces the local list with the (empty) server
+           list and the students he added by hand are gone from the panel for good. */
+        try {
+          if (!localStorage.getItem('me_learning_students_pre_cloud_backup_v1') && Object.keys(old).length) {
+            localStorage.setItem('me_learning_students_pre_cloud_backup_v1', JSON.stringify(old));
+          }
+        } catch (e) {}
+        /* Records that exist only on this device (students who have not created an account yet)
+           stay visible in the panel and are flagged, instead of silently disappearing. */
+        Object.keys(old).forEach(k => {
+          const rec = old[k];
+          if (!rec || typeof rec !== 'object') return;
+          const gmail = String(rec.gmail || k).toLowerCase();
+          const onServer = Object.keys(db).some(dk => String((db[dk] && db[dk].gmail) || '').toLowerCase() === gmail);
+          if (!onServer) { rec.localOnly = true; db[k] = rec; }
+        });
         saveStudentsDB(db, true);
         setBadge('🟢 متصل بقاعدة البيانات (' + Object.keys(db).length + ' طالب)', true);
         refreshUI();
