@@ -19,6 +19,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ME Learning | أكاديمية ME Learning لتعلم الإنجليزية من الصفر حتى الاحتراف</title>
   <meta name="theme-color" content="#1e1b4b" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -543,6 +546,12 @@
           <button id="btn-header-invite-qr" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition">
             <span>📲</span>
             <span>دعوة للأكاديمية (لينك + باركود)</span>
+          </button>
+
+          <!-- Install App Button (shown when the browser offers installation) -->
+          <button id="btn-install-app" type="button" style="display:none" class="items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition">
+            <span>📲</span>
+            <span>تثبيت التطبيق</span>
           </button>
 
           <!-- Direct Admin Portal Button -->
@@ -1258,7 +1267,7 @@
               ME Learning: المستويات الـ 6 المعتمدة عالمياً (A1 إلى C2) — لكل مستوى مراحله الخاصة
             </h2>
             <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
-              منهج عالمي معتمد وفق الإطار الأوروبي المشترك (CEFR) مقسّم إلى <strong>6 مستويات رسمية (A1, A2, B1, B2, C1, C2)</strong>. كل مستوى منها يحتوي داخله على <strong>6 مراحل متكاملة خاصة به</strong> (الصوتيات والنطق، الكلمات والبطاقات، القواعد وتكوين الجمل، المحادثات، فيديوهات Hearing & Speaking، واختبار المستوى).
+              منهج عالمي معتمد وفق الإطار الأوروبي المشترك (CEFR) مقسّم إلى <strong>6 مستويات رسمية (A1, A2, B1, B2, C1, C2)</strong>. كل مستوى منها يحتوي داخله على <strong>7 مراحل متكاملة خاصة به</strong> (الصوتيات والنطق، الكلمات والبطاقات، القواعد وتكوين الجمل، المحادثات، فيديوهات Hearing & Speaking، واختبار المستوى).
             </p>
             <!-- Overall Progress Bar -->
             <div class="bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/15 space-y-2">
@@ -1356,7 +1365,7 @@
               <div class="p-3.5 bg-slate-900/90 backdrop-blur flex items-center justify-between gap-2">
                 <div>
                   <span class="text-[11px] text-emerald-300 font-bold block">💡 نظام المستويات الـ 6 المعتمدة عالمياً</span>
-                  <p class="text-xs text-white font-medium">كل مستوى من A1 إلى C2 له 6 مراحل تدريب مستقلة وشهادة إتمام خاصة.</p>
+                  <p class="text-xs text-white font-medium">كل مستوى من A1 إلى C2 له 7 مراحل تدريب مستقلة وشهادة إتمام خاصة.</p>
                 </div>
                 <button type="button" id="btn-reset-progress" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 text-[11px] border border-slate-700 transition">
                   إعادة ضبط التقدم
@@ -1418,7 +1427,7 @@
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-extrabold">الإطار الأوروبي المرجعي العام للغات (CEFR)</span>
             <h3 class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">🌍 المستويات الـ 6 المعتمدة عالمياً (من A1 إلى C2)</h3>
-            <p class="text-xs sm:text-sm text-slate-600">اختر المستوى الذي ترغب في دراسته؛ كل مستوى يحتوي داخله على <strong>6 مراحل تعليمية متكاملة خاصة به</strong>:</p>
+            <p class="text-xs sm:text-sm text-slate-600">اختر المستوى الذي ترغب في دراسته؛ كل مستوى يحتوي داخله على <strong>7 مراحل تعليمية متكاملة خاصة به</strong>:</p>
           </div>
           <span id="active-level-pill" class="self-start sm:self-center px-4 py-2 rounded-full bg-emerald-50 border-2 border-emerald-300 text-emerald-900 text-xs sm:text-sm font-extrabold shrink-0 shadow-sm">
             المستوى المختار: A1 • المبتدئ والتأسيس
@@ -1452,7 +1461,7 @@
           <div class="space-y-1">
             <div class="inline-flex items-center gap-2">
               <span id="stages-box-badge" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold font-en">Level 1 • A1</span>
-              <span class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-md">6 مراحل مستقلة داخل هذا المستوى</span>
+              <span class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-md">7 مراحل مستقلة داخل هذا المستوى</span>
             </div>
             <h3 id="stages-box-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">
               🗺️ مراحل المستوى الأول (A1 • المبتدئ والتأسيس)
@@ -2428,7 +2437,7 @@
           <div class="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/15 text-center min-w-[200px] space-y-1">
             <span class="text-xs text-indigo-200 block">نسبة إنجازك الحالية في المستوى</span>
             <strong id="cert-lock-pct" class="text-3xl font-extrabold text-amber-300 block">0%</strong>
-            <span id="cert-lock-stages-count" class="text-xs text-emerald-300 font-bold block">0 من 10 مراحل مكتملة</span>
+            <span id="cert-lock-stages-count" class="text-xs text-emerald-300 font-bold block">0 من 7 مراحل مكتملة</span>
           </div>
         </div>
 
@@ -4305,13 +4314,13 @@
       A1: {
         code: 'A1',
         num: 1,
-        badge: 'Level 1 • A1 Beginner (10 مراحل إتقان)',
+        badge: 'Level 1 • A1 Beginner (7 مراحل إتقان)',
         icon: '🌱',
         shortAr: 'A1 • تأسيسي ومبتدئ',
         titleAr: 'المستوى الأول (A1) • المبتدئ والتأسيس الشامل (Beginner)',
         colorBtn: 'bg-indigo-600 hover:bg-indigo-700 text-white',
         colorBadge: 'bg-indigo-600 text-white',
-        desc: 'منهج تأسيسي متكامل من 10 مراحل متدرجة: لا ينتقل الطالب منه إلا بعد إتقان الحروف والأصوات المركبة، الثروة اللغوية التأسيسية، جمل الحياة اليومية، القواعد المشروحة بالكامل، المحادثات، القصص، كتاب المستوى PDF، والامتحانات الشاملة.',
+        desc: 'منهج تأسيسي متكامل من 7 مراحل متدرجة: لا ينتقل الطالب منه إلا بعد إتقان الحروف والأصوات المركبة، الثروة اللغوية التأسيسية، جمل الحياة اليومية، القواعد المشروحة بالكامل، المحادثات، القصص، كتاب المستوى PDF، والامتحانات الشاملة.',
         stages: [
           { tab: 'alphabet',      num: 1,  icon: '🔤', title: 'المرحلة 1 (A1): الحروف الأبجدية و10 قواعد صوتيات ونطق تأسيسية', desc: 'إتقان الـ 26 حرفاً، الحروف المتحركة والساكنة، والأصوات المركبة (sh, ch, th, ph, c, g).' },
           { tab: 'vocab',         num: 2,  icon: '🗂️', title: 'المرحلة 2 (A1): الكلمات المكثفة والبطاقات وجمل المستوى التأسيسية', desc: 'الضمائر، التحيات، العائلة، الأرقام، الألوان، الوظائف، وبنك الجمل السياقية لمستوى A1.' },
@@ -4328,13 +4337,13 @@
       A2: {
         code: 'A2',
         num: 2,
-        badge: 'Level 2 • A2 Elementary (10 مراحل إتقان)',
+        badge: 'Level 2 • A2 Elementary (7 مراحل إتقان)',
         icon: '🧱',
         shortAr: 'A2 • أساسي وما قبل المتوسط',
         titleAr: 'المستوى الثاني (A2) • الأساسي وما قبل المتوسط (Elementary)',
         colorBtn: 'bg-emerald-600 hover:bg-emerald-700 text-white',
         colorBadge: 'bg-emerald-600 text-white',
-        desc: 'منهج متكامل من 10 مراحل يضمن إتقان القراءة السليمة والحروف الصامتة، مفردات وجمل التسوق والمطاعم والسفر، أزمنة المضارع والماضي والمستقبل والمقارنات بشرح تفصيلي كامل.',
+        desc: 'منهج متكامل من 7 مراحل يضمن إتقان القراءة السليمة والحروف الصامتة، مفردات وجمل التسوق والمطاعم والسفر، أزمنة المضارع والماضي والمستقبل والمقارنات بشرح تفصيلي كامل.',
         stages: [
           { tab: 'alphabet',      num: 1,  icon: '🔤', title: 'المرحلة 1 (A2): الحروف الصامتة ونطق النهايات (10 قواعد نطق)', desc: 'قواعد الحروف الصامتة (Silent k, w, b, l, gh) ونطق نهايات (-ed / -es / -tion / -ture).' },
           { tab: 'vocab',         num: 2,  icon: '🗂️', title: 'المرحلة 2 (A2): المفردات المكثفة وجمل الحياة اليومية والتسوق', desc: 'أفعال الحياة اليومية، المطاعم، التسوق، السفر، الصحة، وبنك الجمل التطبيقية لمستوى A2.' },
@@ -4351,13 +4360,13 @@
       B1: {
         code: 'B1',
         num: 3,
-        badge: 'Level 3 • B1 Intermediate (10 مراحل إتقان)',
+        badge: 'Level 3 • B1 Intermediate (7 مراحل إتقان)',
         icon: '🗣️',
         shortAr: 'B1 • متوسط مستقل',
         titleAr: 'المستوى الثالث (B1) • المتوسط المستقل والطلاقة (Intermediate)',
         colorBtn: 'bg-sky-600 hover:bg-sky-700 text-white',
         colorBadge: 'bg-sky-600 text-white',
-        desc: 'منهج من 10 مراحل ينقلك إلى التحدث المستقل بطلاقة، وإتقان تشديد المقاطع والربط الصوتي، والمضارع التام والحالات الشرطية والمبني للمجهول بشرح كامل وأمثلة غزيرة.',
+        desc: 'منهج من 7 مراحل ينقلك إلى التحدث المستقل بطلاقة، وإتقان تشديد المقاطع والربط الصوتي، والمضارع التام والحالات الشرطية والمبني للمجهول بشرح كامل وأمثلة غزيرة.',
         stages: [
           { tab: 'alphabet',      num: 1,  icon: '🔤', title: 'المرحلة 1 (B1): تشديد المقاطع وربط الكلمات (10 قواعد صوتية)', desc: 'إتقان نطق المقاطع المشددة (Word Stress)، صوت الشوا، والوصل الصوتي السريع (Linking).' },
           { tab: 'vocab',         num: 2,  icon: '🗂️', title: 'المرحلة 2 (B1): مفردات العمل والسفر والتكنولوجيا وجمل المستوى', desc: 'ثروة لغوية مكثفة حول المهارات، الوظائف، الطيران، التعليم، وبنك الجمل المركبة لمستوى B1.' },
@@ -4374,13 +4383,13 @@
       B2: {
         code: 'B2',
         num: 4,
-        badge: 'Level 4 • B2 Upper-Intermediate (10 مراحل إتقان)',
+        badge: 'Level 4 • B2 Upper-Intermediate (7 مراحل إتقان)',
         icon: '💼',
         shortAr: 'B2 • فوق المتوسط',
         titleAr: 'المستوى الرابع (B2) • فوق المتوسط والطلاقة المهنية (Upper-Intermediate)',
         colorBtn: 'bg-violet-600 hover:bg-violet-700 text-white',
         colorBadge: 'bg-violet-600 text-white',
-        desc: 'منهج احترافي من 10 مراحل يؤهلك لمقابلات العمل الدولية، وإدارة الاجتماعات، وإتقان الأفعال المركبة والتعبيرات الاصطلاحية (Idioms) والأزمنة التامة المتقدمة.',
+        desc: 'منهج احترافي من 7 مراحل يؤهلك لمقابلات العمل الدولية، وإدارة الاجتماعات، وإتقان الأفعال المركبة والتعبيرات الاصطلاحية (Idioms) والأزمنة التامة المتقدمة.',
         stages: [
           { tab: 'alphabet',      num: 1,  icon: '🔤', title: 'المرحلة 1 (B2): النبرة الصوتية والإدغام الطبيعي (10 قواعد نطق)', desc: 'إتقان نبرة السؤال والتأكيد (Intonation)، إدغام الأصوات، واختصارات الأفعال الناقصة.' },
           { tab: 'vocab',         num: 2,  icon: '🗂️', title: 'المرحلة 2 (B2): مصطلحات الأعمال والتفاوض والأفعال المركبة وجملها', desc: 'كلمات القيادة، التفاوض، إدارة المشاريع، الأفعال المركبة، وبنك الجمل المهنية لمستوى B2.' },
@@ -4397,13 +4406,13 @@
       C1: {
         code: 'C1',
         num: 5,
-        badge: 'Level 5 • C1 Advanced (10 مراحل إتقان)',
+        badge: 'Level 5 • C1 Advanced (7 مراحل إتقان)',
         icon: '🎓',
         shortAr: 'C1 • متقدم وأكاديمي',
         titleAr: 'المستوى الخامس (C1) • المتقدم والأكاديمي والتحضير لـ IELTS (Advanced)',
         colorBtn: 'bg-amber-600 hover:bg-amber-700 text-white',
         colorBadge: 'bg-amber-600 text-white',
-        desc: 'منهج أكاديمي متعمق من 10 مراحل مصمم للدارسين الجامعيين والباحثين والمديرين التنفيذيين، يغطي المصطلحات الأكاديمية، الروابط المنطقية، جمل التوكيد، والاستنتاج المتقدم.',
+        desc: 'منهج أكاديمي متعمق من 7 مراحل مصمم للدارسين الجامعيين والباحثين والمديرين التنفيذيين، يغطي المصطلحات الأكاديمية، الروابط المنطقية، جمل التوكيد، والاستنتاج المتقدم.',
         stages: [
           { tab: 'alphabet',      num: 1,  icon: '🔤', title: 'المرحلة 1 (C1): إيقاع الخطابة وتقسيم الجمل الطويلة (10 قواعد نطق)', desc: 'التحكم في الوقفات البلاغية (Thought Groups) وتغير التشديد بالاشتقاق الأكاديمي.' },
           { tab: 'vocab',         num: 2,  icon: '🗂️', title: 'المرحلة 2 (C1): المفردات الأكاديمية والبحثية والاستراتيجية وجملها', desc: 'مصطلحات البحث العلمي، التحليل النقدي، الاستراتيجيات، وبنك الجمل الأكاديمية لمستوى C1.' },
@@ -4420,13 +4429,13 @@
       C2: {
         code: 'C2',
         num: 6,
-        badge: 'Level 6 • C2 Mastery (10 مراحل إتقان)',
+        badge: 'Level 6 • C2 Mastery (7 مراحل إتقان)',
         icon: '👑',
         shortAr: 'C2 • إتقان تام (Mastery)',
         titleAr: 'المستوى السادس (C2) • الإتقان التام كالمتحدث الأصلي المثقف (Mastery)',
         colorBtn: 'bg-slate-900 hover:bg-slate-800 text-amber-300',
         colorBadge: 'bg-slate-900 text-amber-300',
-        desc: 'قمة الإطار العالمي للغات (CEFR) في 10 مراحل شاملة: يضمن إتقان البلاغة الرفيعة، القلب اللغوي (Inversion)، الصيغة الشرطية الدبلوماسية، والفروق الدقيقة في المعنى (Nuance).',
+        desc: 'قمة الإطار العالمي للغات (CEFR) في 7 مراحل شاملة: يضمن إتقان البلاغة الرفيعة، القلب اللغوي (Inversion)، الصيغة الشرطية الدبلوماسية، والفروق الدقيقة في المعنى (Nuance).',
         stages: [
           { tab: 'alphabet',      num: 1,  icon: '🔤', title: 'المرحلة 1 (C2): البلاغة الصوتية وسرعة المتحدث الأصلي (10 قواعد نطق)', desc: 'إتقان الكادينزا البلاغية، النبرة الدبلوماسية، والوصل الصوتي الكامل بسرعة المتحدث الأصلي.' },
           { tab: 'vocab',         num: 2,  icon: '🗂️', title: 'المرحلة 2 (C2): المفردات البلاغية والدبلوماسية الرفيعة وجمل الإتقان', desc: 'أرقى المصطلحات الأدبية والفكرية والدبلوماسية وبنك الجمل البلاغية لمستوى C2.' },
@@ -5974,6 +5983,13 @@
       } catch (e) {}
     }
 
+    /* ===== SECURITY 2026-12-12 =====
+       The ntfy.sh topics below are PUBLIC and need no authentication. Anyone who reads this
+       page can subscribe to them and read the student registry, and can POST forged records
+       that this app then applies (activation, deletions, announcement text, default duration).
+       ME_PUBLIC_CLOUD_SYNC must stay false until a real authenticated backend replaces them.
+       ================================= */
+    const ME_PUBLIC_CLOUD_SYNC = false;
     const NTFY_SYNC_TOPIC = 'me_learning_moaz_admin_v15_master_sync';
     const NTFY_SYNC_URL = `https://ntfy.sh/${NTFY_SYNC_TOPIC}`;
     const NTFY_BACKUP_SYNC_URL = 'https://ntfy.sh/me_learning_moaz_admin_v15_mirror_sync';
@@ -6248,6 +6264,7 @@
     }
 
     async function pushStudentsDBToCloudRegistry(localDb, singleStudentRecord) {
+      if (!ME_PUBLIC_CLOUD_SYNC) return;   // public topic disabled: see the note above
       const dbToPush = localDb || getStudentsDB();
       const statusBadge = document.getElementById('admin-cloud-sync-status-badge');
       try {
@@ -6272,6 +6289,11 @@
 
     async function pullAllStudentsFromCloudRegistry(showFeedbackToast) {
       const statusBadge = document.getElementById('admin-cloud-sync-status-badge');
+      if (!ME_PUBLIC_CLOUD_SYNC) {
+        if (statusBadge) statusBadge.textContent = '🔴 المزامنة السحابية معطّلة (تحتاج تسجيل دخول آمن)';
+        if (showFeedbackToast) showToast('المزامنة السحابية معطّلة حالياً: الحسابات محفوظة على هذا الجهاز فقط.', 'error');
+        return;
+      }
       if (statusBadge) {
         statusBadge.textContent = '⏳ جاري التحديث...';
       }
@@ -6345,6 +6367,7 @@
     }
 
     function startLiveCloudStudentStream() {
+      if (!ME_PUBLIC_CLOUD_SYNC) return;   // public topic disabled: see the note above
       try {
         if (ntfyEventSource || typeof EventSource === 'undefined') return;
         // Connect to live SSE stream with ?since=all so historical + real-time messages arrive over 1 single connection
@@ -7292,7 +7315,7 @@
               <!-- Level Progress Bar -->
               <div class="p-3 rounded-2xl bg-white border border-slate-200 space-y-1.5">
                 <div class="flex items-center justify-between text-[11px] font-extrabold">
-                  <span class="text-slate-700">إنجاز مراحل مستوى ${code} (${prog.completedStages}/7 مراحل إتقان)</span>
+                  <span class="text-slate-700">إنجاز مراحل مستوى ${code} (⁦${prog.completedStages} / 7⁩ مراحل إتقان)</span>
                   <span class="text-emerald-600">${prog.pct}%</span>
                 </div>
                 <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -7492,7 +7515,7 @@
           </div>
           <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
             <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
-              <span>إنجاز المرحلة في ${lv}: ${stat.done} / ${stat.total}</span>
+              <span>إنجاز المرحلة في ${lv}: ⁦${stat.done} / ${stat.total}⁩</span>
               <span class="text-emerald-600 font-extrabold">${stat.pct}%</span>
             </div>
             <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -8027,7 +8050,7 @@
       const badgeEl = document.getElementById('stage2-w5k-level-badge');
       if (badgeEl) badgeEl.textContent = `📘 كلمات مستوى ${activeLv} من موسوعة الـ 5000 كلمة (${allLevelWords.length} كلمة مخصصة لمستوى ${activeLv})`;
       const pillEl = document.getElementById('stage2-w5k-mastered-pill');
-      if (pillEl) pillEl.textContent = `تم إتقان: ${masteredInLevel} / ${allLevelWords.length} كلمة في مستوى ${activeLv}`;
+      if (pillEl) pillEl.textContent = `تم إتقان: ⁦${masteredInLevel} / ${allLevelWords.length}⁩ كلمة في مستوى ${activeLv}`;
       const headEl = document.getElementById('stage2-w5k-heading');
       if (headEl) headEl.textContent = `📘 جميع الكلمات الخاصة بمستوى ${activeLv} (${meta.shortAr}) من موسوعة الـ 5000 كلمة`;
 
@@ -8066,7 +8089,7 @@
         const eNum = Math.min(filtered.length, bIdx * pageSize);
         const optEl = document.createElement('option');
         optEl.value = String(bIdx);
-        optEl.textContent = `الجزء ${bIdx} من ${totalBatches} في مستوى ${activeLv} (${sNum} - ${eNum})`;
+        optEl.textContent = `الجزء ${bIdx} من ${totalBatches} في مستوى ${activeLv} (⁦${sNum} - ${eNum}⁩)`;
         if (bIdx === state.stage2W5kBatch) optEl.selected = true;
         selectEl.appendChild(optEl);
       }
@@ -8077,11 +8100,11 @@
       const rangeLbl = document.getElementById('stage2-w5k-range-label');
       if (rangeLbl) {
         rangeLbl.textContent = filtered.length
-          ? `عرض كلمات مستوى ${activeLv}: ${startIdx + 1} - ${startIdx + pageItems.length} من إجمالي ${filtered.length} كلمة خاصة بمستوى ${activeLv}`
+          ? `عرض كلمات مستوى ${activeLv}: ⁦${startIdx + 1} - ${startIdx + pageItems.length}⁩ من إجمالي ${filtered.length} كلمة خاصة بمستوى ${activeLv}`
           : `لا توجد كلمات مطابقة لبحثك في مستوى ${activeLv}`;
       }
       const pageInd = document.getElementById('stage2-w5k-page-indicator');
-      if (pageInd) pageInd.textContent = `الجزء ${state.stage2W5kBatch} / ${totalBatches} (${activeLv})`;
+      if (pageInd) pageInd.textContent = `الجزء ⁦${state.stage2W5kBatch} / ${totalBatches}⁩ (${activeLv})`;
 
       gridEl.innerHTML = '';
       pageItems.forEach((item, idxInPage) => {
@@ -9074,7 +9097,7 @@
       // Update mastered count pill
       const mastered5k = Object.keys(state.mastered).filter(k => k.startsWith('w5k2_') && state.mastered[k]).length;
       const mPill = document.getElementById('w5000-mastered-pill');
-      if (mPill) mPill.textContent = `تم إتقان: ${mastered5k} / 5000 كلمة`;
+      if (mPill) mPill.textContent = `تم إتقان: ⁦${mastered5k} / 5000⁩ كلمة`;
 
       // Level filter pills
       const lvOpts = [
@@ -9131,7 +9154,7 @@
         const eNum = Math.min(filtered.length, bIdx * pageSize);
         const optEl = document.createElement('option');
         optEl.value = String(bIdx);
-        optEl.textContent = `الجزء ${bIdx} من ${totalBatches} (الكلمات ${sNum} - ${eNum})`;
+        optEl.textContent = `الجزء ${bIdx} من ${totalBatches} (الكلمات ⁦${sNum} - ${eNum}⁩)`;
         if (bIdx === state.w5000Batch) optEl.selected = true;
         selectEl.appendChild(optEl);
       }
@@ -9140,9 +9163,9 @@
       const pageItems = filtered.slice(startIdx, startIdx + pageSize);
 
       document.getElementById('w5000-range-label').textContent = filtered.length
-        ? `عرض الكلمات ${startIdx + 1} - ${startIdx + pageItems.length} من إجمالي ${filtered.length} كلمة`
+        ? `عرض الكلمات ⁦${startIdx + 1} - ${startIdx + pageItems.length}⁩ من إجمالي ${filtered.length} كلمة`
         : 'لا توجد كلمات مطابقة لبحثك';
-      document.getElementById('w5000-page-indicator').textContent = `الجزء ${state.w5000Batch} / ${totalBatches}`;
+      document.getElementById('w5000-page-indicator').textContent = `الجزء ⁦${state.w5000Batch} / ${totalBatches}⁩`;
 
       gridEl.innerHTML = '';
       pageItems.forEach(item => {
@@ -10098,12 +10121,12 @@
       const mPill = document.getElementById('s5000-mastered-pill');
       if (mPill) {
         mPill.textContent = state.s5000Level === 'all'
-          ? `تم إتقان: ${masteredS5k} / 5000 جملة`
-          : `تم إتقان: ${lvMasteredCount} / ${lvAllSents.length} جملة في مستوى ${currentLv}`;
+          ? `تم إتقان: ⁦${masteredS5k} / 5000⁩ جملة`
+          : `تم إتقان: ⁦${lvMasteredCount} / ${lvAllSents.length}⁩ جملة في مستوى ${currentLv}`;
       }
       const stProgPill = document.getElementById('stage-sent-level-progress-pill');
       if (stProgPill) {
-        stProgPill.textContent = `إنجاز جمل مستوى ${currentLv}: ${lvMasteredCount} / ${lvAllSents.length} جملة`;
+        stProgPill.textContent = `إنجاز جمل مستوى ${currentLv}: ⁦${lvMasteredCount} / ${lvAllSents.length}⁩ جملة`;
       }
 
       const lvOpts = [
@@ -10182,7 +10205,7 @@
         const eNum = Math.min(filtered.length, bIdx * pageSize);
         const optEl = document.createElement('option');
         optEl.value = String(bIdx);
-        optEl.textContent = `المجموعة ${bIdx} من ${totalBatches} (الجمل ${sNum} - ${eNum})`;
+        optEl.textContent = `المجموعة ${bIdx} من ${totalBatches} (الجمل ⁦${sNum} - ${eNum}⁩)`;
         if (bIdx === state.s5000Batch) optEl.selected = true;
         selectEl.appendChild(optEl);
       }
@@ -10191,9 +10214,9 @@
       const pageItems = filtered.slice(startIdx, startIdx + pageSize);
 
       document.getElementById('s5000-range-label').textContent = filtered.length
-        ? `عرض الجمل ${startIdx + 1} - ${startIdx + pageItems.length} من إجمالي ${filtered.length} جملة`
+        ? `عرض الجمل ⁦${startIdx + 1} - ${startIdx + pageItems.length}⁩ من إجمالي ${filtered.length} جملة`
         : 'لا توجد جمل مطابقة لبحثك';
-      document.getElementById('s5000-page-indicator').textContent = `المجموعة ${state.s5000Batch} / ${totalBatches}`;
+      document.getElementById('s5000-page-indicator').textContent = `المجموعة ⁦${state.s5000Batch} / ${totalBatches}⁩`;
 
       listEl.innerHTML = '';
       pageItems.forEach(item => {
@@ -11976,7 +11999,7 @@
       // Update mastered books counter
       const masteredBooks = ENGLISH_BOOKS_LIBRARY.filter(b => state.mastered['book_' + b.id]).length;
       const mPill = document.getElementById('books-mastered-pill');
-      if (mPill) mPill.textContent = `تمت قراءة ودراسة: ${masteredBooks} / ${ENGLISH_BOOKS_LIBRARY.length} كتاب`;
+      if (mPill) mPill.textContent = `تمت قراءة ودراسة: ⁦${masteredBooks} / ${ENGLISH_BOOKS_LIBRARY.length}⁩ كتاب`;
 
       // Render Category Pills
       catPillsEl.innerHTML = '';
@@ -12226,7 +12249,7 @@
                   <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
                     <div class="h-full bg-emerald-400 rounded-full transition-all" style="width: ${bookReadPct}%"></div>
                   </div>
-                  <span class="text-[11px] font-extrabold text-emerald-300 shrink-0">قراءة الكتاب: ${readPagesCount}/${totalPages} صفحات (${bookReadPct}%)</span>
+                  <span class="text-[11px] font-extrabold text-emerald-300 shrink-0">قراءة الكتاب: ⁦${readPagesCount} / ${totalPages}⁩ صفحات (${bookReadPct}%)</span>
                 </div>
               </div>
             </div>
@@ -12567,7 +12590,7 @@
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-900 text-[10px] font-extrabold">${book.levelBadge}</span>
                   <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold">📖 ${book.chapters.length} فصول مقروءة</span>
-                  ${isDone ? '<span class="text-[11px] font-extrabold text-emerald-700">✅ مكتمل</span>' : bReadPages > 0 ? `<span class="text-[10px] font-bold text-teal-700">قرأت ${bReadPages}/${book.chapters.length}</span>` : ''}
+                  ${isDone ? '<span class="text-[11px] font-extrabold text-emerald-700">✅ مكتمل</span>' : bReadPages > 0 ? `<span class="text-[10px] font-bold text-teal-700">قرأت ⁦${bReadPages} / ${book.chapters.length}⁩</span>` : ''}
                 </div>
                 <h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${book.titleAr}</h4>
                 <p class="font-en text-[11px] font-bold text-indigo-700" dir="ltr">${book.titleEn}</p>
@@ -13084,7 +13107,7 @@
 
       const masteredCount = PERSONAL_INTERVIEWS_DATA.filter(item => state.mastered[item.id]).length;
       const mPill = document.getElementById('interviews-mastered-pill');
-      if (mPill) mPill.textContent = `تم إتقان: ${masteredCount} / ${PERSONAL_INTERVIEWS_DATA.length} سؤال ومقابلة`;
+      if (mPill) mPill.textContent = `تم إتقان: ⁦${masteredCount} / ${PERSONAL_INTERVIEWS_DATA.length}⁩ سؤال ومقابلة`;
 
       trackPillsEl.innerHTML = '';
       INTERVIEW_TRACKS_META.forEach(tr => {
@@ -14123,7 +14146,7 @@
       const watchedAll = YOUTUBE_FULL_COURSES.reduce((acc, c) => acc + c.episodes.filter(ep => state.mastered['yt_' + ep.id]).length, 0);
       const totalPill = document.getElementById('yt-total-progress-pill');
       if (totalPill) {
-        totalPill.textContent = `${YOUTUBE_FULL_COURSES.length} كورسات كاملة (${totalEpisodesAll} فيديو) • تمت مشاهدة: ${watchedAll} / ${totalEpisodesAll} حلقة`;
+        totalPill.textContent = `${YOUTUBE_FULL_COURSES.length} كورسات كاملة (${totalEpisodesAll} فيديو) • تمت مشاهدة: ⁦${watchedAll} / ${totalEpisodesAll}⁩ حلقة`;
       }
 
       // Ensure active workspace (player + playlist) is ALWAYS visible
@@ -14472,9 +14495,9 @@
       const overlayMsg = document.getElementById('cert-overlay-lock-msg');
 
       if (lockPct) lockPct.textContent = `${lvProg.pct}%`;
-      if (lockStagesCnt) lockStagesCnt.textContent = `${lvProg.completedStages} من 10 مراحل مكتملة في ${lv}`;
+      if (lockStagesCnt) lockStagesCnt.textContent = `${lvProg.completedStages} من 7 مراحل مكتملة في ${lv}`;
       if (lockHeading) lockHeading.textContent = `🔒 شهادة المستوى (${lv}) مقفلة حالياً — أكمل مراحل المستوى (${lvProg.pct}%) لفتحها!`;
-      if (overlayMsg) overlayMsg.textContent = `أنجزت حالياً ${lvProg.pct}% (${lvProg.completedStages}/10 مراحل) من ${meta.shortAr}. لا يمكن استخراج أو طباعة الشهادة إلا بعد إتمام مراحل الكورس بنسبة 100%.`;
+      if (overlayMsg) overlayMsg.textContent = `أنجزت حالياً ${lvProg.pct}% (⁦${lvProg.completedStages} / 7⁩ مراحل) من ${meta.shortAr}. لا يمكن استخراج أو طباعة الشهادة إلا بعد إتمام مراحل الكورس بنسبة 100%.`;
 
       if (statusPill) {
         statusPill.className = isUnlocked
@@ -14513,7 +14536,7 @@
           itemBtn.innerHTML = `
             <span class="text-xs font-extrabold truncate">${st.icon} ${st.title}</span>
             <span class="text-[11px] font-extrabold shrink-0 px-2 py-0.5 rounded ${stDone ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400 text-slate-950'}">
-              ${stStat.done}/${stStat.total} ${stDone ? '✓' : 'أكمل الآن'}
+              ⁦${stStat.done} / ${stStat.total}⁩ ${stDone ? '✓' : 'أكمل الآن'}
             </span>
           `;
           itemBtn.addEventListener('click', () => switchTab(st.tab));
@@ -17007,7 +17030,7 @@
             <button type="button" data-exam-idx="${idx}" class="p-3 rounded-2xl border text-right transition flex flex-col justify-between ${isSelected ? "bg-indigo-950/90 border-indigo-400 shadow-lg ring-2 ring-indigo-500/40" : isDone ? "bg-emerald-950/30 border-emerald-700/60 hover:border-emerald-400" : "bg-slate-950/80 border-slate-800 hover:border-slate-600"}">
               <div class="flex items-center justify-between w-full mb-1.5">
                 <span class="px-2 py-0.5 rounded-lg text-[10px] font-black ${isSelected ? "bg-indigo-500 text-white" : "bg-slate-800 text-indigo-300"}">امتحان #${idx + 1}</span>
-                ${isDone ? `<span class="text-[11px] font-black text-emerald-400"><span>✅</span>${score}/15</span>` : `<span class="text-[10px] text-slate-400">${answeredCount}/15 سؤال</span>`}
+                ${isDone ? `<span class="text-[11px] font-black text-emerald-400"><span>✅</span>⁦${score} / 15⁩</span>` : `<span class="text-[10px] text-slate-400">⁦${answeredCount} / 15⁩ سؤال</span>`}
               </div>
               <p class="text-xs font-bold text-white line-clamp-2 leading-relaxed">${ex.title.replace(/^الامتحان [^:]+:\s*/, "")}</p>
             </button>
@@ -17316,7 +17339,7 @@
                   <h4 class="text-base font-black text-indigo-300">📝 تدريب تطبيقي فوري على قاعدة «${selectedRule.titleAr || selectedRule.title}»</h4>
                   <p class="text-xs text-slate-400">اختبر فهمك لهذه القاعدة الآن قبل الانتقال للقاعدة التالية:</p>
                 </div>
-                <span class="px-3.5 py-1 rounded-xl bg-indigo-950 border border-indigo-400/40 text-xs font-black text-amber-300">نتيجتك: ${quizCorrect} / 3</span>
+                <span class="px-3.5 py-1 rounded-xl bg-indigo-950 border border-indigo-400/40 text-xs font-black text-amber-300">نتيجتك: ⁦${quizCorrect} / 3⁩</span>
               </div>
               <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
                 ${miniQuiz.map((qObj, qIdx) => {
@@ -17854,7 +17877,7 @@
               <p class="text-xs text-slate-400">اختبر إتقانك لمسمى ومهام ومصطلحات هذه الوظيفة قبل الانتقال لوظيفة أخرى:</p>
             </div>
             <span class="px-4 py-1.5 rounded-xl bg-purple-950 border border-purple-500/40 text-sm font-black text-amber-300">
-              الدرجة: ${jobQuizCorrect} / 5
+              الدرجة: ⁦${jobQuizCorrect} / 5⁩
             </span>
           </div>
 
@@ -18099,7 +18122,7 @@
             <button type="button" data-story-idx="${idx}" class="p-4 rounded-2xl border text-right transition flex flex-col justify-between ${active ? "bg-rose-950/80 border-rose-400 shadow-lg ring-2 ring-rose-500/30" : "bg-slate-900/90 border-slate-800 hover:border-slate-600"}">
               <div class="flex items-center justify-between w-full mb-2">
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${active ? "bg-rose-500 text-white" : "bg-slate-800 text-rose-300"}">القصة #${idx + 1} • مستوى ${lv}</span>
-                ${savedScore !== undefined ? `<span class="text-xs font-black text-emerald-400"><span>✅</span>${savedScore}/10</span>` : `<span class="text-[11px] text-slate-400">10 أسئلة</span>`}
+                ${savedScore !== undefined ? `<span class="text-xs font-black text-emerald-400"><span>✅</span>⁦${savedScore} / 10⁩</span>` : `<span class="text-[11px] text-slate-400">10 أسئلة</span>`}
               </div>
               <h4 class="text-sm font-black text-white mb-1">${st.titleAr}</h4>
               <p class="text-xs text-rose-300 font-bold font-en" dir="ltr">${st.titleEn}</p>
@@ -18165,7 +18188,7 @@
             <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800">
               <div class="flex items-center justify-between gap-2 mb-3">
                 <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-black">سؤال ${qIdx + 1} / 10</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-black">سؤال ⁦${qIdx + 1} / 10⁩</span>
                   <h4 class="text-sm md:text-base font-black text-white font-en" dir="ltr">${qObj.q}</h4>
                 </div>
                 <button type="button" data-speak-en="${qObj.q.replace(/"/g, '&quot;')}" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center text-xs shrink-0">
@@ -19525,12 +19548,12 @@
 
       const masteryBadge = document.getElementById('aa-mastery-progress-badge');
       if (masteryBadge) {
-        masteryBadge.textContent = `تم إتقان: ${masteredLessonsCount} / ${AMERICAN_ACCENT_LESSONS.length} درساً • ${totalDrillsSolved} تدريب صحيح`;
+        masteryBadge.textContent = `تم إتقان: ⁦${masteredLessonsCount} / ${AMERICAN_ACCENT_LESSONS.length}⁩ درساً • ${totalDrillsSolved} تدريب صحيح`;
       }
 
       const exScorePill = document.getElementById('aa-exercises-score-pill');
       if (exScorePill) {
-        exScorePill.textContent = `إجمالي إجاباتك الصحيحة في تدريبات اللهجة: ${totalDrillsSolved} / 62`;
+        exScorePill.textContent = `إجمالي إجاباتك الصحيحة في تدريبات اللهجة: ⁦${totalDrillsSolved} / 62⁩`;
       }
 
       // 3. Render Sub-Sections
@@ -19840,7 +19863,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
               <div class="flex flex-wrap gap-1.5">${catBtnsHtml}</div>
               <span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-extrabold">
-                نتيجتك في هذا القسم: ${correctInList} / ${list.length}
+                نتيجتك في هذا القسم: ⁦${correctInList} / ${list.length}⁩
               </span>
             </div>
 
@@ -19907,7 +19930,7 @@
                 <span class="text-xs font-black text-amber-300 block">🎧 تدريب فك شفرة السمع السريع (Fast Native Ear Decoder)</span>
                 <p class="text-xs text-slate-300">استمع للجملة كما ينطقها الأمريكيون بسرعة مع الدمج والاختصار، ثم اختر الجملة القواعدية الكاملة التي قالها المتحدث:</p>
               </div>
-              <span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">تم فك شفرة: ${solvedCount} / ${list.length}</span>
+              <span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">تم فك شفرة: ⁦${solvedCount} / ${list.length}⁩</span>
             </div>
 
             <div class="p-5 rounded-2xl bg-slate-900 border border-blue-500/30 space-y-4">
@@ -19983,7 +20006,7 @@
                 <span class="text-xs font-black text-amber-300 block">🔄 تدريب تحويل الجمل إلى النطق الأمريكي المتصل (Sentence-to-American Transformer)</span>
                 <p class="text-xs text-slate-300">حوّل الجملة الإنجليزية المكتوبة إلى طريقة نطقها الأمريكية الصحيحة بتطبيق قواعد الـ Flap T والـ Linking والـ Reductions:</p>
               </div>
-              <span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">تم تحويل: ${solvedCount} / ${list.length}</span>
+              <span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">تم تحويل: ⁦${solvedCount} / ${list.length}⁩</span>
             </div>
 
             <div class="p-5 rounded-2xl bg-slate-900 border border-amber-500/30 space-y-4">
@@ -20093,7 +20116,7 @@
 
       const watchedCount = episodes.filter(ep => state.mastered['yt_' + ep.id]).length;
       if (watchedBadge) {
-        watchedBadge.textContent = `تمت مشاهدة: ${watchedCount} / ${episodes.length} فيديو`;
+        watchedBadge.textContent = `تمت مشاهدة: ⁦${watchedCount} / ${episodes.length}⁩ فيديو`;
       }
 
       sidebarEl.innerHTML = episodes.map(ep => {
@@ -20638,7 +20661,7 @@
       const curLvEl = document.getElementById('home-dash-current-level');
       if (curLvEl) curLvEl.textContent = `${lv} • ${lvMeta.shortAr.split('•')[1] || lvMeta.shortAr}`;
       const lvPctEl = document.getElementById('home-dash-level-pct');
-      if (lvPctEl) lvPctEl.textContent = `نسبة إنجاز المستوى ${lv}: ${lvProg.pct}% (${lvProg.completedStages}/10 مراحل)`;
+      if (lvPctEl) lvPctEl.textContent = `نسبة إنجاز المستوى ${lv}: ${lvProg.pct}% (⁦${lvProg.completedStages} / 7⁩ مراحل)`;
 
       const compEl = document.getElementById('home-dash-completed-count');
       if (compEl) compEl.textContent = `${masteredCount} درس ومهارة مكتملة`;
@@ -20649,7 +20672,7 @@
       const totalTests = (meta.quizHistory || []).length;
       if (quizSumEl) {
         quizSumEl.textContent = state.bestQuizScore > 0
-          ? `أعلى اختبار مستوى: ${state.bestQuizScore} / 12`
+          ? `أعلى اختبار مستوى: ⁦${state.bestQuizScore} / 12⁩`
           : (totalTests > 0 ? `أتممت ${totalTests} اختبار` : 'ابدأ أول اختبار لك');
       }
       const examsCntEl = document.getElementById('home-dash-exams-count');
@@ -20703,7 +20726,7 @@
       const kpiLvBar = document.getElementById('sd-kpi-level-bar');
       if (kpiLvBar) kpiLvBar.style.width = `${lvProg.pct}%`;
       const kpiLvSub = document.getElementById('sd-kpi-level-sub');
-      if (kpiLvSub) kpiLvSub.textContent = `نسبة إنجاز المستوى ${lv}: ${lvProg.pct}% (${lvProg.done}/${lvProg.total} مهارة)`;
+      if (kpiLvSub) kpiLvSub.textContent = `نسبة إنجاز المستوى ${lv}: ${lvProg.pct}% (⁦${lvProg.done} / ${lvProg.total}⁩ مهارة)`;
 
       const kpiComp = document.getElementById('sd-kpi-completed-total');
       if (kpiComp) kpiComp.textContent = `${masteredKeys.length} درس ومهارة مكتملة`;
@@ -20711,11 +20734,11 @@
       if (kpiXp) kpiXp.textContent = `نقاط الخبرة: ${state.xp} XP ⭐`;
 
       const kpiQuiz = document.getElementById('sd-kpi-quiz-best');
-      if (kpiQuiz) kpiQuiz.textContent = `أعلى درجة اختبار مستوى: ${state.bestQuizScore} / 12`;
+      if (kpiQuiz) kpiQuiz.textContent = `أعلى درجة اختبار مستوى: ⁦${state.bestQuizScore} / 12⁩`;
       const kpiPl = document.getElementById('sd-kpi-placement-rec');
       if (kpiPl) {
         kpiPl.textContent = meta.placementResult
-          ? `🧭 المستوى المقترح لك: ${meta.placementResult.recommendedLevel} (${meta.placementResult.score}/${meta.placementResult.total})`
+          ? `🧭 المستوى المقترح لك: ${meta.placementResult.recommendedLevel} (⁦${meta.placementResult.score} / ${meta.placementResult.total}⁩)`
           : '🧭 لم تجرِ اختبار تحديد المستوى بعد';
       }
 
@@ -20786,7 +20809,7 @@
             }">
               <div class="font-en text-base font-black">${code}</div>
               <div class="text-[11px] font-bold ${isCur ? 'text-amber-200' : 'text-emerald-700'}">${prog.pct}% مكتمل</div>
-              <div class="text-[10px] ${isCur ? 'text-indigo-100' : 'text-slate-500'}">${prog.completedStages}/10 مراحل</div>
+              <div class="text-[10px] ${isCur ? 'text-indigo-100' : 'text-slate-500'}">⁦${prog.completedStages} / 10⁩ مراحل</div>
             </button>
           `;
         }).join('');
@@ -21215,7 +21238,7 @@
               isRec ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-300' : 'bg-slate-50 border-slate-200'
             }">
               <span class="font-en text-base font-black text-slate-900 block">${code}</span>
-              <span class="text-xs font-extrabold ${cScore >= 2 ? 'text-emerald-700' : 'text-amber-700'} block">${cScore} / 3 صحيحة</span>
+              <span class="text-xs font-extrabold ${cScore >= 2 ? 'text-emerald-700' : 'text-amber-700'} block">⁦${cScore} / 3⁩ صحيحة</span>
               ${isRec ? '<span class="mt-1 inline-block px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black">⭐ المقترح لك</span>' : ''}
             </div>
           `;
@@ -25151,7 +25174,7 @@
           if (imported) {
             importTokenInput.value = '';
             playChime('success');
-            showToast(`✅ تم إظهار وإدراج حساب الطالب (${imported.nameAr} - ${imported.gmail}) في جدول الإدارة!`, 'success');
+            showToast(`✅ تم إظهار وإدراج حساب الطالب (⁦${imported.nameAr} - ${imported.gmail}⁩) في جدول الإدارة!`, 'success');
           } else {
             showToast('⚠️ لم يتم العثور على كود تسجيل صالح في النص الملصق.', 'error');
           }
@@ -25664,31 +25687,8 @@
         }
       } catch (e) {}
 
-      // Register dynamic Web App Manifest
-      try {
-        const logoImg = document.getElementById('site-brand-logo-img');
-        const iconSrc = logoImg ? logoImg.getAttribute('src') : '';
-        const manifestObj = {
-          name: 'ME Learning | أكاديمية ME Learning لتعلم الإنجليزية',
-          short_name: 'ME Learning',
-          description: 'تعلم اللغة الإنجليزية من الصفر حتى الاحتراف (A1-C2) بـ 10 مراحل شاملة لكل مستوى',
-          lang: 'ar',
-          dir: 'rtl',
-          start_url: './index.html',
-          display: 'standalone',
-          background_color: '#0f172a',
-          theme_color: '#1e1b4b',
-          icons: iconSrc ? [
-            { src: iconSrc, sizes: '192x192', type: 'image/jpeg' },
-            { src: iconSrc, sizes: '512x512', type: 'image/jpeg' }
-          ] : []
-        };
-        const mBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const mLink = document.createElement('link');
-        mLink.rel = 'manifest';
-        mLink.href = URL.createObjectURL(mBlob);
-        document.head.appendChild(mLink);
-      } catch (e) {}
+      // Web App Manifest is a real file now: ./manifest.json (linked in <head>).
+      // The old runtime blob manifest could not be used by PWABuilder or by an installed app.
 
       const headerBtn = document.getElementById('btn-header-install-app');
       if (headerBtn) headerBtn.addEventListener('click', () => switchTab('appdownload'));
@@ -26236,9 +26236,9 @@
       const overlayMsg = document.getElementById('cert-overlay-lock-msg');
 
       if (lockPct) lockPct.textContent = `${lvProg.pct}%`;
-      if (lockStagesCnt) lockStagesCnt.textContent = `${lvProg.completedStages} من 10 مراحل مكتملة في ${lv}`;
+      if (lockStagesCnt) lockStagesCnt.textContent = `${lvProg.completedStages} من 7 مراحل مكتملة في ${lv}`;
       if (lockHeading) lockHeading.textContent = `🔒 شهادة المستوى (${lv}) مقفلة حالياً — أكمل مراحل المستوى (${lvProg.pct}%) لفتحها!`;
-      if (overlayMsg) overlayMsg.textContent = `أنجزت حالياً ${lvProg.pct}% (${lvProg.completedStages}/10 مراحل) من ${meta.shortAr}. أكمل مراحل المستوى لفتح تحميل الشهادة الرسمية الموثقة لمستوى ${lv}.`;
+      if (overlayMsg) overlayMsg.textContent = `أنجزت حالياً ${lvProg.pct}% (⁦${lvProg.completedStages} / 7⁩ مراحل) من ${meta.shortAr}. أكمل مراحل المستوى لفتح تحميل الشهادة الرسمية الموثقة لمستوى ${lv}.`;
 
       if (statusPill) {
         statusPill.className = isUnlocked
@@ -26268,7 +26268,7 @@
           itemBtn.innerHTML = `
             <span class="text-xs font-extrabold truncate">${st.icon} ${st.title}</span>
             <span class="text-[11px] font-extrabold shrink-0 px-2 py-0.5 rounded ${stDone ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400 text-slate-950'}">
-              ${stStat.done}/${stStat.total} ${stDone ? '✓' : 'أكمل'}
+              ⁦${stStat.done} / ${stStat.total}⁩ ${stDone ? '✓' : 'أكمل'}
             </span>
           `;
           itemBtn.addEventListener('click', () => switchTab(st.tab));
@@ -28826,7 +28826,7 @@
                     المرحلة ${st.idx} من ${CORE_SIX_STAGES.length} • مستوى ${lv}
                   </span>
                   <span class="text-xs font-extrabold ${isDone ? 'text-emerald-700' : 'text-indigo-700'}">
-                    ${isDone ? '✅ مكتملة' : `${stat.pct}% (${stat.done}/${stat.total})`}
+                    ${isDone ? '✅ مكتملة' : `${stat.pct}% (⁦${stat.done} / ${stat.total}⁩)`}
                   </span>
                 </div>
                 <h4 class="text-sm sm:text-base font-black text-slate-900">${st.icon} ${st.titleAr}</h4>
@@ -29358,5 +29358,49 @@
 })();
 </script>
 
+<script id="me-pwa-install">
+(function () {
+  try {
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  } catch (e) {}
+
+  var deferred = null;
+  var btn = document.getElementById('btn-install-app');
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  function showBtn() { if (btn && !standalone) { btn.style.display = 'inline-flex'; } }
+  function hideBtn() { if (btn) { btn.style.display = 'none'; } }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    showBtn();
+  });
+  window.addEventListener('appinstalled', function () { deferred = null; hideBtn(); });
+
+  // iOS never fires beforeinstallprompt, so offer the manual path there.
+  if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !standalone) { showBtn(); }
+
+  if (btn) {
+    btn.addEventListener('click', function () {
+      if (deferred) {
+        var p = deferred;
+        deferred = null;
+        p.prompt();
+        hideBtn();
+        return;
+      }
+      try {
+        if (typeof showToast === 'function') {
+          showToast('لتثبيت التطبيق: من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'success');
+        }
+      } catch (e) {}
+    });
+  }
+})();
+</script>
 </body>
 </html>
