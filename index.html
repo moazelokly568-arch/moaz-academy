@@ -548,12 +548,6 @@
             <span>دعوة للأكاديمية (لينك + باركود)</span>
           </button>
 
-          <!-- Install App Button (shown when the browser offers installation) -->
-          <button id="btn-install-app" type="button" style="display:none" class="items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition">
-            <span>📲</span>
-            <span>تثبيت التطبيق</span>
-          </button>
-
           <!-- Direct Admin Portal Button -->
           <button id="btn-header-install-app" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white hover:bg-indigo-950 shadow-sm transition">
             <span>🔐</span>
@@ -29380,38 +29374,75 @@
     }
   } catch (e) {}
 
+  var DISMISS_KEY = 'me_install_chip_dismissed_at';
+  var dismissedAt = 0;
+  try { dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0); } catch (e) {}
+  var hiddenRecently = dismissedAt && (Date.now() - dismissedAt) < 7 * 24 * 60 * 60 * 1000;
+
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                   window.navigator.standalone === true;
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+  var chip = document.createElement('div');
+  chip.id = 'btn-install-app';
+  chip.setAttribute('role', 'button');
+  chip.setAttribute('tabindex', '0');
+  chip.style.cssText = [
+    'display:none', 'position:fixed', 'left:50%', 'transform:translateX(-50%)', 'bottom:78px',
+    'z-index:45', 'align-items:center', 'gap:8px', 'background:#047857', 'color:#fff',
+    'font-weight:800', 'font-size:13px', 'padding:10px 14px', 'border-radius:999px',
+    'box-shadow:0 10px 24px rgba(0,0,0,.28)', 'cursor:pointer', 'font-family:inherit',
+    'border:1px solid rgba(255,255,255,.25)', 'max-width:92vw', 'white-space:nowrap'
+  ].join(';');
+  chip.innerHTML = '<span aria-hidden="true">📲</span><span>تثبيت التطبيق على جهازك</span>' +
+                   '<span id="btn-install-app-close" style="margin-inline-start:4px;opacity:.7;padding:0 4px">✕</span>';
+  document.body.appendChild(chip);
+
   var deferred = null;
-  var btn = document.getElementById('btn-install-app');
-  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-  function showBtn() { if (btn && !standalone) { btn.style.display = 'inline-flex'; } }
-  function hideBtn() { if (btn) { btn.style.display = 'none'; } }
+  function showChip() {
+    if (standalone || hiddenRecently) return;
+    chip.style.display = 'inline-flex';
+  }
+  function hideChip(remember) {
+    chip.style.display = 'none';
+    if (remember) {
+      try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+    }
+  }
 
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
-    showBtn();
+    showChip();
   });
-  window.addEventListener('appinstalled', function () { deferred = null; hideBtn(); });
+  window.addEventListener('appinstalled', function () {
+    deferred = null;
+    hideChip(true);
+  });
 
-  // iOS never fires beforeinstallprompt, so offer the manual path there.
-  if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !standalone) { showBtn(); }
+  // iOS never fires beforeinstallprompt; there the chip explains the manual route.
+  if (isIOS && !standalone) showChip();
 
-  if (btn) {
-    btn.addEventListener('click', function () {
-      if (deferred) {
-        var p = deferred;
-        deferred = null;
-        p.prompt();
-        hideBtn();
-        return;
+  chip.addEventListener('click', function (ev) {
+    if (ev && ev.target && ev.target.id === 'btn-install-app-close') {
+      hideChip(true);
+      return;
+    }
+    if (deferred) {
+      var p = deferred;
+      deferred = null;
+      p.prompt();
+      hideChip(false);
+      return;
+    }
+    try {
+      if (typeof showToast === 'function') {
+        showToast(isIOS
+          ? 'للتثبيت على الآيفون: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».'
+          : 'لتثبيت التطبيق: من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'success');
       }
-      try {
-        if (typeof showToast === 'function') {
-          showToast('لتثبيت التطبيق: من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'success');
-        }
-      } catch (e) {}
-    });
-  }
+    } catch (e) {}
+  });
 })();
 </script>
 </body>
