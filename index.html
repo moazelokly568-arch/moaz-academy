@@ -14092,6 +14092,17 @@
     ];
 
     // Flatten for backward compatibility if any helper references YOUTUBE_COURSES_DATA
+    // Episodes whose YouTube upload no longer exists are hidden here, never replaced with another video.
+    // 5 of 35 episodes were dead when this was written (2026-12-12).
+    const __ME_DEAD_YT_IDS__ = { 'db1962635K8': 1, 'hv2dGC3-3Vg': 1, '2c_18_hx3B8': 1, 'nE6M9tN3u5w': 1, 'xS0xR3K3G4I': 1 };
+    if (typeof YOUTUBE_FULL_COURSES !== 'undefined' && Array.isArray(YOUTUBE_FULL_COURSES)) {
+      YOUTUBE_FULL_COURSES.forEach(function (__c) {
+        if (__c && Array.isArray(__c.episodes)) {
+          __c.episodes = __c.episodes.filter(function (__ep) { return !__ME_DEAD_YT_IDS__[__ep.videoId]; });
+        }
+      });
+    }
+
     const YOUTUBE_COURSES_DATA = YOUTUBE_FULL_COURSES.flatMap(course =>
       course.episodes.map(ep => ({
         ...ep,
