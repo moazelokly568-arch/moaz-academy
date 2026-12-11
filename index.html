@@ -25675,8 +25675,9 @@
         if (isOfficialAdminEmail(enteredEmail) && await adminLoginCheck(pin, enteredEmail)) {
           if (emailEl) emailEl.value = '';
           if (pinInputEl) pinInputEl.value = '';
+          /* Land straight in the panel: signing in with the admin account must not need a second tap. */
           if (typeof activateOfficialAdminAccountSession === 'function') {
-            activateOfficialAdminAccountSession(false);
+            activateOfficialAdminAccountSession(true);
           }
         } else {
           playChime('error');
