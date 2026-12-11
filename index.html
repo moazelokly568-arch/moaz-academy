@@ -29447,11 +29447,40 @@
   /* The admin panel has no visible entry point any more. It opens only when the address ends
      in #admin, and it still requires the admin sign-in: the panel reads student records from
      Firestore, and the rules refuse that read for anyone who is not an admin. */
+  /* Nothing from the student registry may sit in the page unless an admin session is open.
+     The old build filled the admin table for anyone who opened the tab, so the rows were readable
+     in the DOM. This clears them the moment they appear without an admin session. */
+  function adminSessionOpen() {
+    try {
+      if (typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked) return true;
+      if (typeof isAdminAccountActive === 'function' && isAdminAccountActive()) return true;
+    } catch (e) {}
+    return false;
+  }
+  function sweepAdminRows() {
+    if (adminSessionOpen()) return;
+    var tb = document.getElementById('admin-students-table-body');
+    if (tb && tb.children.length) tb.innerHTML = '';
+    var dash = document.getElementById('admin-dashboard-controls');
+    if (dash) dash.classList.add('hidden');
+    var box = document.getElementById('admin-login-box');
+    if (box) box.classList.remove('hidden');
+  }
+  try {
+    var tb0 = document.getElementById('admin-students-table-body');
+    if (tb0 && window.MutationObserver) new MutationObserver(sweepAdminRows).observe(tb0, { childList: true });
+    if (tb0) sweepAdminRows();
+  } catch (e) {}
+
   function openAdminIfRequested() {
     var h = (location.hash || '').replace('#', '').toLowerCase();
     if (h !== 'admin') return;
     try {
+      /* The student registration wall must not cover the admin gate. */
+      var sm = document.getElementById('student-auth-modal');
+      if (sm) sm.classList.add('hidden');
       if (typeof switchTab === 'function') switchTab('appdownload');
+      sweepAdminRows();
       var box = document.getElementById('admin-login-box');
       if (box && box.scrollIntoView) setTimeout(function () { box.scrollIntoView({ block: 'center' }); }, 250);
     } catch (e) {}
