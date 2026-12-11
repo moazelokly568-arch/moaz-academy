@@ -480,10 +480,6 @@
             ابحث
           </button>
         </div>
-        <button type="button" data-tab-jump="appdownload" class="px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-900 hover:bg-indigo-950 text-amber-300 text-[11px] font-extrabold shrink-0 flex items-center gap-1 shadow-sm" title="بوابة الإدارة">
-          <span>🔐</span>
-          <span class="hidden sm:inline">الإدارة</span>
-        </button>
       </div>
     </div>
 
@@ -548,11 +544,6 @@
             <span>دعوة للأكاديمية (لينك + باركود)</span>
           </button>
 
-          <!-- Direct Admin Portal Button -->
-          <button id="btn-header-install-app" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white hover:bg-indigo-950 shadow-sm transition">
-            <span>🔐</span>
-            <span>بوابة دخول الإدارة</span>
-          </button>
         </div>
       </div>
     </div>
@@ -660,10 +651,6 @@
               <span>🎓</span>
               <span>شهادة الكورس</span>
             </button>
-            <button type="button" data-tab="appdownload" class="nav-tab px-3 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 text-white bg-slate-900">
-              <span>🔐</span>
-              <span>بوابة دخول الإدارة</span>
-            </button>
           </div>
         </nav>
       </div>
@@ -764,9 +751,6 @@
       <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
         <button type="button" id="btn-lock-modal-switch-student" class="w-full sm:w-auto flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold border border-slate-600 transition">
           🔄 تبديل الحساب
-        </button>
-        <button type="button" id="btn-lock-modal-admin-unlock" class="w-full sm:w-auto py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-lg transition">
-          🔐 دخول الإدارة
         </button>
       </div>
       <!-- Inline Admin Account Login inside Lock Modal -->
@@ -1026,9 +1010,6 @@
           <button type="button" id="btn-auth-tab-login" class="py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition">
             🔑 دخول طالب مسجل
           </button>
-          <button type="button" id="btn-auth-tab-admin" class="py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-800 hover:text-indigo-900 transition">
-            👑 دخول حساب الإدارة
-          </button>
         </div>
 
         <div id="auth-admin-mode-notice" class="hidden p-3.5 rounded-2xl bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white border-2 border-amber-400/70 space-y-1.5">
@@ -1122,9 +1103,6 @@
         <div class="pt-2 border-t border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between text-[11px] text-slate-500">
             <span>🔒 تُحفظ جميع بياناتك وتقدمك تلقائياً</span>
-            <button type="button" id="btn-auth-modal-go-admin" class="text-indigo-700 hover:text-indigo-900 font-extrabold underline">
-              🔐 دخول الإدارة (للمدير فقط)
-            </button>
           </div>
           <!-- Protected Admin Account Gate inside First-Time Registration Modal -->
           <div id="auth-modal-admin-pin-panel" class="hidden p-3.5 rounded-2xl bg-slate-900 text-white border-2 border-indigo-500 space-y-2.5">
@@ -4259,7 +4237,6 @@
             <button type="button" data-mobile-tab="jobs" class="p-2.5 rounded-xl bg-amber-50 text-amber-900 text-xs font-bold text-right">📐 الوظائف والمساحة</button>
             <button type="button" data-mobile-tab="wordgame" class="p-2.5 rounded-xl bg-purple-50 text-purple-900 text-xs font-bold text-right">🎮 لعبة الكلمات</button>
             <button type="button" data-mobile-tab="certificate" class="p-2.5 rounded-xl bg-amber-100 text-amber-950 text-xs font-extrabold text-right">🎓 الشهادة المعتمدة</button>
-            <button type="button" data-mobile-tab="appdownload" class="p-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold text-right">🔐 لوحة الإدارة</button>
           </div>
         </div>
       </div>
@@ -29250,7 +29227,20 @@
       }
       const a = await fs.collection('admins').doc(u.uid).get();
       const allowedByEmail = (typeof isOfficialAdminEmail === 'function') && isOfficialAdminEmail(u.email || '');
-      if (!a.exists && !allowedByEmail) { await auth.signOut(); return false; }
+      if (!a.exists && !allowedByEmail) {
+        /* Not an admin. Ask the database for the real reason so the refusal comes from the rules
+           rather than from a message this page made up. */
+        let why = 'permission-denied';
+        try {
+          await fs.collection('students').limit(1).get();
+          why = 'read allowed (unexpected)';
+        } catch (err) {
+          why = (err && (err.code || err.message)) || 'permission-denied';
+        }
+        await auth.signOut();
+        try { showToast('⛔ هذا الحساب ليس حساب إدارة — رفض الخادم: ' + why, 'error'); } catch (e) {}
+        return false;
+      }
       isAdmin = true;
       return true;
     } catch (e) { return false; }
@@ -29439,6 +29429,24 @@
 
   // iOS never fires beforeinstallprompt; there the chip explains the manual route.
   if (isIOS && !standalone) showChip();
+
+  /* The admin panel has no visible entry point any more. It opens only when the address ends
+     in #admin, and it still requires the admin sign-in: the panel reads student records from
+     Firestore, and the rules refuse that read for anyone who is not an admin. */
+  function openAdminIfRequested() {
+    var h = (location.hash || '').replace('#', '').toLowerCase();
+    if (h !== 'admin') return;
+    try {
+      if (typeof switchTab === 'function') switchTab('appdownload');
+      var box = document.getElementById('admin-login-box');
+      if (box && box.scrollIntoView) setTimeout(function () { box.scrollIntoView({ block: 'center' }); }, 250);
+    } catch (e) {}
+  }
+  window.addEventListener('hashchange', openAdminIfRequested);
+  window.addEventListener('load', function () { setTimeout(openAdminIfRequested, 400); });
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    setTimeout(openAdminIfRequested, 400);
+  }
 
   chip.addEventListener('click', function (ev) {
     if (ev && ev.target && ev.target.id === 'btn-install-app-close') {
