@@ -5861,7 +5861,11 @@
       return H.map(x => x.toString(16).padStart(8, '0')).join('');
     }
     function adminPasswordMatches(pw) {
-      try { return sha256Hex(String(pw || '')) === ADMIN_MASTER_PASSWORD_SHA256; } catch (e) { return false; }
+      /* Removed 2026-12-12. A password checked inside the page can be bypassed by reading the page,
+         and the hash of a short PIN can be cracked offline in seconds. Admin access is now decided by
+         Firestore rules (firestore.rules): a verified admin email, or a document in /admins for the uid.
+         This function stays only so the old call sites keep working. It never authorises anything. */
+      return false;
     }
 
     function normalizeGmailInput(rawEmail) {
@@ -24836,16 +24840,10 @@
         });
       }
 
-      // Clear any existing interval and set exact 5-minute (300,000 ms) interval rotating through the 3 Azkar
-      if (salawatIntervalTimer) clearInterval(salawatIntervalTimer);
-      salawatIntervalTimer = setInterval(() => {
-        triggerSalawatNotification(false);
-      }, 5 * 60 * 1000);
-
-      // Show a welcoming spiritual reminder shortly after opening
-      setTimeout(() => {
-        triggerSalawatNotification(false);
-      }, 4500);
+      /* Removed 2026-12-12: this used to fire an adhkar banner every 5 minutes and again 4.5 seconds
+         after load, on top of the page and over exams, with a chime each time. It is manual now:
+         the header button still shows the next dhikr when the student asks for it. */
+      if (salawatIntervalTimer) { clearInterval(salawatIntervalTimer); salawatIntervalTimer = null; }
     }
 
     // ==================== ADMIN PORTAL & FULL STUDENT ACCESS / DURATION CONTROL ====================
@@ -29229,15 +29227,29 @@
     try {
       await ready();
       const cred = await auth.signInWithEmailAndPassword(ADMIN_MASTER_EMAIL, pw);
-      const a = await fs.collection('admins').doc(cred.user.uid).get();
-      if (!a.exists) { await auth.signOut(); return false; }
+      const u = cred.user;
+      /* The rules are the authority here; this only mirrors them so the UI does not open a panel
+         that the database would refuse anyway. Admin = verified address on the admin list, or a
+         document in /admins for this uid. */
+      if (u.emailVerified !== true) {
+        try { await u.sendEmailVerification(); } catch (e) {}
+        await auth.signOut();
+        try { showToast('📧 أرسلنا رابط تحقق إلى بريد الإدارة. افتح الرابط من بريدك ثم سجّل الدخول مرة أخرى.', 'error'); } catch (e) {}
+        return false;
+      }
+      const a = await fs.collection('admins').doc(u.uid).get();
+      const allowedByEmail = (typeof isOfficialAdminEmail === 'function') && isOfficialAdminEmail(u.email || '');
+      if (!a.exists && !allowedByEmail) { await auth.signOut(); return false; }
       isAdmin = true;
       return true;
     } catch (e) { return false; }
   };
   window.adminLoginCheck = async function (pw) {
     if (ON) return window.fbAdminLogin(pw);
-    return adminPasswordMatches(pw);
+    try {
+      showToast('🔒 لوحة الإدارة مقفلة: تحتاج تسجيل الدخول الآمن (Firebase) قبل الاستخدام.', 'error');
+    } catch (e) {}
+    return false;
   };
 
   function createDoc(st, email) {

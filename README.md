@@ -10,7 +10,15 @@ https://moazelokly568-arch.github.io/moaz-academy/
 - `sw.js` — service worker: installable, works offline, HTML is network-first so deploys land immediately.
 - `app-version.json` — `{versionCode, versionName, apkUrl}`, read at launch by the Android wrapper to detect updates.
 - `icons/` — 192, 512 and 512-maskable PNG icons.
+- `firestore.rules` — the real admin check: who may read or change a student record (deploy in the Firebase console).
 - `README_AR.md` — Arabic instructions for the owner (install, APK, admin).
+
+## Removed duplicate builds
+
+`ME_Learning_Academy_App.html`, `Moaz_Elokly_Academy_App.html`, `english_from_zero.html` and a
+fourth Arabic-named export were older copies of the same app, served at their own URLs and linked
+from nowhere. They are gone; `index.html` is the only build. `moaz-english-academy.zip` is still here
+but holds a much older, smaller build — say the word and it goes too.
 
 ## Security note
 
