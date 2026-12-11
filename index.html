@@ -29073,6 +29073,9 @@
       fb = window.firebase;
       if (!fb.apps.length) fb.initializeApp(CFG);
       auth = fb.auth(); fs = fb.firestore();
+      /* Keep the session across visits: the owner opens #admin and is already inside.
+         LOCAL means the token survives closing the browser, not just the tab. */
+      try { await auth.setPersistence(fb.auth.Auth.Persistence.LOCAL); } catch (e) {}
       auth.onAuthStateChanged(onAuth);
       return true;
     })().catch(e => { readyP = null; setBadge('🔴 تعذر الاتصال بـ Firebase', false); throw e; });
@@ -29135,6 +29138,7 @@
     if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
     isAdmin = false;
     if (!u) {
+      try { if (typeof isAdminUnlocked !== 'undefined') isAdminUnlocked = false; } catch (e) {}
       try {
         if (typeof state !== 'undefined' && state.currentStudentUser && !(typeof isAdminAccountActive === 'function' && isAdminAccountActive())) {
           const b = document.getElementById('btn-student-logout');
@@ -29145,8 +29149,17 @@
     }
     try {
       const a = await fs.collection('admins').doc(u.uid).get();
-      isAdmin = a.exists;
+      /* Same two ways in as the rules use: a document in /admins, or a verified address on the
+         admin list. Without the second one a reload would drop his admin state and ask again. */
+      const byEmail = (typeof isOfficialAdminEmail === 'function')
+        && isOfficialAdminEmail(u.email || '')
+        && u.emailVerified === true;
+      isAdmin = a.exists || byEmail;
     } catch (e) { isAdmin = false; }
+    if (isAdmin) {
+      /* Re-open the panel for a restored session instead of showing the login box again. */
+      try { if (typeof activateOfficialAdminAccountSession === 'function') activateOfficialAdminAccountSession(false); } catch (e) {}
+    }
     if (isAdmin) {
       unsub = fs.collection('students').onSnapshot(snap => {
         const db = {};
