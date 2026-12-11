@@ -1,100 +1,47 @@
 rules_version = '2';
-
-// ME Learning — Firestore security rules.
-// The admin check lives here, not in index.html: whatever a student changes in the page,
-// the database decides who is an admin and which fields a student may touch.
-//
-// Deploy: Firebase console > Firestore Database > Rules > paste this file > Publish.
-// (or: firebase deploy --only firestore:rules, with this file named firestore.rules)
-
 service cloud.firestore {
-  match /databases/{database}/documents {
+  match /databases/{db}/documents {
 
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    // The owner's addresses. A match only counts once the address is verified in Firebase Auth,
-    // so nobody can claim one of these by simply registering it.
-    function adminEmails() {
-      return [
-        'moazelokly568@gmail.com',
-        'moazelokly@gmail.com',
-        'moaz.elokly@gmail.com'
-      ];
-    }
-
-    function isAdmin() {
-      return isSignedIn() && (
-        (request.auth.token.email_verified == true && request.auth.token.email in adminEmails()) ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+    // Admin = a verified address on this list, or a document in /admins for that uid.
+    function admin() {
+      return request.auth != null && (
+        (request.auth.token.email_verified == true && request.auth.token.email in [
+          'moazelokly568@gmail.com', 'moazelokly@gmail.com', 'moaz.elokly@gmail.com'
+        ]) ||
+        exists(/databases/$(db)/documents/admins/$(request.auth.uid))
       );
     }
 
-    // ---------- admins ----------
-    // A document here grants admin rights. Only the console / an admin SDK can create one,
-    // and each admin can read their own document so the page can check itself.
     match /admins/{uid} {
-      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
 
-    // ---------- students ----------
     match /students/{uid} {
+      allow read: if admin() || (request.auth != null && request.auth.uid == uid);
 
-      function isOwner() {
-        return isSignedIn() && request.auth.uid == uid;
-      }
-
-      // Fields only the admin (or the rules below) may set.
-      function lockedFields() {
-        return [
-          'gmail', 'accountStatus', 'subscriptionType', 'accessExpiresAt',
-          'accessDurationLabel', 'suspensionReason', 'adminUpdatedAt', 'adminRev', 'registeredAt'
-        ];
-      }
-
-      // Fields a student may change on their own record: learning progress only.
-      function selfFields() {
-        return [
-          'nameAr', 'nameEn', 'studentLevel', 'xp', 'bestQuizScore',
-          'lastLoginAt', 'loginCount', 'updatedAt', 'progress'
-        ];
-      }
-
-      allow read: if isOwner() || isAdmin();
-
-      // A new account may create its own record, but only as a fresh trial that expires within
-      // a week. Nobody can self-issue a paid or unlimited subscription this way.
-      allow create: if isOwner()
-        && request.resource.data.gmail is string
+      allow create: if admin() || (
+        request.auth != null && request.auth.uid == uid
         && request.resource.data.accountStatus == 'active'
         && request.resource.data.subscriptionType == 'trial'
-        && request.resource.data.accessExpiresAt is number
-        && request.resource.data.accessExpiresAt <= request.time.toMillis() + 8 * 24 * 60 * 60 * 1000;
+        && request.resource.data.accessExpiresAt <= request.time.toMillis() + 691200000
+      );
 
-      // The admin may change anything. A student may change only the learning fields, and may not
-      // touch the activation state even if they send it back unchanged in the same write.
-      allow update: if isAdmin()
-        || (isOwner()
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(selfFields())
-            && request.resource.data.accountStatus == resource.data.accountStatus
-            && request.resource.data.subscriptionType == resource.data.subscriptionType
-            && request.resource.data.accessExpiresAt == resource.data.accessExpiresAt
-            && request.resource.data.gmail == resource.data.gmail);
+      allow update: if admin() || (
+        request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+             'nameAr','nameEn','studentLevel','xp','bestQuizScore',
+             'lastLoginAt','loginCount','updatedAt','progress'
+           ])
+        && request.resource.data.accountStatus == resource.data.accountStatus
+        && request.resource.data.subscriptionType == resource.data.subscriptionType
+        && request.resource.data.accessExpiresAt == resource.data.accessExpiresAt
+        && request.resource.data.gmail == resource.data.gmail
+      );
 
-      allow delete: if isAdmin();
+      allow delete: if admin();
     }
 
-    // ---------- shared settings (announcement, default duration) ----------
-    match /config/{doc} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // Everything else stays closed.
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /{document=**} { allow read, write: if false; }
   }
 }
