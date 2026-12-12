@@ -15,6 +15,215 @@
     appId: "1:947959218985:web:9bdba09ac73aadc60aad38"
   };
 </script>
+<script id="me-srs">
+/* Spaced repetition for the words a student gets wrong.
+   A wrong answer puts the word back to box 0 and it returns tomorrow; each correct review pushes it
+   one box further, so it comes back after three days and then after a week. The state lives on the
+   student's own record with the rest of the offline progress, so it is per student and survives a
+   reload. */
+(function () {
+  'use strict';
+  var DAY = 86400000;
+  var BOX_DAYS = [1, 3, 7];
+  var CHIP_ID = 'me-srs-chip';
+  var MODAL_ID = 'me-srs-modal';
+
+  function studentKey() {
+    try { return (typeof state !== 'undefined' && state.currentStudentUser) ? String(state.currentStudentUser) : ''; } catch (e) { return ''; }
+  }
+  function record() {
+    var k = studentKey();
+    if (!k) return null;
+    try {
+      var db = getStudentsDB();
+      var key = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, k)) || k;
+      return db[key] || null;
+    } catch (e) { return null; }
+  }
+  function store(create) {
+    var r = record();
+    if (!r) return null;
+    if (!r.srs || typeof r.srs !== 'object') {
+      if (!create) return {};
+      r.srs = {};
+    }
+    return r.srs;
+  }
+  function persist() {
+    try { if (typeof saveProgress === 'function') saveProgress(); } catch (e) {}
+  }
+
+  function dueList() {
+    var s = store(false) || {};
+    var now = Date.now();
+    var out = [];
+    Object.keys(s).forEach(function (k) {
+      var v = s[k];
+      if (v && v.due && v.due <= now) out.push({ word: k, ar: v.ar || '', box: v.box || 0 });
+    });
+    out.sort(function (a, b) { return a.box - b.box; });
+    return out;
+  }
+
+  window.meSrsRecord = function (word, ar, isWrong) {
+    var s = store(true);
+    if (!s || !word) return;
+    var k = String(word).toLowerCase();
+    var cur = s[k] || { ar: ar || '', box: 0, due: 0, wrongs: 0, seen: 0, right: 0 };
+    cur.seen = (cur.seen || 0) + 1;
+    if (ar) cur.ar = ar;
+    if (isWrong) {
+      cur.box = 0;
+      cur.wrongs = (cur.wrongs || 0) + 1;
+      cur.due = Date.now() + BOX_DAYS[0] * DAY;
+    } else {
+      cur.right = (cur.right || 0) + 1;
+      cur.box = Math.min((cur.box || 0) + 1, BOX_DAYS.length);
+      cur.due = Date.now() + BOX_DAYS[Math.min(cur.box, BOX_DAYS.length) - 1] * DAY;
+    }
+    s[k] = cur;
+    persist();
+    syncChip();
+  };
+  window.meSrsDue = dueList;
+
+  /* ---------- the chip and the review card ---------- */
+  function ensureChip() {
+    var chip = document.getElementById(CHIP_ID);
+    if (!chip) {
+      chip = document.createElement('button');
+      chip.id = CHIP_ID;
+      chip.type = 'button';
+      chip.setAttribute('dir', 'rtl');
+      chip.style.cssText = 'position:fixed;left:14px;bottom:calc(258px + env(safe-area-inset-bottom,0px));z-index:56;' +
+        'display:none;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);' +
+        'background:linear-gradient(135deg,#b45309,#92400e);color:#fff;font:800 12.5px/1 Cairo,Inter,system-ui,sans-serif;' +
+        'box-shadow:0 8px 22px rgba(146,64,14,.45);cursor:pointer;';
+      chip.addEventListener('click', openReview);
+      document.body.appendChild(chip);
+    }
+    return chip;
+  }
+  function syncChip() {
+    try {
+      if (!document.body) return;
+      var n = dueList().length;
+      var chip = ensureChip();
+      if (n > 0) {
+        chip.textContent = '\uD83D\uDD01 \u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u064A\u0648\u0645 (' + n + ')';
+        chip.style.display = 'flex';
+      } else {
+        chip.style.display = 'none';
+      }
+    } catch (e) {}
+  }
+  window.meSrsSync = syncChip;
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function buildOptions(card, all) {
+    var opts = [{ ar: card.ar, right: true }];
+    var pool = all.filter(function (x) { return x.word !== card.word && x.ar && x.ar !== card.ar; });
+    shuffle(pool);
+    for (var i = 0; i < pool.length && opts.length < 4; i++) opts.push({ ar: pool[i].ar, right: false });
+    if (opts.length < 4) {
+      var extra = [['\u0634\u064A\u0621 \u0645\u0627', false], ['\u0639\u0645\u0644 \u0645\u0627', false], ['\u0645\u0643\u0627\u0646 \u0645\u0627', false]];
+      for (var j = 0; j < extra.length && opts.length < 4; j++) opts.push({ ar: extra[j][0], right: false });
+    }
+    return shuffle(opts);
+  }
+
+  var session = null;
+
+  function openReview() {
+    var due = dueList();
+    if (!due.length) { syncChip(); return; }
+    session = { cards: due.slice(), idx: 0, right: 0, wrong: 0 };
+    var modal = document.getElementById(MODAL_ID);
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = MODAL_ID;
+      modal.setAttribute('dir', 'rtl');
+      modal.className = 'fixed inset-0 z-[320] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4';
+      modal.innerHTML = '<div class="bg-white w-full max-w-md rounded-3xl p-5 border border-slate-200 shadow-2xl space-y-4">' +
+        '<div class="flex items-center justify-between">' +
+          '<span class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold">\uD83D\uDD01 \u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0643\u0644\u0645\u0627\u062A</span>' +
+          '<button type="button" id="me-srs-close" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-extrabold">\u0625\u063A\u0644\u0627\u0642</button>' +
+        '</div>' +
+        '<div id="me-srs-progress" class="text-[11px] font-bold text-slate-500"></div>' +
+        '<div class="text-center space-y-1">' +
+          '<div id="me-srs-word" class="text-2xl font-black text-slate-900 font-en" dir="ltr"></div>' +
+          '<button type="button" id="me-srs-say" class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-[11px] font-extrabold border border-indigo-200">\uD83D\uDD0A \u0627\u0633\u0645\u0639 \u0627\u0644\u0646\u0637\u0642</button>' +
+        '</div>' +
+        '<div id="me-srs-options" class="grid grid-cols-1 gap-2"></div>' +
+        '<div id="me-srs-feedback" class="text-xs font-extrabold text-center"></div>' +
+        '</div>';
+      document.body.appendChild(modal);
+      document.getElementById('me-srs-close').addEventListener('click', function () { modal.remove(); syncChip(); });
+      document.getElementById('me-srs-say').addEventListener('click', function () {
+        if (session && session.cards[session.idx] && typeof speakEnglish === 'function') speakEnglish(session.cards[session.idx].word);
+      });
+    }
+    renderCard();
+  }
+
+  function renderCard() {
+    var modal = document.getElementById(MODAL_ID);
+    if (!modal || !session) return;
+    var card = session.cards[session.idx];
+    if (!card) {
+      var total = session.right + session.wrong;
+      modal.querySelector('#me-srs-word').textContent = '\u062A\u0645\u062A \u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629';
+      modal.querySelector('#me-srs-progress').textContent = '';
+      modal.querySelector('#me-srs-options').innerHTML = '';
+      modal.querySelector('#me-srs-feedback').className = 'text-xs font-extrabold text-center text-emerald-700';
+      modal.querySelector('#me-srs-feedback').textContent = '\u0623\u062C\u0628\u062A \u0635\u062D ' + session.right + ' \u0645\u0646 ' + total + ' \u2014 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0644\u064A \u0623\u062E\u0637\u0623\u062A \u0641\u064A\u0647\u0627 \u0647\u062A\u0631\u062C\u0639 \u0628\u0643\u0631\u0627.';
+      return;
+    }
+    modal.querySelector('#me-srs-progress').textContent = '\u0627\u0644\u0643\u0644\u0645\u0629 ' + (session.idx + 1) + ' \u0645\u0646 ' + session.cards.length;
+    modal.querySelector('#me-srs-word').textContent = card.word;
+    modal.querySelector('#me-srs-feedback').textContent = '';
+    var box = modal.querySelector('#me-srs-options');
+    box.innerHTML = '';
+    var opts = buildOptions(card, session.cards.concat(dueList()));
+    opts.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'w-full text-right px-3.5 py-2.5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-xs font-extrabold text-slate-800 transition';
+      b.textContent = o.ar;
+      b.addEventListener('click', function () { answer(o.right, card); });
+      box.appendChild(b);
+    });
+  }
+
+  function answer(isRight, card) {
+    var fb = document.querySelector('#me-srs-modal #me-srs-feedback');
+    if (isRight) {
+      session.right++;
+      if (fb) { fb.className = 'text-xs font-extrabold text-center text-emerald-700'; fb.textContent = '\u2705 \u0635\u062D \u2014 \u0647\u062A\u0631\u062C\u0639 \u0628\u0639\u062F ' + (BOX_DAYS[Math.min(card.box, 2)] || 7) + ' \u064A\u0648\u0645'; }
+      if (typeof window.meSrsRecord === 'function') window.meSrsRecord(card.word, card.ar, false);
+    } else {
+      session.wrong++;
+      if (fb) { fb.className = 'text-xs font-extrabold text-center text-rose-700'; fb.textContent = '\u274C \u0627\u0644\u0645\u0639\u0646\u0649 \u0627\u0644\u0635\u062D: ' + card.ar + ' \u2014 \u0647\u062A\u0631\u062C\u0639 \u0628\u0643\u0631\u0627'; }
+      if (typeof window.meSrsRecord === 'function') window.meSrsRecord(card.word, card.ar, true);
+    }
+    session.idx++;
+    setTimeout(renderCard, 700);
+  }
+
+  try {
+    if (typeof state !== 'undefined' && state.currentStudentUser) setTimeout(syncChip, 1500);
+  } catch (e) {}
+  window.addEventListener('load', function () { setTimeout(syncChip, 1200); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(syncChip, 400); });
+})();
+</script>
 <script id="me-admin-entry">
 /* The owner's way into the admin panel. It renders only when the signed-in uid is his own, so a
    student session and a signed-out visitor never see it. The chip sits inside the header next to the
@@ -21632,6 +21841,7 @@
               fb.innerHTML = `<span>✅</span> إجابة صحيحة! الكلمة هي ${ctx.word} (${ctx.ar}). +15 نقطة`;
             } else {
               newModulesState.gameStreak = 0;
+              if (ctx && typeof window.meSrsRecord === 'function') window.meSrsRecord(ctx.word, ctx.ar, true);
               fb.className = "mt-3 text-sm font-black text-rose-400";
               fb.innerHTML = `<span>❌</span> حاول مجدداً! فكر في الكلمة التي تعني «${ctx.ar}».`;
             }
@@ -21843,6 +22053,7 @@
             fb.innerHTML = `<span>🏆</span> أحسنت! الكلمة صحيحة: ${scr.word} (${scr.ar}) +20 نقطة!`;
           } else {
             newModulesState.gameStreak = 0;
+            if (scr && typeof window.meSrsRecord === 'function') window.meSrsRecord(scr.word, scr.ar, true);
             fb.className = "mt-4 text-sm font-black text-rose-400";
             fb.innerHTML = `<span>⚠️</span> الترتيب غير مكتمل أو يحتاج لتعديل. الكلمة مكونة من ${scr.word.length} حروف وتبدأ بحرف (${scr.word[0]}).`;
           }
@@ -21950,6 +22161,10 @@
         }
       } else {
         newModulesState.gameStreak = 0;
+        try {
+          var __wrongPair = (newModulesState.matchingPairs || []).filter(function (p) { return p.word === enW; })[0];
+          if (__wrongPair && typeof window.meSrsRecord === 'function') window.meSrsRecord(__wrongPair.word, __wrongPair.ar, true);
+        } catch (e) {}
         if (fb) {
           fb.classList.remove("hidden");
           fb.className = "mt-3 text-center text-sm font-black text-rose-400";
