@@ -26933,8 +26933,8 @@
             const __dupPhone = (__mode === 'phone');
             authFeedback.innerHTML = `
               <div>🚫 <strong>${__dupPhone
-                ? 'عفواً! رقم الموبايل ده مسجل بحساب بالفعل باسم (' + (existingSt.nameAr || 'طالب') + ')!'
-                : 'عفواً! هذا البريد (' + (existingSt.gmail || existingKey) + ') مسجل به حساب بالفعل باسم (' + (existingSt.nameAr || existingKey) + ')!'}</strong></div>
+                ? 'عفواً! رقم الموبايل ده مسجل بحساب بالفعل.'
+                : 'عفواً! البريد ده مسجل بحساب بالفعل.'}</strong></div>
               <div class="text-[11px] text-rose-700">${__dupPhone
                 ? 'كل رقم موبايل لحساب واحد بس. سجّل الدخول بالرقم ده، أو استخدم رقم تاني.'
                 : 'لا يُسمح بتسجيل أكثر من حساب واحد بنفس البريد. يمكنك الدخول إلى حسابك المسجل مباشرة أو استخدام بريد آخر.'}</div>
@@ -27058,6 +27058,16 @@
                 ? __tw(window.meSendVerification(), 12000)
                 : { ok: false, code: 'offline' };
               const __v = (__vRaw && __vRaw.__timeout) ? { ok: false, code: 'timeout' } : (__vRaw || { ok: false, code: 'unknown' });
+              if (!__v.ok) {
+                try {
+                  if (typeof db !== 'undefined' && db[gmail]) {
+                    db[gmail].needsActivation = true;
+                    db[gmail].updatedAt = Date.now();
+                    saveStudentsDB(db, true);
+                    if (typeof pushStudentsDBToCloudRegistry === 'function') pushStudentsDBToCloudRegistry(db, true, gmail);
+                  }
+                } catch (e) {}
+              }
               window.meShowVerifyGate({
                 email: gmail,
                 status: __v.ok
@@ -32335,6 +32345,20 @@
         return { ok: false, code: (e && e.code) || 'error', message: (e && e.message) || '' };
       }
     };
+    /* The owner can activate an account by hand when mail does not arrive; the page asks the
+       student's own document, so the decision lives on the server, not in this tab. */
+    window.meActivationState = async function () {
+      try {
+        await ready();
+        const u = auth && auth.currentUser;
+        if (!u) return { signedIn: false };
+        const snap = await fs.collection('students').doc(u.uid).get();
+        const d = snap.exists ? (snap.data() || {}) : {};
+        return { signedIn: true, activated: d.adminActivated === true, needsActivation: d.needsActivation === true };
+      } catch (e) {
+        return { signedIn: false, code: (e && e.code) || 'error' };
+      }
+    };
     window.meVerificationState = async function () {
       try {
         await ready();
@@ -33246,7 +33270,14 @@
       check.addEventListener('click', async function () {
         check.disabled = true;
         var r = (typeof window.meVerificationState === 'function') ? await window.meVerificationState() : { signedIn: false };
+        var act = (typeof window.meActivationState === 'function') ? await window.meActivationState() : { activated: false };
         check.disabled = false;
+        if (act && act.activated) {
+          hideVerifyGate();
+          if (typeof showToast === 'function') showToast('✅ الإدارة فعّلت حسابك، الدروس اتفتحت.', 'success');
+          setTimeout(function () { location.reload(); }, 600);
+          return;
+        }
         if (r && r.verified) {
           hideVerifyGate();
           if (typeof showToast === 'function') showToast('✅ تم تأكيد الإيميل، الدروس اتفتحت.', 'success');
@@ -33293,10 +33324,68 @@
     if (!window.__ME_ID_MODE__) setIdMode('email');
   }
 
+  /* ---------- admin: activate an unverified account by hand ---------- */
+  function mountAdminActivation() {
+    var dash = document.getElementById('admin-dashboard-controls');
+    if (!dash || dash.className.indexOf('hidden') > -1) return;
+    if (document.getElementById('me-admin-activation')) return;
+    var box = document.createElement('div');
+    box.id = 'me-admin-activation';
+    box.className = 'bg-white rounded-2xl p-4 border border-amber-300 space-y-2';
+    box.innerHTML = '<h4 class="text-sm font-black text-slate-900">🔓 تفعيل حساب طالب يدوياً</h4>' +
+      '<p class="text-[11px] text-slate-600 font-bold">الحسابات اللي تحتاج تفعيل بتظهر هنا لما رابط التأكيد ميوصلش. التفعيل بيفتح الدروس للطالب فوراً.</p>';
+    var list = document.createElement('div');
+    list.className = 'space-y-1.5';
+    list.id = 'me-admin-activation-list';
+    box.appendChild(list);
+    dash.insertBefore(box, dash.firstChild);
+    paintAdminActivation();
+  }
+
+  function paintAdminActivation() {
+    var list = document.getElementById('me-admin-activation-list');
+    if (!list) return;
+    list.innerHTML = '';
+    var db = (typeof getStudentsDB === 'function') ? getStudentsDB() : {};
+    var rows = Object.keys(db).filter(function (k) { return db[k] && db[k].needsActivation === true; });
+    if (!rows.length) {
+      var p = document.createElement('p');
+      p.className = 'text-[11px] font-bold text-slate-500';
+      p.textContent = 'مفيش حسابات محتاجة تفعيل دلوقتي.';
+      list.appendChild(p);
+      return;
+    }
+    rows.forEach(function (k) {
+      var st = db[k];
+      var row = document.createElement('div');
+      row.className = 'flex items-center justify-between gap-2 border border-slate-200 rounded-xl p-2';
+      var who = document.createElement('div');
+      who.className = 'text-[11px] font-bold text-slate-800';
+      who.textContent = (st.nameAr || k) + ' — ' + (st.gmail || k);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold shrink-0';
+      btn.textContent = '✅ فعّل';
+      btn.addEventListener('click', function () {
+        st.adminActivated = true;
+        st.needsActivation = false;
+        st.adminUpdatedAt = Date.now();
+        if (typeof saveStudentsDB === 'function') saveStudentsDB(db, true);
+        if (typeof pushStudentsDBToCloudRegistry === 'function') pushStudentsDBToCloudRegistry(db, true, st.gmail || k);
+        if (typeof showToast === 'function') showToast('✅ اتفعّل حساب ' + (st.nameAr || k), 'success');
+        paintAdminActivation();
+      });
+      row.appendChild(who);
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+  }
+
   function boot() {
     mountFab();
     wireVerifyGate();
     wireIdMode();
+    setInterval(function () { try { mountAdminActivation(); } catch (e) {} }, 3000);
     try { applyMode(currentMode(), currentWidth()); } catch (e) {}
     try { applyFont(currentFont()); } catch (e) {}
     try { applyTheme(currentTheme()); } catch (e) {}
