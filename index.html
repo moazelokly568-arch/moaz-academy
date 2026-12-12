@@ -1119,17 +1119,23 @@
             <div class="flex items-center gap-2">
               <span class="text-2xl">📧</span>
               <div>
-                <h3 class="text-sm sm:text-base font-black text-slate-900">حسابك محتاج تأكيد الإيميل</h3>
-                <p class="text-[11px] text-slate-500 font-bold">الدروس مقفولة لحد ما تفتح الرابط اللي بعتناه.</p>
+                <h3 class="text-sm sm:text-base font-black text-slate-900">آخر خطوة: أكّد إيميلك</h3>
+                <p class="text-[11px] text-slate-500 font-bold">الدروس مش هتفتح غير بعد ما تدوس على رابط التأكيد.</p>
               </div>
             </div>
+            <ol class="text-xs font-bold text-slate-700 space-y-1 pr-4 list-decimal">
+              <li>افتح بريدك الإلكتروني.</li>
+              <li>دوس على رابط تأكيد الحساب اللي بعتناه.</li>
+              <li>ارجع هنا ودوس «دخلت ومأكدت» وهتلاقي الأكاديمية فتحت.</li>
+            </ol>
+            <p class="text-[11px] text-slate-500 font-bold">لو مش لاقي الرسالة، بُص في مجلد «السبام» أو «العروض»، وبعدين دوس «ابعته تاني».</p>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 space-y-1">
               <div>الإيميل: <strong id="me-verify-email" class="font-en text-indigo-700">—</strong></div>
               <div id="me-verify-status" class="text-slate-500">ابعت الرابط، افتحه من بريدك، وبعدها اضغط «تحققت».</div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="button" id="me-verify-send" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">📨 ابعت رابط التحقق</button>
-              <button type="button" id="me-verify-check" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">✅ تحققت — حدّث الحالة</button>
+              <button type="button" id="me-verify-send" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">📨 ابعته تاني</button>
+              <button type="button" id="me-verify-check" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">✅ دخلت ومأكدت</button>
             </div>
             <button type="button" id="me-verify-signout" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 text-[11px] font-extrabold transition">تسجيل الخروج</button>
           </div>
@@ -26953,7 +26959,8 @@
           if (window.ME_FB_ON) {
             authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-300 block';
             authFeedback.textContent = '⏳ جاري إنشاء حسابك...';
-            const fbr = await withTimeout(window.fbStudentSignUp(gmail, password), 25000);
+            const __wt = (typeof window.meWithTimeout === 'function') ? window.meWithTimeout : function (p) { return Promise.resolve(p); };
+            const fbr = await __wt(window.fbStudentSignUp(gmail, password), 25000);
             if (fbr && fbr.__timeout) {
               playChime('error');
               authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block';
@@ -26973,7 +26980,7 @@
             const __keys = ['email_' + gmail.toLowerCase()];
             if (__altMail && __altMail.toLowerCase() !== gmail.toLowerCase()) __keys.push('email_' + __altMail.toLowerCase());
             if (__phone) __keys.push('phone_' + __phone.replace(/\D/g, ''));
-            const __rsRaw = (typeof window.meReserveIdentity === 'function') ? withTimeout(window.meReserveIdentity(__keys), 12000) : Promise.resolve({ ok: true });
+            const __rsRaw = (typeof window.meReserveIdentity === 'function') ? __wt(window.meReserveIdentity(__keys), 12000) : Promise.resolve({ ok: true });
             const __rs = await __rsRaw;
             if (__rs && __rs.__timeout) { /* slow or undeployed rules: never block the student */ }
             if (__rs && __rs.ok === false) {
@@ -27039,7 +27046,7 @@
 
           authModal.classList.add('hidden');
           if (__mode !== 'phone') {
-            const __vRaw = (typeof window.meSendVerification === 'function') ? withTimeout(window.meSendVerification(), 12000) : Promise.resolve({ ok: false, code: 'offline' });
+            const __vRaw = (typeof window.meSendVerification === 'function') ? __wt(window.meSendVerification(), 12000) : Promise.resolve({ ok: false, code: 'offline' });
             const __v = (__vRaw && __vRaw.__timeout) ? { ok: false, code: 'timeout' } : (__vRaw || { ok: false, code: 'unknown' });
             window.meShowVerifyGate({
               email: gmail,
@@ -33214,7 +33221,7 @@
           if (typeof showToast === 'function') showToast('✅ تم تأكيد الإيميل، الدروس اتفتحت.', 'success');
           setTimeout(function () { location.reload(); }, 600);
         } else if (st) {
-          st.textContent = 'لسه متأكدش. افتح الرابط اللي في بريدك وبعدها اضغط «تحققت» تاني.';
+          st.textContent = 'الإيميل لسه متأكدش، فمش هينفع تدخل. افتح بريدك ودوس على رابط التأكيد، ولو مفيش رسالة اضغط «ابعته تاني» وشوف مجلد السبام.';
         }
       });
     }
