@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T01:50">
+  <meta name="me-build" content="2026-12-13T02:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -33677,7 +33677,20 @@
     /* Verification is enforced on every entry, not only at the end of a signup: on the first load,
        on every auth state change, and when the student comes back to the tab. An account created
        before the gate shipped is never locked out, and neither is a phone account or the owner. */
-    const ME_GATE_SHIPPED_AT = new Date('2026-12-12T06:00:00+02:00').getTime();
+    /* Grandfathering line: every account that already existed when this build shipped is exempt from the
+       confirmation screen on sign-in. Accounts created from this build onward still confirm, so the
+       requirement keeps its point for new students. The boundary is Firebase's own creationTime, which
+       is written by the server and cannot be produced by a signup that claims to be old. */
+    const ME_VERIFY_REQUIRED_FROM = new Date('2026-12-13T02:00:00+02:00').getTime();
+    window.meVerifyDecision = function (creationTimeMs, email) {
+      var mail = String(email || '').toLowerCase();
+      if (mail.indexOf('@phone.me-learning.app') > -1) return { gated: false, reason: 'phone' };
+      if (typeof isOfficialAdminEmail === 'function' && isOfficialAdminEmail(mail)) return { gated: false, reason: 'owner' };
+      if (ME_ADMIN_MAILS.map(function (x) { return String(x).toLowerCase(); }).indexOf(mail) > -1) return { gated: false, reason: 'owner' };
+      var born = Number(creationTimeMs) || 0;
+      if (!born || born < ME_VERIFY_REQUIRED_FROM) return { gated: false, reason: 'grandfathered' };
+      return { gated: true, reason: 'new-account' };
+    };
     const ME_ADMIN_MAILS = ['moazelokly568@gmail.com', 'moazelokly@gmail.com', 'moaz.elokly@gmail.com'];
     window.meEnforceVerification = async function () {
       try {
@@ -33694,7 +33707,8 @@
         if (typeof isAdmin !== 'undefined' && isAdmin === true) return { gated: false, reason: 'admin' };
         let born = 0;
         try { born = new Date((u.metadata && u.metadata.creationTime) || 0).getTime() || 0; } catch (e) {}
-        if (born && born < ME_GATE_SHIPPED_AT) return { gated: false, reason: 'grandfathered' };
+        var __decision = window.meVerifyDecision(born, mail);
+        if (!__decision.gated) return __decision;
         let activated = false;
         try {
           const st = await window.meActivationState();
