@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-12T19:52">
+  <meta name="me-build" content="2026-12-12T20:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -79,7 +79,7 @@
     } else {
       cur.right = (cur.right || 0) + 1;
       cur.box = Math.min((cur.box || 0) + 1, BOX_DAYS.length);
-      cur.due = Date.now() + BOX_DAYS[Math.min(cur.box, BOX_DAYS.length) - 1] * DAY;
+      cur.due = Date.now() + BOX_DAYS[Math.min(cur.box, BOX_DAYS.length - 1)] * DAY;
     }
     s[k] = cur;
     persist();
@@ -222,7 +222,7 @@
     var fb = document.querySelector('#me-srs-modal #me-srs-feedback');
     if (isRight) {
       session.right++;
-      if (fb) { fb.className = 'text-xs font-extrabold text-center text-emerald-700'; fb.textContent = '\u2705 \u0635\u062D \u2014 \u0647\u062A\u0631\u062C\u0639 \u0628\u0639\u062F ' + (BOX_DAYS[Math.min(card.box, 2)] || 7) + ' \u064A\u0648\u0645'; }
+      if (fb) { fb.className = 'text-xs font-extrabold text-center text-emerald-700'; fb.textContent = '\u2705 \u0635\u062D \u2014 \u0647\u062A\u0631\u062C\u0639 \u0628\u0639\u062F ' + (BOX_DAYS[Math.min((card.box || 0) + 1, BOX_DAYS.length - 1)] || 7) + ' \u064A\u0648\u0645'; }
       if (typeof window.meSrsRecord === 'function') window.meSrsRecord(card.word, card.ar, false);
     } else {
       session.wrong++;
