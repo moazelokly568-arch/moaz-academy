@@ -24014,23 +24014,10 @@
         const initLvEl = document.getElementById('auth-input-init-level');
         const initLv = initLvEl ? normalizeLevel(initLvEl.value) : 'A1';
 
-        // 0. UNIVERSAL ADMIN ACCOUNT INTERCEPTOR (Works from Admin tab, Login tab, or Register tab without leaking credentials!)
-        if (state.authMode === 'admin' || isOfficialAdminEmail(gmail)) {
-          if (isOfficialAdminEmail(gmail) && await adminLoginCheck(password)) {
-            document.getElementById('auth-input-username').value = '';
-            document.getElementById('auth-input-password').value = '';
-            activateOfficialAdminAccountSession(true);
-            return;
-          } else {
-            playChime('error');
-            authFeedback.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-800 border-2 border-rose-400 block';
-            authFeedback.textContent = '🚫 بيانات الدخول غير صحيحة! يرجى التأكد من كتابة البريد الإلكتروني والرقم السري الصحيحين.';
-            document.getElementById('auth-input-password').focus();
-            showToast('🚫 بيانات الدخول غير صحيحة!', 'error');
-            return;
-          }
-        }
-
+        // The old client-side admin password interceptor lived here. It was removed on 2026-12-12: it
+        // decided admin access inside the page, and it also swallowed every sign-up or sign-in that used
+        // one of the admin addresses, so the owner could never register with his own Gmail.
+        // Admin access is decided by Firestore rules only; registration goes straight to Firebase now.
         if (state.authMode === 'register') {
           // 1. Validate Mandatory Arabic Name
           if (!isValidArabicFullName(nameAr)) {
@@ -29334,9 +29321,9 @@
   }
   function msgFor(e) {
     const c = (e && e.code) || '';
-    if (c === 'auth/email-already-in-use') return '⚠️ هذا الـ Gmail مسجل بالفعل. استخدم «تسجيل الدخول».';
-    if (c === 'auth/weak-password') return '⚠️ كلمة المرور ضعيفة. استخدم 6 أحرف أو أرقام على الأقل.';
-    if (c === 'auth/invalid-email') return '⚠️ صيغة الإيميل غير صحيحة.';
+    if (c === 'auth/email-already-in-use') return '⚠️ هذا البريد مسجل بالفعل — سجّل الدخول من تاب «دخول طالب مسجل».';
+    if (c === 'auth/weak-password') return '⚠️ كلمة المرور قصيرة، 6 أحرف على الأقل.';
+    if (c === 'auth/invalid-email') return '⚠️ البريد غير صحيح.';
     if (['auth/wrong-password','auth/invalid-credential','auth/user-not-found','auth/invalid-login-credentials'].includes(c)) return '⚠️ الإيميل أو كلمة المرور غير صحيحة، أو الحساب غير مسجل.';
     if (c === 'auth/too-many-requests') return '⚠️ محاولات كتير. استنى شوية وجرب تاني.';
     if (c === 'auth/network-request-failed') return '⚠️ مفيش اتصال بالإنترنت. جرب تاني.';
