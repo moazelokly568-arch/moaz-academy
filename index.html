@@ -6652,6 +6652,30 @@
       }
     }
 
+    /* The permanent store is a third copy of the roster, separate from localStorage and from the
+       public channel. «بدء من الصفر» has to clear it too, or the old list comes straight back. */
+    window.meClearPermanentIDB = async function () {
+      try {
+        const db = await openPermanentIndexedDB();
+        if (!db) return { ok: false, code: 'no-idb' };
+        const stores = ['students_store', 'kv_store'];
+        for (const st of stores) {
+          if (!db.objectStoreNames.contains(st)) continue;
+          await new Promise(function (resolve) {
+            try {
+              const tx = db.transaction(st, 'readwrite');
+              tx.objectStore(st).clear();
+              tx.oncomplete = function () { resolve(true); };
+              tx.onerror = function () { resolve(false); };
+            } catch (e) { resolve(false); }
+          });
+        }
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, code: (e && e.name) || 'error' };
+      }
+    };
+
     async function readAllStudentsFromIDB() {
       try {
         const db = await openPermanentIndexedDB();
@@ -32702,7 +32726,15 @@
         const idel = [];
         isnap.forEach(d => idel.push(d.ref.delete()));
         await Promise.all(idel);
-        return { ok: true, students: sdel.length, identities: idel.length };
+        /* and this device's permanent copy, so the old roster cannot come back on reload */
+        let idbCleared = false;
+        try {
+          if (typeof window.meClearPermanentIDB === 'function') {
+            const r = await window.meClearPermanentIDB();
+            idbCleared = !!(r && r.ok);
+          }
+        } catch (e) {}
+        return { ok: true, students: sdel.length, identities: idel.length, idbCleared: idbCleared };
       } catch (e) {
         return { ok: false, code: (e && e.code) || 'error' };
       }
