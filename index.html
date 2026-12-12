@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-12T22:25">
+  <meta name="me-build" content="2026-12-12T22:50">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -7256,11 +7256,12 @@
 
     function encodeStudentRegistrationToken(st) {
       try {
+        /* No password travels in the token: the student sets their own on the sign-up screen. */
         const minObj = {
+          v: 2,
           g: st.gmail,
           a: st.nameAr,
           e: st.nameEn,
-          p: st.password,
           l: st.studentLevel || 'A1',
           t: st.registeredAt || new Date().toLocaleString('sv-SE').slice(0, 16)
         };
@@ -27926,7 +27927,7 @@
 
           const newStudentRecord = {
             gmail: gmail,
-            password: window.ME_FB_ON ? '' : password,
+            password: '',
             nameAr: nameAr,
             nameEn: nameEn,
             xp: 0,
@@ -31958,7 +31959,7 @@
             showToast('لا توجد حسابات طلاب لتصديرها حالياً.', 'info');
             return;
           }
-          const headers = ['#', 'Gmail', 'Arabic Name', 'English Name', 'Password', 'Level', 'XP', 'Mastered Items', 'Status', 'Duration', 'Registered At'];
+          const headers = ['#', 'Gmail', 'Arabic Name', 'English Name', 'Level', 'XP', 'Mastered Items', 'Status', 'Duration', 'Registered At'];
           const rows = keys.map((k, idx) => {
             const s = db[k] || {};
             const mCount = s.mastered ? Object.keys(s.mastered).filter(x => s.mastered[x]).length : (s.masteredCount || 0);
@@ -31967,7 +31968,6 @@
               s.gmail || k,
               s.nameAr || '',
               s.nameEn || '',
-              s.password || '',
               s.studentLevel || 'A1',
               s.xp || 0,
               mCount,
