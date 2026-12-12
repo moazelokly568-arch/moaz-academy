@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-12T20:05">
+  <meta name="me-build" content="2026-12-12T20:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -222,7 +222,7 @@
     var fb = document.querySelector('#me-srs-modal #me-srs-feedback');
     if (isRight) {
       session.right++;
-      if (fb) { fb.className = 'text-xs font-extrabold text-center text-emerald-700'; fb.textContent = '\u2705 \u0635\u062D \u2014 \u0647\u062A\u0631\u062C\u0639 \u0628\u0639\u062F ' + (BOX_DAYS[Math.min((card.box || 0) + 1, BOX_DAYS.length - 1)] || 7) + ' \u064A\u0648\u0645'; }
+      if (fb) { fb.className = 'text-xs font-extrabold text-center text-emerald-700'; fb.textContent = '\u2705 \u0635\u062D \u2014 \u0647\u062A\u0631\u062C\u0639 \u0628\u0639\u062F ' + (BOX_DAYS[Math.min((card.box || 0) + 1, BOX_DAYS.length - 1)] || 7) + ' \u0623\u064A\u0627\u0645'; }
       if (typeof window.meSrsRecord === 'function') window.meSrsRecord(card.word, card.ar, false);
     } else {
       session.wrong++;
@@ -321,6 +321,27 @@
     document.getElementById('me-dict-ex').textContent = hit && hit.e.ex ? hit.e.ex : '';
     sheet.style.transform = 'translateY(0)';
   }
+  /* The word whose drawn box contains the tap. A finger rarely lands exactly on a glyph, so when the
+     caret resolves to an element instead of a text node we measure the words themselves. */
+  function wordFromBoxes(root, x, y) {
+    if (!root) return null;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [], n;
+    while ((n = walker.nextNode()) && nodes.length < 300) nodes.push(n);
+    for (var i = 0; i < nodes.length; i++) {
+      var txt = nodes[i].textContent || '', re = /[A-Za-z'-]+/g, m;
+      while ((m = re.exec(txt))) {
+        var r = document.createRange();
+        r.setStart(nodes[i], m.index);
+        r.setEnd(nodes[i], m.index + m[0].length);
+        var b = r.getBoundingClientRect();
+        if (!b.width) continue;
+        if (x >= b.left - 4 && x <= b.right + 4 && y >= b.top - 4 && y <= b.bottom + 4) {
+          return m[0].replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '');
+        }
+      }
+    }
+    return null;
+  }
   function wordAtPoint(x, y) {
     var range = null;
     try {
@@ -329,17 +350,21 @@
         var pos = document.caretPositionFromPoint(x, y);
         if (pos) { range = document.createRange(); range.setStart(pos.offsetNode, pos.offset); }
       }
-    } catch (e) { return null; }
-    if (!range) return null;
-    var node = range.startContainer;
-    if (!node || node.nodeType !== 3) return null;
-    var text = node.textContent || '', off = range.startOffset, re = /[A-Za-z'-]/;
-    var a = off, b = off;
-    while (a > 0 && re.test(text.charAt(a - 1))) a--;
-    while (b < text.length && re.test(text.charAt(b))) b++;
-    var w = text.slice(a, b).replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '');
-    if (!w || w.length < 2) return null;
-    return w;
+    } catch (e) { range = null; }
+    var node = range ? range.startContainer : null;
+    if (node && node.nodeType === 3) {
+      var text = node.textContent || '', off = range.startOffset, re = /[A-Za-z'-]/;
+      var a = off, b = off;
+      while (a > 0 && re.test(text.charAt(a - 1))) a--;
+      while (b < text.length && re.test(text.charAt(b))) b++;
+      var w = text.slice(a, b).replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '');
+      if (w && w.length >= 2) return w;
+    }
+    var host = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
+    var byBox = wordFromBoxes(host, x, y);
+    if (byBox) return byBox;
+    var at = document.elementFromPoint(x, y);
+    return at ? wordFromBoxes(at, x, y) : null;
   }
   var SKIP = 'button,a,input,textarea,select,label,option,summary,#me-dict-sheet,#me-srs-chip,#me-srs-modal,[contenteditable="true"],[data-pron-word]';
   document.addEventListener('click', function (ev) {
