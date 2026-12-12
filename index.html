@@ -27052,14 +27052,21 @@
           authModal.classList.add('hidden');
           try { authFeedback.className = 'hidden'; authFeedback.textContent = ''; } catch (e) {}
           if (__mode !== 'phone') {
-            const __vRaw = (typeof window.meSendVerification === 'function') ? __wt(window.meSendVerification(), 12000) : Promise.resolve({ ok: false, code: 'offline' });
-            const __v = (__vRaw && __vRaw.__timeout) ? { ok: false, code: 'timeout' } : (__vRaw || { ok: false, code: 'unknown' });
-            window.meShowVerifyGate({
-              email: gmail,
-              status: __v.ok
-                ? 'الخادم قبل طلب إرسال الرابط (' + (__v.code || 'ok') + '). افتح بريدك، ولو مفيش رسالة شوف مجلد السبام.'
-                : 'تعذر إرسال الرابط: ' + (__v.code || 'unknown')
-            });
+            try {
+              const __tw = (typeof window.meWithTimeout === 'function') ? window.meWithTimeout : function (p) { return Promise.resolve(p); };
+              const __vRaw = (typeof window.meSendVerification === 'function')
+                ? __tw(window.meSendVerification(), 12000)
+                : { ok: false, code: 'offline' };
+              const __v = (__vRaw && __vRaw.__timeout) ? { ok: false, code: 'timeout' } : (__vRaw || { ok: false, code: 'unknown' });
+              window.meShowVerifyGate({
+                email: gmail,
+                status: __v.ok
+                  ? 'الخادم قبل طلب إرسال الرابط (' + (__v.code || 'ok') + '). افتح بريدك، ولو مفيش رسالة شوف مجلد السبام.'
+                  : 'تعذر إرسال الرابط: ' + (__v.code || 'unknown')
+              });
+            } catch (e) {
+              try { window.meShowVerifyGate({ email: gmail, status: 'افتح بريدك ودوس على رابط التأكيد، أو اضغط «ابعته تاني».' }); } catch (e2) {}
+            }
           }
           const banner = document.getElementById('live-gmail-push-banner');
           if (banner) banner.classList.add('hidden');
