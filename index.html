@@ -26931,6 +26931,7 @@
             playChime('error');
             authFeedback.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-800 border-2 border-rose-400 block space-y-2';
             const __dupPhone = (__mode === 'phone');
+            const __typedPhone = (__phoneEl && __phoneEl.value) ? __phoneEl.value.trim() : '';
             authFeedback.innerHTML = `
               <div>🚫 <strong>${__dupPhone
                 ? 'عفواً! رقم الموبايل ده مسجل بحساب بالفعل.'
@@ -26938,18 +26939,28 @@
               <div class="text-[11px] text-rose-700">${__dupPhone
                 ? 'كل رقم موبايل لحساب واحد بس. سجّل الدخول بالرقم ده، أو استخدم رقم تاني.'
                 : 'لا يُسمح بتسجيل أكثر من حساب واحد بنفس البريد. يمكنك الدخول إلى حسابك المسجل مباشرة أو استخدام بريد آخر.'}</div>
-              <button type="button" id="btn-auth-switch-to-login-now" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">🔑 الانتقال لتسجيل الدخول بهذا الـ Gmail</button>
+              <button type="button" id="btn-auth-switch-to-login-now" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">${__dupPhone ? '🔑 الدخول بالرقم ده' : '🔑 الانتقال لتسجيل الدخول بهذا البريد'}</button>
             `;
             const swBtn = document.getElementById('btn-auth-switch-to-login-now');
             if (swBtn) {
               swBtn.addEventListener('click', () => {
                 state.authMode = 'login';
                 refreshAuthModalUI();
-                document.getElementById('auth-input-username').value = existingSt.gmail || existingKey;
+                if (__dupPhone) {
+                  const pb = document.querySelector('[data-auth-id-mode="phone"]');
+                  if (pb) pb.click();
+                  const pe = document.getElementById('auth-input-phone');
+                  if (pe) pe.value = __typedPhone;
+                } else {
+                  const ue = document.getElementById('auth-input-username');
+                  if (ue) ue.value = existingSt.gmail || existingKey;
+                }
                 document.getElementById('auth-input-password').focus();
               });
             }
-            showToast(`🚫 هذا الـ Gmail مسجل به حساب بالفعل (${existingSt.nameAr})! لا يمكن تسجيل أكثر من حساب بنفس الـ Gmail.`, 'error');
+            showToast(__dupPhone
+              ? '🚫 رقم الموبايل ده مسجل بحساب بالفعل. كل رقم لحساب واحد بس.'
+              : '🚫 البريد ده مسجل بحساب بالفعل. كل بريد لحساب واحد بس.', 'error');
             return;
           }
 
@@ -26974,6 +26985,16 @@
             }
             if (!fbr || !fbr.ok) {
               playChime('error');
+              const __dupHit = (fbr && fbr.code === 'auth/email-already-in-use');
+              if (__dupHit) {
+                authFeedback.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-800 border-2 border-rose-400 block space-y-2';
+                authFeedback.innerHTML = __mode === 'phone'
+                  ? '<div>🚫 <strong>عفواً! رقم الموبايل ده مسجل بحساب بالفعل.</strong></div>' +
+                    '<div class="text-[11px] text-rose-700">كل رقم موبايل لحساب واحد بس. سجّل الدخول بالرقم ده من تاب «دخول طالب مسجل»، أو استخدم رقم تاني.</div>'
+                  : '<div>🚫 <strong>عفواً! البريد ده مسجل بحساب بالفعل.</strong></div>' +
+                    '<div class="text-[11px] text-rose-700">كل بريد لحساب واحد بس. سجّل الدخول من تاب «دخول طالب مسجل»، أو استخدم بريد تاني.</div>';
+                return;
+              }
               authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block';
               authFeedback.textContent = (fbr && fbr.msg) || '⚠️ تعذر إنشاء الحساب. جرب تاني.';
               return;
@@ -32530,7 +32551,7 @@
   /* ---------- مصادقة الطالب ---------- */
   window.fbStudentSignUp = async function (email, pw) {
     try { await ready(); await auth.createUserWithEmailAndPassword(email, pw); return { ok: true }; }
-    catch (e) { return { ok: false, msg: msgFor(e) }; }
+    catch (e) { return { ok: false, msg: msgFor(e), code: (e && e.code) || '' }; }
   };
   window.fbStudentLogin = async function (email, pw) {
     try {
