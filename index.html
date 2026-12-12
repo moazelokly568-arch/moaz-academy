@@ -27061,8 +27061,10 @@
               window.meShowVerifyGate({
                 email: gmail,
                 status: __v.ok
-                  ? 'الخادم قبل طلب إرسال الرابط (' + (__v.code || 'ok') + '). افتح بريدك، ولو مفيش رسالة شوف مجلد السبام.'
-                  : 'تعذر إرسال الرابط: ' + (__v.code || 'unknown')
+                ? 'الخادم قبل طلب إرسال الرابط (' + (__v.code || 'ok') + '). افتح بريدك، ولو مفيش رسالة شوف مجلد السبام.'
+                : ((String(__v.code || '') === 'auth/too-many-requests')
+                    ? 'الإرسال مرفوض مؤقتاً من خدمة البريد (auth/too-many-requests). استنى شوية واضغط «ابعته تاني»، أو كلم الإدارة لتفعيل حسابك.'
+                    : 'تعذر إرسال الرابط (' + (__v.code || 'unknown') + '). اضغط «ابعته تاني» أو كلم الإدارة لتفعيل حسابك.')
               });
             } catch (e) {
               try { window.meShowVerifyGate({ email: gmail, status: 'افتح بريدك ودوس على رابط التأكيد، أو اضغط «ابعته تاني».' }); } catch (e2) {}
@@ -33190,14 +33192,30 @@
     if (!gate) return;
     var em = document.getElementById('me-verify-email');
     if (em) em.textContent = (info && info.email) || '—';
+    /* The panel lives inside the auth modal in the markup; move it to <body> so it always renders
+       on top instead of inheriting a hidden parent. */
+    try {
+      if (gate.parentElement && gate.parentElement !== document.body) document.body.appendChild(gate);
+    } catch (e) {}
     gate.classList.remove('hidden');
+    gate.style.position = 'fixed';
+    gate.style.inset = '0';
+    gate.style.zIndex = '9999';
+    gate.style.display = 'flex';
+    gate.style.alignItems = 'center';
+    gate.style.justifyContent = 'center';
+    gate.style.background = 'rgba(2,6,23,.85)';
+    gate.style.padding = '16px';
+    try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
     var st = document.getElementById('me-verify-status');
     if (st && info && info.status) st.textContent = info.status;
+    try { gate.scrollIntoView({ block: 'center' }); } catch (e) {}
   }
 
   function hideVerifyGate() {
     var gate = document.getElementById('me-verify-gate');
-    if (gate) gate.classList.add('hidden');
+    if (gate) { gate.classList.add('hidden'); gate.style.display = 'none'; }
+    try { document.documentElement.style.overflow = ''; } catch (e) {}
   }
 
   window.meShowVerifyGate = showVerifyGate;
