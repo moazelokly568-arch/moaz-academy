@@ -1137,6 +1137,13 @@
               <button type="button" id="me-verify-send" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">📨 ابعته تاني</button>
               <button type="button" id="me-verify-check" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">✅ دخلت ومأكدت</button>
             </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+              <p class="text-[11px] font-extrabold text-amber-950">📋 لو الرابط فتح صفحة بيضا أو مفيش زرار:</p>
+              <p class="text-[10px] font-bold text-amber-900 leading-relaxed">انسخ اللينك اللي في رسالة الأكاديمية كله والصقه هنا، وإحنا هنفعّل حسابك على طول.</p>
+              <textarea id="me-verify-paste" rows="2" dir="ltr" placeholder="https://...oobCode=..." class="w-full px-2.5 py-2 rounded-xl border border-amber-400 bg-white text-[10px] font-bold focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+              <button type="button" id="me-verify-paste-go" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold transition">✅ فعّل حسابي بالرابط ده</button>
+              <p id="me-verify-paste-msg" class="text-[10px] font-bold text-slate-600"></p>
+            </div>
             <button type="button" id="me-verify-signout" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 text-[11px] font-extrabold transition">تسجيل الخروج</button>
           </div>
         </div>
@@ -32360,10 +32367,43 @@
         const u = auth && auth.currentUser;
         if (!u) return { ok: false, code: 'no-user' };
         if (u.emailVerified === true) return { ok: true, code: 'already-verified' };
-        await u.sendEmailVerification();
+        /* Arabic mail, and a link that comes back to this page instead of dead-ending on the
+           stock handler at firebaseapp.com. */
+        try { auth.languageCode = 'ar'; } catch (e) {}
+        let settings = null;
+        try {
+          if (location.protocol === 'http:' || location.protocol === 'https:') {
+            settings = { url: location.origin + location.pathname + '?verify=1' };
+          }
+        } catch (e) {}
+        if (settings) await u.sendEmailVerification(settings);
+        else await u.sendEmailVerification();
         return { ok: true, code: 'accepted' };
       } catch (e) {
         return { ok: false, code: (e && e.code) || 'error', message: (e && e.message) || '' };
+      }
+    };
+
+    /* Apply a verification code from this page, so the student never depends on the stock
+       firebaseapp.com page. Works with the continue URL, with a customized action URL, and with a
+       link the student pastes by hand when their mail app showed a blank page. */
+    window.meExtractVerifyCode = function (text) {
+      const t = String(text || '');
+      const m = t.match(/[?&]oobCode=([^&\s#]+)/i);
+      if (m && m[1]) {
+        try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+      }
+      return '';
+    };
+    window.meApplyVerifyCode = async function (code) {
+      try {
+        await ready();
+        if (!code) return { ok: false, code: 'no-code' };
+        await auth.applyActionCode(code);
+        try { if (auth.currentUser) await auth.currentUser.reload(); } catch (e) {}
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, code: (e && e.code) || 'error' };
       }
     };
     /* The owner can activate an account by hand when mail does not arrive; the page asks the
@@ -33300,6 +33340,80 @@
     try { document.documentElement.style.overflow = ''; } catch (e) {}
   }
 
+  /* One Arabic result panel for every verification outcome. Students never see a Firebase code. */
+  function showVerifyResult(icon, title, body, withClose) {
+    var box = document.getElementById('me-verify-result');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'me-verify-result';
+      box.setAttribute('dir', 'rtl');
+      box.className = 'fixed inset-0 z-[10000] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4';
+      box.innerHTML = '<div class="bg-white rounded-3xl p-5 max-w-md w-full border-2 border-emerald-400 shadow-2xl space-y-3 text-center">' +
+        '<div id="me-verify-result-icon" class="text-4xl">✅</div>' +
+        '<h3 id="me-verify-result-title" class="text-base font-black text-slate-900"></h3>' +
+        '<p id="me-verify-result-body" class="text-xs font-bold text-slate-600 leading-relaxed"></p>' +
+        '<button type="button" id="me-verify-result-close" class="hidden w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">تمام</button>' +
+        '</div>';
+      document.body.appendChild(box);
+      var cb = document.getElementById('me-verify-result-close');
+      if (cb) cb.addEventListener('click', function () { box.classList.add('hidden'); });
+    }
+    var i = document.getElementById('me-verify-result-icon');
+    var t = document.getElementById('me-verify-result-title');
+    var b = document.getElementById('me-verify-result-body');
+    var c = document.getElementById('me-verify-result-close');
+    if (i) i.textContent = icon;
+    if (t) t.textContent = title;
+    if (b) b.textContent = body;
+    if (c) c.className = (withClose ? '' : 'hidden ') + 'w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold';
+    box.classList.remove('hidden');
+    box.style.display = 'flex';
+  }
+  window.meShowVerifyResult = showVerifyResult;
+
+  function verifyFailureText(code) {
+    if (code === 'auth/expired-action-code') return 'الرابط ده انتهت صلاحيته. اضغط «ابعته تاني» وابعت لنفسك رابط جديد، وبعدها افتحه على طول.';
+    if (code === 'auth/invalid-action-code') return 'الرابط ده مش صحيح أو اتستخدم قبل كده. اضغط «ابعته تاني» وابعت لنفسك رابط جديد.';
+    if (code === 'auth/user-disabled') return 'الحساب ده مقفول. كلم الإدارة على واتساب.';
+    if (code === 'auth/network-request-failed') return 'النت فصل. اتأكد من الاتصال وجرب تاني.';
+    return 'مقدرناش نأكد الرابط ده. اضغط «ابعته تاني» وابعت لنفسك رابط جديد، ولو المشكلة فضلت كلم الإدارة.';
+  }
+
+  async function applyCodeHere(code) {
+    var r = (typeof window.meApplyVerifyCode === 'function') ? await window.meApplyVerifyCode(code) : { ok: false, code: 'offline' };
+    if (!r || !r.ok) return { ok: false, message: verifyFailureText(r && r.code) };
+    var st = (typeof window.meVerificationState === 'function') ? await window.meVerificationState() : { signedIn: false, verified: false };
+    if (st && st.verified) {
+      hideVerifyGate();
+      return { ok: true, signedIn: true };
+    }
+    return { ok: true, signedIn: false };
+  }
+
+  /* The verification link can land on this page in three ways: our own ?mode=&oobCode= query,
+     ?verify=1 from the continue URL after the stock handler, or a link the student pastes. */
+  async function handleVerifyReturn() {
+    var q = null;
+    try { q = new URLSearchParams(location.search || ''); } catch (e) { return; }
+    var code = (q.get('oobCode') || '').trim();
+    var flag = (q.get('verify') || '').trim();
+    if (!code && !flag) return;
+    showVerifyResult('⏳', 'بنأكد بريدك...', 'استنى لحظة من غير ما تقفل الصفحة.');
+    var out = { ok: true, signedIn: false };
+    if (code) out = await applyCodeHere(code);
+    try { history.replaceState(null, '', location.pathname + (location.hash || '')); } catch (e) {}
+    if (out.ok && out.signedIn) {
+      showVerifyResult('✅', 'تم تأكيد بريدك ✓', 'حسابك اتفعّل. بنفتحلك الدروس دلوقتي...');
+      setTimeout(function () { location.reload(); }, 1400);
+      return;
+    }
+    if (out.ok) {
+      showVerifyResult('✅', 'تم تأكيد بريدك ✓', 'سجّل الدخول بنفس الإيميل وكلمة المرور، وهتلاقي الدروس فتحت.', true);
+      return;
+    }
+    showVerifyResult('⚠️', 'الرابط مش نافع', out.message, true);
+  }
+
   window.meShowVerifyGate = showVerifyGate;
   window.meHideVerifyGate = hideVerifyGate;
   window.meNormalizePhone = normalizePhoneE164;
@@ -33342,6 +33456,40 @@
           setTimeout(function () { location.reload(); }, 600);
         } else if (st) {
           st.textContent = 'الإيميل لسه متأكدش، فمش هينفع تدخل. افتح بريدك ودوس على رابط التأكيد، ولو مفيش رسالة اضغط «ابعته تاني» وشوف مجلد السبام.';
+        }
+      });
+    }
+    var pasteGo = document.getElementById('me-verify-paste-go');
+    var pasteBox = document.getElementById('me-verify-paste');
+    var pasteMsg = document.getElementById('me-verify-paste-msg');
+    if (pasteGo && !pasteGo.getAttribute('data-wired')) {
+      pasteGo.setAttribute('data-wired', '1');
+      pasteGo.addEventListener('click', async function () {
+        var raw = pasteBox ? pasteBox.value.trim() : '';
+        if (!raw) {
+          if (pasteMsg) pasteMsg.textContent = 'الصق اللينك اللي في الرسالة الأول.';
+          return;
+        }
+        var code = (typeof window.meExtractVerifyCode === 'function') ? window.meExtractVerifyCode(raw) : '';
+        if (!code) {
+          if (pasteMsg) pasteMsg.textContent = 'اللينك ده مش رابط تأكيد. انسخ اللينك اللي في رسالة الأكاديمية كله والصقه هنا.';
+          return;
+        }
+        pasteGo.disabled = true;
+        if (pasteMsg) pasteMsg.textContent = '⏳ بنأكد الرابط...';
+        var out = await applyCodeHere(code);
+        pasteGo.disabled = false;
+        if (!out.ok) {
+          if (pasteMsg) pasteMsg.textContent = out.message;
+          return;
+        }
+        if (pasteBox) pasteBox.value = '';
+        if (pasteMsg) pasteMsg.textContent = '';
+        if (out.signedIn) {
+          showVerifyResult('✅', 'تم تأكيد بريدك ✓', 'حسابك اتفعّل. بنفتحلك الدروس دلوقتي...');
+          setTimeout(function () { location.reload(); }, 1400);
+        } else {
+          showVerifyResult('✅', 'تم تأكيد بريدك ✓', 'سجّل الدخول بنفس الإيميل وكلمة المرور، وهتلاقي الدروس فتحت.', true);
         }
       });
     }
@@ -33506,6 +33654,7 @@
   function boot() {
     mountFab();
     wireVerifyGate();
+    try { handleVerifyReturn(); } catch (e) {}
     wireIdMode();
     setInterval(function () { try { mountAdminActivation(); } catch (e) {} }, 3000);
     try { applyMode(currentMode(), currentWidth()); } catch (e) {}
