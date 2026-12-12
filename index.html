@@ -26930,9 +26930,14 @@
             const existingSt = db[existingKey];
             playChime('error');
             authFeedback.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-800 border-2 border-rose-400 block space-y-2';
+            const __dupPhone = (__mode === 'phone');
             authFeedback.innerHTML = `
-              <div>🚫 <strong>عفواً! هذا الـ Gmail (${existingSt.gmail || existingKey}) مسجل به حساب بالفعل باسم (${existingSt.nameAr || existingKey})!</strong></div>
-              <div class="text-[11px] text-rose-700">لا يُسمح بتسجيل أكثر من حساب واحد بنفس بريد الـ Gmail. يمكنك الدخول إلى حسابك المسجل مباشرة أو استخدام بريد Gmail آخر.</div>
+              <div>🚫 <strong>${__dupPhone
+                ? 'عفواً! رقم الموبايل ده مسجل بحساب بالفعل باسم (' + (existingSt.nameAr || 'طالب') + ')!'
+                : 'عفواً! هذا البريد (' + (existingSt.gmail || existingKey) + ') مسجل به حساب بالفعل باسم (' + (existingSt.nameAr || existingKey) + ')!'}</strong></div>
+              <div class="text-[11px] text-rose-700">${__dupPhone
+                ? 'كل رقم موبايل لحساب واحد بس. سجّل الدخول بالرقم ده، أو استخدم رقم تاني.'
+                : 'لا يُسمح بتسجيل أكثر من حساب واحد بنفس البريد. يمكنك الدخول إلى حسابك المسجل مباشرة أو استخدام بريد آخر.'}</div>
               <button type="button" id="btn-auth-switch-to-login-now" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">🔑 الانتقال لتسجيل الدخول بهذا الـ Gmail</button>
             `;
             const swBtn = document.getElementById('btn-auth-switch-to-login-now');
@@ -27045,6 +27050,7 @@
           renderAppDownloadModule(true);
 
           authModal.classList.add('hidden');
+          try { authFeedback.className = 'hidden'; authFeedback.textContent = ''; } catch (e) {}
           if (__mode !== 'phone') {
             const __vRaw = (typeof window.meSendVerification === 'function') ? __wt(window.meSendVerification(), 12000) : Promise.resolve({ ok: false, code: 'offline' });
             const __v = (__vRaw && __vRaw.__timeout) ? { ok: false, code: 'timeout' } : (__vRaw || { ok: false, code: 'unknown' });
