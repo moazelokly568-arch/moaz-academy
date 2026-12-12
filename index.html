@@ -26845,7 +26845,7 @@
           if (!__phone) {
             playChime('error');
             authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block';
-            authFeedback.textContent = '⚠️ اكتب رقم موبايل صحيح (مثال: 01012345678).';
+            authFeedback.textContent = '⚠️ رقم الموبايل لازم يكون مصري صحيح: يبدأ بـ010 أو 011 أو 012 أو 015 وبعده 8 أرقام (مثال: 01012345678).';
             if (__phoneEl) __phoneEl.focus();
             return;
           }
@@ -33113,23 +33113,21 @@
   /* ---------- phone identity + email verification gate ---------- */
   var PHONE_MAIL_DOMAIN = 'phone.me-learning.app';
 
+  /* Egyptian mobile only: 010 / 011 / 012 / 015 followed by eight digits.
+     Spaces, dashes and a +20 / 0020 / 20 prefix are stripped first, then the number is stored
+     in one canonical form (+2010xxxxxxxx) so the same line cannot register twice written differently. */
   function normalizePhoneE164(raw) {
-    var t = String(raw || '').replace(/[^0-9+]/g, '');
+    var t = String(raw || '').replace(/[\s\-()]/g, '');
     if (!t) return '';
-    if (t.indexOf('+') === 0) {
-      t = '+' + t.replace(/\+/g, '');
+    if (t.charAt(0) === '+') {
+      t = t.slice(1);
     } else if (t.indexOf('00') === 0) {
-      t = '+' + t.slice(2);
-    } else if (t.indexOf('0') === 0) {
-      t = '+20' + t.slice(1);
-    } else if (t.length === 10 && t.charAt(0) === '1') {
-      t = '+20' + t;
-    } else {
-      t = '+' + t;
+      t = t.slice(2);
     }
-    var digits = t.slice(1);
-    if (!/^[1-9][0-9]{7,14}$/.test(digits)) return '';
-    return '+' + digits;
+    if (t.indexOf('20') === 0 && t.length > 10) t = t.slice(2);
+    if (/^1[0-9]{9}$/.test(t)) t = '0' + t;
+    if (!/^01[0125][0-9]{8}$/.test(t)) return '';
+    return '+20' + t.slice(1);
   }
 
   function phoneToMail(p) {
