@@ -34047,5 +34047,55 @@
 })();
 
 </script>
+<script id="me-admin-entry">
+/* The owner asked for a visible way back into the admin panel after the earlier build removed it.
+   The control is built by this script and only for the owner's own uid, so a student session and a
+   signed-out visitor never see it, and the served markup carries no admin entry at all. */
+(function () {
+  'use strict';
+  var OWNER_UID = '124HL1WNkSMzORGcQd3eSAgMDTG2';
+  var BTN_ID = 'me-admin-entry';
+
+  function removeBtn() {
+    var b = document.getElementById(BTN_ID);
+    if (b && b.parentNode) b.parentNode.removeChild(b);
+  }
+  function addBtn() {
+    if (document.getElementById(BTN_ID)) return;
+    var b = document.createElement('button');
+    b.id = BTN_ID;
+    b.type = 'button';
+    b.setAttribute('dir', 'rtl');
+    b.textContent = '🔐 دخول الإدارة';
+    b.style.cssText = 'position:fixed;left:14px;bottom:calc(202px + env(safe-area-inset-bottom,0px));z-index:55;' +
+      'display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;' +
+      'border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#4338ca,#312e81);color:#fff;' +
+      'font:800 12.5px/1 Cairo,Inter,system-ui,sans-serif;box-shadow:0 8px 22px rgba(49,46,129,.5);cursor:pointer;';
+    b.addEventListener('click', function () {
+      try { location.hash = 'admin'; } catch (e) {}
+      try { if (typeof window.openAdminIfRequested === 'function') window.openAdminIfRequested(); } catch (e) {}
+      var box = document.getElementById('admin-login-box');
+      if (box && box.scrollIntoView) setTimeout(function () { box.scrollIntoView({ block: 'center' }); }, 200);
+    });
+    document.body.appendChild(b);
+  }
+  function sync() {
+    try {
+      var auth = window.firebase && window.firebase.auth ? window.firebase.auth() : null;
+      var u = auth && auth.currentUser;
+      if (u && u.uid === OWNER_UID) addBtn(); else removeBtn();
+    } catch (e) { removeBtn(); }
+  }
+  window.meSyncAdminEntry = sync;
+  try {
+    if (window.firebase && window.firebase.auth) {
+      window.firebase.auth().onAuthStateChanged(function () { setTimeout(sync, 300); });
+    }
+  } catch (e) {}
+  window.addEventListener('load', function () { setTimeout(sync, 800); });
+  setTimeout(sync, 1500);
+  setInterval(sync, 5000);
+})();
+</script>
 </body>
 </html>
