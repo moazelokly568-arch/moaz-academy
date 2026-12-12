@@ -1065,7 +1065,7 @@
             <input id="auth-input-phone" type="tel" dir="ltr" autocomplete="tel" placeholder="01012345678 أو +201012345678" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <span class="text-[11px] text-slate-500 block mt-1">رقم مصري أو دولي. بنوحّده ونمنع إن رقم واحد يعمل حسابين.</span>
           </div>
-          <div>
+          <div id="auth-alt-email-field">
             <label class="block text-xs font-extrabold text-slate-800 mb-1">إيميل للتواصل (اختياري — لو سجلت بالموبايل):</label>
             <input id="auth-input-alt-email" type="email" dir="ltr" autocomplete="email" placeholder="name@gmail.com (اختياري)" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <span class="text-[11px] text-slate-500 block mt-1">لو كتبت إيميل هنا، مش هينفع حد تاني يسجل بيه.</span>
@@ -26813,6 +26813,11 @@
             if (isAdm) passInput.value = '';
             passInput.placeholder = isAdm ? 'أدخل كلمة المرور السرية للإدارة...' : 'أدخل كلمة مرور قوية لحسابك (6 أحرف أو أرقام على الأقل)...';
           }
+
+          /* A returning student is not signing up: the optional contact email has no place on the
+             login tab, in either the email or the phone mode. */
+          const altEmailWrap = document.getElementById('auth-alt-email-field');
+          if (altEmailWrap) altEmailWrap.classList.toggle('hidden', !isReg);
 
           const submitBtn = document.getElementById('btn-auth-submit');
           if (submitBtn) {
