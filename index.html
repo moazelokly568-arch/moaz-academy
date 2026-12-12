@@ -7686,8 +7686,14 @@
       }
     }
 
-    function switchTab(tabId) {
+    function switchTab(tabId, opts) {
+      const __noHist = !!(opts && opts.noHistory);
       state.activeTab = tabId;
+      /* Every section switch is a history step, so the Android back button returns to the previous
+         section instead of leaving the academy. The URL is untouched, so the #admin link still works. */
+      if (!__noHist) {
+        try { history.pushState({ meTab: tabId }, ''); } catch (e) {}
+      }
       document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
       });
@@ -7710,6 +7716,14 @@
       playChime('click');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    try {
+      window.addEventListener('popstate', function (ev) {
+        var t = (ev && ev.state && ev.state.meTab) || '';
+        if (!t || !document.getElementById('tab-' + t)) return;
+        switchTab(t, { noHistory: true });
+      });
+    } catch (e) {}
 
     // ==================== STAGE 1: LEVEL PHONETICS + ALPHABET & DIGRAPHS ====================
     function renderLevelPhonetics() {
@@ -33145,6 +33159,25 @@
     '#me-fab.me-fab-away,#me-theme-fab.me-fab-away{transform:translateX(-130%) scale(.9) !important;opacity:0 !important;pointer-events:none !important;animation:none !important;}',
 
 
+    /* The academy's own night theme uses body.academy-dark-mode, not the html[data-theme] switch
+       above, so the chrome needs its own rules or the header and the tab bar stay white. */
+    'body.academy-dark-mode header,body.academy-dark-mode header.compact-academy-header{background:#0d1526 !important;border-color:#23304a !important;color:#e5e7eb !important;}',
+    'body.academy-dark-mode header .text-slate-900,body.academy-dark-mode header .text-slate-800,body.academy-dark-mode header .text-slate-700{color:#e8eefb !important;}',
+    'body.academy-dark-mode header .text-slate-500,body.academy-dark-mode header .text-slate-600{color:#9fb0c9 !important;}',
+    'body.academy-dark-mode header input,body.academy-dark-mode header select{background:#0f1a2e !important;color:#e8eefb !important;border-color:#2a3854 !important;}',
+    'body.academy-dark-mode [class*="fixed bottom-0"]{background:#0d1526 !important;border-color:#23304a !important;box-shadow:0 -6px 18px rgba(0,0,0,.45) !important;}',
+    'body.academy-dark-mode [class*="fixed bottom-0"] span,body.academy-dark-mode [class*="fixed bottom-0"] a,body.academy-dark-mode [class*="fixed bottom-0"] button{color:#c7d2fe !important;}',
+    'body.academy-dark-mode [class*="fixed bottom-0"] .text-emerald-600,body.academy-dark-mode [class*="fixed bottom-0"] .text-emerald-700,body.academy-dark-mode [class*="fixed bottom-0"] .text-rose-600{color:#6ee7b7 !important;}',
+    'body.academy-paper-mode header,body.academy-paper-mode header.compact-academy-header{background:#f5efe4 !important;border-color:#e2d6bf !important;color:#2b2416 !important;}',
+    'body.academy-paper-mode [class*="fixed bottom-0"]{background:#f5efe4 !important;border-color:#e2d6bf !important;}',
+    'body.academy-paper-mode [class*="fixed bottom-0"] span,body.academy-paper-mode [class*="fixed bottom-0"] a,body.academy-paper-mode [class*="fixed bottom-0"] button{color:#4a3f2a !important;}',
+    /* the book reader was wider than the phone and clipped with no way to scroll */
+    '#active-book-reader-workspace{max-width:100% !important;overflow-x:auto !important;}',
+    '#active-book-reader-workspace > *{max-width:100% !important;box-sizing:border-box;}',
+    '#active-book-reader-workspace [style*="width"]{max-width:100% !important;}',
+    '#active-book-reader-workspace img,#active-book-reader-workspace canvas,#active-book-reader-workspace svg,#active-book-reader-workspace table{max-width:100% !important;height:auto !important;}',
+    '#active-book-reader-workspace pre,#active-book-reader-workspace code{white-space:pre-wrap !important;word-break:break-word;}',
+    '@media (max-width:480px){#active-book-reader-workspace{padding-left:0 !important;padding-right:0 !important;}}',
     '@media (prefers-reduced-motion: reduce){#me-fab{animation:none;}}'
   ].join('\n');
 
@@ -33240,7 +33273,18 @@
     cancel.onclick = function () { scrim.remove(); };
     var apply = el('button', 'background:#047857;border:0;border-radius:10px;padding:10px 16px;font:800 13px/1 inherit;color:#fff;cursor:pointer;', 'تطبيق');
     apply.type = 'button';
-    apply.onclick = function () { applyMode(pending.mode, pending.width); applyFont(pending.font); scrim.remove(); };
+    apply.onclick = function () {
+      var changed = (pending.mode !== currentMode()) || (pending.width !== currentWidth());
+      applyMode(pending.mode, pending.width);
+      applyFont(pending.font);
+      scrim.remove();
+      /* The viewport width is read once, when the page loads, so a width change has to reload to
+         take effect. Without this, «وضع كمبيوتر» looked like it did nothing. */
+      if (changed) {
+        try { if (typeof showToast === 'function') showToast('⏳ بنطبّق وضع العرض... الصفحة هتتحدث لوحدها.', 'success'); } catch (e) {}
+        setTimeout(function () { location.reload(); }, 700);
+      }
+    };
     actions.appendChild(cancel);
     actions.appendChild(apply);
     card.appendChild(actions);
