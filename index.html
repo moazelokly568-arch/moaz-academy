@@ -29823,6 +29823,10 @@
     'html[data-theme="dark"] .text-slate-600,html[data-theme="dark"] .text-slate-500,html[data-theme="dark"] .text-slate-400{color:#9fb0c9 !important;}',
     'html[data-theme="dark"] .border-slate-100,html[data-theme="dark"] .border-slate-200,html[data-theme="dark"] .border-slate-300{border-color:#23304a !important;}',
     'html[data-theme="dark"] header,html[data-theme="dark"] nav{background:#0d1526 !important;border-color:#23304a !important;}',
+    /* the bottom tab bar is a div with bg-white/95, not a nav: theme it too */
+    'html[data-theme="dark"] [class*="fixed bottom-0"]{background:#0d1526 !important;border-color:#23304a !important;box-shadow:0 -6px 18px rgba(0,0,0,.45) !important;}',
+    'html[data-theme="dark"] [class*="fixed bottom-0"] span,html[data-theme="dark"] [class*="fixed bottom-0"] a{color:#c7d2fe !important;}',
+    'html[data-theme="dark"] [class*="fixed bottom-0"] .text-emerald-600,html[data-theme="dark"] [class*="fixed bottom-0"] .text-emerald-700{color:#6ee7b7 !important;}',
     'html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0f1a2e !important;color:#e8eefb !important;border-color:#2a3854 !important;}',
     'html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:#23304a !important;}',
     'html[data-theme="dark"] tr:nth-child(even){background:#0f1a2e !important;}',
@@ -29844,6 +29848,9 @@
     'html[data-theme="dark"] .bg-indigo-50,html[data-theme="dark"] .bg-indigo-100{background:#171a3a !important;border-color:#33387a !important;}',
     /* the floating buttons must not sit on top of an open dialog */
     '#me-fab.me-fab-hidden,#me-theme-fab.me-fab-hidden{display:none !important;}',
+    /* slide the floating buttons out of the way while the page scrolls down */
+    '#me-fab,#me-theme-fab{transition:transform .28s ease,opacity .28s ease;}',
+    '#me-fab.me-fab-away,#me-theme-fab.me-fab-away{transform:translateX(-130%) scale(.9) !important;opacity:0 !important;pointer-events:none !important;animation:none !important;}',
 
 
     '@media (prefers-reduced-motion: reduce){#me-fab{animation:none;}}'
@@ -29980,11 +29987,25 @@
       }
       var f = document.getElementById('me-fab');
       var t = document.getElementById('me-theme-fab');
-      if (f) f.className = open ? 'me-fab-hidden' : '';
-      if (t) t.className = open ? 'me-fab-hidden' : '';
+      if (f) { if (open) f.classList.add('me-fab-hidden'); else f.classList.remove('me-fab-hidden'); }
+      if (t) { if (open) t.classList.add('me-fab-hidden'); else t.classList.remove('me-fab-hidden'); }
     }
     sync();
     setInterval(sync, 700);
+    var lastY = window.pageYOffset || 0;
+    window.addEventListener('scroll', function () {
+      var y = window.pageYOffset || 0;
+      var away = (y > lastY + 6 && y > 80);
+      var back = (y < lastY - 6 || y <= 80);
+      if (away || back) {
+        ['me-fab', 'me-theme-fab'].forEach(function (id) {
+          var n = document.getElementById(id);
+          if (!n) return;
+          if (away) n.classList.add('me-fab-away'); else n.classList.remove('me-fab-away');
+        });
+      }
+      lastY = y;
+    }, { passive: true });
   }
 
   function mountThemeFab() {
