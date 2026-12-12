@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T02:05">
+  <meta name="me-build" content="2026-12-13T02:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -33543,9 +33543,20 @@
             settings = { url: location.origin + location.pathname + '?verify=1' };
           }
         } catch (e) {}
-        if (settings) await u.sendEmailVerification(settings);
-        else await u.sendEmailVerification();
-        return { ok: true, code: 'accepted' };
+        /* The continue URL only works when its domain is allowlisted in the Firebase project. It is
+           not, and that made every send fail with auth/unauthorized-continue-uri, so no mail ever
+           arrived. Try the nicer link first and fall back to the stock handler, which always sends. */
+        if (settings) {
+          try {
+            await u.sendEmailVerification(settings);
+            return { ok: true, code: 'accepted' };
+          } catch (e) {
+            const c = String((e && e.code) || '');
+            if (c !== 'auth/unauthorized-continue-uri' && c !== 'auth/invalid-continue-uri') throw e;
+          }
+        }
+        await u.sendEmailVerification();
+        return { ok: true, code: 'accepted-default' };
       } catch (e) {
         return { ok: false, code: (e && e.code) || 'error', message: (e && e.message) || '' };
       }
