@@ -29771,10 +29771,17 @@
   }
 
   btnInstall.addEventListener('click', function () {
-    if (deferred && deferred.prompt) {
+    var p = deferred;
+    if (p && p.prompt) {
       try {
-        deferred.prompt();
-        deferred.userChoice && deferred.userChoice.then(function () { deferred = null; });
+        p.prompt();
+        var choice = p.userChoice || Promise.resolve({ outcome: 'dismissed' });
+        choice.then(function (res) {
+          deferred = null;
+          /* If Chrome's own prompt does not end in an install, the visitor must still get the
+             manual route on screen instead of a click that appears to do nothing. */
+          if (!res || res.outcome !== 'accepted') openInstallHelp();
+        }).catch(function () { openInstallHelp(); });
         return;
       } catch (e) {}
     }
