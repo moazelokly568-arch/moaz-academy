@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T01:35">
+  <meta name="me-build" content="2026-12-13T01:50">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -644,11 +644,8 @@
     });
     document.getElementById('me-update-go').addEventListener('click', function () {
       try { localStorage.setItem(KEY, build); } catch (e) {}
-      var u = location.href.split('#')[0];
-      u = u.replace(/([?&])v=[^&]*/, '$1').replace(/([?&])refresh=[^&]*/, '$1').replace(/[?&]$/, '');
       /* refresh=1 is what tells the service worker to go to the network and replace its cached shell. */
-      u += (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + encodeURIComponent(build) + '&refresh=1';
-      location.replace(u);
+      location.replace(location.href.split('#')[0].split('?')[0] + '?v=' + encodeURIComponent(build) + '&refresh=1');
     });
   }
   function check() {
@@ -663,6 +660,15 @@
         try { seen = localStorage.getItem(KEY); } catch (e) {}
         if (!seen) { try { localStorage.setItem(KEY, web); } catch (e) {} return; }
         if (seen === web) return;
+        /* If this page already is the published build, record it and stop asking. */
+        var mine = '';
+        try { mine = (document.querySelector('meta[name="me-build"]') || {}).content || ''; } catch (e) {}
+        if (mine && mine === web) {
+          try { localStorage.setItem(KEY, web); } catch (e) {}
+          var stale = document.getElementById('me-update-card');
+          if (stale) stale.remove();
+          return;
+        }
         /* A device holding an older build moves itself forward once, silently, instead of staying a
            version behind. If it is still behind after that, the card asks him to tap. */
         var moved = '0';
@@ -670,10 +676,7 @@
         if (moved !== '1') {
           try { sessionStorage.setItem('me_update_auto', '1'); } catch (e) {}
           try {
-            var target = location.href.split('#')[0]
-              .replace(/([?&])v=[^&]*/, '$1').replace(/([?&])refresh=[^&]*/, '$1').replace(/[?&]$/, '');
-            target += (target.indexOf('?') >= 0 ? '&' : '?') + 'v=' + encodeURIComponent(web) + '&refresh=1';
-            location.replace(target);
+            location.replace(location.href.split('#')[0].split('?')[0] + '?v=' + encodeURIComponent(web) + '&refresh=1');
             return;
           } catch (e) {}
         }
