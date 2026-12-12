@@ -13308,6 +13308,10 @@
     }
 
     // ==================== COMPLETE MULTI-VIDEO YOUTUBE COURSES (ALL EPISODES PER COURSE) ====================
+    /* Videos that YouTube itself reports as gone. The episode keeps its text, words and exercise;
+       only the player and the «فتح الفيديو في يوتيوب» link go away. */
+    const ME_DEAD_VIDEO_IDS = { _km81q6DIlM: 1 };
+
     const YOUTUBE_FULL_COURSES = [
       {
         courseId: 'course_us_pron_drill',
@@ -16582,7 +16586,7 @@
         titleAr: '2. كورس الصوتيات والنطق الصحيح من الصفر — أ. إبراهيم عادل (ZAmericanEnglish)',
         instructor: 'أ. إبراهيم عادل (ZAmericanEnglish)',
         levelRange: 'A1 → B1',
-        playlistUrl: 'https://www.youtube.com/watch?v=DTZAQ9B1yIU&list=PLp22-4PivYmL_X_1Xg_JTZ3u',
+        playlistUrl: '',   // the old list id 404s on YouTube; no dead link is better than a dead link
         descAr: 'كورس الصوتيات الكامل لتعلم قواعد القراءة والنطق الأمريكي الصحيح لكل الحروف المتحركة القصيرة والطويلة والحروف المركبة والصامتة.',
         episodes: [
           {
@@ -16804,7 +16808,7 @@
         titleAr: '4. كورس القراءة والاستماع والقصص — أ. إبراهيم عادل (ZAmericanEnglish)',
         instructor: 'أ. إبراهيم عادل (ZAmericanEnglish)',
         levelRange: 'A1 → B2',
-        playlistUrl: 'https://www.youtube.com/watch?v=hv2dGC3-3Vg',
+        playlistUrl: '',   // that video 404s on YouTube; the course plays episode by episode instead
         descAr: 'كورس تطوير مهارتي القراءة والاستماع من خلال القصص والمقالات المتدرجة وتدريب الأذن على فهم المتحدثين بدون ترجمة.',
         episodes: [
           {
@@ -17320,6 +17324,7 @@
       document.getElementById('yt-active-title').textContent = activeEp.title;
       document.getElementById('yt-active-desc').textContent = activeEp.desc;
 
+      const __deadEp = !!(activeEp && ME_DEAD_VIDEO_IDS[activeEp.videoId]);
       const extLink = document.getElementById('yt-external-link');
       if (extLink) extLink.href = `https://www.youtube.com/watch?v=${activeEp.videoId}`;
       const extPlLink = document.getElementById('yt-external-playlist-link');
@@ -17358,8 +17363,30 @@
       const targetSrc = (isPlaylistMode && plId)
         ? `https://www.youtube.com/embed/videoseries?list=${plId}&index=${activeEpIdx}&rel=0`
         : `https://www.youtube.com/embed/${activeEp.videoId}?rel=0`;
-      if (iframe && iframe.getAttribute('src') !== targetSrc) {
-        iframe.setAttribute('src', targetSrc);
+      if (__deadEp) {
+        if (iframe) iframe.style.display = 'none';
+        if (extLink) extLink.style.display = 'none';
+        var __note = document.getElementById('yt-dead-note');
+        if (!__note && iframe && iframe.parentElement) {
+          __note = document.createElement('div');
+          __note.id = 'yt-dead-note';
+          __note.setAttribute('dir', 'rtl');
+          __note.className = 'absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center bg-slate-900 text-slate-200';
+          __note.innerHTML = '<div class="text-3xl">🎬</div>' +
+            '<div class="text-xs font-extrabold">الفيديو ده مش متاح على يوتيوب دلوقتي.</div>' +
+            '<div class="text-[11px] font-bold text-slate-400">الدرس كامل بالنص والكلمات والتمرين تحت — تقدر تذاكره عادي.</div>';
+          iframe.parentElement.appendChild(__note);
+        } else if (__note) {
+          __note.style.display = '';
+        }
+      } else {
+        if (iframe) iframe.style.display = '';
+        if (extLink) extLink.style.display = '';
+        var __note2 = document.getElementById('yt-dead-note');
+        if (__note2) __note2.style.display = 'none';
+        if (iframe && iframe.getAttribute('src') !== targetSrc) {
+          iframe.setAttribute('src', targetSrc);
+        }
       }
 
       const markBtn = document.getElementById('btn-yt-mark-completed');
@@ -23240,7 +23267,10 @@
       const extVid = document.getElementById('aa-yt-ext-video-link');
       if (extVid) extVid.href = `https://www.youtube.com/watch?v=${activeEp.videoId}`;
       const extPl = document.getElementById('aa-yt-ext-playlist-link');
-      if (extPl) extPl.href = courseObj.playlistUrl;
+      if (extPl) {
+        if (courseObj.playlistUrl) { extPl.href = courseObj.playlistUrl; extPl.style.display = ''; }
+        else { extPl.style.display = 'none'; }
+      }
 
       const iframe = document.getElementById('aa-yt-embed-iframe');
       const targetSrc = `https://www.youtube.com/embed/${activeEp.videoId}?rel=0`;
