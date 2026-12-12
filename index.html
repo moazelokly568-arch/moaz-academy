@@ -29758,7 +29758,7 @@
    dialog, and an install pill beside it. Nothing floats over the page. */
 (function () {
   'use strict';
-  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/ME-Learning-1.0.1.apk';
+  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/ME-Learning-1.0.0.apk';
   var PILL_CSS = 'display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 10px;' +
     'border-radius:12px;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.45);' +
     'color:#047857;font:800 11.5px/1 inherit;cursor:pointer;white-space:nowrap;';
@@ -29837,12 +29837,14 @@
   var WIDTH_KEY = 'me_view_width';
   var WIDTHS = { large: 860, medium: 1000, small: 1280 };
   var FONT_KEY = 'me_font';
-  var FONTS = { large: 18.5, medium: 16, small: 14 };
+  var FONTS = { large: 1.15, medium: 1, small: 0.88 };
   var pending = null;
 
   function applyFont(level) {
-    var px = FONTS[level] || FONTS.medium;
-    document.documentElement.style.fontSize = px + 'px';
+    /* Most of this page sizes text in px, so a root font-size change is invisible.
+       Zoom scales what is actually on screen, text and layout alike. */
+    var f = FONTS[level] || FONTS.medium;
+    document.documentElement.style.zoom = f;
     document.documentElement.setAttribute('data-font-size', level);
     try { localStorage.setItem(FONT_KEY, level); } catch (e) {}
   }
@@ -29992,7 +29994,6 @@
   else boot();
   setTimeout(boot, 700);
   try { applyMode(currentMode(), currentWidth()); } catch (e) {}
-  try { applyFont(currentFont()); } catch (e) {}
 })();
 
 </script>
