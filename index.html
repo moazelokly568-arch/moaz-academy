@@ -29421,6 +29421,11 @@
         && u.emailVerified === true;
       isAdmin = a.exists || byEmail;
     } catch (e) { isAdmin = false; }
+    /* Firebase restores the session after the page loads, so the claim must be retried here and
+       not only on the first click: this is the moment a cold visit finally has a signed-in user. */
+    if (!isAdmin && u) {
+      try { if (await claimFirstAdminIfAvailable()) isAdmin = true; } catch (e) {}
+    }
     if (isAdmin) {
       /* Re-open the panel for a restored session instead of showing the login box again. */
       try { if (typeof activateOfficialAdminAccountSession === 'function') activateOfficialAdminAccountSession(false); } catch (e) {}
