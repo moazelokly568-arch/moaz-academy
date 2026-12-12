@@ -29754,14 +29754,11 @@
 })();
 </script>
 <script id="me-header-tools">
-/* Header controls, mirroring ME Surveying (GIS): a pill in the header that opens the display
-   dialog, and an install pill beside it. Nothing floats over the page. */
+/* ME Learning: floating display control (font size + mobile/desktop), styled and animated like
+   ME Surveying, plus the layout guards the phone screenshot exposed. */
 (function () {
   'use strict';
-  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/ME-Learning-1.0.3.apk';
-  var PILL_CSS = 'display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 10px;' +
-    'border-radius:12px;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.45);' +
-    'color:#047857;font:800 11.5px/1 inherit;cursor:pointer;white-space:nowrap;';
+  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/ME-Learning-1.0.4.apk';
 
   function el(tag, css, text) {
     var n = document.createElement(tag);
@@ -29769,89 +29766,23 @@
     if (text) n.textContent = text;
     return n;
   }
-  function isStandalone() {
-    try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; } catch (e) {}
-    return window.navigator.standalone === true;
-  }
-
-  var deferred = null;
-  var installBtn = null;
-
-  function openSheet(title, lines) {
-    var old = document.getElementById('meInstallSheet');
-    if (old) old.remove();
-    var wrap = el('div', 'position:fixed;inset:0;z-index:600;background:rgba(2,6,23,.75);' +
-      'display:flex;align-items:flex-end;justify-content:center;padding:16px;');
-    wrap.id = 'meInstallSheet';
-    var card = el('div', 'background:#fff;border-radius:18px;padding:16px;max-width:420px;width:100%;' +
-      'direction:rtl;text-align:right;font-family:inherit;box-shadow:0 20px 50px rgba(0,0,0,.4);');
-    card.appendChild(el('h3', 'margin:0 0 8px;font-size:15px;font-weight:900;color:#0f172a;', title));
-    (lines || []).forEach(function (t) {
-      card.appendChild(el('p', 'margin:0 0 8px;font-size:13px;line-height:1.7;color:#334155;', t));
-    });
-    var apk = el('a', 'display:block;text-align:center;background:#047857;color:#fff;font-weight:900;' +
-      'font-size:13.5px;padding:11px;border-radius:12px;text-decoration:none;margin-top:4px;', '⬇️ تحميل ملف التطبيق APK');
-    apk.href = APK_URL;
-    card.appendChild(apk);
-    var close = el('button', 'margin-top:8px;width:100%;background:#e2e8f0;color:#0f172a;border:0;' +
-      'border-radius:12px;padding:10px;font-weight:800;font-size:13px;cursor:pointer;', 'إغلاق');
-    close.type = 'button';
-    card.appendChild(close);
-    wrap.appendChild(card);
-    document.body.appendChild(wrap);
-    wrap.addEventListener('click', function (ev) { if (ev.target === wrap || ev.target === close) wrap.remove(); });
-  }
-
-  var HELP = [
-    'من قائمة المتصفح (⋮) فوق على اليمين اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
-    'أو نزّل ملف APK وثبّته مباشرة على الجهاز.'
-  ];
-
-  function startInstall() {
-    if (isStandalone()) { openSheet('التطبيق مثبّت بالفعل', ['أنت تستخدم أكاديمية ME Learning كتطبيق على جهازك الآن.']); return; }
-    var p = deferred;
-    if (p && p.prompt) {
-      try {
-        p.prompt();
-        var settled = false;
-        var fallback = setTimeout(function () { if (!settled) openSheet('تحميل الأكاديمية كتطبيق', HELP); }, 1500);
-        (p.userChoice || Promise.resolve({ outcome: 'dismissed' })).then(function (res) {
-          settled = true; clearTimeout(fallback); deferred = null;
-          if (!res || res.outcome !== 'accepted') openSheet('تحميل الأكاديمية كتطبيق', HELP);
-        }).catch(function () { settled = true; clearTimeout(fallback); });
-        return;
-      } catch (e) {}
-    }
-    openSheet('تحميل الأكاديمية كتطبيق', HELP);
-  }
-
-  window.addEventListener('beforeinstallprompt', function (e) { try { e.preventDefault(); } catch (err) {} deferred = e; });
-  window.addEventListener('appinstalled', function () {
-    deferred = null;
-    var sh = document.getElementById('meInstallSheet');
-    if (sh) sh.remove();
-    if (installBtn) installBtn.textContent = '✅ التطبيق مثبّت';
-  });
 
   var KEY = 'me_view';
   var WIDTH_KEY = 'me_view_width';
-  var WIDTHS = { large: 860, medium: 1000, small: 1280 };
   var FONT_KEY = 'me_font';
+  var WIDTHS = { large: 860, medium: 1000, small: 1280 };
   var FONTS = { large: 1.15, medium: 1, small: 0.88 };
   var pending = null;
 
+  function currentMode() { try { return localStorage.getItem(KEY) || 'mobile'; } catch (e) { return 'mobile'; } }
+  function currentWidth() { try { return localStorage.getItem(WIDTH_KEY) || 'large'; } catch (e) { return 'large'; } }
+  function currentFont() { try { return localStorage.getItem(FONT_KEY) || 'medium'; } catch (e) { return 'medium'; } }
+
   function applyFont(level) {
-    /* Most of this page sizes text in px, so a root font-size change is invisible.
-       Zoom scales what is actually on screen, text and layout alike. */
-    var f = FONTS[level] || FONTS.medium;
-    document.documentElement.style.zoom = f;
+    document.documentElement.style.zoom = FONTS[level] || FONTS.medium;
     document.documentElement.setAttribute('data-font-size', level);
     try { localStorage.setItem(FONT_KEY, level); } catch (e) {}
   }
-  function currentFont() { try { return localStorage.getItem(FONT_KEY) || 'medium'; } catch (e) { return 'medium'; } }
-
-  function currentMode() { try { return localStorage.getItem(KEY) || 'mobile'; } catch (e) { return 'mobile'; } }
-  function currentWidth() { try { return localStorage.getItem(WIDTH_KEY) || 'large'; } catch (e) { return 'large'; } }
 
   function applyMode(mode, widthKey) {
     var meta = document.querySelector('meta[name="viewport"]');
@@ -29862,54 +29793,90 @@
     try { localStorage.setItem(KEY, mode); localStorage.setItem(WIDTH_KEY, widthKey || 'large'); } catch (e) {}
   }
 
-  function openViewDialog() {
+  /* ---------- layout guards ---------- */
+  var CSS = [
+    /* the toast sat on top of the bottom nav and hid «الرئيسية» */
+    '#toast-container{left:12px !important;right:12px !important;bottom:calc(84px + env(safe-area-inset-bottom,0px)) !important;z-index:45 !important;}',
+    '#toast-container > div{max-width:100%;}',
+    /* nothing in the header may be pushed off screen */
+    'header{overflow-x:hidden;}',
+    'header .max-w-7xl > div{flex-wrap:nowrap;}',
+    /* bottom navigation labels must not collide */
+    'nav.fixed, [class*="fixed bottom-0"]{padding-bottom:env(safe-area-inset-bottom,0px);}',
+    'nav.fixed span, [class*="fixed bottom-0"] span{font-size:10px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px;display:inline-block;}',
+    /* level chips row: scroll instead of squeezing */
+    '#stage-quick-chips, #header-level-pills, .level-pills-row{overflow-x:auto;-webkit-overflow-scrolling:touch;}',
+    /* the floating display button */
+    '#me-fab{position:fixed;left:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:55;',
+    'display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);',
+    'background:linear-gradient(135deg,#047857,#065f46);color:#fff;font:800 12.5px/1 Cairo,Inter,system-ui,sans-serif;',
+    'box-shadow:0 8px 22px rgba(4,120,87,.45);cursor:pointer;animation:meFabPulse 2.6s ease-in-out infinite;}',
+    '@keyframes meFabPulse{0%,100%{transform:translateY(0);box-shadow:0 8px 22px rgba(4,120,87,.45);}',
+    '50%{transform:translateY(-4px);box-shadow:0 14px 26px rgba(4,120,87,.55);}}',
+    '#me-fab:active{transform:scale(.96);}',
+    'html[data-theme="dark"]{color-scheme:dark;}',
+    'html[data-theme="dark"] body{background:#0b1220 !important;color:#e5e7eb !important;}',
+    'html[data-theme="dark"] .bg-white,html[data-theme="dark"] .bg-slate-50,html[data-theme="dark"] .bg-slate-100,html[data-theme="dark"] .bg-gray-50{background:#111c33 !important;}',
+    'html[data-theme="dark"] .bg-slate-900,html[data-theme="dark"] .bg-slate-950{background:#0a1120 !important;}',
+    'html[data-theme="dark"] .bg-indigo-50,html[data-theme="dark"] .bg-emerald-50,html[data-theme="dark"] .bg-amber-50,html[data-theme="dark"] .bg-sky-50,html[data-theme="dark"] .bg-rose-50,html[data-theme="dark"] .bg-indigo-100,html[data-theme="dark"] .bg-emerald-100{background:#16233c !important;}',
+    'html[data-theme="dark"] .text-slate-900,html[data-theme="dark"] .text-slate-800,html[data-theme="dark"] .text-slate-700,html[data-theme="dark"] .text-black{color:#e8eefb !important;}',
+    'html[data-theme="dark"] .text-slate-600,html[data-theme="dark"] .text-slate-500,html[data-theme="dark"] .text-slate-400{color:#9fb0c9 !important;}',
+    'html[data-theme="dark"] .border-slate-100,html[data-theme="dark"] .border-slate-200,html[data-theme="dark"] .border-slate-300{border-color:#23304a !important;}',
+    'html[data-theme="dark"] header,html[data-theme="dark"] nav{background:#0d1526 !important;border-color:#23304a !important;}',
+    'html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0f1a2e !important;color:#e8eefb !important;border-color:#2a3854 !important;}',
+    'html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:#23304a !important;}',
+    'html[data-theme="dark"] tr:nth-child(even){background:#0f1a2e !important;}',
+    'html[data-theme="dark"] #toast-container > div{background:#12203a !important;color:#e8eefb !important;}',
+    '#me-theme-fab{position:fixed;left:14px;bottom:calc(146px + env(safe-area-inset-bottom,0px));z-index:55;',
+    'display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;',
+    'border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#1e1b4b,#312e81);color:#fff;font-size:20px;',
+    'box-shadow:0 8px 22px rgba(30,27,75,.5);cursor:pointer;transition:transform .25s ease;}',
+    '#me-theme-fab:active{transform:scale(.92) rotate(15deg);}',
+
+    '@media (prefers-reduced-motion: reduce){#me-fab{animation:none;}}'
+  ].join('\n');
+
+  function injectCss() {
+    if (document.getElementById('me-layout-css')) return;
+    var st = el('style');
+    st.id = 'me-layout-css';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  /* ---------- dialog ---------- */
+  function openDialog() {
     var old = document.getElementById('meViewScrim');
     if (old) old.remove();
-    pending = { mode: currentMode(), width: currentWidth() };
-    var scrim = el('div', 'position:fixed;inset:0;z-index:600;background:rgba(2,6,23,.7);' +
+    pending = { mode: currentMode(), width: currentWidth(), font: currentFont() };
+
+    var scrim = el('div', 'position:fixed;inset:0;z-index:600;background:rgba(2,6,23,.72);' +
       'display:flex;align-items:center;justify-content:center;padding:16px;');
     scrim.id = 'meViewScrim';
     var card = el('div', 'background:#fff;border-radius:18px;padding:16px;max-width:400px;width:100%;' +
       'direction:rtl;text-align:right;font-family:inherit;box-shadow:0 20px 50px rgba(0,0,0,.4);');
-    card.appendChild(el('h3', 'margin:0 0 10px;font-size:15px;font-weight:900;color:#0f172a;', 'طريقة العرض'));
+    card.appendChild(el('h3', 'margin:0 0 12px;font-size:15px;font-weight:900;color:#0f172a;', 'طريقة العرض'));
 
-    /* font size steps, the control he expects from ME Surveying */
-    var fontRow = el('div', 'display:flex;gap:6px;padding:0 2px 10px;flex-wrap:wrap;');
-    [['large', 'حجم أكبر'], ['medium', 'متوسط'], ['small', 'أصغر']].forEach(function (pair) {
-      var chip = el('button', 'flex:1;border-radius:10px;padding:9px 8px;font:800 12.5px/1 inherit;cursor:pointer;' +
-        'border:1px solid #cbd5e1;background:#fff;color:#0f172a;', pair[1]);
-      chip.type = 'button';
-      chip.setAttribute('data-mefont', pair[0]);
-      chip.onclick = function () {
-        applyFont(pair[0]);
-        paintFont();
-      };
-      fontRow.appendChild(chip);
+    var fontRow = el('div', 'display:flex;gap:6px;padding:0 0 12px;');
+    [['large', 'حجم أكبر'], ['medium', 'متوسط'], ['small', 'أصغر']].forEach(function (p) {
+      var b = el('button', 'flex:1;border-radius:10px;padding:10px 6px;font:800 12.5px/1 inherit;cursor:pointer;' +
+        'border:1px solid #cbd5e1;background:#fff;color:#0f172a;', p[1]);
+      b.type = 'button';
+      b.setAttribute('data-mefont', p[0]);
+      b.onclick = function () { pending.font = p[0]; applyFont(p[0]); paintFont(); };
+      fontRow.appendChild(b);
     });
     card.appendChild(fontRow);
     function paintFont() {
-      var cur = currentFont();
       [].slice.call(fontRow.children).forEach(function (c) {
-        var on = c.getAttribute('data-mefont') === cur;
+        var on = c.getAttribute('data-mefont') === pending.font;
         c.style.borderColor = on ? '#047857' : '#cbd5e1';
         c.style.background = on ? '#ecfdf5' : '#fff';
       });
     }
     paintFont();
 
-    var widths = el('div', 'display:none;gap:6px;padding:0 2px 10px;flex-wrap:wrap;');
-
-    function paintOpts() {
-      [].slice.call(card.querySelectorAll('[data-meview]')).forEach(function (r) {
-        var on = r.getAttribute('data-meview') === pending.mode;
-        r.setAttribute('aria-checked', on ? 'true' : 'false');
-        var d = r.querySelector('i');
-        d.style.borderColor = on ? '#047857' : '#94a3b8';
-        d.style.background = on ? 'radial-gradient(circle,#047857 0 45%,transparent 46%)' : 'transparent';
-      });
-      widths.style.display = pending.mode === 'desktop' ? 'flex' : 'none';
-    }
-
+    var widths = el('div', 'display:none;gap:6px;padding:0 0 10px;flex-wrap:wrap;');
     function opt(mode, label) {
       var row = el('div', 'display:flex;align-items:center;justify-content:space-between;gap:12px;' +
         'padding:11px 2px;cursor:pointer;border-radius:10px;');
@@ -29920,17 +29887,15 @@
       row.onclick = function () { pending.mode = mode; paintOpts(); };
       return row;
     }
-
     card.appendChild(opt('mobile', 'وضع موبايل'));
     card.appendChild(opt('desktop', 'وضع كمبيوتر (زي الكمبيوتر)'));
-
-    [['large', 'حجم أكبر'], ['medium', 'متوسط'], ['small', 'أصغر']].forEach(function (pair) {
+    [['large', 'حجم أكبر'], ['medium', 'متوسط'], ['small', 'أصغر']].forEach(function (p) {
       var chip = el('button', 'border-radius:999px;padding:8px 12px;font:800 12px/1 inherit;cursor:pointer;' +
-        'border:1px solid #cbd5e1;background:#fff;color:#0f172a;', pair[1]);
+        'border:1px solid #cbd5e1;background:#fff;color:#0f172a;', p[1]);
       chip.type = 'button';
-      chip.setAttribute('data-mew', pair[0]);
+      chip.setAttribute('data-mew', p[0]);
       chip.onclick = function () {
-        pending.width = pair[0];
+        pending.width = p[0];
         [].slice.call(widths.children).forEach(function (c) {
           var on = c.getAttribute('data-mew') === pending.width;
           c.style.borderColor = on ? '#047857' : '#cbd5e1';
@@ -29940,14 +29905,30 @@
       widths.appendChild(chip);
     });
     card.appendChild(widths);
+    function paintOpts() {
+      [].slice.call(card.querySelectorAll('[data-meview]')).forEach(function (r) {
+        var on = r.getAttribute('data-meview') === pending.mode;
+        r.setAttribute('aria-checked', on ? 'true' : 'false');
+        var d = r.querySelector('i');
+        d.style.borderColor = on ? '#047857' : '#94a3b8';
+        d.style.background = on ? 'radial-gradient(circle,#047857 0 45%,transparent 46%)' : 'transparent';
+      });
+      widths.style.display = pending.mode === 'desktop' ? 'flex' : 'none';
+    }
+    paintOpts();
 
-    var actions = el('div', 'display:flex;justify-content:flex-end;gap:6px;margin-top:6px;');
+    var apk = el('a', 'display:block;text-align:center;background:#eef2ff;color:#1e1b4b;font-weight:900;' +
+      'font-size:12.5px;padding:11px;border-radius:12px;text-decoration:none;margin:4px 0 10px;', '⬇️ تحميل التطبيق (APK)');
+    apk.href = APK_URL;
+    card.appendChild(apk);
+
+    var actions = el('div', 'display:flex;justify-content:flex-end;gap:6px;');
     var cancel = el('button', 'background:none;border:0;padding:10px 12px;font:800 13px/1 inherit;color:#64748b;cursor:pointer;', 'إلغاء');
     cancel.type = 'button';
     cancel.onclick = function () { scrim.remove(); };
     var apply = el('button', 'background:#047857;border:0;border-radius:10px;padding:10px 16px;font:800 13px/1 inherit;color:#fff;cursor:pointer;', 'تطبيق');
     apply.type = 'button';
-    apply.onclick = function () { applyMode(pending.mode, pending.width); scrim.remove(); };
+    apply.onclick = function () { applyMode(pending.mode, pending.width); applyFont(pending.font); scrim.remove(); };
     actions.appendChild(cancel);
     actions.appendChild(apply);
     card.appendChild(actions);
@@ -29955,45 +29936,63 @@
     scrim.appendChild(card);
     document.body.appendChild(scrim);
     scrim.addEventListener('click', function (ev) { if (ev.target === scrim) scrim.remove(); });
-    paintOpts();
-    [].slice.call(widths.children).forEach(function (c) {
-      var on = c.getAttribute('data-mew') === pending.width;
-      c.style.borderColor = on ? '#047857' : '#cbd5e1';
-      c.style.background = on ? '#ecfdf5' : '#fff';
-    });
   }
 
-  function mount() {
-    var hdr = document.querySelector('header');
-    if (!hdr) return;
-    var row = hdr.querySelector('div.max-w-7xl > div');
-    if (!row) return;
-    if (document.getElementById('meHeaderTools')) return;
-    var wrap = el('div', 'display:flex;align-items:center;gap:5px;flex:0 0 auto;');
-    wrap.id = 'meHeaderTools';
-    installBtn = el('button', PILL_CSS, '⬇️ تحميل التطبيق');
-    installBtn.type = 'button';
-    installBtn.id = 'meInstallBtn';
-    var viewBtn = el('button', PILL_CSS, '🖥️ العرض');
-    viewBtn.type = 'button';
-    viewBtn.id = 'meViewBtn';
-    viewBtn.setAttribute('aria-haspopup', 'dialog');
-    wrap.appendChild(installBtn);
-    wrap.appendChild(viewBtn);
-    row.appendChild(wrap);
-    installBtn.addEventListener('click', startInstall);
-    viewBtn.addEventListener('click', openViewDialog);
+
+  var THEME_KEY = 'me_theme';
+
+  function systemTheme() {
+    try { if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'; } catch (e) {}
+    return 'light';
+  }
+  function currentTheme() {
+    try { return localStorage.getItem(THEME_KEY) || systemTheme(); } catch (e) { return systemTheme(); }
+  }
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var b = document.getElementById('me-theme-fab');
+    if (b) {
+      b.textContent = t === 'dark' ? '\u2600\ufe0f' : '\ud83c\udf19';
+      b.setAttribute('aria-label', t === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي');
+    }
+  }
+  function mountThemeFab() {
+    if (document.getElementById('me-theme-fab')) return;
+    var b = el('button', '', '\ud83c\udf19');
+    b.id = 'me-theme-fab';
+    b.type = 'button';
+    b.onclick = function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      applyTheme(next);
+    };
+    document.body.appendChild(b);
+  }
+
+  function mountFab() {
+    injectCss();
+    /* the header pills could never fit on a phone, so they are gone for good */
+    var tools = document.getElementById('meHeaderTools');
+    if (tools) tools.remove();
+    if (document.getElementById('me-fab')) return;
+    var fab = el('button', '', '🖥️ العرض');
+    fab.id = 'me-fab';
+    fab.type = 'button';
+    fab.setAttribute('aria-label', 'طريقة العرض وحجم الخط');
+    fab.onclick = openDialog;
+    document.body.appendChild(fab);
+    mountThemeFab();
   }
 
   function boot() {
-    var legacy = document.getElementById('me-bottom-tools');
-    if (legacy) legacy.remove();
-    mount();
+    mountFab();
+    try { applyMode(currentMode(), currentWidth()); } catch (e) {}
+    try { applyFont(currentFont()); } catch (e) {}
+    try { applyTheme(currentTheme()); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-  setTimeout(boot, 700);
-  try { applyMode(currentMode(), currentWidth()); } catch (e) {}
+  setTimeout(boot, 800);
 })();
 
 </script>
