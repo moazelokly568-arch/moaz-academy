@@ -33356,7 +33356,7 @@
         '</div>';
       document.body.appendChild(box);
       var cb = document.getElementById('me-verify-result-close');
-      if (cb) cb.addEventListener('click', function () { box.classList.add('hidden'); });
+      if (cb) cb.addEventListener('click', function () { box.classList.add('hidden'); box.style.display = 'none'; });
     }
     var i = document.getElementById('me-verify-result-icon');
     var t = document.getElementById('me-verify-result-title');
