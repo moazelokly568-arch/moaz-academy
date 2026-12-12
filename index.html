@@ -29836,7 +29836,17 @@
   var KEY = 'me_view';
   var WIDTH_KEY = 'me_view_width';
   var WIDTHS = { large: 860, medium: 1000, small: 1280 };
+  var FONT_KEY = 'me_font';
+  var FONTS = { large: 18.5, medium: 16, small: 14 };
   var pending = null;
+
+  function applyFont(level) {
+    var px = FONTS[level] || FONTS.medium;
+    document.documentElement.style.fontSize = px + 'px';
+    document.documentElement.setAttribute('data-font-size', level);
+    try { localStorage.setItem(FONT_KEY, level); } catch (e) {}
+  }
+  function currentFont() { try { return localStorage.getItem(FONT_KEY) || 'medium'; } catch (e) { return 'medium'; } }
 
   function currentMode() { try { return localStorage.getItem(KEY) || 'mobile'; } catch (e) { return 'mobile'; } }
   function currentWidth() { try { return localStorage.getItem(WIDTH_KEY) || 'large'; } catch (e) { return 'large'; } }
@@ -29860,6 +29870,30 @@
     var card = el('div', 'background:#fff;border-radius:18px;padding:16px;max-width:400px;width:100%;' +
       'direction:rtl;text-align:right;font-family:inherit;box-shadow:0 20px 50px rgba(0,0,0,.4);');
     card.appendChild(el('h3', 'margin:0 0 10px;font-size:15px;font-weight:900;color:#0f172a;', 'طريقة العرض'));
+
+    /* font size steps, the control he expects from ME Surveying */
+    var fontRow = el('div', 'display:flex;gap:6px;padding:0 2px 10px;flex-wrap:wrap;');
+    [['large', 'حجم أكبر'], ['medium', 'متوسط'], ['small', 'أصغر']].forEach(function (pair) {
+      var chip = el('button', 'flex:1;border-radius:10px;padding:9px 8px;font:800 12.5px/1 inherit;cursor:pointer;' +
+        'border:1px solid #cbd5e1;background:#fff;color:#0f172a;', pair[1]);
+      chip.type = 'button';
+      chip.setAttribute('data-mefont', pair[0]);
+      chip.onclick = function () {
+        applyFont(pair[0]);
+        paintFont();
+      };
+      fontRow.appendChild(chip);
+    });
+    card.appendChild(fontRow);
+    function paintFont() {
+      var cur = currentFont();
+      [].slice.call(fontRow.children).forEach(function (c) {
+        var on = c.getAttribute('data-mefont') === cur;
+        c.style.borderColor = on ? '#047857' : '#cbd5e1';
+        c.style.background = on ? '#ecfdf5' : '#fff';
+      });
+    }
+    paintFont();
 
     var widths = el('div', 'display:none;gap:6px;padding:0 2px 10px;flex-wrap:wrap;');
 
@@ -29958,6 +29992,7 @@
   else boot();
   setTimeout(boot, 700);
   try { applyMode(currentMode(), currentWidth()); } catch (e) {}
+  try { applyFont(currentFont()); } catch (e) {}
 })();
 
 </script>
