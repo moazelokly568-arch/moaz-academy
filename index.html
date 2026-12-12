@@ -127,14 +127,30 @@
     return a;
   }
 
+  /* Distractors: the other due words first, then the word bank itself, so the four choices are always
+     four different meanings. */
   function buildOptions(card, all) {
+    var seen = {};
+    seen[card.ar] = true;
     var opts = [{ ar: card.ar, right: true }];
-    var pool = all.filter(function (x) { return x.word !== card.word && x.ar && x.ar !== card.ar; });
+    function add(ar) {
+      if (opts.length >= 4 || !ar || seen[ar]) return;
+      seen[ar] = true;
+      opts.push({ ar: ar, right: false });
+    }
+    var pool = all.filter(function (x) { return x.word !== card.word && x.ar; });
     shuffle(pool);
-    for (var i = 0; i < pool.length && opts.length < 4; i++) opts.push({ ar: pool[i].ar, right: false });
+    pool.forEach(function (x) { add(x.ar); });
     if (opts.length < 4) {
-      var extra = [['\u0634\u064A\u0621 \u0645\u0627', false], ['\u0639\u0645\u0644 \u0645\u0627', false], ['\u0645\u0643\u0627\u0646 \u0645\u0627', false]];
-      for (var j = 0; j < extra.length && opts.length < 4; j++) opts.push({ ar: extra[j][0], right: false });
+      try {
+        if (typeof W5000_DATA !== 'undefined' && W5000_DATA && W5000_DATA.length) {
+          var start = Math.floor(Math.random() * Math.max(1, W5000_DATA.length - 40));
+          for (var i = start; i < W5000_DATA.length && opts.length < 4; i++) {
+            var row = W5000_DATA[i];
+            if (row && row[1] && row[1].length > 1) add(String(row[1]));
+          }
+        }
+      } catch (e) {}
     }
     return shuffle(opts);
   }
