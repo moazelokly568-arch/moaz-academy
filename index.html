@@ -32192,11 +32192,26 @@
     }
     window.claimFirstAdminIfAvailable = claimFirstAdminIfAvailable;
 
+    /* Who is the admin? Exactly the uid that owns /config/admin_lock. Anything else is a student. */
+    async function adminLockOwner() {
+      try {
+        if (!fs || !auth || !auth.currentUser) return false;
+        const uid = auth.currentUser.uid;
+        const lock = await fs.collection('config').doc('admin_lock').get();
+        if (!lock.exists) return false;
+        return String((lock.data() || {}).uid || '') === uid;
+      } catch (e) {
+        return false;
+      }
+    }
+    window.meAdminLockOwner = adminLockOwner;
+
     async function onAuth(u) {
     if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
     isAdmin = false;
     if (!u) {
       try { if (typeof isAdminUnlocked !== 'undefined') isAdminUnlocked = false; } catch (e) {}
+      try { if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(false); } catch (e) {}
       try {
         if (typeof state !== 'undefined' && state.currentStudentUser && !(typeof isAdminAccountActive === 'function' && isAdminAccountActive())) {
           const b = document.getElementById('btn-student-logout');
@@ -32214,6 +32229,12 @@
         && u.emailVerified === true;
       isAdmin = a.exists || byEmail;
     } catch (e) { isAdmin = false; }
+    /* The «الإدارة» control is only built for the lock owner; a student never gets the node. */
+    try {
+      adminLockOwner().then(function (owner) {
+        if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(!!owner);
+      });
+    } catch (e) {}
     /* Firebase restores the session after the page loads, so the claim must be retried here and
        not only on the first click: this is the moment a cold visit finally has a signed-in user. */
     if (!isAdmin && u) {
@@ -32868,6 +32889,73 @@
     mountThemeFab();
     watchOverlays();
   }
+
+  /* ---------- admin-only «الإدارة» control ---------- */
+  function openAdminPanel() {
+    var drawer = document.getElementById('mobile-nav-drawer');
+    if (drawer) drawer.classList.add('hidden');
+    try {
+      var sm = document.getElementById('student-auth-modal');
+      if (sm) sm.classList.add('hidden');
+    } catch (e) {}
+    try { if (typeof switchTab === 'function') switchTab('appdownload'); } catch (e) {}
+    try {
+      if ((location.hash || '').replace('#', '').toLowerCase() !== 'admin') location.hash = 'admin';
+    } catch (e) {}
+    try {
+      var box = document.getElementById('admin-login-box');
+      if (box && box.scrollIntoView) setTimeout(function () { box.scrollIntoView({ block: 'center' }); }, 350);
+    } catch (e) {}
+  }
+
+  function buildAdminButton(kind) {
+    var b = el('button', '', 'الإدارة');
+    b.type = 'button';
+    b.id = kind === 'drawer' ? 'me-admin-btn-drawer' : 'me-admin-btn';
+    b.setAttribute('data-me-admin', '1');
+    b.setAttribute('aria-label', 'لوحة الإدارة');
+    if (kind === 'drawer') {
+      b.className = 'w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-black shadow-md transition text-center';
+    } else {
+      b.className = 'px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-500 text-[11px] sm:text-xs font-black shrink-0 shadow-sm transition';
+    }
+    b.addEventListener('click', openAdminPanel);
+    return b;
+  }
+
+  function mountAdminControls() {
+    var narrow = window.matchMedia && window.matchMedia('(max-width: 560px)').matches;
+    var hdr = document.querySelector('header.compact-academy-header');
+    var wrap = hdr ? hdr.children[0] : null;
+    var row = wrap ? wrap.children[0] : null;
+    var actions = row && row.children.length > 2 ? row.children[2] : null;
+    if (narrow) {
+      var drawer = document.getElementById('mobile-nav-drawer');
+      var list = drawer ? drawer.querySelector('div.space-y-4') : null;
+      if (list && !document.getElementById('me-admin-btn-drawer')) {
+        var block = el('div', 'space-y-2');
+        block.id = 'me-admin-drawer-block';
+        block.appendChild(buildAdminButton('drawer'));
+        list.insertBefore(block, list.firstChild);
+      }
+    }
+    if (actions && !document.getElementById('me-admin-btn')) {
+      actions.insertBefore(buildAdminButton('header'), actions.firstChild);
+    }
+  }
+
+  function unmountAdminControls() {
+    ['me-admin-btn', 'me-admin-btn-drawer', 'me-admin-drawer-block'].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n && n.parentNode) n.parentNode.removeChild(n);
+    });
+  }
+
+  /* Called by the Firebase layer only after it has checked /config/admin_lock. */
+  window.meAdminGateUpdate = function (isOwner) {
+    if (isOwner) mountAdminControls();
+    else unmountAdminControls();
+  };
 
   function boot() {
     mountFab();
