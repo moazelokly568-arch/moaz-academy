@@ -17322,6 +17322,8 @@
       document.getElementById('yt-active-badge').textContent = `${activeCourseGroup.instructor} • (${activeEp.level})`;
       const epCounterEl = document.getElementById('yt-active-ep-counter');
       if (epCounterEl) epCounterEl.textContent = `الفيديو ${activeEp.epNum} من ${activeCourseGroup.episodes.length}`;
+      const __plCount = document.getElementById('yt-playlist-count-badge');
+      if (__plCount) __plCount.textContent = `${activeCourseGroup.episodes.length} فيديو`;
       document.getElementById('yt-active-title').textContent = activeEp.title;
       document.getElementById('yt-active-desc').textContent = activeEp.desc;
 
