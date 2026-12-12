@@ -12,9 +12,26 @@ service cloud.firestore {
       );
     }
 
+    // One-time owner claim.
+    // The lock document is created first, by a single atomic create: only one account in the
+    // whole database can ever write it, so only one account can ever become the owner this way.
+    // The owner's /admins document may then be created, and only by the uid named in the lock.
+    // No email verification is involved anywhere in this path.
+    match /config/admin_lock {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
     match /admins/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if false;
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && exists(/databases/$(db)/documents/config/admin_lock)
+                    && get(/databases/$(db)/documents/config/admin_lock).data.uid == request.auth.uid;
+      // An existing admin record can never be overwritten or removed by a client.
+      allow update, delete: if false;
     }
 
     match /students/{uid} {

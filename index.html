@@ -29264,7 +29264,34 @@
     try { if (typeof checkAndEnforceStudentAccessLock === 'function') checkAndEnforceStudentAccessLock(); } catch (e) {}
   }
 
-  async function onAuth(u) {
+  /* One-time owner claim, only from the #admin page.
+     The lock document is a single atomic create: whoever writes it first is the owner, and no
+     second account can ever write it again. Rules decide this; the page only asks once. */
+    async function claimFirstAdminIfAvailable() {
+      try {
+        if (!fs || !auth || !auth.currentUser) return false;
+        if ((location.hash || '').replace('#', '').toLowerCase() !== 'admin') return false;
+        const uid = auth.currentUser.uid;
+        const mine = await fs.collection('admins').doc(uid).get();
+        if (mine.exists) return false;
+        const lock = await fs.collection('config').doc('admin_lock').get();
+        if (lock.exists) return false;
+        await fs.collection('config').doc('admin_lock').set({ uid: uid, at: Date.now() });
+        await fs.collection('admins').doc(uid).set({
+          role: 'owner',
+          email: (auth.currentUser.email || ''),
+          claimedAt: Date.now()
+        });
+        window.__ME_FIRST_ADMIN_CLAIMED__ = true;
+        if (typeof showToast === 'function') showToast('👑 تم تعيين حسابك مديراً للأكاديمية (أول حساب يفتح لوحة الإدارة).');
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    window.claimFirstAdminIfAvailable = claimFirstAdminIfAvailable;
+
+    async function onAuth(u) {
     if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
     isAdmin = false;
     if (!u) {
@@ -29609,6 +29636,7 @@
       var sm = document.getElementById('student-auth-modal');
       if (sm) sm.classList.add('hidden');
       if (typeof switchTab === 'function') switchTab('appdownload');
+      try { claimFirstAdminIfAvailable(); } catch (e) {}
       sweepAdminRows();
       var box = document.getElementById('admin-login-box');
       if (box && box.scrollIntoView) setTimeout(function () { box.scrollIntoView({ block: 'center' }); }, 250);
