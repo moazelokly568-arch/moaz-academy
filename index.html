@@ -26911,7 +26911,9 @@
           let existingKey = findExistingStudentKeyByGmail(db, gmail);
           if (!existingKey) {
             try {
-              await pullAllStudentsFromCloudRegistry(false);
+              /* This pull only refreshes the local list; it must never hold the signup hostage. */
+              if (typeof window.meWithTimeout === 'function') await window.meWithTimeout(pullAllStudentsFromCloudRegistry(false), 5000);
+              else await pullAllStudentsFromCloudRegistry(false);
               db = getStudentsDB();
               existingKey = findExistingStudentKeyByGmail(db, gmail);
             } catch (e) {}
