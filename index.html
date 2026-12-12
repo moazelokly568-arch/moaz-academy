@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T03:00">
+  <meta name="me-build" content="2026-12-13T04:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1097,10 +1097,40 @@
       border-color: rgba(99, 102, 241, 0.4) !important;
     }
     body.academy-dark-mode .bg-emerald-50,
-    body.academy-dark-mode .bg-emerald-50\/60 {
+    body.academy-dark-mode .bg-emerald-50\/40,
+    body.academy-dark-mode .bg-emerald-50\/50,
+    body.academy-dark-mode .bg-emerald-50\/60,
+    body.academy-dark-mode .bg-emerald-50\/70,
+    body.academy-dark-mode .bg-emerald-50\/80 {
       background-color: rgba(6, 78, 59, 0.45) !important;
       color: #a7f3d0 !important;
       border-color: rgba(16, 185, 129, 0.4) !important;
+    }
+    /* the translucent light panels kept their daylight wash in night mode, which left a grey slab
+       under pale text; every one of them now turns into a dark panel */
+    body.academy-dark-mode .bg-indigo-50\/40,
+    body.academy-dark-mode .bg-indigo-50\/70,
+    body.academy-dark-mode .bg-indigo-50\/80,
+    body.academy-dark-mode .bg-indigo-50\/90 {
+      background-color: rgba(49, 46, 129, 0.45) !important;
+      color: #c7d2fe !important;
+      border-color: rgba(99, 102, 241, 0.4) !important;
+    }
+    body.academy-dark-mode .bg-amber-100,
+    body.academy-dark-mode .bg-amber-100\/70,
+    body.academy-dark-mode .bg-amber-200,
+    body.academy-dark-mode .bg-amber-50\/90 {
+      background-color: #1e293b !important;
+      color: #fde68a !important;
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    body.academy-dark-mode .bg-white\/80,
+    body.academy-dark-mode .bg-white\/90,
+    body.academy-dark-mode .bg-white\/95,
+    body.academy-dark-mode .bg-white\/98 {
+      background-color: rgba(15, 23, 42, 0.95) !important;
+      color: #f1f5f9 !important;
+      border-color: #1e293b !important;
     }
     body.academy-dark-mode .text-slate-900,
     body.academy-dark-mode .text-slate-800 {
@@ -1120,7 +1150,9 @@
     }
     body.academy-dark-mode .text-emerald-900,
     body.academy-dark-mode .text-emerald-800,
-    body.academy-dark-mode .text-emerald-700 {
+    body.academy-dark-mode .text-emerald-700,
+    body.academy-dark-mode .text-emerald-600,
+    body.academy-dark-mode .text-green-700 {
       color: #6ee7b7 !important;
     }
     body.academy-dark-mode .text-amber-950,
@@ -1667,7 +1699,7 @@
   <!-- Un-bypassable External Student Subscription Lock Screen (Outside Academy When Subscription Ends) -->
   <div id="student-access-lock-modal" class="fixed inset-0 z-[80] hidden bg-slate-950/98 backdrop-blur-xl flex flex-col items-center justify-center p-4 no-print overflow-y-auto">
     <!-- External Top Renewal Banner Outside the Academy -->
-    <div class="max-w-lg w-full mb-3 p-3.5 rounded-2xl bg-gradient-to-l from-amber-500 via-orange-500 to-rose-600 text-white shadow-xl border border-amber-300 flex items-center justify-between gap-3">
+    <div class="max-w-lg w-full mb-3 p-3.5 rounded-2xl bg-gradient-to-l from-amber-700 via-orange-700 to-rose-700 text-white shadow-xl border border-amber-300 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2 text-right">
         <span class="text-xl">⚠️</span>
         <div>
@@ -34370,7 +34402,49 @@
     '#active-book-reader-workspace pre,#active-book-reader-workspace code{white-space:pre-wrap !important;word-break:break-word;}',
     '@media (max-width:480px){#active-book-reader-workspace{padding-left:0 !important;padding-right:0 !important;}}',
     '@media (prefers-reduced-motion: reduce){#me-fab{animation:none;}}'
-  ].join('\n');
+  ].concat(goldInkRules(), saturatedInkRules()).join('\n');
+
+  /* ---- a gold surface always carries the dark navy ink ------------------------------------------
+     The night themes repaint every "dark text" class with a pale colour so labels stay visible on
+     dark panels. On a gold pill or a gold button that turned the label near-white on gold, about
+     1.1:1. Whatever the theme, a gold surface keeps the navy ink, in its resting, hover, active and
+     disabled states, and so does everything inside it. */
+  function goldInkRules() {
+    var INK = '#0f172a';
+    var tokens = ['bg-amber-300', 'bg-amber-400', 'bg-amber-500', 'bg-amber-600',
+                  'bg-yellow-300', 'bg-yellow-400', 'bg-yellow-500',
+                  'bg-orange-400', 'bg-orange-500',
+                  'from-amber-300', 'from-amber-400', 'from-amber-500'];
+    var out = [];
+    tokens.forEach(function (t) {
+      /* solid gold only: the translucent gold tints sit on dark panels and need light text */
+      var sel = t.indexOf('from-') === 0 ? ['[class*="' + t + '"]']
+        : ['[class*="' + t + '"]:not([class*="' + t + '/"])', '[class*="' + t + '/9"]'];
+      var self = [], kids = [];
+      sel.forEach(function (p) {
+        self.push('html[data-theme] body ' + p);
+        self.push('body.academy-dark-mode ' + p);
+        kids.push('html[data-theme] body ' + p + ' *');
+        kids.push('body.academy-dark-mode ' + p + ' *');
+      });
+      out.push(self.join(',') + '{color:' + INK + ' !important;}');
+      out.push(kids.join(',') + '{color:' + INK + ' !important;}');
+    });
+    return out;
+  }
+
+  /* ---- white text on a saturated fill that is too light to read -------------------------------- */
+  function saturatedInkRules() {
+    return [
+      '[class*="bg-emerald-600"]:not([class*="bg-emerald-600/"])[class*="text-white"],' +
+        '[class*="bg-emerald-500"]:not([class*="bg-emerald-500/"])[class*="text-white"]{background-color:#047857 !important;}',
+      '[class*="bg-indigo-500"]:not([class*="bg-indigo-500/"])[class*="text-white"]{background-color:#4f46e5 !important;}',
+      '[class*="bg-indigo-600"]:not([class*="bg-indigo-600/"]) .text-indigo-200,' +
+        '[class*="bg-indigo-600"]:not([class*="bg-indigo-600/"])[class*="text-indigo-200"]{color:#e0e7ff !important;}',
+      '.text-indigo-200{color:#e0e7ff !important;}',
+      '.text-emerald-600{color:#047857 !important;}'
+    ];
+  }
 
   function injectCss() {
     if (document.getElementById('me-layout-css')) return;
