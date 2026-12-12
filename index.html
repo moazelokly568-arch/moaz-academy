@@ -32576,6 +32576,35 @@
       });
     } catch (e) {}
 
+    /* Owner-only wipe: every student record and every claimed email and phone, keeping the admin's
+       own account. The rules decide: a student calling this is refused. */
+    window.meWipeAcademy = async function () {
+      try {
+        await ready();
+        const me = (auth && auth.currentUser) ? auth.currentUser.uid : '';
+        if (!me) return { ok: false, code: 'no-user' };
+        const lock = await fs.collection('config').doc('admin_lock').get();
+        const ownerUid = lock.exists ? String((lock.data() || {}).uid || '') : '';
+        if (!ownerUid || ownerUid !== me) return { ok: false, code: 'not-owner' };
+        const ssnap = await fs.collection('students').get();
+        const sdel = [];
+        ssnap.forEach(d => {
+          const v = d.data() || {};
+          const mail = String(v.gmail || '').toLowerCase();
+          if (d.id === ownerUid) return;
+          if (ME_ADMIN_MAILS.indexOf(mail) > -1) return;
+          sdel.push(d.ref.delete());
+        });
+        await Promise.all(sdel);
+        const isnap = await fs.collection('identities').get();
+        const idel = [];
+        isnap.forEach(d => idel.push(d.ref.delete()));
+        await Promise.all(idel);
+        return { ok: true, students: sdel.length, identities: idel.length };
+      } catch (e) {
+        return { ok: false, code: (e && e.code) || 'error' };
+      }
+    };
     window.meAdminRefresh = function () {
       adminLockOwner().then(function (owner) {
         if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(!!owner);
@@ -33654,12 +33683,63 @@
     list.id = 'me-admin-activation-list';
     box.appendChild(list);
     dash.insertBefore(box, dash.firstChild);
+    mountAdminWipe(dash);
     var f = document.getElementById('me-admin-activation-filter');
     if (f) f.addEventListener('input', function () {
       window.__meActivationFilter = this.value;
       renderAdminActivationRows(this.value);
     });
     paintAdminActivation();
+  }
+
+  /* Owner-only: start the academy from zero. Two deliberate steps, and the word has to be typed. */
+  function mountAdminWipe(dash) {
+    if (document.getElementById('me-admin-wipe')) return;
+    var box = document.createElement('div');
+    box.id = 'me-admin-wipe';
+    box.className = 'bg-rose-50 rounded-2xl p-4 border-2 border-rose-400 space-y-2';
+    box.innerHTML = '<h4 class="text-sm font-black text-rose-900">🧨 بدء من الصفر (حذف كل الحسابات)</h4>' +
+      '<div class="text-[11px] font-bold text-rose-900 leading-relaxed">ده بيمسح نهائياً، ومفيش رجوع فيه:' +
+      '<ul class="list-disc pr-4 mt-1 space-y-0.5">' +
+      '<li>كل سجل طالب في قاعدة البيانات، ومعاه تقدمه وشهاداته.</li>' +
+      '<li>كل إيميل ورقم موبايل محجوز، عشان تقدروا تسجلوا بيهم من جديد.</li>' +
+      '<li>حساب الإدارة بس هو اللي بيفضل.</li>' +
+      '</ul>' +
+      'حسابات الدخول نفسها (Firebase Auth) بتتحذف من لوحة Firebase، مش من هنا.</div>' +
+      '<input id="me-admin-wipe-word" type="text" placeholder="اكتب كلمة: امسح" class="w-full px-3 py-2 rounded-xl border border-rose-300 bg-white text-xs font-bold" />' +
+      '<button type="button" id="me-admin-wipe-go" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">🧨 امسح كل الحسابات دلوقتي</button>' +
+      '<p id="me-admin-wipe-msg" class="text-[11px] font-bold text-rose-800"></p>';
+    dash.insertBefore(box, dash.firstChild);
+    var go = document.getElementById('me-admin-wipe-go');
+    var word = document.getElementById('me-admin-wipe-word');
+    var msg = document.getElementById('me-admin-wipe-msg');
+    if (go) go.addEventListener('click', async function () {
+      if (!word || word.value.trim() !== 'امسح') {
+        if (msg) msg.textContent = 'اكتب كلمة «امسح» بالظبط في الخانة الأول.';
+        return;
+      }
+      go.disabled = true;
+      if (msg) msg.textContent = '⏳ بنمسح... استنى ومتقفلش الصفحة.';
+      var r = (typeof window.meWipeAcademy === 'function') ? await window.meWipeAcademy() : { ok: false, code: 'offline' };
+      go.disabled = false;
+      if (!r || !r.ok) {
+        if (msg) msg.textContent = (r && r.code === 'not-owner')
+          ? 'الحساب اللي داخل مش صاحب لوحة الإدارة، فمش مسموح له يمسح.'
+          : 'مقدرناش نكمل الحذف (' + ((r && r.code) || 'error') + '). راجع قواعد Firestore إنها متنشورة، وجرب تاني.';
+        return;
+      }
+      try {
+        var db = (typeof getStudentsDB === 'function') ? getStudentsDB() : {};
+        var keep = {};
+        Object.keys(db).forEach(function (k) {
+          if (k === 'moazelokly568@gmail.com' || k === 'moazelokly@gmail.com' || k === 'moaz.elokly@gmail.com') keep[k] = db[k];
+        });
+        if (typeof saveStudentsDB === 'function') saveStudentsDB(keep, true);
+      } catch (e) {}
+      if (msg) msg.textContent = '✅ اتمسح: ' + (r.students || 0) + ' سجل طالب، و' + (r.identities || 0) + ' إيميل/رقم محجوز. حساب الإدارة فضل زي ما هو.';
+      if (word) word.value = '';
+      if (typeof showToast === 'function') showToast('🧨 الأكاديمية بقت من الصفر، حساب الإدارة بس اللي فضل.', 'success');
+    });
   }
 
   async function paintAdminActivation() {

@@ -66,7 +66,10 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if request.auth != null
         && !exists(/databases/$(db)/documents/identities/$(key));
-      allow update, delete: if false;
+      // An admin may release a claim, so a wiped account's email and phone can be used again.
+      // A student can never free or overwrite a key: update stays closed to everyone.
+      allow delete: if admin();
+      allow update: if false;
     }
 
     match /{document=**} { allow read, write: if false; }
