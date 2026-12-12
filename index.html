@@ -24876,7 +24876,7 @@
             speakEnglish(spkOnlyBtn.getAttribute('data-search-only-speak'));
             return;
           }
-          const item = results[parseInt(el.getAttribute('data-search-res-idx'), 10)];
+          const item = __contentHits[parseInt(el.getAttribute('data-search-res-idx'), 10)];
           if (!item) return;
           document.getElementById('global-search-modal').classList.add('hidden');
           if (item.level && CEFR_LEVELS.includes(item.level)) {
@@ -30015,7 +30015,8 @@
             badge: '🧭 قسم رئيسي في الأكاديمية',
             title: titleAr,
             sub: 'اضغط للانتقال مباشرة إلى هذا القسم',
-            tab: tabKey
+            tab: tabKey,
+            isSection: true
           });
         });
       } catch (e) {}
@@ -30302,11 +30303,22 @@
       scoredResults.sort((a, b) => b.score - a.score);
       const results = scoredResults.map(r => r.item);
 
-      if (results.length === 0) {
+      /* Section shortcuts are navigation, not hits: a nonsense query must not be answered with them. */
+      const __contentHits2 = results.filter(r => !r.isSection);
+      const __sectionHits2 = results.filter(r => r.isSection);
+
+      if (__contentHits2.length === 0) {
+        const __suggest2 = __sectionHits2.length
+          ? `<div class="pt-1 space-y-1.5 text-right">
+               <div class="text-[11px] font-extrabold text-slate-600">مفيش نتائج، بس يمكن الأقسام دي تفيدك:</div>
+               ${__sectionHits2.slice(0, 6).map(s2 => `<button type="button" data-search-section-tab="${s2.tab}" class="w-full text-right px-3 py-2 rounded-xl bg-white border border-slate-300 hover:border-indigo-500 text-xs font-extrabold text-slate-800">🧭 ${s2.title}</button>`).join('')}
+             </div>`
+          : '';
         container.innerHTML = `
-          <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200 text-center space-y-1">
+          <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200 text-center space-y-2">
             <p class="text-xs sm:text-sm font-extrabold text-rose-800">لا توجد نتائج مطابقة لما كتبته: "${rawQ}"</p>
             <p class="text-[11px] text-rose-600">تأكد من كتابة الكلمة بشكل صحيح بالعربية أو الإنجليزية.</p>
+            ${__suggest2}
           </div>
         `;
         return;
@@ -30314,10 +30326,10 @@
 
       container.innerHTML = `
         <div class="flex items-center justify-between text-[11px] font-extrabold text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
-          <span>نتائج البحث المطابقة لما كتبته: "${rawQ}" (${results.length} نتيجة)</span>
+          <span>نتائج البحث المطابقة لما كتبته: "${rawQ}" (${__contentHits2.length} نتيجة)</span>
           <span>اضغط على النتيجة لفتحها ⬅️</span>
         </div>
-      ` + results.slice(0, 40).map((r, i) => `
+      ` + __contentHits2.slice(0, 40).map((r, i) => `
         <div data-search-res-idx="${i}" class="p-3 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-400 cursor-pointer transition flex items-center justify-between gap-2.5">
           <div class="space-y-0.5 min-w-0 flex-1">
             <span class="inline-block px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">${r.badge}</span>
@@ -30339,7 +30351,7 @@
             speakEnglish(spkOnlyBtn.getAttribute('data-search-only-speak'));
             return;
           }
-          const item = results[parseInt(el.getAttribute('data-search-res-idx'), 10)];
+          const item = __contentHits2[parseInt(el.getAttribute('data-search-res-idx'), 10)];
           if (!item) return;
           document.getElementById('global-search-modal').classList.add('hidden');
           if (item.level && CEFR_LEVELS.includes(item.level)) {
