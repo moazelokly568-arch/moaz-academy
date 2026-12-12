@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T00:05">
+  <meta name="me-build" content="2026-12-13T00:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -821,7 +821,23 @@
     document.body.appendChild(b);
   }
 
+  /* Two ways to be the owner here: a live Firebase session for his address, or a device the app
+     itself already treats as the academy's admin (the state that draws the admin welcome banner).
+     The second one is why the chip went missing: the session had lapsed while the app still knew
+     this phone as his. A student and a signed-out visitor match neither. */
+  function appKnowsThisIsTheOwner() {
+    try {
+      if (typeof isAdminAccountActive === 'function' && isAdminAccountActive()) return true;
+    } catch (e) {}
+    try {
+      if (typeof state !== 'undefined' && state && state.currentStudentUser &&
+          String(state.currentStudentUser).toLowerCase() === OWNER_MAIL) return true;
+    } catch (e) {}
+    return false;
+  }
+
   function ownerSignedIn() {
+    if (appKnowsThisIsTheOwner()) return true;
     try {
       var auth = window.firebase && window.firebase.auth ? window.firebase.auth() : null;
       var u = auth && auth.currentUser;
@@ -843,8 +859,55 @@
     } catch (e) { return false; }
   }
 
+  /* When the phone remembers him as the admin but Firebase has no session, a verification screen can
+     never be satisfied and the panel stays locked. Say that once, in one line, with the way out. */
+  function hasLiveSession() {
+    try {
+      var auth = window.firebase && window.firebase.auth ? window.firebase.auth() : null;
+      return !!(auth && auth.currentUser);
+    } catch (e) { return false; }
+  }
+  function askToSignInOnce() {
+    try {
+      if (sessionStorage.getItem('me_admin_reauth_notice') === '1') return;
+      sessionStorage.setItem('me_admin_reauth_notice', '1');
+    } catch (e) {}
+    if (document.getElementById('me-admin-reauth')) return;
+    var d = document.createElement('div');
+    d.id = 'me-admin-reauth';
+    d.setAttribute('dir', 'rtl');
+    d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:76px;z-index:99996;max-width:26rem;margin:0 auto;';
+    d.innerHTML = '<div class="rounded-2xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 shadow-2xl p-3 flex items-center gap-2">'
+      + '<div class="min-w-0 flex-1">'
+      + '<div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">جلسة الدخول انتهت</div>'
+      + '<div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">الجهاز فاكرك مدير الأكاديمية، لكن محتاج تسجل دخول مرة تانية عشان تفتح لوحة الإدارة.</div>'
+      + '</div>'
+      + '<button type="button" id="me-admin-reauth-go" class="shrink-0 px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] sm:text-xs font-extrabold">تسجيل الدخول</button>'
+      + '<button type="button" id="me-admin-reauth-x" aria-label="إغلاق" class="shrink-0 w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm font-black">✕</button>'
+      + '</div>';
+    document.body.appendChild(d);
+    document.getElementById('me-admin-reauth-x').addEventListener('click', function () { d.remove(); });
+    document.getElementById('me-admin-reauth-go').addEventListener('click', function () {
+      d.remove();
+      try {
+        var m = document.getElementById('student-auth-modal');
+        if (m) m.classList.remove('hidden');
+        if (typeof refreshAuthModalUI === 'function') refreshAuthModalUI();
+        var tab = document.querySelector('[data-auth-mode="login"]');
+        if (tab && tab.click) tab.click();
+        var mail = document.getElementById('auth-input-username');
+        if (mail) { mail.value = OWNER_MAIL; }
+        var pw = document.getElementById('auth-input-password');
+        if (pw && pw.focus) setTimeout(function () { pw.focus(); }, 250);
+      } catch (e) {}
+    });
+  }
+
   function sync() {
-    try { if (ownerSignedIn()) show(); else removeAll(); } catch (e) { removeAll(); }
+    try {
+      if (ownerSignedIn()) show(); else removeAll();
+      if (appKnowsThisIsTheOwner() && !hasLiveSession()) askToSignInOnce();
+    } catch (e) { removeAll(); }
   }
   window.meSyncAdminEntry = sync;
 
@@ -28090,7 +28153,15 @@
                   }
                 } catch (e) {}
               }
-              window.meShowVerifyGate({
+              /* The owner's addresses are never asked to verify: nothing on that path can satisfy it. */
+              var __isOwnerMail = false;
+              try {
+                var __m = String(gmail || '').toLowerCase();
+                __isOwnerMail = (__m === 'moazelokly568@gmail.com') ||
+                  (typeof ME_ADMIN_MAILS !== 'undefined' && ME_ADMIN_MAILS.map(function (x) { return String(x).toLowerCase(); }).indexOf(__m) > -1);
+              } catch (e) {}
+              if (__isOwnerMail) { try { window.meHideVerifyGate && window.meHideVerifyGate(); } catch (e) {} }
+              if (!__isOwnerMail) window.meShowVerifyGate({
                 email: gmail,
                 status: __v.ok
                 ? 'بعتنالك رابط التأكيد. افتح بريدك، ولو مفيش رسالة شوف مجلد السبام.'
