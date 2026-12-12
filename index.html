@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-12T20:35">
+  <meta name="me-build" content="2026-12-12T22:25">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -14,6 +14,82 @@
     messagingSenderId: "947959218985",
     appId: "1:947959218985:web:9bdba09ac73aadc60aad38"
   };
+</script>
+<script id="me-pw-purge">
+/* Old builds kept every student's password in plain text on the device. This removes those copies:
+   the localStorage roster and its mirror, the sessionStorage copy, window.name, and the IndexedDB
+   store. Progress, XP, certificates and every other field are left exactly as they are. */
+(function () {
+  var KEYS = ['moaz_academy_students_db_v1', 'me_learning_students_backup_mirror_v1'];
+  var DB_NAME = 'ME_Learning_Permanent_Database_v3';
+  function strip(rec) {
+    if (!rec || typeof rec !== 'object') return false;
+    if (!Object.prototype.hasOwnProperty.call(rec, 'password')) return false;
+    try { delete rec.password; return true; } catch (e) { return false; }
+  }
+  function stripMap(map) {
+    if (!map || typeof map !== 'object') return false;
+    var changed = false;
+    Object.keys(map).forEach(function (k) { if (strip(map[k])) changed = true; });
+    return changed;
+  }
+  function purgeStorage(store) {
+    KEYS.forEach(function (k) {
+      try {
+        var raw = store.getItem(k);
+        if (!raw) return;
+        var obj = JSON.parse(raw);
+        if (stripMap(obj)) store.setItem(k, JSON.stringify(obj));
+      } catch (e) {}
+    });
+  }
+  function purgeWindowName() {
+    try {
+      var raw = window.name;
+      if (!raw || raw.charAt(0) !== '{') return;
+      var obj = JSON.parse(raw);
+      if (stripMap(obj)) window.name = JSON.stringify(obj);
+    } catch (e) {}
+  }
+  function purgeIDB() {
+    try {
+      if (typeof indexedDB === 'undefined') return;
+      var req = indexedDB.open(DB_NAME);
+      req.onupgradeneeded = function () {};
+      req.onsuccess = function () {
+        var db = req.result;
+        try {
+          var names = Array.prototype.slice.call(db.objectStoreNames);
+          names.forEach(function (name) {
+            try {
+              var st = db.transaction(name, 'readwrite').objectStore(name);
+              var cur = st.openCursor();
+              cur.onsuccess = function () {
+                var c = cur.result;
+                if (!c) return;
+                var v = c.value;
+                if (v && typeof v === 'object' && Object.prototype.hasOwnProperty.call(v, 'password')) {
+                  try { delete v.password; c.update(v); } catch (e) {}
+                }
+                c.continue();
+              };
+            } catch (e) {}
+          });
+        } catch (e) {}
+      };
+    } catch (e) {}
+  }
+  function run() {
+    try { purgeStorage(localStorage); } catch (e) {}
+    try { purgeStorage(sessionStorage); } catch (e) {}
+    purgeWindowName();
+    purgeIDB();
+  }
+  run();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else setTimeout(run, 0);
+  window.mePurgePlaintextPasswords = run;
+})();
 </script>
 <script id="me-srs">
 /* Spaced repetition for the words a student gets wrong.
@@ -6763,7 +6839,7 @@
               // Preserve higher XP / progress while keeping higher Admin subscription state intact
               db[ck].xp = Math.max(Number(db[ck].xp) || 0, Number(inc.xp) || 0);
               db[ck].bestQuizScore = Math.max(Number(db[ck].bestQuizScore) || 0, Number(inc.bestQuizScore) || 0);
-              if (inc.password && !db[ck].password) db[ck].password = inc.password;
+              /* passwords are never merged from a stored copy any more */
             }
           }
         });
@@ -6789,7 +6865,7 @@
       // 4. Auto-recover any active STUDENT (never Admin!) so no registered student is lost, defaulting to 7-day trial
       try {
         let activeUser = (state.currentStudentUser || '').trim().toLowerCase();
-        if (!activeUser || isOfficialAdminEmail(activeUser)) return (window.__ME_STUDENTS_MEM_DB__ = db);
+        if (!activeUser || isOfficialAdminEmail(activeUser)) return (window.__ME_STUDENTS_MEM_DB__ = stripStudentPasswords(db));
         let prog = null;
         try {
           const progRaw = localStorage.getItem('eng_zero_progress_v1');
@@ -6802,7 +6878,7 @@
             gmail: activeUser,
             nameAr: state.studentNameAr || (prog && prog.studentNameAr) || activeUser.split('@')[0],
             nameEn: state.studentNameEn || (prog && prog.studentNameEn) || activeUser.split('@')[0],
-            password: (prog && prog.password) || '',
+            password: '',
             studentLevel: state.studentLevel || (prog && prog.studentLevel) || 'A1',
             xp: typeof state.xp === 'number' ? state.xp : ((prog && prog.xp) || 0),
             mastered: state.mastered || (prog && prog.mastered) || {},
@@ -6823,12 +6899,28 @@
         }
       } catch (e) {}
 
+      stripStudentPasswords(db);
       window.__ME_STUDENTS_MEM_DB__ = db;
+      return db;
+    }
+
+    /* No plaintext password is kept on the device any more: the account is proved by Firebase. */
+    function stripStudentPasswords(db) {
+      try {
+        if (!db || typeof db !== 'object') return db;
+        Object.keys(db).forEach(function (k) {
+          var rec = db[k];
+          if (rec && typeof rec === 'object' && Object.prototype.hasOwnProperty.call(rec, 'password')) {
+            try { delete rec.password; } catch (e) {}
+          }
+        });
+      } catch (e) {}
       return db;
     }
 
     function saveStudentsDB(db, skipCloudPush) {
       if (!db || typeof db !== 'object') return;
+      stripStudentPasswords(db);
       window.__ME_STUDENTS_MEM_DB__ = { ...db };
       writeWindowNameDB(db);
       try { sessionStorage.setItem('moaz_academy_students_db_v1', JSON.stringify(db)); } catch (e) {}
@@ -6932,7 +7024,7 @@
         gmail: matchedKey,
         nameAr: incomingSt.nameAr || existing.nameAr || matchedKey.split('@')[0],
         nameEn: incomingSt.nameEn || existing.nameEn || matchedKey.split('@')[0],
-        password: incomingSt.password || existing.password || '',
+        password: '',
         studentLevel: normalizeLevel(incomingSt.studentLevel || existing.studentLevel || 'A1'),
         xp: Math.max(Number(existing.xp) || 0, Number(incomingSt.xp) || 0),
         bestQuizScore: Math.max(Number(existing.bestQuizScore) || 0, Number(incomingSt.bestQuizScore) || 0),
@@ -7197,7 +7289,7 @@
               gmail: gmail,
               nameAr: obj.a || existing.nameAr || gmail.split('@')[0],
               nameEn: obj.e || existing.nameEn || gmail.split('@')[0],
-              password: obj.p || existing.password || '',
+              password: '',
               studentLevel: normalizeLevel(obj.l || existing.studentLevel || 'A1'),
               xp: existing.xp || 0,
               mastered: existing.mastered || {},
@@ -27954,10 +28046,13 @@
             return;
           }
           const st = db[matchedKey];
-          if (st.password && st.password !== password) {
+          /* No password is stored on the device any more, so an old local record can never stand in
+             for a real sign-in. Firebase is the only proof, and offline we say so instead of letting
+             anyone through. */
+          if (!window.ME_FB_ON) {
             playChime('error');
             authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block';
-            authFeedback.textContent = '⚠️ كلمة المرور غير صحيحة لهذا الحساب.';
+            authFeedback.textContent = '⚠️ تعذّر التحقق من كلمة المرور الآن. تأكد من اتصال الإنترنت ثم أعد المحاولة.';
             return;
           }
           try { localStorage.removeItem('me_learning_logged_out_flag_v3'); } catch (e) {}
@@ -29884,7 +29979,7 @@
             studentLevel: lv,
             xp: xp,
             bestQuizScore: quiz,
-            password: pwd,
+            password: '',
             mastered: masteredObj,
             registeredAt: prevRecord.registeredAt || nowStr,
             lastLoginAt: prevRecord.lastLoginAt || nowStr,
@@ -31334,7 +31429,7 @@
         gmail: ck,
         nameAr: c.a || ck.split('@')[0],
         nameEn: c.e || c.a || ck.split('@')[0],
-        password: c.p || '',
+        password: '',
         studentLevel: normalizeLevel(c.l || 'A1'),
         xp: Number(c.x) || 0,
         masteredCount: Number(c.m) || 0,
@@ -31936,7 +32031,7 @@
               gmail: cleanGmail,
               nameAr: nameAr,
               nameEn: nameEn,
-              password: pass,
+              password: '',
               studentLevel: normalizeLevel(lvPart.toUpperCase()),
               xp: (db[cleanGmail] && db[cleanGmail].xp) || 0,
               mastered: (db[cleanGmail] && db[cleanGmail].mastered) || {},
