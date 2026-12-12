@@ -59,6 +59,16 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
+    /* One email and one phone per person. The first account to write a key owns it, and nobody can
+       overwrite or delete it afterwards: the client reserves it inside a transaction, so two signups
+       racing for the same address cannot both win. */
+    match /identities/{key} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && !exists(/databases/$(db)/documents/identities/$(key));
+      allow update, delete: if false;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

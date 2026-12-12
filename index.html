@@ -1048,9 +1048,27 @@
 
         <div class="space-y-3">
           <div>
-            <label class="block text-xs font-extrabold text-slate-800 mb-1">3️⃣ البريد الإلكتروني الصحيح (أي بريد صحيح) <span class="text-rose-600">* (إجباري)</span>:</label>
+            <label class="block text-xs font-extrabold text-slate-800 mb-1">3️⃣ سجّل بالإيميل أو برقم الموبايل:</label>
+            <div id="auth-id-mode" class="grid grid-cols-2 gap-2">
+              <button type="button" data-auth-id-mode="email" class="py-2.5 rounded-xl border text-xs font-extrabold transition">📧 بالإيميل</button>
+              <button type="button" data-auth-id-mode="phone" class="py-2.5 rounded-xl border text-xs font-extrabold transition">📱 برقم الموبايل</button>
+            </div>
+            <p id="auth-id-mode-hint" class="text-[11px] text-slate-500 mt-1">بالإيميل: نبعتلك رابط تحقق، ولازم تفتحه قبل ما الدروس تفتح.</p>
+          </div>
+          <div id="auth-email-field">
+            <label class="block text-xs font-extrabold text-slate-800 mb-1">البريد الإلكتروني <span class="text-rose-600">*</span>:</label>
             <input id="auth-input-username" type="email" dir="ltr" required placeholder="name@gmail.com / outlook.com / yahoo.com" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <span class="text-[11px] text-slate-500 block mt-1">يرجى كتابة بريدك الإلكتروني (<strong class="font-en">أي بريد صحيح: Gmail أو Outlook أو Yahoo...</strong>) لحفظ حسابك وتقدمك الدراسي في الأكاديمية.</span>
+          </div>
+          <div id="auth-phone-field" class="hidden">
+            <label class="block text-xs font-extrabold text-slate-800 mb-1">رقم الموبايل <span class="text-rose-600">*</span>:</label>
+            <input id="auth-input-phone" type="tel" dir="ltr" autocomplete="tel" placeholder="01012345678 أو +201012345678" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="text-[11px] text-slate-500 block mt-1">رقم مصري أو دولي. بنوحّده ونمنع إن رقم واحد يعمل حسابين.</span>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-800 mb-1">إيميل للتواصل (اختياري — لو سجلت بالموبايل):</label>
+            <input id="auth-input-alt-email" type="email" dir="ltr" autocomplete="email" placeholder="name@gmail.com (اختياري)" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="text-[11px] text-slate-500 block mt-1">لو كتبت إيميل هنا، مش هينفع حد تاني يسجل بيه.</span>
           </div>
           <div>
             <label class="block text-xs font-extrabold text-slate-800 mb-1">4️⃣ كلمة المرور الخاصة بحسابك <span class="text-rose-600">* (إجباري — 6 خانات على الأقل)</span>:</label>
@@ -1095,6 +1113,27 @@
         </div>
 
         <div id="auth-feedback-msg" class="hidden p-2.5 rounded-xl text-xs font-bold"></div>
+
+        <div id="me-verify-gate" class="hidden fixed inset-0 z-[300] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" dir="rtl">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-md w-full border-2 border-emerald-400 shadow-2xl space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">📧</span>
+              <div>
+                <h3 class="text-sm sm:text-base font-black text-slate-900">حسابك محتاج تأكيد الإيميل</h3>
+                <p class="text-[11px] text-slate-500 font-bold">الدروس مقفولة لحد ما تفتح الرابط اللي بعتناه.</p>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 space-y-1">
+              <div>الإيميل: <strong id="me-verify-email" class="font-en text-indigo-700">—</strong></div>
+              <div id="me-verify-status" class="text-slate-500">ابعت الرابط، افتحه من بريدك، وبعدها اضغط «تحققت».</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" id="me-verify-send" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">📨 ابعت رابط التحقق</button>
+              <button type="button" id="me-verify-check" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">✅ تحققت — حدّث الحالة</button>
+            </div>
+            <button type="button" id="me-verify-signout" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 text-[11px] font-extrabold transition">تسجيل الخروج</button>
+          </div>
+        </div>
 
         <button type="button" id="btn-auth-submit" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-lg transition">
           ✅ تسجيل الحساب والدخول للأكاديمية الآن
@@ -26798,7 +26837,20 @@
 
       document.getElementById('btn-auth-submit').addEventListener('click', async () => {
         const rawEmail = document.getElementById('auth-input-username').value;
-        const gmail = normalizeGmailInput(rawEmail);
+        let gmail = normalizeGmailInput(rawEmail);
+        const __mode = window.__ME_ID_MODE__ || 'email';
+        const __phoneEl = document.getElementById('auth-input-phone');
+        let __phone = (__mode === 'phone') ? window.meNormalizePhone(__phoneEl ? __phoneEl.value : '') : '';
+        if (__mode === 'phone') {
+          if (!__phone) {
+            playChime('error');
+            authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block';
+            authFeedback.textContent = '⚠️ اكتب رقم موبايل صحيح (مثال: 01012345678).';
+            if (__phoneEl) __phoneEl.focus();
+            return;
+          }
+          gmail = 'p' + __phone.replace(/\D/g, '') + '@phone.me-learning.app';
+        }
         const password = document.getElementById('auth-input-password').value.trim();
         const nameAr = document.getElementById('auth-input-name-ar').value.trim();
         const nameEn = document.getElementById('auth-input-name-en').value.trim();
@@ -26828,14 +26880,14 @@
           }
           // 3. Validate Mandatory Real & Existing @gmail.com Address
           const gmailCheck = validateStrictRealGmailAddress(gmail);
-          if (gmailCheck.valid && gmail && !(await emailDomainExists(gmail))) {
+          if (__mode !== 'phone' && gmailCheck.valid && gmail && !(await emailDomainExists(gmail))) {
             playChime('error');
             authFeedback.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-800 border-2 border-rose-400 block';
             authFeedback.textContent = '⚠️ دومين البريد غير موجود. تأكد من كتابة بريدك صح (مثال: name@gmail.com).';
             document.getElementById('auth-input-username').focus();
             return;
           }
-          if (!gmail || !gmailCheck.valid) {
+          if (__mode !== 'phone' && (!gmail || !gmailCheck.valid)) {
             playChime('error');
             authFeedback.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-800 border-2 border-rose-400 block';
             authFeedback.textContent = gmailCheck.reason || '⚠️ يرجى كتابة بريد إلكتروني صحيح.';
@@ -26906,6 +26958,23 @@
               authFeedback.textContent = fbr.msg;
               return;
             }
+            /* One email and one phone per person. Firebase already refuses a second account on the
+               same address; this also blocks a phone account's email from being used again. */
+            const __altEl = document.getElementById('auth-input-alt-email');
+            const __altMail = __altEl && __altEl.value ? normalizeGmailInput(__altEl.value) : '';
+            const __keys = ['email_' + gmail.toLowerCase()];
+            if (__altMail && __altMail.toLowerCase() !== gmail.toLowerCase()) __keys.push('email_' + __altMail.toLowerCase());
+            if (__phone) __keys.push('phone_' + __phone.replace(/\D/g, ''));
+            const __rs = (typeof window.meReserveIdentity === 'function') ? await window.meReserveIdentity(__keys) : { ok: true };
+            if (__rs && __rs.ok === false) {
+              try { await window.fbSignOut(); } catch (e) {}
+              playChime('error');
+              authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block';
+              authFeedback.textContent = (String(__rs.reason || '').indexOf('phone') === 0)
+                ? '⚠️ رقم الموبايل ده مستخدم بالفعل في حساب تاني. كل رقم لحساب واحد بس.'
+                : '⚠️ الإيميل ده مستخدم بالفعل في حساب تاني. كل إيميل لحساب واحد بس.';
+              return;
+            }
           }
           unmarkStudentDeleted(gmail);
           const nowStr = new Date().toLocaleString('sv-SE').slice(0, 16);
@@ -26959,6 +27028,15 @@
           renderAppDownloadModule(true);
 
           authModal.classList.add('hidden');
+          if (__mode !== 'phone') {
+            const __v = (typeof window.meSendVerification === 'function') ? await window.meSendVerification() : { ok: false, code: 'offline' };
+            window.meShowVerifyGate({
+              email: gmail,
+              status: __v.ok
+                ? 'الخادم قبل طلب إرسال الرابط (' + (__v.code || 'ok') + '). افتح بريدك، ولو مفيش رسالة شوف مجلد السبام.'
+                : 'تعذر إرسال الرابط: ' + (__v.code || 'unknown')
+            });
+          }
           const banner = document.getElementById('live-gmail-push-banner');
           if (banner) banner.classList.add('hidden');
           checkAndEnforceStudentAccessLock();
@@ -32210,6 +32288,70 @@
       }
     }
     window.meAdminLockOwner = adminLockOwner;
+
+    /* Email verification, asked of the server and reported exactly as it answers. */
+    window.meSendVerification = async function () {
+      try {
+        await ready();
+        const u = auth && auth.currentUser;
+        if (!u) return { ok: false, code: 'no-user' };
+        if (u.emailVerified === true) return { ok: true, code: 'already-verified' };
+        await u.sendEmailVerification();
+        return { ok: true, code: 'accepted' };
+      } catch (e) {
+        return { ok: false, code: (e && e.code) || 'error', message: (e && e.message) || '' };
+      }
+    };
+    window.meVerificationState = async function () {
+      try {
+        await ready();
+        const u = auth && auth.currentUser;
+        if (!u) return { signedIn: false };
+        await u.reload();
+        return { signedIn: true, verified: u.emailVerified === true, email: u.email || '' };
+      } catch (e) {
+        return { signedIn: false };
+      }
+    };
+    /* One email and one phone per person: the first account to claim a key owns it. */
+    window.meReserveIdentity = async function (keys) {
+      try {
+        await ready();
+        const u = auth && auth.currentUser;
+        if (!u || !Array.isArray(keys) || !keys.length) return { ok: true };
+        const refs = keys.map((k) => fs.collection('identities').doc(String(k)));
+        const res = await fs.runTransaction(async (tx) => {
+          const snaps = [];
+          for (const r of refs) snaps.push(await tx.get(r));
+          for (let i = 0; i < snaps.length; i++) {
+            if (snaps[i].exists) {
+              const owner = (snaps[i].data() || {}).uid || '';
+              if (owner !== u.uid) return { ok: false, reason: keys[i] };
+            }
+          }
+          refs.forEach((r, i) => {
+            if (!snaps[i].exists) tx.set(r, { uid: u.uid, at: Date.now(), kind: keys[i].split('_')[0] });
+          });
+          return { ok: true };
+        });
+        return res || { ok: true };
+      } catch (e) {
+        return { ok: false, reason: 'error', code: (e && e.code) || 'error' };
+      }
+    };
+
+    /* The verification link comes back to this page: apply it once. */
+    (function handleVerifyLink() {
+      try {
+        const p = new URLSearchParams(location.search || '');
+        if (p.get('mode') !== 'verifyEmail' || !p.get('oobCode')) return;
+        ready().then(() => auth.applyActionCode(p.get('oobCode'))).then(() => {
+          if (typeof showToast === 'function') showToast('✅ تم تأكيد الإيميل. سجّل الدخول وهتلاقي الدروس مفتوحة.', 'success');
+        }).catch(() => {
+          if (typeof showToast === 'function') showToast('⚠️ رابط التحقق غير صالح أو استُخدم قبل كده.', 'error');
+        });
+      } catch (e) {}
+    })();
     window.meAdminRefresh = function () {
       adminLockOwner().then(function (owner) {
         if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(!!owner);
@@ -32968,8 +33110,130 @@
     else unmountAdminControls();
   };
 
+  /* ---------- phone identity + email verification gate ---------- */
+  var PHONE_MAIL_DOMAIN = 'phone.me-learning.app';
+
+  function normalizePhoneE164(raw) {
+    var t = String(raw || '').replace(/[^0-9+]/g, '');
+    if (!t) return '';
+    if (t.indexOf('+') === 0) {
+      t = '+' + t.replace(/\+/g, '');
+    } else if (t.indexOf('00') === 0) {
+      t = '+' + t.slice(2);
+    } else if (t.indexOf('0') === 0) {
+      t = '+20' + t.slice(1);
+    } else if (t.length === 10 && t.charAt(0) === '1') {
+      t = '+20' + t;
+    } else {
+      t = '+' + t;
+    }
+    var digits = t.slice(1);
+    if (!/^[1-9][0-9]{7,14}$/.test(digits)) return '';
+    return '+' + digits;
+  }
+
+  function phoneToMail(p) {
+    return 'p' + p.replace(/\D/g, '') + '@' + PHONE_MAIL_DOMAIN;
+  }
+
+  function isPhoneMail(mail) {
+    return String(mail || '').toLowerCase().indexOf('@' + PHONE_MAIL_DOMAIN) > -1;
+  }
+
+  function showVerifyGate(info) {
+    var gate = document.getElementById('me-verify-gate');
+    if (!gate) return;
+    var em = document.getElementById('me-verify-email');
+    if (em) em.textContent = (info && info.email) || '—';
+    gate.classList.remove('hidden');
+    var st = document.getElementById('me-verify-status');
+    if (st && info && info.status) st.textContent = info.status;
+  }
+
+  function hideVerifyGate() {
+    var gate = document.getElementById('me-verify-gate');
+    if (gate) gate.classList.add('hidden');
+  }
+
+  window.meShowVerifyGate = showVerifyGate;
+  window.meHideVerifyGate = hideVerifyGate;
+  window.meNormalizePhone = normalizePhoneE164;
+  window.meIsPhoneMail = isPhoneMail;
+
+  function wireVerifyGate() {
+    var send = document.getElementById('me-verify-send');
+    var check = document.getElementById('me-verify-check');
+    var out = document.getElementById('me-verify-signout');
+    var st = document.getElementById('me-verify-status');
+    if (send && !send.getAttribute('data-wired')) {
+      send.setAttribute('data-wired', '1');
+      send.addEventListener('click', async function () {
+        send.disabled = true;
+        var r = (typeof window.meSendVerification === 'function') ? await window.meSendVerification() : { ok: false, code: 'offline' };
+        send.disabled = false;
+        if (st) {
+          st.textContent = r.ok
+            ? 'الخادم قبل طلب الإرسال (' + (r.code || 'ok') + '). لو مفيش رسالة، شوف مجلد السبام واستنى دقيقة وجرب تاني.'
+            : 'تعذر الإرسال: ' + (r.code || 'unknown') + (r.message ? ' — ' + r.message : '');
+        }
+      });
+    }
+    if (check && !check.getAttribute('data-wired')) {
+      check.setAttribute('data-wired', '1');
+      check.addEventListener('click', async function () {
+        check.disabled = true;
+        var r = (typeof window.meVerificationState === 'function') ? await window.meVerificationState() : { signedIn: false };
+        check.disabled = false;
+        if (r && r.verified) {
+          hideVerifyGate();
+          if (typeof showToast === 'function') showToast('✅ تم تأكيد الإيميل، الدروس اتفتحت.', 'success');
+          setTimeout(function () { location.reload(); }, 600);
+        } else if (st) {
+          st.textContent = 'لسه متأكدش. افتح الرابط اللي في بريدك وبعدها اضغط «تحققت» تاني.';
+        }
+      });
+    }
+    if (out && !out.getAttribute('data-wired')) {
+      out.setAttribute('data-wired', '1');
+      out.addEventListener('click', async function () {
+        if (typeof window.fbSignOut === 'function') await window.fbSignOut();
+        location.reload();
+      });
+    }
+  }
+
+  function setIdMode(mode) {
+    window.__ME_ID_MODE__ = mode;
+    var emailField = document.getElementById('auth-email-field');
+    var phoneField = document.getElementById('auth-phone-field');
+    var hint = document.getElementById('auth-id-mode-hint');
+    if (emailField) emailField.classList.toggle('hidden', mode === 'phone');
+    if (phoneField) phoneField.classList.toggle('hidden', mode !== 'phone');
+    if (hint) hint.textContent = mode === 'phone'
+      ? 'بالموبايل: بنوحّد الرقم وبنمنع إن رقم واحد يعمل حسابين. الدروس تفتح على طول.'
+      : 'بالإيميل: نبعتلك رابط تحقق، ولازم تفتحه قبل ما الدروس تفتح.';
+    var btns = document.querySelectorAll('[data-auth-id-mode]');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-auth-id-mode') === mode;
+      btns[i].className = 'py-2.5 rounded-xl border text-xs font-extrabold transition ' +
+        (on ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300');
+    }
+  }
+
+  function wireIdMode() {
+    var btns = document.querySelectorAll('[data-auth-id-mode]');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute('data-wired')) continue;
+      btns[i].setAttribute('data-wired', '1');
+      btns[i].addEventListener('click', function () { setIdMode(this.getAttribute('data-auth-id-mode')); });
+    }
+    if (!window.__ME_ID_MODE__) setIdMode('email');
+  }
+
   function boot() {
     mountFab();
+    wireVerifyGate();
+    wireIdMode();
     try { applyMode(currentMode(), currentWidth()); } catch (e) {}
     try { applyFont(currentFont()); } catch (e) {}
     try { applyTheme(currentTheme()); } catch (e) {}
