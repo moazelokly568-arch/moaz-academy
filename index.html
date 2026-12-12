@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <meta name="me-build" content="2026-12-12T18:56">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -33169,7 +33170,7 @@
    ME Surveying, plus the layout guards the phone screenshot exposed. */
 (function () {
   'use strict';
-  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/ME-Learning-1.0.8.apk';
+  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/ME-Learning-1.0.9.apk';
 
   function el(tag, css, text) {
     var n = document.createElement(tag);
@@ -34048,53 +34049,75 @@
 
 </script>
 <script id="me-admin-entry">
-/* The owner asked for a visible way back into the admin panel after the earlier build removed it.
-   The control is built by this script and only for the owner's own uid, so a student session and a
-   signed-out visitor never see it, and the served markup carries no admin entry at all. */
+/* The owner's way into the admin panel. It renders only when the signed-in uid is his own, so a
+   student session and a signed-out visitor never see it. The chip sits inside the header next to the
+   account button, because a fixed pill can be missed or covered inside the app's WebView; the pill is
+   kept as a fallback when the header button is not on the page. */
 (function () {
   'use strict';
-  var OWNER_UID = '124HL1WNkSMzORGcQd3eSAgMDTG2';
-  var BTN_ID = 'me-admin-entry';
+  var OWNER_UID = '124HL1WNkSMzORGQd3eSAgMDTG2';
+  var ID = 'me-admin-entry';
+  var LABEL = '\uD83D\uDD10 \u0627\u0644\u0625\u062F\u0627\u0631\u0629';
 
-  function removeBtn() {
-    var b = document.getElementById(BTN_ID);
-    if (b && b.parentNode) b.parentNode.removeChild(b);
+  function openPanel() {
+    try { if (location.hash !== '#admin') location.hash = 'admin'; } catch (e) {}
+    try { if (typeof window.openAdminIfRequested === 'function') window.openAdminIfRequested(); } catch (e) {}
+    var box = document.getElementById('admin-login-box');
+    if (box && box.scrollIntoView) setTimeout(function () { box.scrollIntoView({ block: 'center' }); }, 200);
   }
-  function addBtn() {
-    if (document.getElementById(BTN_ID)) return;
+
+  function makeChip() {
     var b = document.createElement('button');
-    b.id = BTN_ID;
     b.type = 'button';
+    b.id = ID;
     b.setAttribute('dir', 'rtl');
-    b.textContent = '🔐 دخول الإدارة';
+    b.textContent = LABEL;
+    b.className = 'inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-indigo-700 text-white border border-indigo-300 hover:bg-indigo-800 shadow-sm transition shrink-0';
+    b.addEventListener('click', openPanel);
+    return b;
+  }
+
+  function removeAll() {
+    var nodes = document.querySelectorAll('#' + ID);
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].parentNode) nodes[i].parentNode.removeChild(nodes[i]);
+    }
+  }
+
+  function show() {
+    if (document.getElementById(ID)) return;
+    var anchor = document.getElementById('btn-open-auth-modal');
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(makeChip(), anchor.nextSibling);
+      return;
+    }
+    /* Fallback: a floating pill, above the display pill and the theme button. */
+    var b = makeChip();
     b.style.cssText = 'position:fixed;left:14px;bottom:calc(202px + env(safe-area-inset-bottom,0px));z-index:55;' +
-      'display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;' +
-      'border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#4338ca,#312e81);color:#fff;' +
-      'font:800 12.5px/1 Cairo,Inter,system-ui,sans-serif;box-shadow:0 8px 22px rgba(49,46,129,.5);cursor:pointer;';
-    b.addEventListener('click', function () {
-      try { location.hash = 'admin'; } catch (e) {}
-      try { if (typeof window.openAdminIfRequested === 'function') window.openAdminIfRequested(); } catch (e) {}
-      var box = document.getElementById('admin-login-box');
-      if (box && box.scrollIntoView) setTimeout(function () { box.scrollIntoView({ block: 'center' }); }, 200);
-    });
+      'box-shadow:0 8px 22px rgba(49,46,129,.5);';
     document.body.appendChild(b);
   }
+
   function sync() {
     try {
       var auth = window.firebase && window.firebase.auth ? window.firebase.auth() : null;
       var u = auth && auth.currentUser;
-      if (u && u.uid === OWNER_UID) addBtn(); else removeBtn();
-    } catch (e) { removeBtn(); }
+      if (u && u.uid === OWNER_UID) show(); else removeAll();
+    } catch (e) { removeAll(); }
   }
   window.meSyncAdminEntry = sync;
+
   try {
     if (window.firebase && window.firebase.auth) {
-      window.firebase.auth().onAuthStateChanged(function () { setTimeout(sync, 300); });
+      window.firebase.auth().onAuthStateChanged(function () { setTimeout(sync, 200); });
     }
   } catch (e) {}
-  window.addEventListener('load', function () { setTimeout(sync, 800); });
-  setTimeout(sync, 1500);
-  setInterval(sync, 5000);
+  window.addEventListener('load', function () { setTimeout(sync, 600); });
+  window.addEventListener('pageshow', function () { setTimeout(sync, 300); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(sync, 300); });
+  window.addEventListener('focus', function () { setTimeout(sync, 300); });
+  setTimeout(sync, 1200);
+  setInterval(sync, 4000);
 })();
 </script>
 </body>

@@ -5,7 +5,7 @@
    - Same-origin static files are cache-first, so icons and the shell survive a dead connection.
    - Third-party requests (Tailwind CDN, Google Fonts, YouTube) are never intercepted. */
 
-const CACHE = 'me-learning-v1';
+const CACHE = 'me-learning-v2';
 const SHELL = [
   './',
   './index.html',
