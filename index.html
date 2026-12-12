@@ -29845,6 +29845,9 @@
     'html[data-theme="dark"] .text-indigo-900,html[data-theme="dark"] .text-indigo-950,html[data-theme="dark"] .text-slate-950,html[data-theme="dark"] .text-gray-900,html[data-theme="dark"] .text-gray-950{color:#c7d2fe !important;}',
     'html[data-theme="dark"] .text-rose-800,html[data-theme="dark"] .text-rose-900,html[data-theme="dark"] .text-rose-950,html[data-theme="dark"] .text-red-800,html[data-theme="dark"] .text-red-900,html[data-theme="dark"] .text-red-950{color:#fca5a5 !important;}',
     'html[data-theme="dark"] .text-emerald-900,html[data-theme="dark"] .text-emerald-950,html[data-theme="dark"] .text-green-900{color:#6ee7b7 !important;}',
+    /* bright green buttons keep dark text in dark mode */
+    'html[data-theme="dark"] [class*="bg-emerald-300"],html[data-theme="dark"] [class*="bg-emerald-400"],html[data-theme="dark"] [class*="bg-emerald-500"]{color:#052e16 !important;}',
+    'html[data-theme="dark"] [class*="bg-emerald-300"] *,html[data-theme="dark"] [class*="bg-emerald-400"] *,html[data-theme="dark"] [class*="bg-emerald-500"] *{color:#052e16 !important;}',
     'html[data-theme="dark"] .text-purple-800,html[data-theme="dark"] .text-purple-900,html[data-theme="dark"] .text-purple-950,html[data-theme="dark"] .text-violet-900,html[data-theme="dark"] .text-fuchsia-900{color:#ddd6fe !important;}',
     /* light gradients stayed light in dark mode: flatten them so light text stays readable */
     'html[data-theme="dark"] [class*="bg-gradient"]{background-image:none !important;}',
