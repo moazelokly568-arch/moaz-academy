@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-12T22:50">
+  <meta name="me-build" content="2026-12-12T23:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -4705,10 +4705,10 @@
                   <input id="admin-edit-xp" type="number" min="0" step="10" class="font-en w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
                 </div>
                 <div>
-                  <label class="block text-xs font-extrabold text-slate-700 mb-1">🏆 أعلى درجة اختبار (من 12) & كلمة المرور:</label>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">🏆 أعلى درجة اختبار (من 12):</label>
                   <div class="flex gap-2">
                     <input id="admin-edit-quiz" type="number" min="0" max="12" placeholder="12" class="font-en w-20 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" title="أعلى درجة اختبار" />
-                    <input id="admin-edit-password" type="text" dir="ltr" placeholder="كلمة المرور (اختياري)" class="font-en flex-1 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+                    <input id="admin-edit-password" style="display:none" type="text" dir="ltr" placeholder="كلمة المرور (اختياري)" class="font-en flex-1 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
                   </div>
                 </div>
               </div>
@@ -7322,7 +7322,6 @@
         `• الاسم بالعربية: ${studentRecord.nameAr}`,
         `• الاسم بالإنجليزية: ${studentRecord.nameEn}`,
         `• البريد الإلكتروني (Gmail): ${studentRecord.gmail}`,
-        `• كلمة المرور: ${studentRecord.password || 'مسجلة بالحساب'}`,
         `• المستوى الدراسي الحالي: ${studentRecord.studentLevel}`,
         `• حالة الأكاديمية: ${studentRecord.accessDurationLabel || 'مفعّل ونشط'}`,
         `• تاريخ التسجيل: ${studentRecord.registeredAt}`,
@@ -31281,7 +31280,6 @@
         g: cleanEmail,
         a: String(st.nameAr || '').slice(0, 45),
         e: String(st.nameEn || '').slice(0, 45),
-        p: String(st.password || '').slice(0, 25),
         l: normalizeLevel(st.studentLevel || 'A1'),
         x: Number(st.xp) || 0,
         m: mCount,
@@ -32127,7 +32125,7 @@
           <div class="font-extrabold text-slate-900">📌 بيانات الحساب والتوثيق:</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700">
             <div>📧 البريد: <strong class="font-en">${st.gmail || uKey}</strong></div>
-            <div>🔑 كلمة المرور: <strong class="font-en">${st.password || 'غير محددة'}</strong></div>
+            <div>🔐 كلمة المرور: <strong>تُدار عبر Firebase — ينشئها الطالب بنفسه</strong></div>
             <div>📅 تاريخ التسجيل: <strong class="font-en">${st.registeredAt || '-'}</strong></div>
             <div>🕒 آخر ظهور: <strong class="font-en">${st.lastLoginAt || '-'}</strong> (عدد الدخول: ${st.loginCount || 1})</div>
           </div>
