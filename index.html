@@ -1065,11 +1065,6 @@
             <input id="auth-input-phone" type="tel" dir="ltr" autocomplete="tel" placeholder="01012345678 أو +201012345678" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <span class="text-[11px] text-slate-500 block mt-1">رقم مصري أو دولي. بنوحّده ونمنع إن رقم واحد يعمل حسابين.</span>
           </div>
-          <div id="auth-alt-email-field">
-            <label class="block text-xs font-extrabold text-slate-800 mb-1">إيميل للتواصل (اختياري — لو سجلت بالموبايل):</label>
-            <input id="auth-input-alt-email" type="email" dir="ltr" autocomplete="email" placeholder="name@gmail.com (اختياري)" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <span class="text-[11px] text-slate-500 block mt-1">لو كتبت إيميل هنا، مش هينفع حد تاني يسجل بيه.</span>
-          </div>
           <div>
             <label class="block text-xs font-extrabold text-slate-800 mb-1">4️⃣ كلمة المرور الخاصة بحسابك <span class="text-rose-600">* (إجباري — 6 خانات على الأقل)</span>:</label>
             <input id="auth-input-password" type="password" dir="ltr" required placeholder="أدخل كلمة مرور قوية لحسابك (6 أحرف أو أرقام على الأقل)..." class="font-en w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -26814,11 +26809,6 @@
             passInput.placeholder = isAdm ? 'أدخل كلمة المرور السرية للإدارة...' : 'أدخل كلمة مرور قوية لحسابك (6 أحرف أو أرقام على الأقل)...';
           }
 
-          /* A returning student is not signing up: the optional contact email has no place on the
-             login tab, in either the email or the phone mode. */
-          const altEmailWrap = document.getElementById('auth-alt-email-field');
-          if (altEmailWrap) altEmailWrap.classList.toggle('hidden', !isReg);
-
           const submitBtn = document.getElementById('btn-auth-submit');
           if (submitBtn) {
             if (isAdm) {
@@ -27137,10 +27127,7 @@
             }
             /* One email and one phone per person. Firebase already refuses a second account on the
                same address; this also blocks a phone account's email from being used again. */
-            const __altEl = document.getElementById('auth-input-alt-email');
-            const __altMail = __altEl && __altEl.value ? normalizeGmailInput(__altEl.value) : '';
             const __keys = ['email_' + gmail.toLowerCase()];
-            if (__altMail && __altMail.toLowerCase() !== gmail.toLowerCase()) __keys.push('email_' + __altMail.toLowerCase());
             if (__phone) __keys.push('phone_' + __phone.replace(/\D/g, ''));
             const __rsRaw = (typeof window.meReserveIdentity === 'function') ? __wt(window.meReserveIdentity(__keys), 12000) : Promise.resolve({ ok: true });
             const __rs = await __rsRaw;
