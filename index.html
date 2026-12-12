@@ -1389,7 +1389,7 @@
               <div class="p-3.5 bg-slate-900/90 backdrop-blur flex items-center justify-between gap-2">
                 <div>
                   <span class="text-[11px] text-emerald-300 font-bold block">💡 نظام المستويات الـ 6 المعتمدة عالمياً</span>
-                  <p class="text-xs text-white font-medium">كل مستوى من A1 إلى C2 له 7 مراحل تدريب مستقلة وشهادة إتمام خاصة.</p>
+                  <p class="text-xs text-white font-medium">كل مستوى من A1 إلى C2 له 10 مراحل تدريب مستقلة وشهادة إتمام خاصة.</p>
                 </div>
                 <button type="button" id="btn-reset-progress" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 text-[11px] border border-slate-700 transition">
                   إعادة ضبط التقدم
@@ -2371,7 +2371,7 @@
                 <span class="text-[11px] font-extrabold text-red-600 block">🎞️ قائمة جميع فيديوهات الكورس المختار</span>
                 <h4 id="yt-playlist-course-title" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">جميع حلقات الكورس</h4>
               </div>
-              <span id="yt-playlist-count-badge" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-xs font-extrabold shrink-0">12 فيديو</span>
+              <span id="yt-playlist-count-badge" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-xs font-extrabold shrink-0">فيديوهات</span>
             </div>
             <div class="space-y-2 max-h-[540px] overflow-y-auto custom-scrollbar pr-1" id="yt-courses-playlist">
               <!-- Rendered by JS: All episodes of the selected course -->
@@ -2464,7 +2464,7 @@
           <div class="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/15 text-center min-w-[200px] space-y-1">
             <span class="text-xs text-indigo-200 block">نسبة إنجازك الحالية في المستوى</span>
             <strong id="cert-lock-pct" class="text-3xl font-extrabold text-amber-300 block">0%</strong>
-            <span id="cert-lock-stages-count" class="text-xs text-emerald-300 font-bold block">0 من 7 مراحل مكتملة</span>
+            <span id="cert-lock-stages-count" class="text-xs text-emerald-300 font-bold block">0 من 10 مراحل مكتملة</span>
           </div>
         </div>
 
@@ -2604,7 +2604,7 @@
           <div>
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-black mb-2">
               <span>🎓</span>
-              بنك الامتحانات الشامل: 6 مستويات × 15 امتحان × 15 سؤال = 1,350 سؤال تفاعلي
+              بنك الامتحانات الشامل: 6 مستويات × 15 امتحاناً، وفيه 971 سؤالاً فريداً (المجموع 1,350 موضعاً مع تكرار بعض الأسئلة بين الامتحانات)
             </span>
             <h2 class="text-2xl md:text-3xl font-black text-white">قائمة التدريبات والامتحانات (15 امتحان لكل مستوى)</h2>
             <p class="text-slate-300 text-sm mt-1">اختر المستوى ثم اختر أي امتحان من الـ 15 امتحاناً. كل امتحان مكون من 15 سؤالاً شاملاً (كلمات، قواعد، جمل، وظائف، وهندسة مساحة) مع تصحيح فوري وشرح تفصيلي.</p>
@@ -2775,7 +2775,7 @@
           <div>
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-black mb-2">
               <span>💼</span>
-              <span>دليل الوظائف المستقلة (75 وظيفة وتخصص): كل وظيفة في بطاقة ومنهج مستقل تماماً</span>
+              <span>دليل الوظائف المستقلة (82 وظيفة وتخصص): كل وظيفة في بطاقة ومنهج مستقل تماماً</span>
             </span>
             <h2 class="text-2xl md:text-3xl font-black text-white">قائمة الوظائف المستقلة — اختر الوظيفة التي تريد دراستها</h2>
             <p class="text-slate-300 text-sm mt-1">كل وظيفة معروضة لوحدها بشكل مستقل تماماً؛ اضغط على <strong class="text-amber-300">الوظيفة التي تريد دراستها</strong> لفتح صفحتها الدراسية الكاملة (المسمى، المهام، المصطلحات والأدوات، الجمل اليومية، محادثة الوظيفة، والاختبار الخاص بها) ويمكنك العودة للقائمة في أي وقت.</p>
@@ -7036,7 +7036,7 @@
       }
       if (stageTab === 'exams') {
         let done = 0;
-        const total = 3;
+        const total = 15;   // the level really has 15 exams; 3 was left over from an older draft
         try {
           for (let idx = 0; idx < 15; idx++) {
             if (state.mastered[`exam_${code}_${idx}`] || (typeof newModulesState !== 'undefined' && newModulesState.examCompletedMap && newModulesState.examCompletedMap[`${code}-${idx}`] !== undefined)) {
@@ -7057,7 +7057,8 @@
     }
 
     function getLevelOverallProgress(lv) {
-      const stages = ['alphabet', 'vocab', 'sentences5000', 'grammar', 'dialogues', 'videos', 'quiz'];
+      /* The ten stages the level roadmap and the certificate both name. */
+      const stages = ['alphabet', 'vocab', 'grammar', 'sentences5000', 'dialogues', 'stories', 'books', 'videos', 'exams', 'quiz'];
       let doneSum = 0;
       let totalSum = 0;
       let completedStages = 0;
@@ -7345,7 +7346,7 @@
               <!-- Level Progress Bar -->
               <div class="p-3 rounded-2xl bg-white border border-slate-200 space-y-1.5">
                 <div class="flex items-center justify-between text-[11px] font-extrabold">
-                  <span class="text-slate-700">إنجاز مراحل مستوى ${code} (⁦${prog.completedStages} / 7⁩ مراحل إتقان)</span>
+                  <span class="text-slate-700">إنجاز مراحل مستوى ${code} (⁦${prog.completedStages} / 10⁩ مراحل إتقان)</span>
                   <span class="text-emerald-600">${prog.pct}%</span>
                 </div>
                 <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -7505,7 +7506,7 @@
       const descEl = document.getElementById('stages-box-desc');
       if (badgeEl) badgeEl.textContent = `Level ${meta.num} • ${lv} (7 مراحل إتقان متكاملة)`;
       if (titleEl) titleEl.textContent = `🗺️ المراحل الـ 7 المنظمة لإتقان ${meta.titleAr}`;
-      if (descEl) descEl.textContent = `ادرس المراحل الـ 7 بالترتيب (1. الصوتيات، 2. كلمات المستوى من الـ 5000 كلمة، 3. جمل المستوى من الـ 5000 جملة، 4. القواعد، 5. المحادثات، 6. الاستماع والتحدث، 7. اختبار وشهادة المستوى ${lv}):`;
+      if (descEl) descEl.textContent = `ادرس المراحل الـ 10 بالترتيب (1. الصوتيات، 2. كلمات المستوى من الـ 5000 كلمة، 3. جمل المستوى من الـ 5000 جملة، 4. القواعد، 5. المحادثات، 6. الاستماع والتحدث، 7. اختبار وشهادة المستوى ${lv}):`;
 
       const tabsBox = document.getElementById('stages-level-tabs');
       if (tabsBox) {
@@ -17529,7 +17530,8 @@
     // ==================== CERTIFICATE ELIGIBILITY & RENDERER (10 MASTERY STAGES) ====================
     function isLevelCourseCompleted(lv) {
       const prog = getLevelOverallProgress(lv);
-      return prog.completedStages >= 7 || prog.pct >= 100;
+      /* Ten of ten, so the certificate's own text is true. Flip the number to 7 to go back. */
+      return prog.completedStages >= 10 || prog.pct >= 100;
     }
 
     function getFirstIncompleteStageTab(lv) {
@@ -17604,9 +17606,9 @@
       const overlayMsg = document.getElementById('cert-overlay-lock-msg');
 
       if (lockPct) lockPct.textContent = `${lvProg.pct}%`;
-      if (lockStagesCnt) lockStagesCnt.textContent = `${lvProg.completedStages} من 7 مراحل مكتملة في ${lv}`;
+      if (lockStagesCnt) lockStagesCnt.textContent = `${lvProg.completedStages} من 10 مراحل مكتملة في ${lv}`;
       if (lockHeading) lockHeading.textContent = `🔒 شهادة المستوى (${lv}) مقفلة حالياً — أكمل مراحل المستوى (${lvProg.pct}%) لفتحها!`;
-      if (overlayMsg) overlayMsg.textContent = `أنجزت حالياً ${lvProg.pct}% (⁦${lvProg.completedStages} / 7⁩ مراحل) من ${meta.shortAr}. لا يمكن استخراج أو طباعة الشهادة إلا بعد إتمام مراحل الكورس بنسبة 100%.`;
+      if (overlayMsg) overlayMsg.textContent = `أنجزت حالياً ${lvProg.pct}% (⁦${lvProg.completedStages} / 10⁩ مراحل) من ${meta.shortAr}. لا يمكن استخراج أو طباعة الشهادة إلا بعد إتمام مراحل الكورس بنسبة 100%.`;
 
       if (statusPill) {
         statusPill.className = isUnlocked
@@ -23773,7 +23775,7 @@
       const curLvEl = document.getElementById('home-dash-current-level');
       if (curLvEl) curLvEl.textContent = `${lv} • ${lvMeta.shortAr.split('•')[1] || lvMeta.shortAr}`;
       const lvPctEl = document.getElementById('home-dash-level-pct');
-      if (lvPctEl) lvPctEl.textContent = `نسبة إنجاز المستوى ${lv}: ${lvProg.pct}% (⁦${lvProg.completedStages} / 7⁩ مراحل)`;
+      if (lvPctEl) lvPctEl.textContent = `نسبة إنجاز المستوى ${lv}: ${lvProg.pct}% (⁦${lvProg.completedStages} / 10⁩ مراحل)`;
 
       const compEl = document.getElementById('home-dash-completed-count');
       if (compEl) compEl.textContent = `${masteredCount} درس ومهارة مكتملة`;
@@ -29438,9 +29440,9 @@
       const overlayMsg = document.getElementById('cert-overlay-lock-msg');
 
       if (lockPct) lockPct.textContent = `${lvProg.pct}%`;
-      if (lockStagesCnt) lockStagesCnt.textContent = `${lvProg.completedStages} من 7 مراحل مكتملة في ${lv}`;
+      if (lockStagesCnt) lockStagesCnt.textContent = `${lvProg.completedStages} من 10 مراحل مكتملة في ${lv}`;
       if (lockHeading) lockHeading.textContent = `🔒 شهادة المستوى (${lv}) مقفلة حالياً — أكمل مراحل المستوى (${lvProg.pct}%) لفتحها!`;
-      if (overlayMsg) overlayMsg.textContent = `أنجزت حالياً ${lvProg.pct}% (⁦${lvProg.completedStages} / 7⁩ مراحل) من ${meta.shortAr}. أكمل مراحل المستوى لفتح تحميل الشهادة الرسمية الموثقة لمستوى ${lv}.`;
+      if (overlayMsg) overlayMsg.textContent = `أنجزت حالياً ${lvProg.pct}% (⁦${lvProg.completedStages} / 10⁩ مراحل) من ${meta.shortAr}. أكمل مراحل المستوى لفتح تحميل الشهادة الرسمية الموثقة لمستوى ${lv}.`;
 
       if (statusPill) {
         statusPill.className = isUnlocked
@@ -29708,7 +29710,7 @@
         }));
         const bar = buildSubSelectorBar(
           'subnav-ytcourses',
-          'قائمة كورسات اليوتيوب المنظمة (7 كورسات كاملة) — اضغط على أي كورس لفتح الفيديو الكامل وجميع حلقاته فوراً',
+          'قائمة كورسات اليوتيوب المنظمة (9 كورسات كاملة) — اضغط على أي كورس لفتح الفيديو الكامل وجميع حلقاته فوراً',
           ytItems,
           (courseKey) => {
             const targetCourse = YOUTUBE_FULL_COURSES.find(c => c.courseId === courseKey);
