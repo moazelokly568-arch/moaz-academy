@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-12T20:20">
+  <meta name="me-build" content="2026-12-12T20:35">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -260,22 +260,29 @@
     return IDX;
   }
   var SUF = [['ies', 'y'], ['ied', 'y'], ['es', ''], ['ed', ''], ['ed', 'e'], ['ing', ''], ['ing', 'e'], ['s', ''], ['ly', ''], ['er', ''], ['er', 'e'], ['est', ''], ['est', 'e']];
+  /* An inflected word resolves to the base form that gives up the fewest letters, so "lives" reaches
+     "live" (يعيش) and never a two-letter stub that happens to sit in the bank. */
   function find(raw) {
     var d = idx();
     var w = String(raw || '').toLowerCase().replace(/[^a-z'-]/g, '');
     if (!w) return null;
     if (d[w]) return { word: w, e: d[w] };
+    var cands = [];
+    function push(base) {
+      if (!base || base.length < 2) return;
+      if (d[base]) cands.push({ base: base, cut: w.length - base.length });
+    }
     for (var i = 0; i < SUF.length; i++) {
       var suf = SUF[i][0], rep = SUF[i][1];
       if (w.length > suf.length + 1 && w.slice(-suf.length) === suf) {
         var base = w.slice(0, -suf.length) + rep;
-        if (d[base]) return { word: base, e: d[base] };
-        if (base.length > 2 && base.slice(-1) === base.slice(-2, -1) && d[base.slice(0, -1)]) {
-          return { word: base.slice(0, -1), e: d[base.slice(0, -1)] };
-        }
+        push(base);
+        if (base.length > 2 && base.slice(-1) === base.slice(-2, -1)) push(base.slice(0, -1));
       }
     }
-    return null;
+    if (!cands.length) return null;
+    cands.sort(function (a, b) { return a.cut - b.cut || b.base.length - a.base.length; });
+    return { word: cands[0].base, e: d[cands[0].base] };
   }
   var sheet = null, current = '';
   function build() {
