@@ -26951,11 +26951,17 @@
           if (window.ME_FB_ON) {
             authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-300 block';
             authFeedback.textContent = '⏳ جاري إنشاء حسابك...';
-            const fbr = await window.fbStudentSignUp(gmail, password);
-            if (!fbr.ok) {
+            const fbr = await withTimeout(window.fbStudentSignUp(gmail, password), 25000);
+            if (fbr && fbr.__timeout) {
               playChime('error');
               authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block';
-              authFeedback.textContent = fbr.msg;
+              authFeedback.textContent = '⚠️ الخدمة ماردتش في الوقت المناسب. تأكد من النت وجرب تاني — مفيش حساب اتعمل لو الرسالة دي ظهرت أكتر من مرة، كلم الإدارة.';
+              return;
+            }
+            if (!fbr || !fbr.ok) {
+              playChime('error');
+              authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block';
+              authFeedback.textContent = (fbr && fbr.msg) || '⚠️ تعذر إنشاء الحساب. جرب تاني.';
               return;
             }
             /* One email and one phone per person. Firebase already refuses a second account on the
@@ -26965,7 +26971,9 @@
             const __keys = ['email_' + gmail.toLowerCase()];
             if (__altMail && __altMail.toLowerCase() !== gmail.toLowerCase()) __keys.push('email_' + __altMail.toLowerCase());
             if (__phone) __keys.push('phone_' + __phone.replace(/\D/g, ''));
-            const __rs = (typeof window.meReserveIdentity === 'function') ? await window.meReserveIdentity(__keys) : { ok: true };
+            const __rsRaw = (typeof window.meReserveIdentity === 'function') ? withTimeout(window.meReserveIdentity(__keys), 12000) : Promise.resolve({ ok: true });
+            const __rs = await __rsRaw;
+            if (__rs && __rs.__timeout) { /* slow or undeployed rules: never block the student */ }
             if (__rs && __rs.ok === false) {
               try { await window.fbSignOut(); } catch (e) {}
               playChime('error');
@@ -27029,7 +27037,8 @@
 
           authModal.classList.add('hidden');
           if (__mode !== 'phone') {
-            const __v = (typeof window.meSendVerification === 'function') ? await window.meSendVerification() : { ok: false, code: 'offline' };
+            const __vRaw = (typeof window.meSendVerification === 'function') ? withTimeout(window.meSendVerification(), 12000) : Promise.resolve({ ok: false, code: 'offline' });
+            const __v = (__vRaw && __vRaw.__timeout) ? { ok: false, code: 'timeout' } : (__vRaw || { ok: false, code: 'unknown' });
             window.meShowVerifyGate({
               email: gmail,
               status: __v.ok
@@ -33112,6 +33121,22 @@
 
   /* ---------- phone identity + email verification gate ---------- */
   var PHONE_MAIL_DOMAIN = 'phone.me-learning.app';
+
+  /* Nothing in signup may hang: every step resolves with {__timeout:true} instead of waiting forever. */
+  function withTimeout(p, ms) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (!done) { done = true; resolve({ __timeout: true }); }
+      }, ms);
+      Promise.resolve(p).then(function (v) {
+        if (!done) { done = true; clearTimeout(timer); resolve(v); }
+      }, function (e) {
+        if (!done) { done = true; clearTimeout(timer); resolve({ ok: false, code: (e && e.code) || 'error', message: (e && e.message) || '' }); }
+      });
+    });
+  }
+  window.meWithTimeout = withTimeout;
 
   /* Egyptian mobile only: 010 / 011 / 012 / 015 followed by eight digits.
      Spaces, dashes and a +20 / 0020 / 20 prefix are stripped first, then the number is stored
