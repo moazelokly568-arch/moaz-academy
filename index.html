@@ -14624,7 +14624,7 @@
         titleAr: '1. كورس تعلم اللغة الإنجليزية من الصفر للمبتدئين — أ. إبراهيم عادل (ZAmericanEnglish)',
         instructor: 'أ. إبراهيم عادل (ZAmericanEnglish)',
         levelRange: 'A1 → A2',
-        playlistUrl: 'https://www.youtube.com/watch?v=77IK9T45kiU&list=PLp22-4PivYmLebd3vVA18XW_1Xg_JTZ3u',
+        playlistUrl: '',
         descAr: 'الكورس الأشهر في العالم العربي لتأسيس اللغة الإنجليزية من الصفر خطوة بخطوة: يشمل جميع حلقات التأسيس، تكوين الجمل، الكلمات اليومية، والتفكير بالإنجليزية بدون ترجمة حرفية.',
         episodes: [
           {
@@ -17261,6 +17261,10 @@
 
       const btnModeEp = document.getElementById('btn-yt-playmode-episode');
       const btnModePl = document.getElementById('btn-yt-playmode-playlist');
+      /* A course with no working playlist must not offer a playlist control at all. */
+      const __hasPlaylist = !!(activeCourseGroup.playlistUrl && activeCourseGroup.playlistUrl.indexOf('list=') > -1);
+      if (btnModePl) btnModePl.style.display = __hasPlaylist ? '' : 'none';
+      if (extPlLink) extPlLink.style.display = __hasPlaylist ? '' : 'none';
       const isPlaylistMode = state.ytPlayMode === 'playlist';
       if (btnModeEp && btnModePl) {
         btnModeEp.className = !isPlaylistMode
@@ -32184,6 +32188,7 @@
           claimedAt: Date.now()
         });
         window.__ME_FIRST_ADMIN_CLAIMED__ = true;
+        try { if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(true); } catch (e) {}
         if (typeof showToast === 'function') showToast('👑 تم تعيين حسابك مديراً للأكاديمية (أول حساب يفتح لوحة الإدارة).');
         return true;
       } catch (e) {
@@ -32205,6 +32210,11 @@
       }
     }
     window.meAdminLockOwner = adminLockOwner;
+    window.meAdminRefresh = function () {
+      adminLockOwner().then(function (owner) {
+        if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(!!owner);
+      });
+    };
 
     async function onAuth(u) {
     if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
@@ -32528,6 +32538,7 @@
       if (sm) sm.classList.add('hidden');
       if (typeof switchTab === 'function') switchTab('appdownload');
       try { claimFirstAdminIfAvailable(); } catch (e) {}
+      try { if (window.meAdminRefresh) window.meAdminRefresh(); } catch (e) {}
       sweepAdminRows();
       var box = document.getElementById('admin-login-box');
       if (box && box.scrollIntoView) setTimeout(function () { box.scrollIntoView({ block: 'center' }); }, 250);
