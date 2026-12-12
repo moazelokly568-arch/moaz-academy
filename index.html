@@ -29806,14 +29806,13 @@
     'nav.fixed span, [class*="fixed bottom-0"] span{font-size:9.5px;line-height:1.12;white-space:normal;overflow:visible;text-overflow:clip;max-width:66px;display:inline-block;text-align:center;}',
     /* level chips row: scroll instead of squeezing */
     '#stage-quick-chips, #header-level-pills, .level-pills-row{overflow-x:auto;-webkit-overflow-scrolling:touch;}',
-    /* the floating display button */
-    '#me-fab{position:fixed;left:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:55;',
-    'display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);',
-    'background:linear-gradient(135deg,#047857,#065f46);color:#fff;font:800 12.5px/1 Cairo,Inter,system-ui,sans-serif;',
-    'box-shadow:0 8px 22px rgba(4,120,87,.45);cursor:pointer;animation:meFabPulse 2.6s ease-in-out infinite;}',
-    '@keyframes meFabPulse{0%,100%{transform:translateY(0);box-shadow:0 8px 22px rgba(4,120,87,.45);}',
-    '50%{transform:translateY(-4px);box-shadow:0 14px 26px rgba(4,120,87,.55);}}',
-    '#me-fab:active{transform:scale(.96);}',
+    /* display + theme controls live in the header, never over the content */
+    '#me-header-controls{display:flex;align-items:center;gap:6px;flex:0 0 auto;}',
+    '#me-display-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;',
+    'border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:17px;line-height:1;cursor:pointer;',
+    'box-shadow:0 1px 2px rgba(15,23,42,.12);}',
+    '#me-display-btn:active{transform:scale(.94);}',
+    'html[data-theme="dark"] #me-display-btn{background:#16233c !important;border-color:#2a3854 !important;color:#e8eefb !important;}',
     'html[data-theme="dark"]{color-scheme:dark;}',
     'html[data-theme="dark"] body{background:#0b1220 !important;color:#e5e7eb !important;}',
     'html[data-theme="dark"] .bg-white,html[data-theme="dark"] .bg-slate-50,html[data-theme="dark"] .bg-slate-100,html[data-theme="dark"] .bg-gray-50{background:#111c33 !important;}',
@@ -29831,11 +29830,10 @@
     'html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:#23304a !important;}',
     'html[data-theme="dark"] tr:nth-child(even){background:#0f1a2e !important;}',
     'html[data-theme="dark"] #toast-container > div{background:#12203a !important;color:#e8eefb !important;}',
-    '#me-theme-fab{position:fixed;left:14px;bottom:calc(146px + env(safe-area-inset-bottom,0px));z-index:55;',
-    'display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;',
-    'border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#1e1b4b,#312e81);color:#fff;font-size:20px;',
-    'box-shadow:0 8px 22px rgba(30,27,75,.5);cursor:pointer;transition:transform .25s ease;}',
-    '#me-theme-fab:active{transform:scale(.92) rotate(15deg);}',
+    '#me-theme-fab{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;',
+    'border-radius:12px;border:1px solid #d97706;background:#fbbf24;color:#0f172a;font-size:17px;line-height:1;cursor:pointer;',
+    'box-shadow:0 1px 2px rgba(15,23,42,.2);}',
+    '#me-theme-fab:active{transform:scale(.94);}',
     'html[data-theme="dark"] .text-amber-800,html[data-theme="dark"] .text-amber-700,html[data-theme="dark"] .text-amber-900{color:#fcd34d !important;}',
     'html[data-theme="dark"] .bg-amber-50,html[data-theme="dark"] .bg-amber-100{background:#2a2312 !important;border-color:#6b5a1f !important;}',
     'html[data-theme="dark"] .text-rose-600,html[data-theme="dark"] .text-rose-700,html[data-theme="dark"] .text-rose-800,html[data-theme="dark"] .text-red-600,html[data-theme="dark"] .text-red-700{color:#fca5a5 !important;}',
@@ -29881,21 +29879,21 @@
     '#btn-bar-next-stage{max-width:none !important;white-space:normal !important;text-overflow:clip !important;overflow:visible !important;line-height:1.25 !important;padding:4px 8px !important;}',
     '@media (max-width:520px){header button[class*="bg-indigo-950"]{display:none !important;}header .flex.items-center.justify-between > div:first-child > div:nth-child(2){white-space:nowrap !important;}}',
     'html[data-theme="dark"] .qnav-pill{background:#16233c !important;border-color:#2a3854 !important;color:#e8eefb !important;}',
-    '#me-theme-fab{width:52px !important;height:52px !important;font-size:0 !important;background:#fbbf24 !important;border:2px solid #ffffff !important;border-radius:999px !important;box-shadow:0 6px 18px rgba(0,0,0,.45) !important;display:flex !important;align-items:center !important;justify-content:center !important;}',
-    '#me-theme-fab::after{content:"\\263E";font-size:28px;line-height:1;font-weight:900;color:#0f172a !important;display:block;text-align:center;}',
-    'html[data-theme="dark"] #me-theme-fab{background:#fbbf24 !important;border-color:#ffffff !important;}',
+    '#me-theme-fab{width:34px !important;height:34px !important;font-size:0 !important;background:#fbbf24 !important;border:1px solid #d97706 !important;border-radius:12px !important;box-shadow:0 1px 2px rgba(15,23,42,.2) !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;}',
+    '#me-theme-fab::after{content:"\\263E";font-size:18px;line-height:1;font-weight:900;color:#0f172a !important;display:block;text-align:center;}',
+    'html[data-theme="dark"] #me-theme-fab{background:#fbbf24 !important;border-color:#fbbf24 !important;}',
     'html[data-theme="dark"] #me-theme-fab::after{content:"\\2600";color:#0f172a !important;}',
+    /* phone: the header takes two lines so the brand and both icons fit without clipping */
+    '@media (max-width:560px){header.compact-academy-header > div > div:first-child{flex-wrap:wrap !important;row-gap:5px !important;}',
+    '#me-header-controls{order:2 !important;margin-inline-start:auto !important;}',
+    'header.compact-academy-header > div > div:first-child > div:nth-child(3){order:3 !important;flex:1 1 100% !important;justify-content:flex-start !important;}}',
     /* no label anywhere may end in an ellipsis */
     '[class*="truncate"]{white-space:normal !important;text-overflow:clip !important;overflow:visible !important;line-height:1.3 !important;}',
     'html[data-theme="dark"] .bg-emerald-50,html[data-theme="dark"] .bg-emerald-100{background:#0f2b22 !important;border-color:#1f5b46 !important;}',
     'html[data-theme="dark"] .bg-rose-50,html[data-theme="dark"] .bg-rose-100{background:#2a1418 !important;border-color:#6b2b33 !important;}',
     'html[data-theme="dark"] .bg-sky-50,html[data-theme="dark"] .bg-sky-100{background:#0e2233 !important;border-color:#1e4b6b !important;}',
     'html[data-theme="dark"] .bg-indigo-50,html[data-theme="dark"] .bg-indigo-100{background:#171a3a !important;border-color:#33387a !important;}',
-    /* the floating buttons must not sit on top of an open dialog */
-    '#me-fab.me-fab-hidden,#me-theme-fab.me-fab-hidden{display:none !important;}',
-    /* slide the floating buttons out of the way while the page scrolls down */
-    '#me-fab,#me-theme-fab{transition:transform .28s ease,opacity .28s ease;}',
-    '#me-fab.me-fab-away,#me-theme-fab.me-fab-away{transform:translateX(-130%) scale(.9) !important;opacity:0 !important;pointer-events:none !important;animation:none !important;}',
+    /* nothing floats over the content any more: both controls sit inside the header */
 
 
     '@media (prefers-reduced-motion: reduce){#me-fab{animation:none;}}'
@@ -30022,37 +30020,6 @@
     }
   }
 
-  function watchOverlays() {
-    function sync() {
-      var modal = document.getElementById('student-auth-modal');
-      var open = false;
-      if (modal) {
-        var st = getComputedStyle(modal);
-        open = modal.className.indexOf('hidden') === -1 && st.display !== 'none' && st.visibility !== 'hidden';
-      }
-      var f = document.getElementById('me-fab');
-      var t = document.getElementById('me-theme-fab');
-      if (f) { if (open) f.classList.add('me-fab-hidden'); else f.classList.remove('me-fab-hidden'); }
-      if (t) { if (open) t.classList.add('me-fab-hidden'); else t.classList.remove('me-fab-hidden'); }
-    }
-    sync();
-    setInterval(sync, 700);
-    var lastY = window.pageYOffset || 0;
-    window.addEventListener('scroll', function () {
-      var y = window.pageYOffset || 0;
-      var away = (y > lastY + 6 && y > 80);
-      var back = (y < lastY - 6 || y <= 80);
-      if (away || back) {
-        ['me-fab', 'me-theme-fab'].forEach(function (id) {
-          var n = document.getElementById(id);
-          if (!n) return;
-          if (away) n.classList.add('me-fab-away'); else n.classList.remove('me-fab-away');
-        });
-      }
-      lastY = y;
-    }, { passive: true });
-  }
-
   function mountThemeFab() {
     if (document.getElementById('me-theme-fab')) return;
     var b = el('button', '', '\ud83c\udf19');
@@ -30063,7 +30030,8 @@
       try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
       applyTheme(next);
     };
-    document.body.appendChild(b);
+    var host = document.getElementById('me-header-controls');
+    (host || document.body).appendChild(b);
   }
 
   function mountFab() {
@@ -30071,15 +30039,26 @@
     /* the header pills could never fit on a phone, so they are gone for good */
     var tools = document.getElementById('meHeaderTools');
     if (tools) tools.remove();
-    if (document.getElementById('me-fab')) return;
-    var fab = el('button', '', '🖥️ العرض');
-    fab.id = 'me-fab';
-    fab.type = 'button';
-    fab.setAttribute('aria-label', 'طريقة العرض وحجم الخط');
-    fab.onclick = openDialog;
-    document.body.appendChild(fab);
+    mountHeaderControls();
+  }
+
+  function mountHeaderControls() {
+    if (document.getElementById('me-header-controls')) return;
+    var hdr = document.querySelector('header.compact-academy-header');
+    var wrap = hdr ? hdr.children[0] : null;
+    var row = wrap ? wrap.children[0] : null;
+    var host = el('div', '');
+    host.id = 'me-header-controls';
+    var d = el('button', '', '\ud83d\udda5\ufe0f');
+    d.id = 'me-display-btn';
+    d.type = 'button';
+    d.setAttribute('aria-label', 'طريقة العرض وحجم الخط');
+    d.onclick = openDialog;
+    host.appendChild(d);
+    if (row) row.appendChild(host);
+    else if (hdr) hdr.appendChild(host);
+    else document.body.appendChild(host);
     mountThemeFab();
-    watchOverlays();
   }
 
   function boot() {
