@@ -32559,7 +32559,9 @@
     try {
       if (typeof auth !== 'undefined' && auth && auth.onAuthStateChanged) {
         auth.onAuthStateChanged(function () {
-          setTimeout(function () { try { window.meEnforceVerification(); } catch (e) {} }, 1200);
+          [1200, 3200].forEach(function (ms) {
+            setTimeout(function () { try { window.meEnforceVerification(); } catch (e) {} }, ms);
+          });
         });
       }
     } catch (e) {}
@@ -32569,7 +32571,9 @@
           try { window.meEnforceVerification(); } catch (e) {}
         }
       });
-      setTimeout(function () { try { window.meEnforceVerification(); } catch (e) {} }, 2600);
+      [2600, 5200, 9000].forEach(function (ms) {
+        setTimeout(function () { try { window.meEnforceVerification(); } catch (e) {} }, ms);
+      });
     } catch (e) {}
 
     window.meAdminRefresh = function () {
