@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T02:40">
+  <meta name="me-build" content="2026-12-13T02:50">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -841,15 +841,23 @@
        instead of announcing the expired session anywhere on the page. */
     try {
       if (!hasLiveSession()) {
-        setTimeout(function () {
+        /* The panel renders itself a moment after the hash changes and can clear the field, so keep
+           filling it until it sticks. */
+        var tries = 0;
+        var fill = function () {
+          tries++;
           var mail = document.getElementById('auth-modal-admin-email-input');
-          if (mail && !mail.value) {
+          if (mail && mail.value !== OWNER_MAIL) {
             mail.value = OWNER_MAIL;
             try { mail.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
           }
-          var pin = document.getElementById('auth-modal-admin-pin-input');
-          if (pin && pin.focus) pin.focus();
-        }, 400);
+          if (tries === 8) {
+            var pin = document.getElementById('auth-modal-admin-pin-input');
+            if (pin && pin.focus) { try { pin.focus(); } catch (e) {} }
+          }
+          if (tries < 14) setTimeout(fill, 300);
+        };
+        setTimeout(fill, 250);
       }
     } catch (e) {}
   }
