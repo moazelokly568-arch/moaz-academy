@@ -29679,150 +29679,8 @@
                    window.navigator.standalone === true;
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 
-  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/ME-Learning-1.0.0.apk';
+  /* Header controls replaced the floating bar: see the me-header-tools script. */
 
-  /* One always-visible bar: install, download the APK, and the mobile/desktop switch.
-     It is built here rather than in the markup so that no popover or collapsed panel can hide it. */
-  var bar = document.createElement('div');
-  bar.id = 'me-bottom-tools';
-  bar.style.cssText = [
-    'position:fixed', 'left:50%', 'transform:translateX(-50%)', 'bottom:14px',
-    'z-index:60', 'display:flex', 'align-items:center', 'gap:6px',
-    'padding:6px', 'border-radius:999px', 'background:rgba(15,23,42,.92)',
-    'box-shadow:0 10px 26px rgba(0,0,0,.35)', 'border:1px solid rgba(255,255,255,.18)',
-    'font-family:inherit', 'max-width:96vw', 'overflow-x:auto'
-  ].join(';');
-  function mkBtn(id, label, bg) {
-    var b = document.createElement('button');
-    b.id = id;
-    b.type = 'button';
-    b.style.cssText = [
-      'border:0', 'cursor:pointer', 'font-weight:800', 'font-size:12.5px',
-      'padding:9px 12px', 'border-radius:999px', 'color:#fff', 'white-space:nowrap',
-      'background:' + bg, 'font-family:inherit'
-    ].join(';');
-    b.textContent = label;
-    return b;
-  }
-  var btnInstall = mkBtn('btn-install-app', '📲 تثبيت التطبيق', '#047857');
-  var btnApk = mkBtn('btn-download-apk', '⬇️ تحميل APK', '#1d4ed8');
-  var btnView = mkBtn('btn-view-toggle', '💻 عرض كمبيوتر', '#334155');
-  bar.appendChild(btnInstall);
-  bar.appendChild(btnApk);
-  bar.appendChild(btnView);
-  document.body.appendChild(bar);
-
-  var deferred = null;
-  function showChip() {
-    if (standalone) return;
-    bar.style.display = 'flex';
-  }
-  function hideChip(remember) {
-    bar.style.display = 'none';
-    if (remember) {
-      try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
-    }
-  }
-
-  /* The install control must be on screen even when Chrome never offers its own prompt,
-     so the bar is shown on a timer and the button explains the manual route instead. */
-  setTimeout(showChip, 1200);
-
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferred = e;
-    showChip();
-  });
-  window.addEventListener('appinstalled', function () {
-    deferred = null;
-    try { btnInstall.textContent = '✅ التطبيق مثبّت'; } catch (e) {}
-    try { var h = document.getElementById('me-install-help'); if (h) h.remove(); } catch (e) {}
-  });
-
-  function openInstallHelp() {
-    var old = document.getElementById('me-install-help');
-    if (old) old.remove();
-    var box = document.createElement('div');
-    box.id = 'me-install-help';
-    box.style.cssText = [
-      'position:fixed', 'inset:0', 'z-index:80', 'display:flex', 'align-items:center',
-      'justify-content:center', 'padding:16px', 'background:rgba(2,6,23,.72)'
-    ].join(';');
-    var card = document.createElement('div');
-    card.style.cssText = [
-      'background:#fff', 'color:#0f172a', 'border-radius:20px', 'padding:18px',
-      'max-width:420px', 'width:100%', 'font-family:inherit', 'direction:rtl', 'text-align:right',
-      'box-shadow:0 20px 50px rgba(0,0,0,.4)'
-    ].join(';');
-    card.innerHTML =
-      '<h3 style="margin:0 0 8px;font-size:16px;font-weight:900">تثبيت أكاديمية ME Learning على جهازك</h3>' +
-      '<p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#334155">' +
-      'من متصفح كروم على أندرويد: اضغط زر القائمة ⋮ أعلى المتصفح ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</p>' +
-      '<p style="margin:0 0 12px;font-size:13px;line-height:1.7;color:#334155">' +
-      'أو نزّل ملف التطبيق (APK) وثبّته مباشرة على الجهاز.</p>' +
-      '<a href="' + APK_URL + '" download style="display:block;text-align:center;background:#1d4ed8;color:#fff;' +
-      'font-weight:900;font-size:14px;padding:12px;border-radius:14px;text-decoration:none">⬇️ تحميل ملف التطبيق APK</a>' +
-      '<button type="button" id="me-install-help-close" style="margin-top:10px;width:100%;background:#e2e8f0;color:#0f172a;' +
-      'border:0;border-radius:14px;padding:11px;font-weight:800;font-size:13px;cursor:pointer">إغلاق</button>';
-    box.appendChild(card);
-    document.body.appendChild(box);
-    box.addEventListener('click', function (ev) {
-      if (ev.target === box || (ev.target && ev.target.id === 'me-install-help-close')) box.remove();
-    });
-  }
-
-  btnInstall.addEventListener('click', function () {
-    var p = deferred;
-    if (p && p.prompt) {
-      try {
-        p.prompt();
-        var settled = false;
-        /* Chrome's own prompt can sit unanswered and never resolve. A click that appears to do
-           nothing is exactly what went wrong before, so the manual route appears on a timer too. */
-        var fallback = setTimeout(function () { if (!settled) openInstallHelp(); }, 1500);
-        var choice = p.userChoice || Promise.resolve({ outcome: 'dismissed' });
-        choice.then(function (res) {
-          settled = true; clearTimeout(fallback); deferred = null;
-          if (!res || res.outcome !== 'accepted') openInstallHelp();
-        }).catch(function () { settled = true; clearTimeout(fallback); openInstallHelp(); });
-        return;
-      } catch (e) {}
-    }
-    openInstallHelp();
-  });
-
-  btnApk.addEventListener('click', function () {
-    window.location.href = APK_URL;
-  });
-
-  /* Mobile / desktop switch: the same idea as the GeoMasaha pill. Desktop mode renders the page
-     at a fixed 1280px viewport so the wide layout really appears on a phone. */
-  var VIEW_KEY = 'me_view_mode';
-  function applyViewMode(mode) {
-    var meta = document.querySelector('meta[name="viewport"]');
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.setAttribute('name', 'viewport');
-      document.head.appendChild(meta);
-    }
-    if (mode === 'desktop') {
-      meta.setAttribute('content', 'width=1280');
-      document.documentElement.setAttribute('data-view-mode', 'desktop');
-      btnView.textContent = '📱 عرض موبايل';
-    } else {
-      meta.setAttribute('content', 'width=device-width, initial-scale=1.0, viewport-fit=cover');
-      document.documentElement.setAttribute('data-view-mode', 'mobile');
-      btnView.textContent = '💻 عرض كمبيوتر';
-    }
-    try { localStorage.setItem(VIEW_KEY, mode); } catch (e) {}
-  }
-  btnView.addEventListener('click', function () {
-    var cur = document.documentElement.getAttribute('data-view-mode') || 'mobile';
-    applyViewMode(cur === 'desktop' ? 'mobile' : 'desktop');
-  });
-  var savedView = 'mobile';
-  try { savedView = localStorage.getItem(VIEW_KEY) || 'mobile'; } catch (e) {}
-  applyViewMode(savedView);
 
 
   /* The admin panel has no visible entry point any more. It opens only when the address ends
@@ -29894,6 +29752,214 @@
     } catch (e) {}
   });
 })();
+</script>
+<script id="me-header-tools">
+/* Header controls, mirroring ME Surveying (GIS): a pill in the header that opens the display
+   dialog, and an install pill beside it. Nothing floats over the page. */
+(function () {
+  'use strict';
+  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/ME-Learning-1.0.0.apk';
+  var PILL_CSS = 'display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 10px;' +
+    'border-radius:12px;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.45);' +
+    'color:#047857;font:800 11.5px/1 inherit;cursor:pointer;white-space:nowrap;';
+
+  function el(tag, css, text) {
+    var n = document.createElement(tag);
+    if (css) n.setAttribute('style', css);
+    if (text) n.textContent = text;
+    return n;
+  }
+  function isStandalone() {
+    try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; } catch (e) {}
+    return window.navigator.standalone === true;
+  }
+
+  var deferred = null;
+  var installBtn = null;
+
+  function openSheet(title, lines) {
+    var old = document.getElementById('meInstallSheet');
+    if (old) old.remove();
+    var wrap = el('div', 'position:fixed;inset:0;z-index:600;background:rgba(2,6,23,.75);' +
+      'display:flex;align-items:flex-end;justify-content:center;padding:16px;');
+    wrap.id = 'meInstallSheet';
+    var card = el('div', 'background:#fff;border-radius:18px;padding:16px;max-width:420px;width:100%;' +
+      'direction:rtl;text-align:right;font-family:inherit;box-shadow:0 20px 50px rgba(0,0,0,.4);');
+    card.appendChild(el('h3', 'margin:0 0 8px;font-size:15px;font-weight:900;color:#0f172a;', title));
+    (lines || []).forEach(function (t) {
+      card.appendChild(el('p', 'margin:0 0 8px;font-size:13px;line-height:1.7;color:#334155;', t));
+    });
+    var apk = el('a', 'display:block;text-align:center;background:#047857;color:#fff;font-weight:900;' +
+      'font-size:13.5px;padding:11px;border-radius:12px;text-decoration:none;margin-top:4px;', '⬇️ تحميل ملف التطبيق APK');
+    apk.href = APK_URL;
+    card.appendChild(apk);
+    var close = el('button', 'margin-top:8px;width:100%;background:#e2e8f0;color:#0f172a;border:0;' +
+      'border-radius:12px;padding:10px;font-weight:800;font-size:13px;cursor:pointer;', 'إغلاق');
+    close.type = 'button';
+    card.appendChild(close);
+    wrap.appendChild(card);
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', function (ev) { if (ev.target === wrap || ev.target === close) wrap.remove(); });
+  }
+
+  var HELP = [
+    'من قائمة المتصفح (⋮) فوق على اليمين اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
+    'أو نزّل ملف APK وثبّته مباشرة على الجهاز.'
+  ];
+
+  function startInstall() {
+    if (isStandalone()) { openSheet('التطبيق مثبّت بالفعل', ['أنت تستخدم أكاديمية ME Learning كتطبيق على جهازك الآن.']); return; }
+    var p = deferred;
+    if (p && p.prompt) {
+      try {
+        p.prompt();
+        var settled = false;
+        var fallback = setTimeout(function () { if (!settled) openSheet('تحميل الأكاديمية كتطبيق', HELP); }, 1500);
+        (p.userChoice || Promise.resolve({ outcome: 'dismissed' })).then(function (res) {
+          settled = true; clearTimeout(fallback); deferred = null;
+          if (!res || res.outcome !== 'accepted') openSheet('تحميل الأكاديمية كتطبيق', HELP);
+        }).catch(function () { settled = true; clearTimeout(fallback); });
+        return;
+      } catch (e) {}
+    }
+    openSheet('تحميل الأكاديمية كتطبيق', HELP);
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) { try { e.preventDefault(); } catch (err) {} deferred = e; });
+  window.addEventListener('appinstalled', function () {
+    deferred = null;
+    var sh = document.getElementById('meInstallSheet');
+    if (sh) sh.remove();
+    if (installBtn) installBtn.textContent = '✅ التطبيق مثبّت';
+  });
+
+  var KEY = 'me_view';
+  var WIDTH_KEY = 'me_view_width';
+  var WIDTHS = { large: 860, medium: 1000, small: 1280 };
+  var pending = null;
+
+  function currentMode() { try { return localStorage.getItem(KEY) || 'mobile'; } catch (e) { return 'mobile'; } }
+  function currentWidth() { try { return localStorage.getItem(WIDTH_KEY) || 'large'; } catch (e) { return 'large'; } }
+
+  function applyMode(mode, widthKey) {
+    var meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) { meta = document.createElement('meta'); meta.setAttribute('name', 'viewport'); document.head.appendChild(meta); }
+    if (mode === 'desktop') meta.setAttribute('content', 'width=' + (WIDTHS[widthKey] || 860));
+    else meta.setAttribute('content', 'width=device-width,initial-scale=1');
+    document.documentElement.setAttribute('data-view-mode', mode);
+    try { localStorage.setItem(KEY, mode); localStorage.setItem(WIDTH_KEY, widthKey || 'large'); } catch (e) {}
+  }
+
+  function openViewDialog() {
+    var old = document.getElementById('meViewScrim');
+    if (old) old.remove();
+    pending = { mode: currentMode(), width: currentWidth() };
+    var scrim = el('div', 'position:fixed;inset:0;z-index:600;background:rgba(2,6,23,.7);' +
+      'display:flex;align-items:center;justify-content:center;padding:16px;');
+    scrim.id = 'meViewScrim';
+    var card = el('div', 'background:#fff;border-radius:18px;padding:16px;max-width:400px;width:100%;' +
+      'direction:rtl;text-align:right;font-family:inherit;box-shadow:0 20px 50px rgba(0,0,0,.4);');
+    card.appendChild(el('h3', 'margin:0 0 10px;font-size:15px;font-weight:900;color:#0f172a;', 'طريقة العرض'));
+
+    var widths = el('div', 'display:none;gap:6px;padding:0 2px 10px;flex-wrap:wrap;');
+
+    function paintOpts() {
+      [].slice.call(card.querySelectorAll('[data-meview]')).forEach(function (r) {
+        var on = r.getAttribute('data-meview') === pending.mode;
+        r.setAttribute('aria-checked', on ? 'true' : 'false');
+        var d = r.querySelector('i');
+        d.style.borderColor = on ? '#047857' : '#94a3b8';
+        d.style.background = on ? 'radial-gradient(circle,#047857 0 45%,transparent 46%)' : 'transparent';
+      });
+      widths.style.display = pending.mode === 'desktop' ? 'flex' : 'none';
+    }
+
+    function opt(mode, label) {
+      var row = el('div', 'display:flex;align-items:center;justify-content:space-between;gap:12px;' +
+        'padding:11px 2px;cursor:pointer;border-radius:10px;');
+      row.setAttribute('role', 'radio');
+      row.setAttribute('data-meview', mode);
+      row.appendChild(el('span', 'font-size:14px;color:#0f172a;font-weight:700;', label));
+      row.appendChild(el('i', 'width:20px;height:20px;border-radius:50%;flex:0 0 auto;display:inline-block;border:2px solid #94a3b8;'));
+      row.onclick = function () { pending.mode = mode; paintOpts(); };
+      return row;
+    }
+
+    card.appendChild(opt('mobile', 'وضع موبايل'));
+    card.appendChild(opt('desktop', 'وضع كمبيوتر (زي الكمبيوتر)'));
+
+    [['large', 'حجم أكبر'], ['medium', 'متوسط'], ['small', 'أصغر']].forEach(function (pair) {
+      var chip = el('button', 'border-radius:999px;padding:8px 12px;font:800 12px/1 inherit;cursor:pointer;' +
+        'border:1px solid #cbd5e1;background:#fff;color:#0f172a;', pair[1]);
+      chip.type = 'button';
+      chip.setAttribute('data-mew', pair[0]);
+      chip.onclick = function () {
+        pending.width = pair[0];
+        [].slice.call(widths.children).forEach(function (c) {
+          var on = c.getAttribute('data-mew') === pending.width;
+          c.style.borderColor = on ? '#047857' : '#cbd5e1';
+          c.style.background = on ? '#ecfdf5' : '#fff';
+        });
+      };
+      widths.appendChild(chip);
+    });
+    card.appendChild(widths);
+
+    var actions = el('div', 'display:flex;justify-content:flex-end;gap:6px;margin-top:6px;');
+    var cancel = el('button', 'background:none;border:0;padding:10px 12px;font:800 13px/1 inherit;color:#64748b;cursor:pointer;', 'إلغاء');
+    cancel.type = 'button';
+    cancel.onclick = function () { scrim.remove(); };
+    var apply = el('button', 'background:#047857;border:0;border-radius:10px;padding:10px 16px;font:800 13px/1 inherit;color:#fff;cursor:pointer;', 'تطبيق');
+    apply.type = 'button';
+    apply.onclick = function () { applyMode(pending.mode, pending.width); scrim.remove(); };
+    actions.appendChild(cancel);
+    actions.appendChild(apply);
+    card.appendChild(actions);
+
+    scrim.appendChild(card);
+    document.body.appendChild(scrim);
+    scrim.addEventListener('click', function (ev) { if (ev.target === scrim) scrim.remove(); });
+    paintOpts();
+    [].slice.call(widths.children).forEach(function (c) {
+      var on = c.getAttribute('data-mew') === pending.width;
+      c.style.borderColor = on ? '#047857' : '#cbd5e1';
+      c.style.background = on ? '#ecfdf5' : '#fff';
+    });
+  }
+
+  function mount() {
+    var hdr = document.querySelector('header');
+    if (!hdr) return;
+    var row = hdr.querySelector('div.max-w-7xl > div');
+    if (!row) return;
+    if (document.getElementById('meHeaderTools')) return;
+    var wrap = el('div', 'display:flex;align-items:center;gap:5px;flex:0 0 auto;');
+    wrap.id = 'meHeaderTools';
+    installBtn = el('button', PILL_CSS, '⬇️ تحميل التطبيق');
+    installBtn.type = 'button';
+    installBtn.id = 'meInstallBtn';
+    var viewBtn = el('button', PILL_CSS, '🖥️ العرض');
+    viewBtn.type = 'button';
+    viewBtn.id = 'meViewBtn';
+    viewBtn.setAttribute('aria-haspopup', 'dialog');
+    wrap.appendChild(installBtn);
+    wrap.appendChild(viewBtn);
+    row.appendChild(wrap);
+    installBtn.addEventListener('click', startInstall);
+    viewBtn.addEventListener('click', openViewDialog);
+  }
+
+  function boot() {
+    var legacy = document.getElementById('me-bottom-tools');
+    if (legacy) legacy.remove();
+    mount();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(boot, 700);
+  try { applyMode(currentMode(), currentWidth()); } catch (e) {}
+})();
+
 </script>
 </body>
 </html>
