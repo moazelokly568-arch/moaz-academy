@@ -29383,8 +29383,14 @@
         const mine = await fs.collection('admins').doc(uid).get();
         if (mine.exists) return false;
         const lock = await fs.collection('config').doc('admin_lock').get();
-        if (lock.exists) return false;
-        await fs.collection('config').doc('admin_lock').set({ uid: uid, at: Date.now() });
+        if (lock.exists) {
+          /* If the lock names this account but the record is missing, the first claim was cut off
+             between the two writes. Finish it instead of leaving the owner locked out forever. */
+          const owner = (lock.data() || {}).uid;
+          if (owner !== uid) return false;
+        } else {
+          await fs.collection('config').doc('admin_lock').set({ uid: uid, at: Date.now() });
+        }
         await fs.collection('admins').doc(uid).set({
           role: 'owner',
           email: (auth.currentUser.email || ''),
@@ -29673,32 +29679,54 @@
                    window.navigator.standalone === true;
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 
-  var chip = document.createElement('div');
-  chip.id = 'btn-install-app';
-  chip.setAttribute('role', 'button');
-  chip.setAttribute('tabindex', '0');
-  chip.style.cssText = [
-    'display:none', 'position:fixed', 'left:50%', 'transform:translateX(-50%)', 'bottom:78px',
-    'z-index:45', 'align-items:center', 'gap:8px', 'background:#047857', 'color:#fff',
-    'font-weight:800', 'font-size:13px', 'padding:10px 14px', 'border-radius:999px',
-    'box-shadow:0 10px 24px rgba(0,0,0,.28)', 'cursor:pointer', 'font-family:inherit',
-    'border:1px solid rgba(255,255,255,.25)', 'max-width:92vw', 'white-space:nowrap'
+  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/ME-Learning-1.0.0.apk';
+
+  /* One always-visible bar: install, download the APK, and the mobile/desktop switch.
+     It is built here rather than in the markup so that no popover or collapsed panel can hide it. */
+  var bar = document.createElement('div');
+  bar.id = 'me-bottom-tools';
+  bar.style.cssText = [
+    'position:fixed', 'left:50%', 'transform:translateX(-50%)', 'bottom:14px',
+    'z-index:60', 'display:flex', 'align-items:center', 'gap:6px',
+    'padding:6px', 'border-radius:999px', 'background:rgba(15,23,42,.92)',
+    'box-shadow:0 10px 26px rgba(0,0,0,.35)', 'border:1px solid rgba(255,255,255,.18)',
+    'font-family:inherit', 'max-width:96vw', 'overflow-x:auto'
   ].join(';');
-  chip.innerHTML = '<span aria-hidden="true">📲</span><span>تثبيت التطبيق على جهازك</span>' +
-                   '<span id="btn-install-app-close" style="margin-inline-start:4px;opacity:.7;padding:0 4px">✕</span>';
-  document.body.appendChild(chip);
+  function mkBtn(id, label, bg) {
+    var b = document.createElement('button');
+    b.id = id;
+    b.type = 'button';
+    b.style.cssText = [
+      'border:0', 'cursor:pointer', 'font-weight:800', 'font-size:12.5px',
+      'padding:9px 12px', 'border-radius:999px', 'color:#fff', 'white-space:nowrap',
+      'background:' + bg, 'font-family:inherit'
+    ].join(';');
+    b.textContent = label;
+    return b;
+  }
+  var btnInstall = mkBtn('btn-install-app', '📲 تثبيت التطبيق', '#047857');
+  var btnApk = mkBtn('btn-download-apk', '⬇️ تحميل APK', '#1d4ed8');
+  var btnView = mkBtn('btn-view-toggle', '💻 عرض كمبيوتر', '#334155');
+  bar.appendChild(btnInstall);
+  bar.appendChild(btnApk);
+  bar.appendChild(btnView);
+  document.body.appendChild(bar);
 
   var deferred = null;
   function showChip() {
-    if (standalone || hiddenRecently) return;
-    chip.style.display = 'inline-flex';
+    if (standalone) return;
+    bar.style.display = 'flex';
   }
   function hideChip(remember) {
-    chip.style.display = 'none';
+    bar.style.display = 'none';
     if (remember) {
       try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
     }
   }
+
+  /* The install control must be on screen even when Chrome never offers its own prompt,
+     so the bar is shown on a timer and the button explains the manual route instead. */
+  setTimeout(showChip, 1200);
 
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
@@ -29707,11 +29735,85 @@
   });
   window.addEventListener('appinstalled', function () {
     deferred = null;
-    hideChip(true);
+    try { btnInstall.textContent = '✅ التطبيق مثبّت'; } catch (e) {}
   });
 
-  // iOS never fires beforeinstallprompt; there the chip explains the manual route.
-  if (isIOS && !standalone) showChip();
+  function openInstallHelp() {
+    var old = document.getElementById('me-install-help');
+    if (old) old.remove();
+    var box = document.createElement('div');
+    box.id = 'me-install-help';
+    box.style.cssText = [
+      'position:fixed', 'inset:0', 'z-index:80', 'display:flex', 'align-items:center',
+      'justify-content:center', 'padding:16px', 'background:rgba(2,6,23,.72)'
+    ].join(';');
+    var card = document.createElement('div');
+    card.style.cssText = [
+      'background:#fff', 'color:#0f172a', 'border-radius:20px', 'padding:18px',
+      'max-width:420px', 'width:100%', 'font-family:inherit', 'direction:rtl', 'text-align:right',
+      'box-shadow:0 20px 50px rgba(0,0,0,.4)'
+    ].join(';');
+    card.innerHTML =
+      '<h3 style="margin:0 0 8px;font-size:16px;font-weight:900">تثبيت أكاديمية ME Learning على جهازك</h3>' +
+      '<p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#334155">' +
+      'من متصفح كروم على أندرويد: اضغط زر القائمة ⋮ أعلى المتصفح ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</p>' +
+      '<p style="margin:0 0 12px;font-size:13px;line-height:1.7;color:#334155">' +
+      'أو نزّل ملف التطبيق (APK) وثبّته مباشرة على الجهاز.</p>' +
+      '<a href="' + APK_URL + '" download style="display:block;text-align:center;background:#1d4ed8;color:#fff;' +
+      'font-weight:900;font-size:14px;padding:12px;border-radius:14px;text-decoration:none">⬇️ تحميل ملف التطبيق APK</a>' +
+      '<button type="button" id="me-install-help-close" style="margin-top:10px;width:100%;background:#e2e8f0;color:#0f172a;' +
+      'border:0;border-radius:14px;padding:11px;font-weight:800;font-size:13px;cursor:pointer">إغلاق</button>';
+    box.appendChild(card);
+    document.body.appendChild(box);
+    box.addEventListener('click', function (ev) {
+      if (ev.target === box || (ev.target && ev.target.id === 'me-install-help-close')) box.remove();
+    });
+  }
+
+  btnInstall.addEventListener('click', function () {
+    if (deferred && deferred.prompt) {
+      try {
+        deferred.prompt();
+        deferred.userChoice && deferred.userChoice.then(function () { deferred = null; });
+        return;
+      } catch (e) {}
+    }
+    openInstallHelp();
+  });
+
+  btnApk.addEventListener('click', function () {
+    window.location.href = APK_URL;
+  });
+
+  /* Mobile / desktop switch: the same idea as the GeoMasaha pill. Desktop mode renders the page
+     at a fixed 1280px viewport so the wide layout really appears on a phone. */
+  var VIEW_KEY = 'me_view_mode';
+  function applyViewMode(mode) {
+    var meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'viewport');
+      document.head.appendChild(meta);
+    }
+    if (mode === 'desktop') {
+      meta.setAttribute('content', 'width=1280');
+      document.documentElement.setAttribute('data-view-mode', 'desktop');
+      btnView.textContent = '📱 عرض موبايل';
+    } else {
+      meta.setAttribute('content', 'width=device-width, initial-scale=1.0, viewport-fit=cover');
+      document.documentElement.setAttribute('data-view-mode', 'mobile');
+      btnView.textContent = '💻 عرض كمبيوتر';
+    }
+    try { localStorage.setItem(VIEW_KEY, mode); } catch (e) {}
+  }
+  btnView.addEventListener('click', function () {
+    var cur = document.documentElement.getAttribute('data-view-mode') || 'mobile';
+    applyViewMode(cur === 'desktop' ? 'mobile' : 'desktop');
+  });
+  var savedView = 'mobile';
+  try { savedView = localStorage.getItem(VIEW_KEY) || 'mobile'; } catch (e) {}
+  applyViewMode(savedView);
+
 
   /* The admin panel has no visible entry point any more. It opens only when the address ends
      in #admin, and it still requires the admin sign-in: the panel reads student records from
