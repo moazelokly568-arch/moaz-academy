@@ -8,8 +8,11 @@
    - Same-origin static files are cache-first, so icons and the shell survive a dead connection.
    - Third-party requests (Tailwind CDN, Google Fonts, YouTube) are never intercepted. */
 
+/* Bump BUILD with every publish. It names the cache, so a new deploy can never be answered from the
+   previous build's cache, and the old cache is deleted on activate. */
+const BUILD = '2026-12-13T01:50';
 const CACHE_PREFIX = 'me-learning-';
-let CACHE = CACHE_PREFIX + 'boot';
+let CACHE = CACHE_PREFIX + BUILD.replace(/[^0-9A-Za-z]/g, '');
 const SHELL = [
   './',
   './index.html',
@@ -21,20 +24,8 @@ const SHELL = [
   './media/img-893577fb8fce.webp'
 ];
 
-/* The published build id names the cache, so a new deploy always starts from an empty one. */
-async function currentCacheName() {
-  let ver = '';
-  try {
-    const res = await fetch('./app-version.json?ts=' + Date.now(), { cache: 'no-store' });
-    const j = await res.json();
-    ver = String((j && j.web) || '').replace(/[^0-9A-Za-z]/g, '');
-  } catch (e) {}
-  return CACHE_PREFIX + (ver || 'boot');
-}
-
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    CACHE = await currentCacheName();
     const cache = await caches.open(CACHE);
     await cache.addAll(SHELL).catch(() => undefined);
     await self.skipWaiting();
@@ -43,7 +34,6 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    if (CACHE === CACHE_PREFIX + 'boot') CACHE = await currentCacheName();
     const keys = await caches.keys();
     await Promise.all(keys
       .filter((k) => k.indexOf(CACHE_PREFIX) === 0 && k !== CACHE)
