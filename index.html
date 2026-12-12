@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T00:50">
+  <meta name="me-build" content="2026-12-13T01:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -769,6 +769,38 @@
   window.meInstallState = function () { return { deferred: !!deferred, ios: isIOS(), standalone: isStandalone(), apk: APK_URL }; };
 })();
 </script>
+<script id="me-bottom-cards">
+/* Two floating cards can want the same corner: the session notice and the update notice. Only one is
+   shown at a time, in that order, and the one that is waiting comes back when the other is gone. */
+(function () {
+  'use strict';
+  var ORDER = ['me-admin-reauth', 'me-update-card'];
+  var busy = false;
+  function enforce() {
+    if (busy) return;
+    busy = true;
+    try {
+      var present = [];
+      for (var i = 0; i < ORDER.length; i++) {
+        var el = document.getElementById(ORDER[i]);
+        if (el) present.push(el);
+      }
+      for (var j = 0; j < present.length; j++) {
+        present[j].style.display = j === 0 ? '' : 'none';
+      }
+    } catch (e) {}
+    busy = false;
+  }
+  try {
+    var obs = new MutationObserver(enforce);
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    else document.addEventListener('DOMContentLoaded', function () { obs.observe(document.body, { childList: true, subtree: true }); });
+  } catch (e) {}
+  window.addEventListener('load', function () { setTimeout(enforce, 4000); setTimeout(enforce, 6000); });
+  setInterval(enforce, 2000);
+  window.meBottomCardsSync = enforce;
+})();
+</script>
 <script id="me-admin-entry">
 /* The owner's way into the admin panel. It renders only when the signed-in uid is his own, so a
    student session and a signed-out visitor never see it. The chip sits inside the header next to the
@@ -1290,9 +1322,26 @@
         gap: 0.6rem;
       }
     }
-    .sub-nav-pill-btn {
-      transition: all 0.18s ease;
+  .sub-nav-pill-btn {
+    transition: all 0.18s ease;
+  }
+  /* The admin chip shares the top row on a phone, so the brand must not wrap and the row must shrink
+     instead of pushing the level chip off. */
+  #site-brand-title,
+  #site-brand-title span {
+    white-space: nowrap !important;
+  }
+  @media (max-width: 430px) {
+    #me-admin-entry {
+      padding: 4px 6px !important;
+      font-size: 10px !important;
+      gap: 2px !important;
     }
+    #site-brand-title {
+      font-size: 11px !important;
+      letter-spacing: -0.01em;
+    }
+  }
     .sub-nav-pill-btn.active-sub-pill {
       background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
       color: #0f172a !important;
