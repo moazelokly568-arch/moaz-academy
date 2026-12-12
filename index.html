@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T02:50">
+  <meta name="me-build" content="2026-12-13T03:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -846,13 +846,15 @@
         var tries = 0;
         var fill = function () {
           tries++;
-          var mail = document.getElementById('auth-modal-admin-email-input');
+          var mail = document.getElementById('admin-email-input') ||
+            document.getElementById('auth-modal-admin-email-input');
           if (mail && mail.value !== OWNER_MAIL) {
             mail.value = OWNER_MAIL;
             try { mail.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
           }
           if (tries === 8) {
-            var pin = document.getElementById('auth-modal-admin-pin-input');
+            var pin = document.getElementById('admin-pin-input') ||
+              document.getElementById('auth-modal-admin-pin-input');
             if (pin && pin.focus) { try { pin.focus(); } catch (e) {} }
           }
           if (tries < 14) setTimeout(fill, 300);
