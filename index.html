@@ -7394,7 +7394,9 @@
       const grid = document.getElementById('level-selector-grid');
       if (grid) {
         grid.innerHTML = '';
-        CEFR_LEVELS.forEach(code => {
+        /* One block at a time: only the level the student selected is laid out here, with its own
+           seven stages. The level chips above are the way to switch, so the page stays short. */
+        [lv].forEach(code => {
           const m = CEFR_LEVELS_META[code];
           const isSelected = code === lv;
           const prog = getLevelOverallProgress(code);
