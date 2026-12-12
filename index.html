@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T01:05">
+  <meta name="me-build" content="2026-12-13T01:15">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1338,8 +1338,16 @@
       gap: 2px !important;
     }
     #site-brand-title {
-      font-size: 11px !important;
+      font-size: 12px !important;
       letter-spacing: -0.01em;
+    }
+    /* The account pill becomes an icon so the brand and the admin chip fit on one row. */
+    #header-student-label {
+      display: none !important;
+    }
+    #btn-open-auth-modal {
+      padding-left: 8px !important;
+      padding-right: 8px !important;
     }
   }
     .sub-nav-pill-btn.active-sub-pill {
