@@ -32359,6 +32359,43 @@
         return { signedIn: false, code: (e && e.code) || 'error' };
       }
     };
+    /* Admin: read every student account from the server, and activate one by hand.
+       Both go through Firestore, so the rules decide who may call them: a student gets permission-denied. */
+    window.meAdminListStudents = async function () {
+      try {
+        await ready();
+        const snap = await fs.collection('students').get();
+        const out = [];
+        snap.forEach(d => {
+          const v = d.data() || {};
+          out.push({
+            uid: d.id,
+            gmail: String(v.gmail || ''),
+            nameAr: String(v.nameAr || ''),
+            nameEn: String(v.nameEn || ''),
+            activated: v.adminActivated === true,
+            registeredAt: String(v.registeredAt || '')
+          });
+        });
+        return { ok: true, students: out };
+      } catch (e) {
+        return { ok: false, code: (e && e.code) || 'error' };
+      }
+    };
+    window.meAdminActivate = async function (uid) {
+      try {
+        await ready();
+        if (!uid) return { ok: false, code: 'no-uid' };
+        await fs.collection('students').doc(uid).set({
+          adminActivated: true,
+          adminActivatedAt: Date.now(),
+          adminActivatedBy: (auth && auth.currentUser && auth.currentUser.uid) || ''
+        }, { merge: true });
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, code: (e && e.code) || 'error' };
+      }
+    };
     window.meVerificationState = async function () {
       try {
         await ready();
@@ -33324,7 +33361,10 @@
     if (!window.__ME_ID_MODE__) setIdMode('email');
   }
 
-  /* ---------- admin: activate an unverified account by hand ---------- */
+  /* ---------- admin: activate an account by hand ---------- */
+  window.__meActivationRows = null;
+  window.__meActivationFilter = '';
+
   function mountAdminActivation() {
     var dash = document.getElementById('admin-dashboard-controls');
     if (!dash || dash.className.indexOf('hidden') > -1) return;
@@ -33333,50 +33373,111 @@
     box.id = 'me-admin-activation';
     box.className = 'bg-white rounded-2xl p-4 border border-amber-300 space-y-2';
     box.innerHTML = '<h4 class="text-sm font-black text-slate-900">🔓 تفعيل حساب طالب يدوياً</h4>' +
-      '<p class="text-[11px] text-slate-600 font-bold">الحسابات اللي تحتاج تفعيل بتظهر هنا لما رابط التأكيد ميوصلش. التفعيل بيفتح الدروس للطالب فوراً.</p>';
+      '<p class="text-[11px] text-slate-600 font-bold">لو رابط التأكيد موصلش للطالب، دوّر عليه هنا ودوس «فعّل». الدروس بتفتح له فوراً من غير إيميل.</p>' +
+      '<input id="me-admin-activation-filter" type="text" placeholder="دوّر بالاسم أو الإيميل..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-[11px] font-bold" />' +
+      '<p id="me-admin-activation-count" class="text-[10px] font-extrabold text-slate-500"></p>';
     var list = document.createElement('div');
     list.className = 'space-y-1.5';
     list.id = 'me-admin-activation-list';
     box.appendChild(list);
     dash.insertBefore(box, dash.firstChild);
+    var f = document.getElementById('me-admin-activation-filter');
+    if (f) f.addEventListener('input', function () {
+      window.__meActivationFilter = this.value;
+      renderAdminActivationRows(this.value);
+    });
     paintAdminActivation();
   }
 
-  function paintAdminActivation() {
+  async function paintAdminActivation() {
     var list = document.getElementById('me-admin-activation-list');
     if (!list) return;
-    list.innerHTML = '';
-    var db = (typeof getStudentsDB === 'function') ? getStudentsDB() : {};
-    var rows = Object.keys(db).filter(function (k) { return db[k] && db[k].needsActivation === true; });
-    if (!rows.length) {
-      var p = document.createElement('p');
-      p.className = 'text-[11px] font-bold text-slate-500';
-      p.textContent = 'مفيش حسابات محتاجة تفعيل دلوقتي.';
-      list.appendChild(p);
+    list.innerHTML = '<p class="text-[11px] font-bold text-slate-500">⏳ بجيب حسابات الطلاب من الخادم...</p>';
+    if (typeof window.meAdminListStudents !== 'function') {
+      list.innerHTML = '<p class="text-[11px] font-bold text-rose-600">الخادم لسه بيحمّل، جرّب تاني بعد لحظة.</p>';
       return;
     }
-    rows.forEach(function (k) {
-      var st = db[k];
+    var r = await window.meAdminListStudents();
+    if (!r || !r.ok) {
+      list.innerHTML = '';
+      var err = document.createElement('p');
+      err.className = 'text-[11px] font-bold text-rose-600';
+      err.textContent = 'تعذر تحميل الحسابات من الخادم (' + ((r && r.code) || 'error') + ').';
+      list.appendChild(err);
+      return;
+    }
+    window.__meActivationRows = r.students || [];
+    renderAdminActivationRows(window.__meActivationFilter || '');
+  }
+
+  function renderAdminActivationRows(q) {
+    var list = document.getElementById('me-admin-activation-list');
+    if (!list) return;
+    var rows = window.__meActivationRows || [];
+    var needle = String(q || '').trim().toLowerCase();
+    var shown = rows.filter(function (r) {
+      if (!needle) return true;
+      return (r.gmail + ' ' + r.nameAr + ' ' + r.nameEn).toLowerCase().indexOf(needle) > -1;
+    });
+    shown.sort(function (a, b) { return String(b.registeredAt).localeCompare(String(a.registeredAt)); });
+    list.innerHTML = '';
+    var cnt = document.getElementById('me-admin-activation-count');
+    if (cnt) cnt.textContent = 'إجمالي الحسابات: ' + rows.length + ' • ظاهر دلوقتي: ' + Math.min(shown.length, 40);
+    if (!rows.length) {
+      var e0 = document.createElement('p');
+      e0.className = 'text-[11px] font-bold text-slate-500';
+      e0.textContent = 'مفيش حسابات على الخادم لسه.';
+      list.appendChild(e0);
+      return;
+    }
+    if (!shown.length) {
+      var e1 = document.createElement('p');
+      e1.className = 'text-[11px] font-bold text-slate-500';
+      e1.textContent = 'مفيش حساب بالاسم أو الإيميل ده.';
+      list.appendChild(e1);
+      return;
+    }
+    shown.slice(0, 40).forEach(function (r) {
       var row = document.createElement('div');
       row.className = 'flex items-center justify-between gap-2 border border-slate-200 rounded-xl p-2';
       var who = document.createElement('div');
-      who.className = 'text-[11px] font-bold text-slate-800';
-      who.textContent = (st.nameAr || k) + ' — ' + (st.gmail || k);
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold shrink-0';
-      btn.textContent = '✅ فعّل';
-      btn.addEventListener('click', function () {
-        st.adminActivated = true;
-        st.needsActivation = false;
-        st.adminUpdatedAt = Date.now();
-        if (typeof saveStudentsDB === 'function') saveStudentsDB(db, true);
-        if (typeof pushStudentsDBToCloudRegistry === 'function') pushStudentsDBToCloudRegistry(db, true, st.gmail || k);
-        if (typeof showToast === 'function') showToast('✅ اتفعّل حساب ' + (st.nameAr || k), 'success');
-        paintAdminActivation();
-      });
+      who.className = 'text-[11px] font-bold text-slate-800 leading-snug';
+      who.textContent = (r.nameAr || r.nameEn || r.gmail || r.uid) + ' — ' + (r.gmail || 'بدون إيميل');
       row.appendChild(who);
-      row.appendChild(btn);
+      if (r.activated) {
+        var chip = document.createElement('span');
+        chip.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0';
+        chip.textContent = 'مفعّل ✓';
+        row.appendChild(chip);
+      } else {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold shrink-0';
+        btn.textContent = '✅ فعّل';
+        btn.addEventListener('click', async function () {
+          btn.disabled = true;
+          btn.textContent = '⏳';
+          var res = await window.meAdminActivate(r.uid);
+          if (res && res.ok) {
+            r.activated = true;
+            var db = (typeof getStudentsDB === 'function') ? getStudentsDB() : {};
+            Object.keys(db).forEach(function (k) {
+              if (db[k] && ((db[k].gmail || '').toLowerCase() === (r.gmail || '').toLowerCase())) {
+                db[k].adminActivated = true;
+                db[k].adminUpdatedAt = Date.now();
+              }
+            });
+            if (typeof saveStudentsDB === 'function') saveStudentsDB(db, true);
+            if (typeof showToast === 'function') showToast('✅ اتفعّل حساب ' + (r.nameAr || r.gmail), 'success');
+            renderAdminActivationRows(window.__meActivationFilter || '');
+          } else {
+            btn.disabled = false;
+            btn.textContent = '✅ فعّل';
+            if (typeof showToast === 'function') showToast('تعذر التفعيل: ' + ((res && res.code) || 'error'), 'error');
+          }
+        });
+        row.appendChild(btn);
+      }
       list.appendChild(row);
     });
   }
