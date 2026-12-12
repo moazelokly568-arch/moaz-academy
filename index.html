@@ -22,7 +22,8 @@
    kept as a fallback when the header button is not on the page. */
 (function () {
   'use strict';
-  var OWNER_UID = '124HL1WNkSMzORGQd3eSAgMDTG2';
+  /* The app already knows which address is the owner's; matching on it avoids a typed uid. */
+  var OWNER_MAIL = 'moazelokly568@gmail.com';
   var ID = 'me-admin-entry';
   var LABEL = '\uD83D\uDD10 \u0627\u0644\u0625\u062F\u0627\u0631\u0629';
 
@@ -66,12 +67,30 @@
     document.body.appendChild(b);
   }
 
-  function sync() {
+  function ownerSignedIn() {
     try {
       var auth = window.firebase && window.firebase.auth ? window.firebase.auth() : null;
       var u = auth && auth.currentUser;
-      if (u && u.uid === OWNER_UID) show(); else removeAll();
-    } catch (e) { removeAll(); }
+      if (!u) return false;
+      var mail = String(u.email || '').toLowerCase();
+      if (!mail) return false;
+      if (mail === OWNER_MAIL) return true;
+      try {
+        if (typeof ADMIN_MASTER_EMAIL !== 'undefined' && String(ADMIN_MASTER_EMAIL).toLowerCase() === mail) return true;
+      } catch (e1) {}
+      try {
+        if (typeof ME_ADMIN_MAILS !== 'undefined' && ME_ADMIN_MAILS && ME_ADMIN_MAILS.length) {
+          for (var i = 0; i < ME_ADMIN_MAILS.length; i++) {
+            if (String(ME_ADMIN_MAILS[i]).toLowerCase() === mail) return true;
+          }
+        }
+      } catch (e2) {}
+      return false;
+    } catch (e) { return false; }
+  }
+
+  function sync() {
+    try { if (ownerSignedIn()) show(); else removeAll(); } catch (e) { removeAll(); }
   }
   window.meSyncAdminEntry = sync;
 
