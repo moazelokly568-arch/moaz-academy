@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T02:20">
+  <meta name="me-build" content="2026-12-13T02:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -837,6 +837,21 @@
     try { if (typeof window.openAdminIfRequested === 'function') window.openAdminIfRequested(); } catch (e) {}
     var box = document.getElementById('admin-login-box');
     if (box && box.scrollIntoView) setTimeout(function () { box.scrollIntoView({ block: 'center' }); }, 200);
+    /* With no live session the chip lands him straight on the admin sign-in, address already filled,
+       instead of announcing the expired session anywhere on the page. */
+    try {
+      if (!hasLiveSession()) {
+        setTimeout(function () {
+          var mail = document.getElementById('auth-modal-admin-email-input');
+          if (mail && !mail.value) {
+            mail.value = OWNER_MAIL;
+            try { mail.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+          }
+          var pin = document.getElementById('auth-modal-admin-pin-input');
+          if (pin && pin.focus) pin.focus();
+        }, 400);
+      }
+    } catch (e) {}
   }
 
   function makeChip() {
@@ -918,46 +933,9 @@
       return !!(auth && auth.currentUser);
     } catch (e) { return false; }
   }
-  function askToSignInOnce() {
-    try {
-      if (sessionStorage.getItem('me_admin_reauth_notice') === '1') return;
-      sessionStorage.setItem('me_admin_reauth_notice', '1');
-    } catch (e) {}
-    if (document.getElementById('me-admin-reauth')) return;
-    var d = document.createElement('div');
-    d.id = 'me-admin-reauth';
-    d.setAttribute('dir', 'rtl');
-    d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:150px;z-index:99996;max-width:26rem;margin:0 auto;';
-    d.innerHTML = '<div class="rounded-2xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 shadow-2xl p-3 flex items-center gap-2">'
-      + '<div class="min-w-0 flex-1">'
-      + '<div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">جلسة الدخول انتهت</div>'
-      + '<div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">الجهاز فاكرك مدير الأكاديمية، لكن محتاج تسجل دخول مرة تانية عشان تفتح لوحة الإدارة.</div>'
-      + '</div>'
-      + '<button type="button" id="me-admin-reauth-go" class="shrink-0 px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] sm:text-xs font-extrabold">تسجيل الدخول</button>'
-      + '<button type="button" id="me-admin-reauth-x" aria-label="إغلاق" class="shrink-0 w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm font-black">✕</button>'
-      + '</div>';
-    document.body.appendChild(d);
-    document.getElementById('me-admin-reauth-x').addEventListener('click', function () { d.remove(); });
-    document.getElementById('me-admin-reauth-go').addEventListener('click', function () {
-      d.remove();
-      try {
-        var m = document.getElementById('student-auth-modal');
-        if (m) m.classList.remove('hidden');
-        if (typeof refreshAuthModalUI === 'function') refreshAuthModalUI();
-        var tab = document.querySelector('[data-auth-mode="login"]');
-        if (tab && tab.click) tab.click();
-        var mail = document.getElementById('auth-input-username');
-        if (mail) { mail.value = OWNER_MAIL; }
-        var pw = document.getElementById('auth-input-password');
-        if (pw && pw.focus) setTimeout(function () { pw.focus(); }, 250);
-      } catch (e) {}
-    });
-  }
-
   function sync() {
     try {
       if (ownerSignedIn()) show(); else removeAll();
-      if (appKnowsThisIsTheOwner() && !hasLiveSession()) askToSignInOnce();
     } catch (e) { removeAll(); }
   }
   window.meSyncAdminEntry = sync;
