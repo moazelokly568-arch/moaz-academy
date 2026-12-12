@@ -24548,7 +24548,8 @@
               badge: '🧭 قسم رئيسي في الأكاديمية',
               title: titleAr,
               sub: 'اضغط للانتقال مباشرة إلى هذا القسم',
-              tab: tabKey
+              tab: tabKey,
+              isSection: true
             });
           }
         });
@@ -24831,14 +24832,29 @@
         }
       } catch (e) {}
 
-      if (results.length === 0) {
-        container.innerHTML = `<p class="p-4 text-center text-xs font-bold text-slate-500">لا توجد نتائج مطابقة لـ "${query}". جرب البحث بكلمة أبسط بالعربية أو الإنجليزية (مثل: Water, مضارع, Flap T, محادثة).</p>`;
+      /* A section shortcut is not a search result. Only real content counts as a hit; shortcuts are
+         offered separately, and only when they are clearly not what was asked for. */
+      const __contentHits = results.filter(r => !r.isSection);
+      const __sectionHits = results.filter(r => r.isSection);
+
+      if (__contentHits.length === 0) {
+        const __suggest = __sectionHits.length
+          ? `<div class="pt-2 space-y-1.5">
+               <div class="text-[11px] font-extrabold text-slate-600 px-1">مفيش نتائج، بس يمكن الأقسام دي تفيدك:</div>
+               ${__sectionHits.slice(0, 6).map(s2 => `<button type="button" data-search-section-tab="${s2.tab}" class="w-full text-right px-3 py-2 rounded-xl bg-white border border-slate-300 hover:border-indigo-500 text-xs font-extrabold text-slate-800">🧭 ${s2.title}</button>`).join('')}
+             </div>`
+          : '';
+        container.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <p class="text-xs font-extrabold text-slate-900">🔍 مفيش نتائج مطابقة لـ «${query}»</p>
+            <p class="text-[11px] font-bold text-slate-600">جرب كلمة أبسط، بالعربية أو بالإنجليزي (مثل: Water، مضارع، Flap T، محادثة).</p>
+            ${__suggest}
+          </div>`;
         return;
       }
 
       container.innerHTML = `
-        <div class="text-[11px] font-extrabold text-indigo-700 px-1">تم العثور على ${results.length} نتيجة في الأكاديمية (اضغط على أي نتيجة لفتحها فوراً):</div>
-      ` + results.slice(0, 35).map((r, i) => `
+        <div class="text-[11px] font-extrabold text-indigo-700 px-1">تم العثور على ${__contentHits.length} نتيجة في الأكاديمية (اضغط على أي نتيجة لفتحها فوراً):</div>
+      ` + __contentHits.slice(0, 35).map((r, i) => `
         <div data-search-res-idx="${i}" class="p-3 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-400 cursor-pointer transition flex items-center justify-between gap-2.5">
           <div class="space-y-0.5 min-w-0 flex-1">
             <span class="inline-block px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">${r.badge}</span>
@@ -25519,7 +25535,17 @@
         });
       }
 
-      // Delegated clicks for #btn-open-global-search, [data-tab-jump], and [data-sd-select-level]
+      // Suggested sections in the search empty state are plain navigation, never results
+    document.addEventListener('click', (e) => {
+      const secBtn = e.target.closest('[data-search-section-tab]');
+      if (!secBtn) return;
+      e.preventDefault();
+      const t = secBtn.getAttribute('data-search-section-tab');
+      try { document.getElementById('global-search-modal').classList.add('hidden'); } catch (err) {}
+      try { if (typeof switchTab === 'function') switchTab(t); } catch (err) {}
+    });
+
+    // Delegated clicks for #btn-open-global-search, [data-tab-jump], and [data-sd-select-level]
       document.body.addEventListener('click', (e) => {
         const searchBtnEl = e.target.closest('#btn-open-global-search');
         if (searchBtnEl) {
@@ -33291,6 +33317,8 @@
     'body.academy-paper-mode header,body.academy-paper-mode header.compact-academy-header{background:#f5efe4 !important;border-color:#e2d6bf !important;color:#2b2416 !important;}',
     'body.academy-paper-mode [class*="fixed bottom-0"]{background:#f5efe4 !important;border-color:#e2d6bf !important;}',
     'body.academy-paper-mode [class*="fixed bottom-0"] span,body.academy-paper-mode [class*="fixed bottom-0"] a,body.academy-paper-mode [class*="fixed bottom-0"] button{color:#4a3f2a !important;}',
+    /* the public sync channel is gone; its badge would only report something that no longer exists */
+    '#admin-cloud-sync-status-badge{display:none !important;}',
     /* the book reader was wider than the phone and clipped with no way to scroll */
     '#active-book-reader-workspace{max-width:100% !important;overflow-x:auto !important;}',
     '#active-book-reader-workspace > *{max-width:100% !important;box-sizing:border-box;}',
