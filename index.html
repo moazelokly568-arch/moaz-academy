@@ -32593,13 +32593,60 @@
     try { await ready(); await auth.createUserWithEmailAndPassword(email, pw); return { ok: true }; }
     catch (e) { return { ok: false, msg: msgFor(e), code: (e && e.code) || '' }; }
   };
+  /* A student whose device cannot reach Firestore still gets in on the record this device already
+     holds, under exactly the access that record already grants: nothing is widened, and the moment
+     the server answers, its document is applied over the top and the lock is re-checked. */
+  window.meOfflineBanner = function (on, text) {
+    var el = document.getElementById('me-offline-banner');
+    if (!el && on) {
+      el = document.createElement('div');
+      el.id = 'me-offline-banner';
+      el.setAttribute('dir', 'rtl');
+      el.className = 'fixed top-0 inset-x-0 z-[9998] bg-amber-400 text-slate-950 text-[11px] font-extrabold text-center py-1.5 px-3 shadow';
+      document.body.appendChild(el);
+    }
+    if (!el) return;
+    if (!on) { try { el.remove(); } catch (e) {} return; }
+    el.textContent = text || '⚠️ مفيش نت دلوقتي: بتشوف نسخة الجهاز. صلاحية حسابك زي ما هي محفوظة، وهتتحدّث أول ما النت يرجع.';
+  };
   window.fbStudentLogin = async function (email, pw) {
     try {
       await ready();
       const cred = await auth.signInWithEmailAndPassword(email, pw);
       const u = cred.user;
-      let snap = await fs.collection('students').doc(u.uid).get();
+      let snap = null;
+      let offline = false;
+      try {
+        snap = await fs.collection('students').doc(u.uid).get();
+      } catch (e) {
+        const c = (e && e.code) || '';
+        if (c !== 'unavailable' && c !== 'deadline-exceeded' && c !== 'failed-precondition') throw e;
+        offline = true;
+      }
       const db = getStudentsDB();
+      if (offline) {
+        const lk = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, email)) || email;
+        if (!db[lk]) {
+          try { await auth.signOut(); } catch (e2) {}
+          return { ok: false, offline: true, msg: '⚠️ مفيش نت دلوقتي ومفيش نسخة من حسابك محفوظة على الجهاز ده. اتصل بالنت وجرب تاني.' };
+        }
+        try { window.meOfflineBanner(true); } catch (e3) {}
+        try {
+          if (window.__ME_OFFLINE_WATCH__) { try { window.__ME_OFFLINE_WATCH__(); } catch (e4) {} }
+          window.__ME_OFFLINE_WATCH__ = fs.collection('students').doc(u.uid).onSnapshot(function (s) {
+            if (!s.exists) return;
+            try {
+              const db2 = getStudentsDB();
+              applyDoc(db2, s.id, s.data() || {}, false);
+              saveStudentsDB(db2, true);
+              if (typeof window.meOfflineBanner === 'function') window.meOfflineBanner(false);
+              if (typeof checkAndEnforceStudentAccessLock === 'function') checkAndEnforceStudentAccessLock();
+              if (typeof refreshUI === 'function') refreshUI();
+            } catch (e5) {}
+          }, function () {});
+        } catch (e6) {}
+        return { ok: true, offline: true, studentKey: lk };
+      }
       if (!snap.exists) {
         const key = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, email)) || email;
         const base = db[key] || { gmail: email, nameAr: email.split('@')[0], nameEn: email.split('@')[0], xp: 0, studentLevel: 'A1' };
