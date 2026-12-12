@@ -32617,7 +32617,13 @@
       let snap = null;
       let offline = false;
       try {
-        snap = await fs.collection('students').doc(u.uid).get();
+        /* The read can hang as well as fail, so it gets its own clock. A read that never answers is
+           treated exactly like one that says offline. */
+        snap = await Promise.race([
+          fs.collection('students').doc(u.uid).get(),
+          new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 6000); })
+        ]);
+        if (snap && snap.__meTimeout) { snap = null; offline = true; }
       } catch (e) {
         const c = (e && e.code) || '';
         if (c !== 'unavailable' && c !== 'deadline-exceeded' && c !== 'failed-precondition') throw e;
