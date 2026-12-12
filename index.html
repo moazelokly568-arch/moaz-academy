@@ -6320,7 +6320,7 @@
     async function pullAllStudentsFromCloudRegistry(showFeedbackToast) {
       const statusBadge = document.getElementById('admin-cloud-sync-status-badge');
       if (!ME_PUBLIC_CLOUD_SYNC) {
-        if (statusBadge) statusBadge.textContent = '🔴 المزامنة السحابية معطّلة (تحتاج تسجيل دخول آمن)';
+        if (statusBadge) statusBadge.textContent = '🔒 السجلات محفوظة في قاعدة البيانات الآمنة — المزامنة العامة متوقفة';
         if (showFeedbackToast) showToast('المزامنة السحابية معطّلة حالياً: الحسابات محفوظة على هذا الجهاز فقط.', 'error');
         return;
       }
@@ -26981,7 +26981,33 @@
           }
 
           // STRICT SINGLE-ACCOUNT-PER-GMAIL CHECK: Never allow registering a second account with an already registered Gmail!
+          /* The device's list can hold records that no longer exist, and a stale record must never
+             refuse a signup. When the list says «already registered», ask the claim itself; only a
+             real claim refuses. A record the claim does not back is dropped from this device. */
+          let __claimedElsewhere = false;
           if (existingKey && db[existingKey]) {
+            let __claimKnown = null;
+            try {
+              if (typeof window.meClaimExists === 'function') {
+                __claimKnown = await window.meClaimExists(__mode === 'phone' ? 'phone' : 'email', __mode === 'phone' ? (__phone || '') : gmail);
+              }
+            } catch (e) { __claimKnown = null; }
+            if (__claimKnown && __claimKnown.ok) {
+              __claimedElsewhere = __claimKnown.exists === true;
+              if (!__claimedElsewhere) {
+                try {
+                  delete db[existingKey];
+                  if (typeof saveStudentsDB === 'function') saveStudentsDB(db, true);
+                  if (typeof unmarkStudentDeleted === 'function') unmarkStudentDeleted(gmail);
+                } catch (e) {}
+              }
+            } else {
+              /* The claim could not be read at all: the reservation step below is atomic and will
+                 refuse a real duplicate, so let the signup continue instead of trusting the device. */
+              __claimedElsewhere = false;
+            }
+          }
+          if (__claimedElsewhere && existingKey && db[existingKey]) {
             const existingSt = db[existingKey];
             playChime('error');
             authFeedback.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-800 border-2 border-rose-400 block space-y-2';
@@ -30447,7 +30473,9 @@
     }
 
     let __cloudPushTimer = null;
-    pushStudentsDBToCloudRegistry = async function(localDb, immediateAdminPush, targetKeysInput) {
+    /* DISABLED 2026-12-12: this second definition ignored ME_PUBLIC_CLOUD_SYNC and mirrored the whole
+       roster to public ntfy topics. Renamed so the guarded version above is the one that runs. */
+    const __meLegacyNtfyPush = async function(localDb, immediateAdminPush, targetKeysInput) {
       const dbToPush = localDb || getStudentsDB();
       const statusBadge = document.getElementById('admin-cloud-sync-status-badge');
 
@@ -30688,7 +30716,7 @@
 
     let __isPullingCloud = false;
     let __lastCloudPullAt = 0;
-    pullAllStudentsFromCloudRegistry = async function(showFeedbackToast, forcePushAllLocal) {
+    const __meLegacyNtfyPull = async function(showFeedbackToast, forcePushAllLocal) {
       const now = Date.now();
       // Cooldown guard so rapid automatic triggers never cause HTTP 429 on ntfy.sh
       if (!showFeedbackToast && !forcePushAllLocal && (now - __lastCloudPullAt < 8000)) return;
@@ -32626,6 +32654,32 @@
 
     /* Owner-only wipe: every student record and every claimed email and phone, keeping the admin's
        own account. The rules decide: a student calling this is refused. */
+    /* Is this email or phone actually claimed on the server? Absent means free, whatever this
+       device still remembers. */
+    window.meClaimExists = async function (kind, value) {
+      try {
+        await ready();
+        const raw = String(value || '').trim();
+        if (!raw) return { ok: false, code: 'no-value' };
+        let key = '';
+        if (kind === 'phone') {
+          const digits = raw.replace(/\D/g, '');
+          if (!digits) return { ok: false, code: 'no-value' };
+          key = 'phone_' + digits;
+        } else {
+          key = 'email_' + raw.toLowerCase();
+        }
+        const snap = await Promise.race([
+          fs.collection('identities').doc(key).get(),
+          new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 5000); })
+        ]);
+        if (snap && snap.__meTimeout) return { ok: false, code: 'timeout' };
+        return { ok: true, exists: snap.exists === true };
+      } catch (e) {
+        return { ok: false, code: (e && e.code) || 'error' };
+      }
+    };
+
     window.meWipeAcademy = async function () {
       try {
         await ready();
