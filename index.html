@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-12T18:56">
+  <meta name="me-build" content="2026-12-12T19:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -506,6 +506,57 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   window.meConvRender = schedule;
+})();
+</script>
+<script id="me-update">
+/* Update notice: when a newer web build is published, the app says so on launch and offers one tap to update.
+   This is a launch-time check, not push: real push while the app is closed needs a push service. */
+(function () {
+  var KEY = 'me_web_build_seen';
+  var busy = false;
+  function card(build) {
+    if (document.getElementById('me-update-card')) return;
+    var d = document.createElement('div');
+    d.id = 'me-update-card';
+    d.setAttribute('dir', 'rtl');
+    d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:76px;z-index:99997;max-width:26rem;margin:0 auto;';
+    d.innerHTML = '<div class="rounded-2xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 shadow-2xl p-3 flex items-center gap-2">'
+      + '<div class="min-w-0 flex-1">'
+      + '<div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">\uD83D\uDD04 \u064a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f \u0644\u0644\u062a\u0637\u0628\u064a\u0642</div>'
+      + '<div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">\u0627\u0636\u063a\u0637 \u00ab\u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0622\u0646\u00bb \u0644\u062a\u062d\u0645\u064a\u0644 \u0623\u062d\u062f\u062b \u0646\u0633\u062e\u0629.</div>'
+      + '</div>'
+      + '<button type="button" id="me-update-go" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 text-white text-[11px] sm:text-xs font-extrabold">\u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0622\u0646</button>'
+      + '<button type="button" id="me-update-close" aria-label="\u0625\u063a\u0644\u0627\u0642" class="shrink-0 w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm font-black">\u2715</button>'
+      + '</div>';
+    document.body.appendChild(d);
+    document.getElementById('me-update-close').addEventListener('click', function () { d.remove(); });
+    document.getElementById('me-update-go').addEventListener('click', function () {
+      try { localStorage.setItem(KEY, build); } catch (e) {}
+      var u = location.href.split('#')[0];
+      u = u.replace(/([?&])v=[^&]*/, '$1').replace(/[?&]$/, '');
+      u += (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + encodeURIComponent(build);
+      location.replace(u);
+    });
+  }
+  function check() {
+    if (busy) return;
+    busy = true;
+    fetch('app-version.json?ts=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var web = j && j.web ? String(j.web) : '';
+        if (!web) return;
+        var seen = null;
+        try { seen = localStorage.getItem(KEY); } catch (e) {}
+        if (!seen) { try { localStorage.setItem(KEY, web); } catch (e) {} return; }
+        if (seen !== web) card(web);
+      })
+      .catch(function () {})
+      .then(function () { busy = false; });
+  }
+  window.addEventListener('load', function () { setTimeout(check, 3500); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  window.meUpdateCheck = check;
 })();
 </script>
 <script id="me-admin-entry">
