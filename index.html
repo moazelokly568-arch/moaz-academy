@@ -28200,7 +28200,18 @@
               : `لقد انتهت مدة تفعيل حسابك (${st.accessDurationLabel || 'مدة محددة'}). للاستمرار في الدراسة، اضغط على زر «اشتراك / تجديد الاشتراك الآن عبر واتساب» بالأسفل للتواصل مع أ. معاذ العكلي وتفعيل اشتراكك فوراً.`;
           }
           if (nameEl) nameEl.textContent = `${st.nameAr || state.studentNameAr || '-'} (${st.nameEn || state.studentNameEn || '-'})`;
-          if (gmailEl) gmailEl.textContent = st.gmail || state.currentStudentUser || '-';
+          if (gmailEl) {
+            const __gm = String(st.gmail || state.currentStudentUser || '');
+            const __pm = __gm.match(/^p(\d+)@phone\.me-learning\.app$/i);
+            if (__pm) {
+              const __d = __pm[1];
+              gmailEl.textContent = (__d.indexOf('20') === 0 ? '0' + __d.slice(2) : __d);
+              const __lbl = gmailEl.parentElement ? gmailEl.parentElement.querySelector('span') : null;
+              if (__lbl) __lbl.textContent = '📱 رقم الموبايل:';
+            } else {
+              gmailEl.textContent = __gm || '-';
+            }
+          }
           if (durEl) durEl.textContent = accessInfo.shortText;
           if (noteRow) {
             if (st.suspensionReason) {
@@ -32507,6 +32518,60 @@
         });
       } catch (e) {}
     })();
+    /* Verification is enforced on every entry, not only at the end of a signup: on the first load,
+       on every auth state change, and when the student comes back to the tab. An account created
+       before the gate shipped is never locked out, and neither is a phone account or the owner. */
+    const ME_GATE_SHIPPED_AT = new Date('2026-12-12T06:00:00+02:00').getTime();
+    const ME_ADMIN_MAILS = ['moazelokly568@gmail.com', 'moazelokly@gmail.com', 'moaz.elokly@gmail.com'];
+    window.meEnforceVerification = async function () {
+      try {
+        await ready();
+        const u = auth && auth.currentUser;
+        if (!u) return { gated: false, reason: 'no-user' };
+        if (u.emailVerified === true) {
+          if (typeof window.meHideVerifyGate === 'function') window.meHideVerifyGate();
+          return { gated: false, reason: 'verified' };
+        }
+        const mail = String(u.email || '').toLowerCase();
+        if (mail.indexOf('@phone.me-learning.app') > -1) return { gated: false, reason: 'phone' };
+        if (ME_ADMIN_MAILS.indexOf(mail) > -1) return { gated: false, reason: 'owner' };
+        if (typeof isAdmin !== 'undefined' && isAdmin === true) return { gated: false, reason: 'admin' };
+        let born = 0;
+        try { born = new Date((u.metadata && u.metadata.creationTime) || 0).getTime() || 0; } catch (e) {}
+        if (born && born < ME_GATE_SHIPPED_AT) return { gated: false, reason: 'grandfathered' };
+        let activated = false;
+        try {
+          const st = await window.meActivationState();
+          activated = !!(st && st.activated);
+        } catch (e) {}
+        if (activated) return { gated: false, reason: 'activated' };
+        if (typeof window.meShowVerifyGate === 'function') {
+          window.meShowVerifyGate({
+            email: mail,
+            status: 'حسابك لسه متأكدش. افتح بريدك ودوس على رابط التأكيد، أو الصق الرابط هنا، أو اضغط «ابعته تاني».'
+          });
+        }
+        return { gated: true, reason: 'unverified' };
+      } catch (e) {
+        return { gated: false, reason: 'error' };
+      }
+    };
+    try {
+      if (typeof auth !== 'undefined' && auth && auth.onAuthStateChanged) {
+        auth.onAuthStateChanged(function () {
+          setTimeout(function () { try { window.meEnforceVerification(); } catch (e) {} }, 1200);
+        });
+      }
+    } catch (e) {}
+    try {
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          try { window.meEnforceVerification(); } catch (e) {}
+        }
+      });
+      setTimeout(function () { try { window.meEnforceVerification(); } catch (e) {} }, 2600);
+    } catch (e) {}
+
     window.meAdminRefresh = function () {
       adminLockOwner().then(function (owner) {
         if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(!!owner);
@@ -32900,26 +32965,6 @@
     setTimeout(openAdminIfRequested, 400);
   }
 
-  chip.addEventListener('click', function (ev) {
-    if (ev && ev.target && ev.target.id === 'btn-install-app-close') {
-      hideChip(true);
-      return;
-    }
-    if (deferred) {
-      var p = deferred;
-      deferred = null;
-      p.prompt();
-      hideChip(false);
-      return;
-    }
-    try {
-      if (typeof showToast === 'function') {
-        showToast(isIOS
-          ? 'للتثبيت على الآيفون: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».'
-          : 'لتثبيت التطبيق: من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'success');
-      }
-    } catch (e) {}
-  });
 })();
 </script>
 <script id="me-header-tools">
