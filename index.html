@@ -14495,7 +14495,15 @@
       const phrasesGrid = document.getElementById('yt-key-phrases-grid');
       if (phrasesGrid) {
         phrasesGrid.innerHTML = '';
-        activeEp.phrases.forEach(p => {
+        // Shadowing lessons carry their own lines to repeat, which are not phrases quoted from the clip.
+        const __epLines = (Array.isArray(activeEp.practiceLines) && activeEp.practiceLines.length)
+          ? activeEp.practiceLines
+          : (activeEp.phrases || []);
+        const __linesHead = phrasesGrid.parentElement ? phrasesGrid.parentElement.querySelector('h4') : null;
+        if (__linesHead && Array.isArray(activeEp.practiceLines) && activeEp.practiceLines.length) {
+          __linesHead.textContent = 'جمل التدريب — كرّرها بصوت عالٍ بعد سماع المقطع (اضغط للاستماع للنطق):';
+        }
+        __epLines.forEach(p => {
           const card = document.createElement('div');
           card.className = 'p-3.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2.5';
           card.innerHTML = `
