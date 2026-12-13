@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T09:40">
+  <meta name="me-build" content="2026-12-13T09:55">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1140,7 +1140,8 @@
     body.academy-dark-mode .text-slate-600 {
       color: #cbd5e1 !important;
     }
-    body.academy-dark-mode .text-slate-500 {
+    body.academy-dark-mode .text-slate-500,
+    body.academy-dark-mode .text-slate-400 {
       color: #94a3b8 !important;
     }
     body.academy-dark-mode .text-indigo-900,
@@ -34475,7 +34476,10 @@
       '[class*="bg-indigo-600"]:not([class*="bg-indigo-600/"]) .text-indigo-200,' +
         '[class*="bg-indigo-600"]:not([class*="bg-indigo-600/"])[class*="text-indigo-200"]{color:#e0e7ff !important;}',
       '.text-indigo-200{color:#e0e7ff !important;}',
-      '.text-emerald-600{color:#047857 !important;}'
+      '.text-emerald-600{color:#047857 !important;}',
+      /* the small grey helper lines under the form fields were under 4.5:1 on white */
+      '.text-slate-500{color:#475569 !important;}',
+      '.text-slate-400{color:#5b6b80 !important;}'
     ];
   }
 
