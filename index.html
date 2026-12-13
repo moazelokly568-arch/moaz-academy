@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T09:55">
+  <meta name="me-build" content="2026-12-13T10:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -627,7 +627,7 @@
     var d = document.createElement('div');
     d.id = 'me-update-card';
     d.setAttribute('dir', 'rtl');
-    d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99997;max-width:26rem;margin:0 auto;';
+    d.style.cssText = 'position:relative;margin:0 0 10px;';
     d.innerHTML = '<div class="rounded-2xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 shadow-2xl p-3 flex items-center gap-2">'
       + '<div class="min-w-0 flex-1">'
       + '<div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">\uD83D\uDD04 \u064a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f \u0644\u0644\u062a\u0637\u0628\u064a\u0642</div>'
@@ -636,7 +636,9 @@
       + '<button type="button" id="me-update-go" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 text-white text-[11px] sm:text-xs font-extrabold">\u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0622\u0646</button>'
       + '<button type="button" id="me-update-close" aria-label="\u0625\u063a\u0644\u0627\u0642" class="shrink-0 w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm font-black">\u2715</button>'
       + '</div>';
-    document.body.appendChild(d);
+    /* Inside the open section, not floating over it: a fixed card covered the section's own buttons. */
+    var host = document.querySelector('.tab-panel:not(.hidden)') || document.body;
+    try { host.insertBefore(d, host.firstChild); } catch (e) { document.body.appendChild(d); }
     document.getElementById('me-update-close').addEventListener('click', function () {
       /* Dismissing counts for this build only: a genuinely newer build still shows. */
       try { localStorage.setItem(KEY, build); } catch (e) {}
@@ -34629,6 +34631,16 @@
       if (t) { if (open) t.classList.add('me-fab-hidden'); else t.classList.remove('me-fab-hidden'); }
     }
     sync();
+    /* Nothing scrolls on a fresh load, so the first state is set here: over the hero the two floating
+       controls stay hidden instead of sitting on the welcome paragraph. */
+    try {
+      if ((window.pageYOffset || 0) < 220) {
+        ['me-fab', 'me-theme-fab'].forEach(function (id) {
+          var n = document.getElementById(id);
+          if (n) n.classList.add('me-fab-away');
+        });
+      }
+    } catch (e) {}
     setInterval(sync, 700);
     var lastY = window.pageYOffset || 0;
     window.addEventListener('scroll', function () {
