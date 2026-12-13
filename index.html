@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T11:20">
+  <meta name="me-build" content="2026-12-13T11:35">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -28323,11 +28323,11 @@
             authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-300 block';
             authFeedback.textContent = '⏳ جاري تسجيل الدخول...';
             const __loginWt = (typeof window.meWithTimeout === 'function') ? window.meWithTimeout : function (p) { return Promise.resolve(p); };
-            const fbl = await __loginWt(window.fbStudentLogin(gmail, password), 15000);
+            const fbl = await __loginWt(window.fbStudentLogin(gmail, password), 12000);
             if (!fbl || fbl.__timeout) {
               playChime('error');
               authFeedback.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-800 border-2 border-rose-400 block';
-              authFeedback.textContent = '⚠️ السيرفر ماردش في 15 ثانية، فمش عارفين ندخلك دلوقتي. اتأكد من النت واضغط «تسجيل الدخول» تاني.';
+              authFeedback.textContent = '⚠️ السيرفر ماردش في 12 ثانية، فمش عارفين ندخلك دلوقتي. اتأكد من النت واضغط «تسجيل الدخول» تاني.';
               if (typeof showToast === 'function') showToast('⚠️ الدخول اتأخر — جرب تاني', 'error');
               return;
             }
@@ -34981,9 +34981,12 @@
         var __wt = (typeof window.meWithTimeout === 'function') ? window.meWithTimeout : function (p) { return Promise.resolve(p); };
         var r = { signedIn: false }, act = { activated: false };
         try {
-          r = (typeof window.meVerificationState === 'function') ? await __wt(window.meVerificationState(), 6000) : { signedIn: false };
+          var __pair = await Promise.all([
+            (typeof window.meVerificationState === 'function') ? __wt(window.meVerificationState(), 5000) : Promise.resolve({ signedIn: false }),
+            (typeof window.meActivationState === 'function') ? __wt(window.meActivationState(), 5000) : Promise.resolve({ activated: false })
+          ]);
+          r = __pair[0]; act = __pair[1];
           if (!r || r.__timeout) r = { signedIn: false, timeout: true };
-          act = (typeof window.meActivationState === 'function') ? await __wt(window.meActivationState(), 6000) : { activated: false };
           if (!act || act.__timeout) act = { activated: false, timeout: true };
         } catch (e) {
           r = { signedIn: false, error: true };
