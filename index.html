@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T09:10">
+  <meta name="me-build" content="2026-12-13T09:25">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34308,7 +34308,7 @@
     /* level chips row: scroll instead of squeezing */
     '#stage-quick-chips, #header-level-pills, .level-pills-row{overflow-x:auto;-webkit-overflow-scrolling:touch;}',
     /* the floating display button */
-    '#me-fab{position:fixed;left:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:55;',
+    '#me-fab{position:fixed;left:14px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:55;',
     'display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);',
     'background:linear-gradient(135deg,#047857,#065f46);color:#fff;font:800 12.5px/1 Cairo,Inter,system-ui,sans-serif;',
     'box-shadow:0 8px 22px rgba(4,120,87,.45);cursor:pointer;animation:meFabPulse 2.6s ease-in-out infinite;}',
@@ -34332,7 +34332,7 @@
     'html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:#23304a !important;}',
     'html[data-theme="dark"] tr:nth-child(even){background:#0f1a2e !important;}',
     'html[data-theme="dark"] #toast-container > div{background:#12203a !important;color:#e8eefb !important;}',
-    '#me-theme-fab{position:fixed;left:14px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:55;',
+    '#me-theme-fab{position:fixed;left:14px;bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:55;',
     'display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;',
     'border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#1e1b4b,#312e81);color:#fff;font-size:20px;',
     'box-shadow:0 8px 22px rgba(30,27,75,.5);cursor:pointer;transition:transform .25s ease;}',
@@ -34622,11 +34622,14 @@
       var y = window.pageYOffset || 0;
       var away = (y > lastY + 6 && y > 80);
       var back = (y < lastY - 6 || y <= 80);
-      if (away || back) {
+      /* Over the hero the two floating controls would sit on the welcome paragraph, so they stay
+         hidden until the page has scrolled past it. */
+      var overHero = y < 220;
+      if (away || back || overHero) {
         ['me-fab', 'me-theme-fab'].forEach(function (id) {
           var n = document.getElementById(id);
           if (!n) return;
-          if (away) n.classList.add('me-fab-away'); else n.classList.remove('me-fab-away');
+          if (away || overHero) n.classList.add('me-fab-away'); else n.classList.remove('me-fab-away');
         });
       }
       lastY = y;
