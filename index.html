@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T09:25">
+  <meta name="me-build" content="2026-12-13T09:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1169,6 +1169,15 @@
     body.academy-dark-mode .text-amber-900,
     body.academy-dark-mode .text-amber-800 {
       color: #fcd34d !important;
+    }
+    /* the required-field labels and the warning lines stay dark red on dark panels */
+    body.academy-dark-mode .text-rose-600,
+    body.academy-dark-mode .text-rose-700,
+    body.academy-dark-mode .text-rose-800,
+    body.academy-dark-mode .text-rose-900,
+    body.academy-dark-mode .text-red-600,
+    body.academy-dark-mode .text-red-700 {
+      color: #fda4af !important;
     }
     body.academy-dark-mode .border-slate-100,
     body.academy-dark-mode .border-slate-200,
