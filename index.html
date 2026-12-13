@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T04:20">
+  <meta name="me-build" content="2026-12-13T09:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -627,7 +627,7 @@
     var d = document.createElement('div');
     d.id = 'me-update-card';
     d.setAttribute('dir', 'rtl');
-    d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:76px;z-index:99997;max-width:26rem;margin:0 auto;';
+    d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99997;max-width:26rem;margin:0 auto;';
     d.innerHTML = '<div class="rounded-2xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 shadow-2xl p-3 flex items-center gap-2">'
       + '<div class="min-w-0 flex-1">'
       + '<div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">\uD83D\uDD04 \u064a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f \u0644\u0644\u062a\u0637\u0628\u064a\u0642</div>'
@@ -820,7 +820,7 @@
   window.meBottomCardsSync = enforce;
 })();
 </script>
-<script id="me-admin-entry">
+<script id="me-admin-entry-script">
 /* The owner's way into the admin panel. It renders only when the signed-in uid is his own, so a
    student session and a signed-out visitor never see it. The chip sits inside the header next to the
    account button, because a fixed pill can be missed or covered inside the app's WebView; the pill is
@@ -892,7 +892,7 @@
     }
     /* Fallback: a floating pill, above the display pill and the theme button. */
     var b = makeChip();
-    b.style.cssText = 'position:fixed;left:14px;bottom:calc(202px + env(safe-area-inset-bottom,0px));z-index:55;' +
+    b.style.cssText = 'position:fixed;left:14px;bottom:calc(214px + env(safe-area-inset-bottom,0px));z-index:55;' +
       'box-shadow:0 8px 22px rgba(49,46,129,.5);';
     document.body.appendChild(b);
   }
@@ -2133,13 +2133,13 @@
               <span class="text-2xl">📧</span>
               <div>
                 <h3 class="text-sm sm:text-base font-black text-slate-900">آخر خطوة: أكّد إيميلك</h3>
-                <p class="text-[11px] text-slate-500 font-bold">الدروس مش هتفتح غير بعد ما تدوس على رابط التأكيد.</p>
+                <p class="text-[11px] text-slate-500 font-bold">حسابك شغال من غيرها، بس تأكيد الإيميل بيأمّن حسابك وبيخليك تقدر تسترجع كلمة المرور لو نسيتها.</p>
               </div>
             </div>
             <ol class="text-xs font-bold text-slate-700 space-y-1 pr-4 list-decimal">
               <li>افتح بريدك الإلكتروني.</li>
               <li>دوس على رابط تأكيد الحساب اللي بعتناه.</li>
-              <li>ارجع هنا ودوس «دخلت ومأكدت» وهتلاقي الأكاديمية فتحت.</li>
+              <li>ارجع هنا ودوس «دخلت ومأكدت» وهنقولك النتيجة على طول.</li>
             </ol>
             <p class="text-[11px] text-slate-500 font-bold">لو مش لاقي الرسالة، بُص في مجلد «السبام» أو «العروض»، وبعدين دوس «ابعته تاني».</p>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 space-y-1">
@@ -2297,7 +2297,7 @@
       <div class="relative rounded-3xl overflow-hidden bg-gradient-to-l from-indigo-900 via-indigo-800 to-slate-900 text-white shadow-xl border border-indigo-700/40">
         <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 p-6 sm:p-8">
           <div class="lg:col-span-7 space-y-4">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-400/50 text-emerald-100 text-xs font-bold">
               <span id="hero-welcome-badge">✨ مرحباً بك في أكاديمية ME Learning • المستويات الـ 6 المعتمدة عالمياً (A1 → C2)</span>
             </div>
             <h2 id="hero-brand-heading" class="text-2xl sm:text-4xl font-extrabold leading-tight">
@@ -8298,6 +8298,8 @@
       updateGlobalStatsUI();
       renderLevelSelectorUI();
       renderActiveTabContent(state.activeTab || 'roadmap');
+      /* The home summary keeps its own copy of the level, so it has to be redrawn with the new one. */
+      if (typeof renderHomeQuickStudentDashboard === 'function') renderHomeQuickStudentDashboard();
 
       const meta = CEFR_LEVELS_META[cleanLv];
       if (mode === 'scroll_stages') {
@@ -8745,6 +8747,12 @@
     function switchTab(tabId, opts) {
       const __noHist = !!(opts && opts.noHistory);
       state.activeTab = tabId;
+      /* #admin means "the admin gate is open". Any other tab drops it, so a reload is not a surprise. */
+      try {
+        if ((location.hash || '').toLowerCase() === '#admin' && tabId !== 'appdownload') {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+      } catch (e) {}
       /* Every section switch is a history step, so the Android back button returns to the previous
          section instead of leaving the academy. The URL is untouched, so the #admin link still works. */
       if (!__noHist) {
@@ -27843,6 +27851,23 @@
               : 'py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-700 hover:text-indigo-900 transition';
           }
 
+          /* The heading and the welcome line belong to the mode: a returning student must not read
+             registration wording. */
+          const headEl = document.getElementById('auth-modal-heading');
+          if (headEl) {
+            headEl.textContent = isAdm
+              ? '👑 بوابة دخول حساب الإدارة'
+              : (isLog ? '🔑 بوابة دخول الطالب المسجل (البريد الإلكتروني)' : '👨‍🎓 بوابة تسجيل طالب جديد (الاسم + البريد الإلكتروني)');
+          }
+          const welcomeEl = document.getElementById('auth-top-welcome-banner');
+          if (welcomeEl) {
+            welcomeEl.innerHTML = isAdm
+              ? '👑 <strong>حساب الإدارة</strong>: ادخل ببريد الإدارة وكلمة مروره للوصول إلى لوحة التحكم.'
+              : (isLog
+                ? '👋 <strong>أهلاً بيك تاني في أكاديمية ME Learning!</strong> اكتب بريدك الإلكتروني وكلمة المرور، وهنرجّعلك تقدمك زي ما هو.'
+                : '👋 <strong>مرحباً بك في أكاديمية ME Learning!</strong> يرجى تسجيل حسابك بـ <strong>الاسم الكامل</strong> وبريدك الإلكتروني للدخول إلى الأكاديمية.');
+          }
+
           const emailInput = document.getElementById('auth-input-username');
           const passInput = document.getElementById('auth-input-password');
           if (emailInput) {
@@ -28076,29 +28101,10 @@
           /* The device's list can hold records that no longer exist, and a stale record must never
              refuse a signup. When the list says «already registered», ask the claim itself; only a
              real claim refuses. A record the claim does not back is dropped from this device. */
-          let __claimedElsewhere = false;
-          if (existingKey && db[existingKey]) {
-            let __claimKnown = null;
-            try {
-              if (typeof window.meClaimExists === 'function') {
-                __claimKnown = await window.meClaimExists(__mode === 'phone' ? 'phone' : 'email', __mode === 'phone' ? (__phone || '') : gmail);
-              }
-            } catch (e) { __claimKnown = null; }
-            if (__claimKnown && __claimKnown.ok) {
-              __claimedElsewhere = __claimKnown.exists === true;
-              if (!__claimedElsewhere) {
-                try {
-                  delete db[existingKey];
-                  if (typeof saveStudentsDB === 'function') saveStudentsDB(db, true);
-                  if (typeof unmarkStudentDeleted === 'function') unmarkStudentDeleted(gmail);
-                } catch (e) {}
-              }
-            } else {
-              /* The claim could not be read at all: the reservation step below is atomic and will
-                 refuse a real duplicate, so let the signup continue instead of trusting the device. */
-              __claimedElsewhere = false;
-            }
-          }
+          /* A record on this device is a student's own data, so a signup never deletes or rewrites it
+             to make room. If the address already has a record, registration refuses here: nothing is
+             written, no Firebase user is created, and the record is left exactly as it was. */
+          const __claimedElsewhere = !!(existingKey && db[existingKey]);
           if (__claimedElsewhere && existingKey && db[existingKey]) {
             const existingSt = db[existingKey];
             playChime('error');
@@ -28109,9 +28115,12 @@
               <div>🚫 <strong>${__dupPhone
                 ? 'عفواً! رقم الموبايل ده مسجل بحساب بالفعل.'
                 : 'عفواً! البريد ده مسجل بحساب بالفعل.'}</strong></div>
+              <div class="text-[12px] font-extrabold text-rose-800">${__dupPhone
+                ? 'الرقم ده مسجل بالفعل، سجل دخول'
+                : 'الإيميل ده مسجل بالفعل، سجل دخول'}</div>
               <div class="text-[11px] text-rose-700">${__dupPhone
-                ? 'كل رقم موبايل لحساب واحد بس. سجّل الدخول بالرقم ده، أو استخدم رقم تاني.'
-                : 'لا يُسمح بتسجيل أكثر من حساب واحد بنفس البريد. يمكنك الدخول إلى حسابك المسجل مباشرة أو استخدام بريد آخر.'}</div>
+                ? 'كل رقم موبايل لحساب واحد بس. بيانات حسابك زي ما هي، مفيش حاجة اتغيرت.'
+                : 'كل بريد لحساب واحد بس. بيانات حسابك زي ما هي، مفيش حاجة اتغيرت.'}</div>
               <button type="button" id="btn-auth-switch-to-login-now" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">${__dupPhone ? '🔑 الدخول بالرقم ده' : '🔑 الانتقال لتسجيل الدخول بهذا البريد'}</button>
             `;
             const swBtn = document.getElementById('btn-auth-switch-to-login-now');
@@ -34323,12 +34332,12 @@
     'html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:#23304a !important;}',
     'html[data-theme="dark"] tr:nth-child(even){background:#0f1a2e !important;}',
     'html[data-theme="dark"] #toast-container > div{background:#12203a !important;color:#e8eefb !important;}',
-    '#me-theme-fab{position:fixed;left:14px;bottom:calc(146px + env(safe-area-inset-bottom,0px));z-index:55;',
+    '#me-theme-fab{position:fixed;left:14px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:55;',
     'display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;',
     'border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#1e1b4b,#312e81);color:#fff;font-size:20px;',
     'box-shadow:0 8px 22px rgba(30,27,75,.5);cursor:pointer;transition:transform .25s ease;}',
     '#me-theme-fab:active{transform:scale(.92) rotate(15deg);}',
-    'html[data-theme="dark"] .text-amber-800,html[data-theme="dark"] .text-amber-700,html[data-theme="dark"] .text-amber-900{color:#fcd34d !important;}',
+    'html[data-theme="dark"] .text-amber-800,html[data-theme="dark"] .text-amber-700,html[data-theme="dark"] .text-amber-900,html[data-theme="dark"] .text-amber-950{color:#fcd34d !important;}',
     'html[data-theme="dark"] .bg-amber-50,html[data-theme="dark"] .bg-amber-100{background:#2a2312 !important;border-color:#6b5a1f !important;}',
     'html[data-theme="dark"] .text-rose-600,html[data-theme="dark"] .text-rose-700,html[data-theme="dark"] .text-rose-800,html[data-theme="dark"] .text-red-600,html[data-theme="dark"] .text-red-700{color:#fca5a5 !important;}',
     'html[data-theme="dark"] .text-emerald-700,html[data-theme="dark"] .text-emerald-800{color:#6ee7b7 !important;}',
@@ -34358,6 +34367,9 @@
     /* ---- phone layout: no label may end in an ellipsis ---- */
     '@media (max-width:560px){header .grid.grid-cols-6{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:4px !important;}}',
     '.qnav-pill{min-width:0 !important;}',
+    /* six level chips: three per row on a phone, so C2 never sits alone on its own line */
+    '@media (max-width:640px){#global-cefr-bar{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:4px !important;}',
+    '#global-cefr-bar .global-level-pill{width:100% !important;text-align:center !important;padding:4px 2px !important;font-size:10.5px !important;line-height:1.25 !important;white-space:normal !important;}}',
     '.qnav-pill span{white-space:normal !important;text-overflow:clip !important;overflow:visible !important;}',
     /* phone: the level strip gets its own line instead of squeezing six chips into 65px */
     '@media (max-width:560px){#academy-master-navigator > div:first-child{flex-wrap:wrap !important;row-gap:5px !important;}',
@@ -34411,7 +34423,9 @@
     '#active-book-reader-workspace img,#active-book-reader-workspace canvas,#active-book-reader-workspace svg,#active-book-reader-workspace table{max-width:100% !important;height:auto !important;}',
     '#active-book-reader-workspace pre,#active-book-reader-workspace code{white-space:pre-wrap !important;word-break:break-word;}',
     '@media (max-width:480px){#active-book-reader-workspace{padding-left:0 !important;padding-right:0 !important;}}',
-    '@media (prefers-reduced-motion: reduce){#me-fab{animation:none;}}'
+    '@media (prefers-reduced-motion: reduce){#me-fab{animation:none;}}',
+    /* the floating controls live over the bottom-left corner, so the content keeps that strip clear */
+    '@media (max-width:640px){main, .tab-panel{padding-bottom:96px !important;}}'
   ].concat(goldInkRules(), saturatedInkRules()).join('\n');
 
   /* ---- a gold surface always carries the dark navy ink ------------------------------------------
@@ -34906,8 +34920,10 @@
           hideVerifyGate();
           if (typeof showToast === 'function') showToast('✅ تم تأكيد الإيميل، الدروس اتفتحت.', 'success');
           setTimeout(function () { location.reload(); }, 600);
-        } else if (st) {
-          st.textContent = 'الإيميل لسه متأكدش، فمش هينفع تدخل. افتح بريدك ودوس على رابط التأكيد، ولو مفيش رسالة اضغط «ابعته تاني» وشوف مجلد السبام.';
+        } else {
+          var __msg = 'الإيميل لسه متأكدش. افتح بريدك ودوس على رابط التأكيد، ولو مفيش رسالة اضغط «ابعته تاني» وشوف مجلد السبام.';
+          if (st) st.textContent = __msg;
+          if (typeof showToast === 'function') showToast('⚠️ لسه متأكدش: ' + __msg, 'error');
         }
       });
     }
