@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T13:05">
+  <meta name="me-build" content="2026-12-13T13:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -4862,13 +4862,17 @@
             <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
               <span class="text-xs font-bold text-rose-700 block">📧 إجمالي حسابات Gmail المسجلة</span>
               <strong id="admin-stat-gmails-count" class="text-2xl sm:text-3xl font-extrabold text-rose-950 mt-1 block">0</strong>
-              <span class="text-[11px] text-rose-600 font-semibold">حساب @gmail.com موثق</span>
+              <span class="text-[11px] text-rose-600 font-semibold">حساب @gmail.com — من نسخة الجهاز</span>
             </div>
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
               <span class="text-xs font-bold text-emerald-700 block">📊 توزيع مستويات الطلاب (A1–C2)</span>
               <strong id="admin-stat-levels-breakdown" class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-2 block font-en">A1: 0 | A2: 0 | B1: 0 | B2: 0 | C1: 0 | C2: 0</strong>
               <span class="text-[11px] text-emerald-600 font-semibold">حسب المستوى الحالي لكل طالب</span>
             </div>
+            <p class="sm:col-span-2 lg:col-span-4 text-[11px] font-bold text-slate-500 leading-relaxed">
+              العدد الأول (إجمالي الطلاب المسجلين) هو عدد السيرفر الحقيقي. باقي الأرقام في هذه اللوحة محسوبة من نسخة الجهاز،
+              فقد تحتوي على طلاب غير موجودين على السيرفر.
+            </p>
             <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
               <span class="text-xs font-bold text-amber-800 block">⭐ إجمالي نقاط XP والعناصر المتقنة</span>
               <strong id="admin-stat-xp" class="text-xl sm:text-2xl font-extrabold text-amber-950 mt-1 block">0 XP</strong>
@@ -32068,7 +32072,7 @@
           <!-- Live Subscriptions KPI Summary Strip -->
           <div id="admin-subscriptions-kpi-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pb-3 border-b border-slate-100">
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-              <span class="text-xs font-extrabold text-slate-700">👨‍🎓 إجمالي الطلاب:</span>
+              <span class="text-xs font-extrabold text-slate-700">👨‍🎓 إجمالي الطلاب (على الجهاز):</span>
               <strong data-kpi="total" class="font-en text-base font-black text-slate-900">0</strong>
             </div>
             <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
