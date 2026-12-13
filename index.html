@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T12:45">
+  <meta name="me-build" content="2026-12-13T13:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -4856,8 +4856,8 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
               <span class="text-xs font-bold text-indigo-700 block">👨‍🎓 إجمالي الطلاب المسجلين</span>
-              <strong id="admin-stat-students-count" class="text-2xl sm:text-3xl font-extrabold text-indigo-950 mt-1 block">0</strong>
-              <span class="text-[11px] text-indigo-600 font-semibold">طالب مسجل في الأكاديمية</span>
+              <strong id="admin-stat-students-count" class="text-2xl sm:text-3xl font-extrabold text-indigo-950 mt-1 block">…</strong>
+              <span id="admin-stat-students-source" class="text-[11px] text-indigo-600 font-semibold">بنقرأ العدد من السيرفر…</span>
             </div>
             <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
               <span class="text-xs font-bold text-rose-700 block">📧 إجمالي حسابات Gmail المسجلة</span>
@@ -29666,8 +29666,28 @@
 
       // Count total registered students and total Gmails
       const gmailKeys = studentKeys.filter(k => k.toLowerCase().includes('@gmail.com') || (db[k] && db[k].gmail && db[k].gmail.toLowerCase().includes('@gmail.com')));
+      /* The number on this card is the server's count, never the device roster: a device copy can hold
+         students the server does not have, and showing that number as the register is what made the
+         panel look like it had 47 accounts when the database held two. */
       const stCountEl = document.getElementById('admin-stat-students-count');
-      if (stCountEl) stCountEl.textContent = String(studentKeys.length);
+      const stSrcEl = document.getElementById('admin-stat-students-source');
+      if (stCountEl) {
+        const srvCount = window.__meServerStudentCount;
+        const srvState = window.__meServerCountState || 'loading';
+        if (srvState === 'ok' && typeof srvCount === 'number') {
+          stCountEl.textContent = String(srvCount);
+          if (stSrcEl) stSrcEl.textContent = 'طالب مسجل على السيرفر ✓';
+        } else if (srvState === 'error') {
+          stCountEl.textContent = '—';
+          if (stSrcEl) stSrcEl.textContent = 'تعذر قراءة العدد من السيرفر — اضغط تحديث';
+        } else if (srvState === 'signed-out') {
+          stCountEl.textContent = '—';
+          if (stSrcEl) stSrcEl.textContent = 'سجّل دخول الإدارة لعرض عدد السيرفر';
+        } else {
+          stCountEl.textContent = '…';
+          if (stSrcEl) stSrcEl.textContent = 'بنقرأ العدد من السيرفر…';
+        }
+      }
 
       const gmCountEl = document.getElementById('admin-stat-gmails-count');
       if (gmCountEl) gmCountEl.textContent = String(gmailKeys.length || studentKeys.length);
@@ -33811,6 +33831,7 @@
       }
     };
     window.meAdminRefresh = function () {
+      try { if (typeof window.meRefreshStudentCount === 'function') window.meRefreshStudentCount(); } catch (e) {}
       adminLockOwner().then(function (owner) {
         if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(!!owner);
       });
@@ -33855,6 +33876,7 @@
       try { if (typeof activateOfficialAdminAccountSession === 'function') activateOfficialAdminAccountSession(false); } catch (e) {}
     }
     if (isAdmin) {
+      try { if (typeof window.meRefreshStudentCount === 'function') window.meRefreshStudentCount(); } catch (e) {}
       unsub = fs.collection('students').onSnapshot(snap => {
         const db = {};
         const old = (typeof getStudentsDB === 'function') ? getStudentsDB() : {};
@@ -34108,14 +34130,40 @@
         const db = {};
         snap.forEach(doc => applyDoc(db, doc.id, doc.data(), true));
         saveStudentsDB(db, true);
-        setBadge('🟢 متصل بقاعدة البيانات (' + Object.keys(db).length + ' طالب)', true);
+        window.__meServerStudentCount = snap.size;
+        window.__meServerCountState = 'ok';
+        setBadge('🟢 متصل بقاعدة البيانات (' + snap.size + ' طالب)', true);
       } else {
         const s = await fs.collection('students').doc(u.uid).get();
         if (s.exists) { const db = getStudentsDB(); applyDoc(db, u.uid, s.data(), false); saveStudentsDB(db, true); }
       }
       refreshUI();
       if (showToastFlag && typeof showToast === 'function') showToast('✅ تم تحديث البيانات من السيرفر', 'success');
-    } catch (e) { setBadge('🔴 تعذر التحديث', false); }
+    } catch (e) {
+      setBadge('🔴 تعذر التحديث', false);
+      window.__meServerCountState = 'error';
+      window.__meServerCountError = (e && e.code) || 'error';
+      try { if (typeof renderAppDownloadModule === 'function') renderAppDownloadModule(true); } catch (e2) {}
+    }
+  };
+
+  /* The dashboard's students number comes from here and nowhere else. */
+  window.meRefreshStudentCount = async function () {
+    try {
+      await ready();
+      if (!auth || !auth.currentUser) { window.__meServerCountState = 'signed-out'; }
+      else {
+        window.__meServerCountState = 'loading';
+        try { if (typeof renderAppDownloadModule === 'function') renderAppDownloadModule(true); } catch (e) {}
+        const snap = await fs.collection('students').get({ source: 'server' });
+        window.__meServerStudentCount = snap.size;
+        window.__meServerCountState = 'ok';
+      }
+    } catch (e) {
+      window.__meServerCountState = 'error';
+      window.__meServerCountError = (e && e.code) || 'error';
+    }
+    try { if (typeof renderAppDownloadModule === 'function') renderAppDownloadModule(true); } catch (e) {}
   };
 
   /* ---------- ربط التطبيق ---------- */
