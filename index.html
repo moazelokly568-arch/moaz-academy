@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T10:10">
+  <meta name="me-build" content="2026-12-13T11:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -28322,7 +28322,15 @@
           if (window.ME_FB_ON) {
             authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-300 block';
             authFeedback.textContent = '⏳ جاري تسجيل الدخول...';
-            const fbl = await window.fbStudentLogin(gmail, password);
+            const __loginWt = (typeof window.meWithTimeout === 'function') ? window.meWithTimeout : function (p) { return Promise.resolve(p); };
+            const fbl = await __loginWt(window.fbStudentLogin(gmail, password), 15000);
+            if (!fbl || fbl.__timeout) {
+              playChime('error');
+              authFeedback.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-800 border-2 border-rose-400 block';
+              authFeedback.textContent = '⚠️ السيرفر ماردش في 15 ثانية، فمش عارفين ندخلك دلوقتي. اتأكد من النت واضغط «تسجيل الدخول» تاني.';
+              if (typeof showToast === 'function') showToast('⚠️ الدخول اتأخر — جرب تاني', 'error');
+              return;
+            }
             if (!fbl.ok) {
               playChime('error');
               authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block';
@@ -28331,8 +28339,11 @@
             }
           }
           // Always pull latest cloud accounts & subscription updates on login so all phones match!
+          // Bounded: a pull that never answers must not leave the student on the spinner.
           try {
-            await pullAllStudentsFromCloudRegistry(false);
+            var __pull = pullAllStudentsFromCloudRegistry(false);
+            if (typeof window.meWithTimeout === 'function') await window.meWithTimeout(__pull, 5000);
+            else await __pull;
           } catch (e) {}
           let db = getStudentsDB();
           let matchedKey = findExistingStudentKeyByGmail(db, gmail);
@@ -34020,8 +34031,33 @@
       if (!snap.exists) {
         const key = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, email)) || email;
         const base = db[key] || { gmail: email, nameAr: email.split('@')[0], nameEn: email.split('@')[0], xp: 0, studentLevel: 'A1' };
-        await fs.collection('students').doc(u.uid).set(createDoc(base, email));
-        snap = await fs.collection('students').doc(u.uid).get();
+        /* The first sign-in writes the student document. A write that never answers must not hang the
+           sign-in: the local copy stands in and the cloud catches up on the next pull. */
+        let wrote = null;
+        try {
+          wrote = await Promise.race([
+            fs.collection('students').doc(u.uid).set(createDoc(base, email)).then(function () { return { ok: true }; }),
+            new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 8000); })
+          ]);
+        } catch (e) { wrote = { ok: false }; }
+        if (!wrote || wrote.__meTimeout) {
+          applyDoc(db, u.uid, createDoc(base, email), false);
+          saveStudentsDB(db, true);
+          return { ok: true, slow: true };
+        }
+        let snap2 = null;
+        try {
+          snap2 = await Promise.race([
+            fs.collection('students').doc(u.uid).get(),
+            new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 6000); })
+          ]);
+        } catch (e) { snap2 = null; }
+        if (!snap2 || snap2.__meTimeout) {
+          applyDoc(db, u.uid, createDoc(base, email), false);
+          saveStudentsDB(db, true);
+          return { ok: true, slow: true };
+        }
+        snap = snap2;
       }
       applyDoc(db, u.uid, snap.data(), false);
       saveStudentsDB(db, true);
@@ -34437,7 +34473,10 @@
     '@media (max-width:480px){#active-book-reader-workspace{padding-left:0 !important;padding-right:0 !important;}}',
     '@media (prefers-reduced-motion: reduce){#me-fab{animation:none;}}',
     /* the floating controls live over the bottom-left corner, so the content keeps that strip clear */
-    '@media (max-width:640px){main, .tab-panel{padding-bottom:96px !important;}}'
+    '@media (max-width:640px){main, .tab-panel{padding-bottom:96px !important;}}',
+    /* every in-page level chip row: four per row on a phone, so the last level is never alone */
+    '@media (max-width:640px){#stages-level-tabs,#stage1-level-pills,#stage3-level-pills,#stage4-level-pills,#video-level-filters,#stage-sent-top-level-pills{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:4px !important;}',
+    '#stages-level-tabs > *,#stage1-level-pills > *,#stage3-level-pills > *,#stage4-level-pills > *,#video-level-filters > *,#stage-sent-top-level-pills > *{width:100% !important;text-align:center !important;white-space:normal !important;font-size:11px !important;padding:5px 2px !important;line-height:1.25 !important;}}'
   ].concat(goldInkRules(), saturatedInkRules()).join('\n');
 
   /* ---- a gold surface always carries the dark navy ink ------------------------------------------
@@ -34479,6 +34518,9 @@
         '[class*="bg-indigo-600"]:not([class*="bg-indigo-600/"])[class*="text-indigo-200"]{color:#e0e7ff !important;}',
       '.text-indigo-200{color:#e0e7ff !important;}',
       '.text-emerald-600{color:#047857 !important;}',
+      /* «كل الأقسام» sits on an indigo button: the night rules were washing it to pale lavender */
+      'html[data-theme] body [class*="fixed bottom-0"] #btn-mobile-bottom-all-sections span,' +
+        'body.academy-dark-mode [class*="fixed bottom-0"] #btn-mobile-bottom-all-sections span{color:#ffffff !important;}',
       /* the small grey helper lines under the form fields were under 4.5:1 on white */
       '.text-slate-500{color:#475569 !important;}',
       '.text-slate-400{color:#5b6b80 !important;}'
@@ -34935,9 +34977,25 @@
       check.setAttribute('data-wired', '1');
       check.addEventListener('click', async function () {
         check.disabled = true;
-        var r = (typeof window.meVerificationState === 'function') ? await window.meVerificationState() : { signedIn: false };
-        var act = (typeof window.meActivationState === 'function') ? await window.meActivationState() : { activated: false };
-        check.disabled = false;
+        if (st) st.textContent = 'بنسأل السيرفر عن حالة التأكيد...';
+        var __wt = (typeof window.meWithTimeout === 'function') ? window.meWithTimeout : function (p) { return Promise.resolve(p); };
+        var r = { signedIn: false }, act = { activated: false };
+        try {
+          r = (typeof window.meVerificationState === 'function') ? await __wt(window.meVerificationState(), 6000) : { signedIn: false };
+          if (!r || r.__timeout) r = { signedIn: false, timeout: true };
+          act = (typeof window.meActivationState === 'function') ? await __wt(window.meActivationState(), 6000) : { activated: false };
+          if (!act || act.__timeout) act = { activated: false, timeout: true };
+        } catch (e) {
+          r = { signedIn: false, error: true };
+        } finally {
+          check.disabled = false;
+        }
+        if (r.timeout || act.timeout) {
+          var __slow = 'السيرفر ماردش في الوقت المناسب، فمش عارفين نقولك اتأكد ولا لأ. جرب تاني بعد شوية.';
+          if (st) st.textContent = __slow;
+          if (typeof showToast === 'function') showToast('⚠️ ' + __slow, 'error');
+          return;
+        }
         if (act && act.activated) {
           hideVerifyGate();
           if (typeof showToast === 'function') showToast('✅ الإدارة فعّلت حسابك، الدروس اتفتحت.', 'success');
