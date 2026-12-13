@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-13T11:35">
+  <meta name="me-build" content="2026-12-13T11:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34476,7 +34476,9 @@
     '@media (max-width:640px){main, .tab-panel{padding-bottom:96px !important;}}',
     /* every in-page level chip row: four per row on a phone, so the last level is never alone */
     '@media (max-width:640px){#stages-level-tabs,#stage1-level-pills,#stage3-level-pills,#stage4-level-pills,#video-level-filters,#stage-sent-top-level-pills{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:4px !important;}',
-    '#stages-level-tabs > *,#stage1-level-pills > *,#stage3-level-pills > *,#stage4-level-pills > *,#video-level-filters > *,#stage-sent-top-level-pills > *{width:100% !important;text-align:center !important;white-space:normal !important;font-size:11px !important;padding:5px 2px !important;line-height:1.25 !important;}}'
+    '#stages-level-tabs > *,#stage1-level-pills > *,#stage3-level-pills > *,#stage4-level-pills > *,#video-level-filters > *,#stage-sent-top-level-pills > *{width:100% !important;text-align:center !important;white-space:normal !important;font-size:11px !important;padding:5px 2px !important;line-height:1.25 !important;}',
+    /* the two long action buttons in the video row keep a full line of their own */
+    '#video-level-filters > [data-vid-level="all"],#video-level-filters > *:not([data-vid-level]){grid-column:1/-1 !important;text-align:center !important;}}'
   ].concat(goldInkRules(), saturatedInkRules()).join('\n');
 
   /* ---- a gold surface always carries the dark navy ink ------------------------------------------
