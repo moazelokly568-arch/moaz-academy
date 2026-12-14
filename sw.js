@@ -10,7 +10,7 @@
 
 /* Bump BUILD with every publish. It names the cache, so a new deploy can never be answered from the
    previous build's cache, and the old cache is deleted on activate. */
-const BUILD = '2026-12-14T16:10';
+const BUILD = '2026-12-14T21:30';
 const CACHE_PREFIX = 'me-learning-';
 let CACHE = CACHE_PREFIX + BUILD.replace(/[^0-9A-Za-z]/g, '');
 const SHELL = [
@@ -27,7 +27,11 @@ const SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(SHELL).catch(() => undefined);
+    /* One file failing to cache must not stop the worker from activating: with addAll a single bad
+       response leaves the old worker in place and the device stuck on the previous shell. */
+    for (const url of SHELL) {
+      try { await cache.add(url); } catch (e) {}
+    }
     await self.skipWaiting();
   })());
 });
@@ -74,21 +78,30 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (isShell) {
-    const cachePromise = caches.open(CACHE);
-    const networkPromise = fetch(req).then((res) => {
+    /* Network first with a short race, cache as the safety net. A phone on a weak connection still
+       gets the cached shell after 2.5s, but a device can never be stuck showing an old or half-written
+       shell while the network is up. */
+    const networkPromise = (async () => {
+      const res = await fetch(req, { cache: 'no-store' });
       if (res && res.ok) {
-        const copy = res.clone();
-        cachePromise.then((c) => c.put('./index.html', copy)).catch(() => undefined);
+        const cache = await caches.open(CACHE);
+        cache.put('./index.html', res.clone()).catch(() => undefined);
+        cache.put('./', res.clone()).catch(() => undefined);
       }
       return res;
-    }).catch(() => null);
+    })().catch(() => null);
     event.waitUntil(networkPromise);
     event.respondWith((async () => {
-      const cache = await cachePromise;
-      const cached = await cache.match('./index.html');
-      if (cached) return cached;
+      const cached = await caches.match('./index.html');
+      if (cached) {
+        const winner = await Promise.race([
+          networkPromise.then((r) => (r && r.ok ? r : null)),
+          new Promise((r) => setTimeout(() => r(null), 2500))
+        ]);
+        return winner || cached;
+      }
       const fresh = await networkPromise;
-      return fresh || (await caches.match('./index.html')) || (await caches.match('./'));
+      return fresh || (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
     })());
     return;
   }

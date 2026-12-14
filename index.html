@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-14T16:10">
+  <meta name="me-build" content="2026-12-14T21:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -35488,20 +35488,40 @@
   }
 
   function boot() {
-    mountFab();
-    wireVerifyGate();
-    try { handleVerifyReturn(); } catch (e) {}
-    wireIdMode();
-    setInterval(function () { try { mountAdminActivation(); } catch (e) {} }, 3000);
-    try { applyMode(currentMode(), currentWidth()); } catch (e) {}
-    try { applyFont(currentFont()); } catch (e) {}
-    try { applyTheme(currentTheme()); } catch (e) {}
+    /* Every step is isolated: one module failing must never leave the rest of the app unwired. */
+    var steps = [
+      mountFab, wireVerifyGate, handleVerifyReturn, wireIdMode,
+      function () { setInterval(function () { try { mountAdminActivation(); } catch (e) {} }, 3000); },
+      function () { applyMode(currentMode(), currentWidth()); },
+      function () { applyFont(currentFont()); },
+      function () { applyTheme(currentTheme()); }
+    ];
+    for (var i = 0; i < steps.length; i++) {
+      try { steps[i](); } catch (e) { try { console.warn('boot step ' + i + ' failed', e); } catch (e2) {} }
+    }
+    try { window.__meBooted = true; } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   setTimeout(boot, 800);
 })();
 
+</script>
+
+<script id="me-watchdog">
+/* Last line of defence: if the page opened but the app never came alive (a stale or half-cached
+   shell, a failed script), reload once from the network instead of leaving a dead screen. */
+(function () {
+  var KEY = 'me_watchdog_retry';
+  setTimeout(function () {
+    if (window.__meBooted) return;
+    try { if (sessionStorage.getItem(KEY) === '1') return; sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    try {
+      var base = location.href.split('#')[0].split('?')[0];
+      location.replace(base + '?refresh=1&v=' + Date.now());
+    } catch (e) {}
+  }, 6000);
+})();
 </script>
 
 </body>
