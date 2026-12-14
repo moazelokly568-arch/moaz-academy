@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-14T12:00">
+  <meta name="me-build" content="2026-12-14T16:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34939,34 +34939,46 @@
       if (t) { if (open) t.classList.add('me-fab-hidden'); else t.classList.remove('me-fab-hidden'); }
     }
     sync();
-    /* Nothing scrolls on a fresh load, so the first state is set here: over the hero the two floating
-       controls stay hidden instead of sitting on the welcome paragraph. */
-    try {
-      if ((window.pageYOffset || 0) < 220) {
-        ['me-fab', 'me-theme-fab'].forEach(function (id) {
-          var n = document.getElementById(id);
-          if (n) n.classList.add('me-fab-away');
-        });
-      }
-    } catch (e) {}
+    /* The pair is woken by a scroll or a tap and then stays out for three seconds after the last time
+       it was woken, so it never blinks past on a fast scroll and never sits over the lesson. */
+    var FAB_HOLD_MS = 3000;
+    var fabTimer = null;
+    function fabPair() {
+      return ['me-fab', 'me-theme-fab'].map(function (id) { return document.getElementById(id); })
+        .filter(function (n) { return !!n; });
+    }
+    function fabHideNow() {
+      fabPair().forEach(function (n) { n.classList.add('me-fab-away'); });
+    }
+    function fabScheduleHide() {
+      if (fabTimer) { clearTimeout(fabTimer); fabTimer = null; }
+      fabTimer = setTimeout(function () {
+        fabTimer = null;
+        /* While the display dialog is open the pair stays put; it leaves three seconds after it closes. */
+        if (document.getElementById('meViewScrim')) { fabScheduleHide(); return; }
+        fabHideNow();
+      }, FAB_HOLD_MS);
+    }
+    function fabShow() {
+      /* Over the hero the two controls would sit on the welcome paragraph, so they stay hidden there. */
+      if ((window.pageYOffset || 0) < 220) return;
+      fabPair().forEach(function (n) { n.classList.remove('me-fab-away'); });
+      fabScheduleHide();
+    }
+    if ((window.pageYOffset || 0) < 220) fabHideNow(); else fabShow();
     setInterval(sync, 700);
-    var lastY = window.pageYOffset || 0;
     window.addEventListener('scroll', function () {
-      var y = window.pageYOffset || 0;
-      var away = (y > lastY + 6 && y > 80);
-      var back = (y < lastY - 6 || y <= 80);
-      /* Over the hero the two floating controls would sit on the welcome paragraph, so they stay
-         hidden until the page has scrolled past it. */
-      var overHero = y < 220;
-      if (away || back || overHero) {
-        ['me-fab', 'me-theme-fab'].forEach(function (id) {
-          var n = document.getElementById(id);
-          if (!n) return;
-          if (away || overHero) n.classList.add('me-fab-away'); else n.classList.remove('me-fab-away');
-        });
+      if ((window.pageYOffset || 0) < 220) {
+        if (fabTimer) { clearTimeout(fabTimer); fabTimer = null; }
+        fabHideNow();
+        return;
       }
-      lastY = y;
+      fabShow();
     }, { passive: true });
+    /* Tapping one of them keeps both out, so the other does not slide away mid-use. */
+    fabPair().forEach(function (n) {
+      n.addEventListener('click', function () { fabShow(); });
+    });
   }
 
   function mountThemeFab() {
