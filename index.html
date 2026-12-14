@@ -25274,6 +25274,7 @@
       hasRecorder: false,
       appPartial: '',
       appSettled: false,
+      appResult: null,
       appResolve: null,
       onRecorderStop: null,
       finished: false
@@ -25382,14 +25383,16 @@
     function pronSettleApp(err, text) {
       if (pronRecState.appSettled) return;
       pronRecState.appSettled = true;
+      pronRecState.appResult = err ? { error: err } : { text: text || '' };
       pronClearAppHandler();
       const r = pronRecState.appResolve;
       pronRecState.appResolve = null;
-      if (r) r(err ? { error: err } : { text: text || '' });
+      if (r) r(pronRecState.appResult);
     }
 
     function pronInstallAppHandler() {
       pronRecState.appSettled = false;
+      pronRecState.appResult = null;
       pronRecState.appPartial = '';
       window.meAppSpeech = function (ev) {
         if (!ev || !ev.type) return;
@@ -25400,6 +25403,7 @@
     }
 
     function pronAwaitApp(ms) {
+      if (pronRecState.appSettled && pronRecState.appResult) return Promise.resolve(pronRecState.appResult);
       return new Promise(function (resolve) {
         pronRecState.appResolve = resolve;
         setTimeout(function () {
