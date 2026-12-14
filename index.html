@@ -4447,6 +4447,7 @@
                   </button>
                 </div>
               </div>
+              <p id="pron-trainer-mode-note" class="text-[11px] font-bold text-slate-400 leading-relaxed"></p>
               <audio id="pron-recorded-audio-player" class="hidden"></audio>
             </div>
 
@@ -25173,6 +25174,24 @@
       const arGuide = document.getElementById('pron-trainer-ar-guide');
       if (arGuide) arGuide.textContent = activeItem.ar;
 
+      const modeNote = document.getElementById('pron-trainer-mode-note');
+      if (modeNote) {
+        const bridge = pronAppBridge();
+        if (bridge && pronBridgeReady(bridge)) {
+          modeNote.textContent = '✅ التقييم شغال جوه التطبيق بالمايك: اضغط ابدأ، انطق الجملة، وبعدين اضغط إيقاف.';
+          modeNote.className = 'text-[11px] font-bold text-emerald-600 dark:text-emerald-300 leading-relaxed';
+        } else if (window.SpeechRecognition || window.webkitSpeechRecognition) {
+          modeNote.textContent = '✅ التقييم شغال في المتصفح: اضغط ابدأ، انطق الجملة، وبعدين اضغط إيقاف.';
+          modeNote.className = 'text-[11px] font-bold text-emerald-600 dark:text-emerald-300 leading-relaxed';
+        } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          modeNote.textContent = '⚠️ المتصفح ده مش بيحلّل الكلام: هنسجّل صوتك وتقدر تسمعه وتقارن، بس من غير نسبة.';
+          modeNote.className = 'text-[11px] font-bold text-amber-600 dark:text-amber-300 leading-relaxed';
+        } else {
+          modeNote.textContent = '⚠️ المدرّب محتاج مايك، والمتصفح/التطبيق ده مش بيسمح بيه. حدّث التطبيق أو افتح الموقع من Chrome.';
+          modeNote.className = 'text-[11px] font-bold text-rose-600 dark:text-rose-300 leading-relaxed';
+        }
+      }
+
       // Render clickable words
       const words = activeItem.en.split(/\s+/).filter(Boolean);
       wordsBox.innerHTML = words.map(w => `
@@ -25239,116 +25258,343 @@
       renderPronunciationTrainerStudio();
     }
 
-    async function togglePronunciationVoiceRecording() {
-      const recBtn = document.getElementById('btn-pron-record-toggle');
-      const recIcon = document.getElementById('pron-record-btn-icon');
-      const recText = document.getElementById('pron-record-btn-text');
-      const timerBadge = document.getElementById('pron-rec-timer-badge');
-      const playMyVoiceBtn = document.getElementById('btn-pron-play-my-voice');
-      const compareBtn = document.getElementById('btn-pron-compare-voices');
-      const audioPlayer = document.getElementById('pron-recorded-audio-player');
-      const activeItem = getActivePronTrainerItem();
+    // ============================================================================
+    // Pronunciation trainer: microphone + scoring.
+    // Browser: Web Speech recognition + MediaRecorder.
+    // ME Learning app: the WebView has no Web Speech API, so the app exposes a
+    // native bridge (window.MEAndroid.startSpeech / stopSpeech) that runs the
+    // device speech recognizer. In the app the recognizer owns the microphone,
+    // so we do not record at the same time there; the score is the point.
+    // ============================================================================
+    const pronRecState = {
+      mode: null,
+      stream: null,
+      speech: 'idle',
+      speechError: '',
+      hasRecorder: false,
+      appPartial: '',
+      appSettled: false,
+      appResolve: null,
+      onRecorderStop: null,
+      finished: false
+    };
 
-      // If currently recording -> Stop recording
-      if (pronTrainerState.isRecording) {
-        pronTrainerState.isRecording = false;
-        if (pronTrainerState.recTimerInterval) clearInterval(pronTrainerState.recTimerInterval);
-        if (pronTrainerState.mediaRecorder && pronTrainerState.mediaRecorder.state !== 'inactive') {
-          try { pronTrainerState.mediaRecorder.stop(); } catch (e) {}
+    function pronAppBridge() {
+      try {
+        if (window.MEAndroid && typeof window.MEAndroid.startSpeech === 'function') return window.MEAndroid;
+      } catch (e) {}
+      return null;
+    }
+
+    function pronBridgeReady(bridge) {
+      try {
+        if (typeof bridge.speechAvailable === 'function') return !!bridge.speechAvailable();
+      } catch (e) {}
+      return false;
+    }
+
+    function pronEls() {
+      return {
+        recBtn: document.getElementById('btn-pron-record-toggle'),
+        recIcon: document.getElementById('pron-record-btn-icon'),
+        recText: document.getElementById('pron-record-btn-text'),
+        timer: document.getElementById('pron-rec-timer-badge'),
+        play: document.getElementById('btn-pron-play-my-voice'),
+        compare: document.getElementById('btn-pron-compare-voices'),
+        player: document.getElementById('pron-recorded-audio-player')
+      };
+    }
+
+    function pronSetIdleUI() {
+      const e = pronEls();
+      if (e.recBtn) e.recBtn.className = 'w-full px-4 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black shadow-lg transition flex items-center justify-center gap-2';
+      if (e.recIcon) e.recIcon.textContent = '🎤';
+      if (e.recText) e.recText.textContent = 'ابدأ تسجيل صوتك وتقييم النطق';
+      if (e.timer) e.timer.textContent = '00:00';
+    }
+
+    function pronSetRecordingUI() {
+      const e = pronEls();
+      if (e.recBtn) e.recBtn.className = 'w-full px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition flex items-center justify-center gap-2 animate-pulse';
+      if (e.recIcon) e.recIcon.textContent = '⏹️';
+      if (e.recText) e.recText.textContent = 'جاري التسجيل... انطق الجملة ثم اضغط للإيقاف';
+      if (e.timer) e.timer.textContent = '🔴 00:00';
+    }
+
+    function pronProblemText(code, mode) {
+      const c = String(code == null ? '' : code);
+      if (mode === 'app') {
+        if (c === '9') return { title: '🎤 التطبيق محتاج إذن المايك', detail: 'اضغط «اسمح» لما يطلب منك الإذن. لو رفضته قبل كده: إعدادات التليفون ← التطبيقات ← ME Learning ← الأذونات ← المايك ← اسمح، وبعدين جرّب تاني.' };
+        if (c === '7') return { title: '🎤 مسعناش كلام واضح', detail: 'قرّب الموبايل من بقك، اتكلم بصوت أعلى شوية، واضغط ابدأ وانطق الجملة كاملة.' };
+        if (c === '6') return { title: '🎤 مفيش صوت اتسجل', detail: 'اضغط ابدأ وانطق الجملة فورًا من غير ما تسكت كتير.' };
+        if (c === '8') return { title: '🎤 المدرّب مشغول', detail: 'استنى ثانية وجرّب تاني.' };
+        if (c === '1' || c === '2' || c === '4' || c === '10' || c === '11') return { title: '🎤 خدمة تحويل الكلام محتاجة نت', detail: 'التقييم بيمر على خدمة تحويل الكلام. اتأكد إن فيه نت وجرّب تاني.' };
+        if (c === '12' || c === '13' || c === '100' || c === '101') return { title: '🎤 الجهاز مش بيدعم تحويل الكلام', detail: 'المدرّب جوه التطبيق بيستخدم خدمة الكلام في الأندرويد، ومش لاقيها على الجهاز ده. افتح الموقع من Chrome وجرّب.' };
+        if (c === 'timeout') return { title: '🎤 مسعناش الجملة', detail: 'جرّب تاني واتكلم بوضوح وبصوت أعلى شوية.' };
+        return { title: '🎤 مسعناش الجملة', detail: 'جرّب تاني واتكلم بوضوح. لو المشكلة فضلت، ابعتلنا صورة الشاشة.' };
+      }
+      if (c === 'NotAllowedError' || c === 'PermissionDeniedError' || c === 'SecurityError' || c === 'not-allowed')
+        return { title: '🎤 المايك مرفوض', detail: 'المتصفح مش سايب الموقع يستخدم المايك. اضغط على أيقونة القفل جنب العنوان ← المايكروفون ← السماح، وبعدين جرّب تاني.' };
+      if (c === 'NotFoundError' || c === 'DevicesNotFoundError' || c === 'OverconstrainedError')
+        return { title: '🎤 مفيش مايك متاح', detail: 'المتصفح مش لاقي مايك على الجهاز.' };
+      if (c === 'NotReadableError' || c === 'TrackStartError' || c === 'audio-capture')
+        return { title: '🎤 المايك مشغول', detail: 'تطبيق تاني بيستخدم المايك. اقفل المكالمة أو تطبيق التسجيل وجرّب تاني.' };
+      if (c === 'network')
+        return { title: '🎤 خدمة تحويل الكلام محتاجة نت', detail: 'اتأكد إن فيه نت وجرّب تاني.' };
+      if (c === 'insecure')
+        return { title: '🎤 الموقع لازم يفتح بـ https', detail: 'الميكروفون بيشتغل بس على صفحات آمنة. افتح https://moazelokly568-arch.github.io/moaz-academy/ وجرّب.' };
+      return { title: '🎤 مسعناش الجملة', detail: 'جرّب تاني واتكلم بوضوح.' };
+    }
+
+    function pronShowProblem(prob) {
+      const panel = document.getElementById('pron-evaluation-result-panel');
+      const headline = document.getElementById('pron-eval-headline');
+      const scoreEl = document.getElementById('pron-eval-score-pct');
+      const heardEl = document.getElementById('pron-eval-heard-transcript');
+      const breakdownEl = document.getElementById('pron-eval-word-breakdown');
+      if (!panel) return;
+      panel.classList.remove('hidden');
+      if (scoreEl) scoreEl.textContent = '—';
+      if (headline) headline.textContent = prob.title;
+      if (heardEl) heardEl.textContent = prob.detail;
+      if (breakdownEl) breakdownEl.innerHTML = '<div class="w-full text-[11px] leading-relaxed text-slate-600 dark:text-slate-300" dir="rtl">مفيش نسبة اتحسبت، لأننا مسعناش كلام واضح.</div>';
+      try { panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+    }
+
+    function pronShowNoAnalysis() {
+      const panel = document.getElementById('pron-evaluation-result-panel');
+      const headline = document.getElementById('pron-eval-headline');
+      const scoreEl = document.getElementById('pron-eval-score-pct');
+      const heardEl = document.getElementById('pron-eval-heard-transcript');
+      const breakdownEl = document.getElementById('pron-eval-word-breakdown');
+      if (!panel) return;
+      panel.classList.remove('hidden');
+      if (scoreEl) scoreEl.textContent = '—';
+      if (headline) headline.textContent = '🎤 سجلنا صوتك، بس المتصفح ده مش بيحلّل الكلام';
+      if (heardEl) heardEl.textContent = 'اضغط «▶️ اسمع صوتي» تسمع نفسك، و«🔄 قارن بالأصلي» تسمع النطق الصحيح بعده، وكرّر لحد ما يبقوا زي بعض.';
+      if (breakdownEl) breakdownEl.innerHTML = '<div class="w-full text-[11px] leading-relaxed text-slate-600 dark:text-slate-300" dir="rtl">النسبة محتاجة متصفح بيدعم تحويل الكلام، زي Chrome على أندرويد.</div>';
+    }
+
+    function pronClearAppHandler() {
+      try { window.meAppSpeech = null; } catch (e) {}
+    }
+
+    function pronSettleApp(err, text) {
+      if (pronRecState.appSettled) return;
+      pronRecState.appSettled = true;
+      pronClearAppHandler();
+      const r = pronRecState.appResolve;
+      pronRecState.appResolve = null;
+      if (r) r(err ? { error: err } : { text: text || '' });
+    }
+
+    function pronInstallAppHandler() {
+      pronRecState.appSettled = false;
+      pronRecState.appPartial = '';
+      window.meAppSpeech = function (ev) {
+        if (!ev || !ev.type) return;
+        if (ev.type === 'partial') { pronRecState.appPartial = ev.text || ''; }
+        else if (ev.type === 'result') { pronSettleApp(null, ev.text || pronRecState.appPartial || ''); }
+        else if (ev.type === 'error') { pronSettleApp(ev.code == null ? 'unknown' : ev.code, ''); }
+      };
+    }
+
+    function pronAwaitApp(ms) {
+      return new Promise(function (resolve) {
+        pronRecState.appResolve = resolve;
+        setTimeout(function () {
+          if (!pronRecState.appSettled) pronSettleApp('timeout', pronRecState.appPartial || '');
+        }, ms);
+      });
+    }
+
+    function pronStopStream() {
+      try {
+        if (pronRecState.stream) pronRecState.stream.getTracks().forEach(function (t) { t.stop(); });
+      } catch (e) {}
+      pronRecState.stream = null;
+    }
+
+    function pronFinish(activeItem, transcript, mode) {
+      if (pronRecState.finished) return;
+      pronRecState.finished = true;
+      pronStopStream();
+      pronSetIdleUI();
+      const heard = (transcript || '').trim();
+      if (heard) {
+        pronTrainerState.lastHeardTranscript = heard;
+        displayPronunciationEvaluationUI(activeItem.en, heard);
+        if (mode === 'app') {
+          const h = document.getElementById('pron-eval-heard-transcript');
+          if (h) h.textContent += ' — جوه التطبيق بنقيّم بالمايك مباشرة، من غير ما نسجّل صوتك عشان تسمعه.';
         }
-        if (pronTrainerState.speechRecInstance) {
-          try { pronTrainerState.speechRecInstance.stop(); } catch (e) {}
-        }
-        if (recBtn) recBtn.className = 'w-full px-4 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black shadow-lg transition flex items-center justify-center gap-2';
-        if (recIcon) recIcon.textContent = '🎤';
-        if (recText) recText.textContent = 'ابدأ تسجيل صوتك وتقييم النطق';
         return;
       }
+      if (mode === 'web' && pronRecState.speech === 'unsupported' && pronRecState.hasRecorder) {
+        pronShowNoAnalysis();
+        return;
+      }
+      pronShowProblem(pronProblemText(pronRecState.speechError || 'no-speech', mode));
+    }
 
-      // Start Recording + SpeechRecognition
+    function pronFailStart(code) {
+      pronTrainerState.isRecording = false;
+      if (pronTrainerState.recTimerInterval) { clearInterval(pronTrainerState.recTimerInterval); pronTrainerState.recTimerInterval = null; }
+      pronStopStream();
+      pronSetIdleUI();
+      pronShowProblem(pronProblemText(code, 'web'));
+    }
+
+    function pronStartWebRecorder(stream) {
+      try {
+        if (!window.MediaRecorder) return;
+        let mime = '';
+        const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+        if (MediaRecorder.isTypeSupported) {
+          for (let i = 0; i < types.length; i++) {
+            if (MediaRecorder.isTypeSupported(types[i])) { mime = types[i]; break; }
+          }
+        }
+        const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        pronTrainerState.audioChunks = [];
+        pronTrainerState.recordedMime = mr.mimeType || mime || 'audio/webm';
+        mr.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) pronTrainerState.audioChunks.push(ev.data); };
+        mr.onstop = function () {
+          pronStopStream();
+          try {
+            const blob = new Blob(pronTrainerState.audioChunks, { type: pronTrainerState.recordedMime || 'audio/webm' });
+            if (pronTrainerState.recordedAudioUrl) { try { URL.revokeObjectURL(pronTrainerState.recordedAudioUrl); } catch (e) {} }
+            pronTrainerState.recordedAudioUrl = URL.createObjectURL(blob);
+            const e = pronEls();
+            if (e.player) e.player.src = pronTrainerState.recordedAudioUrl;
+            if (e.play) { e.play.disabled = false; e.play.className = 'flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition shadow'; }
+            if (e.compare) { e.compare.disabled = false; e.compare.className = 'flex-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition shadow'; }
+          } catch (e) {}
+          const cb = pronRecState.onRecorderStop;
+          pronRecState.onRecorderStop = null;
+          if (cb) cb();
+        };
+        mr.start();
+        pronTrainerState.mediaRecorder = mr;
+        pronRecState.hasRecorder = true;
+      } catch (e) {
+        pronRecState.hasRecorder = false;
+      }
+    }
+
+    function pronStartWebSpeech() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { pronRecState.speech = 'unsupported'; return; }
+      try {
+        const rec = new SpeechRec();
+        rec.lang = 'en-US';
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.onresult = function (ev) {
+          let transcript = '';
+          for (let i = 0; i < ev.results.length; i++) transcript += ev.results[i][0].transcript + ' ';
+          pronTrainerState.lastHeardTranscript = transcript.trim();
+        };
+        rec.onerror = function (ev) { pronRecState.speechError = (ev && ev.error) || 'unknown'; };
+        rec.start();
+        pronTrainerState.speechRecInstance = rec;
+        pronRecState.speech = 'on';
+      } catch (e) {
+        pronRecState.speech = 'failed';
+      }
+    }
+
+    async function togglePronunciationVoiceRecording() {
+      const activeItem = getActivePronTrainerItem();
+      if (pronTrainerState.isRecording) { await pronStopRecording(activeItem); return; }
+      await pronStartRecording(activeItem);
+    }
+
+    async function pronStartRecording(activeItem) {
       pronTrainerState.isRecording = true;
       pronTrainerState.recSeconds = 0;
       pronTrainerState.lastHeardTranscript = '';
-      if (recBtn) recBtn.className = 'w-full px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition flex items-center justify-center gap-2 animate-pulse';
-      if (recIcon) recIcon.textContent = '⏹️';
-      if (recText) recText.textContent = 'جاري التسجيل... انطق الجملة ثم اضغط للإيقاف';
+      pronRecState.mode = null;
+      pronRecState.speech = 'idle';
+      pronRecState.speechError = '';
+      pronRecState.hasRecorder = false;
+      pronRecState.onRecorderStop = null;
+      pronRecState.finished = false;
+      pronSetRecordingUI();
 
       if (pronTrainerState.recTimerInterval) clearInterval(pronTrainerState.recTimerInterval);
-      pronTrainerState.recTimerInterval = setInterval(() => {
+      pronTrainerState.recTimerInterval = setInterval(function () {
         pronTrainerState.recSeconds += 1;
         const s = String(pronTrainerState.recSeconds).padStart(2, '0');
-        if (timerBadge) timerBadge.textContent = `🔴 00:${s}`;
+        const e = pronEls();
+        if (e.timer) e.timer.textContent = '🔴 00:' + s;
       }, 1000);
 
-      // 1. Start Web Speech Recognition if supported
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRec) {
+      const bridge = pronAppBridge();
+      if (bridge && pronBridgeReady(bridge)) {
+        pronRecState.mode = 'app';
+        pronInstallAppHandler();
         try {
-          const rec = new SpeechRec();
-          rec.lang = 'en-US';
-          rec.continuous = true;
-          rec.interimResults = true;
-          rec.onresult = (ev) => {
-            let transcript = '';
-            for (let i = 0; i < ev.results.length; i++) {
-              transcript += ev.results[i][0].transcript + ' ';
-            }
-            pronTrainerState.lastHeardTranscript = transcript.trim();
-          };
-          rec.onend = () => {
-            if (!pronTrainerState.isRecording && pronTrainerState.lastHeardTranscript) {
-              displayPronunciationEvaluationUI(activeItem.en, pronTrainerState.lastHeardTranscript);
-            }
-          };
-          rec.start();
-          pronTrainerState.speechRecInstance = rec;
-        } catch (e) {}
+          bridge.startSpeech('en-US');
+        } catch (err) {
+          pronTrainerState.isRecording = false;
+          if (pronTrainerState.recTimerInterval) { clearInterval(pronTrainerState.recTimerInterval); pronTrainerState.recTimerInterval = null; }
+          pronSetIdleUI();
+          pronShowProblem(pronProblemText('101', 'app'));
+        }
+        return;
       }
 
-      // 2. Start MediaRecorder for real voice playback
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          const mr = new MediaRecorder(stream);
-          pronTrainerState.audioChunks = [];
-          mr.ondataavailable = (ev) => {
-            if (ev.data && ev.data.size > 0) pronTrainerState.audioChunks.push(ev.data);
-          };
-          mr.onstop = () => {
-            stream.getTracks().forEach(t => t.stop());
-            const blob = new Blob(pronTrainerState.audioChunks, { type: 'audio/webm' });
-            if (pronTrainerState.recordedAudioUrl) {
-              try { URL.revokeObjectURL(pronTrainerState.recordedAudioUrl); } catch (e) {}
-            }
-            pronTrainerState.recordedAudioUrl = URL.createObjectURL(blob);
-            if (audioPlayer) audioPlayer.src = pronTrainerState.recordedAudioUrl;
-            if (playMyVoiceBtn) {
-              playMyVoiceBtn.disabled = false;
-              playMyVoiceBtn.className = 'flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition shadow';
-            }
-            if (compareBtn) {
-              compareBtn.disabled = false;
-              compareBtn.className = 'flex-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition shadow';
-            }
-            // If SpeechRecognition didn't fire onend yet or isn't supported, show evaluation UI
-            setTimeout(() => {
-              const heard = pronTrainerState.lastHeardTranscript || '';
-              displayPronunciationEvaluationUI(activeItem.en, heard);
-            }, 350);
-          };
-          mr.start();
-          pronTrainerState.mediaRecorder = mr;
-        } catch (err) {
-          showToast('🎙️ يرجى السماح للمايكروفون لتسجيل صوتك، أو استخدم التقييم الفوري.', 'info');
-        }
-      } else {
-        setTimeout(() => {
-          if (pronTrainerState.isRecording) {
-            togglePronunciationVoiceRecording();
-            displayPronunciationEvaluationUI(activeItem.en, pronTrainerState.lastHeardTranscript || '');
-          }
-        }, 4000);
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        pronFailStart('insecure');
+        return;
       }
+      let stream = null;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        pronFailStart((err && err.name) || 'mic');
+        return;
+      }
+      if (!pronTrainerState.isRecording) {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        return;
+      }
+      pronRecState.mode = 'web';
+      pronRecState.stream = stream;
+      pronStartWebRecorder(stream);
+      pronStartWebSpeech();
+    }
+
+    async function pronStopRecording(activeItem) {
+      pronTrainerState.isRecording = false;
+      if (pronTrainerState.recTimerInterval) { clearInterval(pronTrainerState.recTimerInterval); pronTrainerState.recTimerInterval = null; }
+      pronSetIdleUI();
+
+      if (pronRecState.mode === 'app') {
+        const bridge = pronAppBridge();
+        if (bridge && typeof bridge.stopSpeech === 'function') { try { bridge.stopSpeech(); } catch (e) {} }
+        const res = await pronAwaitApp(4000);
+        if (res.error && res.error !== 'timeout') { pronRecState.finished = true; pronShowProblem(pronProblemText(res.error, 'app')); return; }
+        pronFinish(activeItem, res.text || '', 'app');
+        return;
+      }
+
+      if (pronRecState.mode === 'web') {
+        if (pronTrainerState.speechRecInstance) { try { pronTrainerState.speechRecInstance.stop(); } catch (e) {} }
+        const mr = pronTrainerState.mediaRecorder;
+        const done = function () { pronFinish(activeItem, pronTrainerState.lastHeardTranscript || '', 'web'); };
+        if (mr && mr.state !== 'inactive') {
+          pronRecState.onRecorderStop = done;
+          try { mr.stop(); } catch (e) { done(); }
+          setTimeout(function () { if (!pronRecState.finished) done(); }, 1800);
+        } else {
+          setTimeout(done, 400);
+        }
+        return;
+      }
+
+      pronFinish(activeItem, '', 'web');
     }
 
     // ============================================================================
