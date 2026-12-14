@@ -25314,6 +25314,36 @@
       if (e.timer) e.timer.textContent = '00:00';
     }
 
+    function pronSetWaitingUI() {
+      const e = pronEls();
+      if (e.recBtn) e.recBtn.className = 'w-full px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition flex items-center justify-center gap-2 animate-pulse';
+      if (e.recIcon) e.recIcon.textContent = '🎙️';
+      if (e.recText) e.recText.textContent = 'بانتظار إذن المايك... اضغط «اسمح» في طلب المتصفح';
+      if (e.timer) e.timer.textContent = '00:00';
+    }
+
+    function pronWithTimeout(promise, ms) {
+      return new Promise(function (resolve, reject) {
+        let done = false;
+        const t = setTimeout(function () {
+          if (done) return;
+          done = true;
+          reject('timeout');
+        }, ms);
+        promise.then(function (v) {
+          if (done) return;
+          done = true;
+          clearTimeout(t);
+          resolve(v);
+        }, function (err) {
+          if (done) return;
+          done = true;
+          clearTimeout(t);
+          reject(err);
+        });
+      });
+    }
+
     function pronSetRecordingUI() {
       const e = pronEls();
       if (e.recBtn) e.recBtn.className = 'w-full px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition flex items-center justify-center gap-2 animate-pulse';
@@ -25342,6 +25372,8 @@
         return { title: '🎤 المايك مشغول', detail: 'تطبيق تاني بيستخدم المايك. اقفل المكالمة أو تطبيق التسجيل وجرّب تاني.' };
       if (c === 'network')
         return { title: '🎤 خدمة تحويل الكلام محتاجة نت', detail: 'اتأكد إن فيه نت وجرّب تاني.' };
+      if (c === 'permission-timeout')
+        return { title: '🎤 مفيش رد على إذن المايك', detail: 'المتصفح طلب إذن المايك ومحدش رد. اضغط على أيقونة القفل جنب العنوان ← المايكروفون ← السماح، وبعدين جرّب تاني.' };
       if (c === 'insecure')
         return { title: '🎤 الموقع لازم يفتح بـ https', detail: 'الميكروفون بيشتغل بس على صفحات آمنة. افتح https://moazelokly568-arch.github.io/moaz-academy/ وجرّب.' };
       return { title: '🎤 مسعناش الجملة', detail: 'جرّب تاني واتكلم بوضوح.' };
@@ -25553,11 +25585,12 @@
         pronFailStart('insecure');
         return;
       }
+      pronSetWaitingUI();
       let stream = null;
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream = await pronWithTimeout(navigator.mediaDevices.getUserMedia({ audio: true }), 20000);
       } catch (err) {
-        pronFailStart((err && err.name) || 'mic');
+        pronFailStart((err && err.name) || (err === 'timeout' ? 'permission-timeout' : 'mic'));
         return;
       }
       if (!pronTrainerState.isRecording) {
@@ -25566,6 +25599,7 @@
       }
       pronRecState.mode = 'web';
       pronRecState.stream = stream;
+      pronSetRecordingUI();
       pronStartWebRecorder(stream);
       pronStartWebSpeech();
     }
