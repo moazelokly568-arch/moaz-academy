@@ -13,7 +13,7 @@
 
 /* Bump BUILD with every publish. It names the cache, so a new deploy can never be answered from the
    previous build's cache, and the old cache is deleted on activate. */
-const BUILD = '2026-12-15T21:30';
+const BUILD = '2026-12-15T21:50';
 const CACHE_PREFIX = 'me-learning-';
 let CACHE = CACHE_PREFIX + BUILD.replace(/[^0-9A-Za-z]/g, '');
 const SHELL = [
@@ -30,25 +30,62 @@ const SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    /* One file failing to cache must not stop the worker from activating: with addAll a single bad
-       response leaves the old worker in place and the device stuck on the previous shell. */
+    /* Build the new cache beside the old one, then promote it only if the document really landed.
+       A half-filled cache that takes over leaves the phone with no shell at all: a black screen that
+       never recovers, which is worse than staying one build behind. */
+    const staging = CACHE + '-staging';
+    try { await caches.delete(staging); } catch (e) {}
+    const cache = await caches.open(staging);
     for (const url of SHELL) {
       try { await cache.add(url); } catch (e) {}
     }
+    let haveShell = false;
+    try { haveShell = !!(await cache.match('./index.html')); } catch (e) {}
+    if (!haveShell) {
+      try { await caches.delete(staging); } catch (e) {}
+      /* No skipWaiting: the previous worker keeps the device working. */
+      return;
+    }
+    try { await caches.delete(CACHE); } catch (e) {}
+    const finalCache = await caches.open(CACHE);
+    for (const req of await cache.keys()) {
+      try { const res = await cache.match(req); if (res) await finalCache.put(req, res); } catch (e) {}
+    }
+    try { await caches.delete(staging); } catch (e) {}
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys
-      .filter((k) => k.indexOf(CACHE_PREFIX) === 0 && k !== CACHE)
-      .map((k) => caches.delete(k)));
+    /* Only drop older caches when this build really has a shell to serve. Deleting them after a
+       half-finished install would leave the phone with nothing to open. */
+    let haveShell = false;
+    try { const c = await caches.open(CACHE); haveShell = !!(await c.match('./index.html')); } catch (e) {}
+    if (haveShell) {
+      const keys = await caches.keys();
+      await Promise.all(keys
+        .filter((k) => k.indexOf(CACHE_PREFIX) === 0 && k !== CACHE && k !== CACHE + '-staging')
+        .map((k) => caches.delete(k)));
+    }
     await self.clients.claim();
   })());
 });
+
+/* Never answer a navigation with a network error: if nothing is cached and the network is gone,
+   show a small page that says so and offers to try again. A blank screen is the one outcome that
+   leaves a student with nothing to do. */
+function lastResortPage() {
+  const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><title>ME Learning</title></head>' +
+    '<body style="margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0f172a;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center">' +
+    '<div><div style="font-size:40px;margin-bottom:12px">&#128246;</div>' +
+    '<h1 style="font-size:18px;margin:0 0 8px">\u0645\u0641\u064a\u0634 \u0646\u062a \u0648\u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0645\u0634 \u0645\u062d\u0641\u0648\u0638</h1>' +
+    '<p style="font-size:14px;color:#cbd5e1;margin:0 0 18px">\u0627\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0648\u062c\u0631\u0628 \u062a\u0627\u0646\u064a.</p>' +
+    '<button onclick="location.replace(location.pathname)" style="font:inherit;font-weight:700;background:#22c55e;color:#04240f;border:0;border-radius:12px;padding:12px 22px">\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629</button>' +
+    '</div></body></html>';
+  return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
@@ -75,7 +112,7 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       } catch (e) {
-        return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
+        return (await caches.match('./index.html')) || (await caches.match('./')) || lastResortPage();
       }
     })());
     return;
@@ -101,7 +138,7 @@ self.addEventListener('fetch', (event) => {
       const cached = await caches.match('./index.html');
       if (cached) return cached;
       const fresh = await networkPromise;
-      return fresh || (await caches.match('./')) || Response.error();
+      return fresh || (await caches.match('./')) || lastResortPage();
     })());
     return;
   }

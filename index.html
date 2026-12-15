@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-15T21:30">
+  <meta name="me-build" content="2026-12-15T21:50">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -36145,6 +36145,47 @@
   }
 })();
 
+</script>
+<script>
+/* If nothing has rendered a few seconds after load, or the page throws before it draws, show a
+   usable screen instead of leaving a blank one. The app itself is untouched: this only fires when
+   the body is still empty, and it takes itself away if the app shows up afterwards. */
+(function () {
+  var shown = null;
+  function appRendered() {
+    try {
+      var t = (document.body ? document.body.innerText : '').replace(/\s+/g, '');
+      return t.length > 200;
+    } catch (e) { return false; }
+  }
+  function clear() {
+    if (shown && shown.parentNode) shown.parentNode.removeChild(shown);
+    shown = null;
+  }
+  function fail() {
+    if (appRendered()) return;
+    if (shown || document.getElementById('me-fatal')) return;
+    if (!document.body) return;
+    shown = document.createElement('div');
+    shown.id = 'me-fatal';
+    shown.setAttribute('dir', 'rtl');
+    shown.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,-apple-system,Segoe UI,sans-serif';
+    shown.innerHTML = '<div><div style="font-size:40px;margin-bottom:12px">\u26A0\uFE0F</div>'
+      + '<h1 style="font-size:18px;margin:0 0 8px">\u0627\u0644\u0635\u0641\u062d\u0629 \u0645\u0627\u0642\u062f\u0631\u062a\u0634 \u062a\u0641\u062a\u062d</h1>'
+      + '<p style="font-size:14px;color:#cbd5e1;margin:0 0 18px">\u062c\u0631\u0628 \u062a\u062d\u062f\u0651\u062b \u0627\u0644\u0635\u0641\u062d\u0629\u060c \u0648\u0644\u0648 \u0627\u0644\u0645\u0634\u0643\u0644\u0629 \u0641\u0636\u0644\u062a \u0627\u0642\u0641\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0648\u0627\u0641\u062a\u062d\u0647 \u062a\u0627\u0646\u064a.</p>'
+      + '<button onclick="location.replace(location.pathname)" style="font:inherit;font-weight:700;background:#22c55e;color:#04240f;border:0;border-radius:12px;padding:12px 22px">\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629</button></div>';
+    document.body.appendChild(shown);
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries += 1;
+      if (appRendered()) { clear(); clearInterval(iv); }
+      if (tries > 40) clearInterval(iv);
+    }, 500);
+  }
+  window.addEventListener('error', function () { setTimeout(fail, 1500); });
+  window.addEventListener('unhandledrejection', function () { setTimeout(fail, 1500); });
+  setTimeout(fail, 9000);
+})();
 </script>
 </body>
 </html>
