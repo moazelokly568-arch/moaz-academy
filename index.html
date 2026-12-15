@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-15T05:55">
+  <meta name="me-build" content="2026-12-15T06:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1690,9 +1690,44 @@
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-5 left-5 z-50 pointer-events-none flex flex-col gap-2"></div>
 
+  <style id="azkar-banner-style">
+    /* The adhkar banner must read as a card sitting above the page: solid surface, own
+       border, real shadow, and a scrim so nothing behind it shows through the text.
+       The utility classes on the card were not producing a background, so this is explicit. */
+    #salawat-notification-banner { z-index: 70; }
+    #salawat-notification-banner::before {
+      content: ''; position: absolute; inset: -14px; border-radius: 30px; z-index: 0;
+      background: rgba(2, 6, 23, .58);
+      -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+    }
+    #salawat-card {
+      position: relative; z-index: 1;
+      background-color: #062b24 !important;
+      background-image: linear-gradient(135deg, #053a30 0%, #0a2340 55%, #0e1729 100%) !important;
+      border: 2px solid #fbbf24 !important;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .62), 0 1px 0 rgba(255, 255, 255, .08) inset !important;
+    }
+    #salawat-card #salawat-banner-text {
+      color: #fde68a !important; font-size: 15px !important; line-height: 1.9 !important;
+      font-weight: 800 !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+    }
+    #salawat-card #salawat-counter-badge { color: #a7f3d0 !important; }
+    #salawat-card > div > div > div > span:first-child {
+      background: #fbbf24 !important; color: #0f172a !important;
+    }
+    #salawat-card #btn-next-azkar {
+      background: rgba(251, 191, 36, .18) !important; border: 1px solid #fbbf24 !important;
+      color: #fde68a !important;
+    }
+    #salawat-card #btn-dismiss-salawat-banner {
+      background: rgba(255, 255, 255, .12) !important; border: 1px solid rgba(255, 255, 255, .35) !important;
+      color: #f8fafc !important;
+    }
+  </style>
+
   <!-- Floating 5-Minute Rotating Azkar Notification Banner (3 Rotating Azkar Every 5 Minutes) -->
   <div id="salawat-notification-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] hidden max-w-xl w-[94%] sm:w-auto pointer-events-auto transition-all duration-300">
-    <div class="bg-gradient-to-l from-emerald-950 via-indigo-950 to-slate-900 text-white px-5 py-4 rounded-3xl shadow-2xl border-2 border-amber-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5">
+    <div id="salawat-card" class="bg-gradient-to-l from-emerald-950 via-indigo-950 to-slate-900 text-white px-5 py-4 rounded-3xl shadow-2xl border-2 border-amber-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5">
       <div class="flex items-center gap-3.5">
         <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-300/50 flex items-center justify-center text-2xl shrink-0 animate-bounce">
           💗
@@ -35774,6 +35809,7 @@
     if (hdr) hdr.textContent = 'الأذكار';
 
     updateToggle();
+    lastFire = Date.now();
     setInterval(tick, 5000);
     setTimeout(function () {
       if (!reminderOn()) return;
