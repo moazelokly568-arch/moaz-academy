@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-15T13:30">
+  <meta name="me-build" content="2026-12-15T15:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34668,10 +34668,42 @@
 
 <script id="me-pwa-install">
 (function () {
+  /* The worker must never leave this phone on a previous build.
+     - It serves the shell network-first, so an online launch is the published build.
+     - When a new worker takes control of a page that is already open, that page is still showing the
+       old document. Reload it once, so the new build is what he sees without clearing anything.
+     - The reload is guarded three ways: only when a worker was already controlling the page (a first
+       install has nothing stale to replace), at most once per session, and never twice in a minute.
+     - update() asks for a new worker on every launch and whenever the app comes back to the
+       foreground, so a deploy is picked up on that launch instead of on some later one. */
+  var swReloading = false;
+  var swHadController = false;
+  try { swHadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller); } catch (e) {}
+  function swReloadOnceForNewWorker() {
+    if (swReloading || !swHadController) return;
+    var KEY = 'me_sw_reloaded_at';
+    var last = 0;
+    try { last = Number(sessionStorage.getItem(KEY) || 0); } catch (e) {}
+    if (last && (Date.now() - last) < 60000) return;
+    swReloading = true;
+    try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+    location.reload();
+  }
   try {
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.addEventListener('controllerchange', swReloadOnceForNewWorker);
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        navigator.serviceWorker.register('./sw.js').then(function (reg) {
+          try { reg.update(); } catch (e) {}
+        }).catch(function () {});
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) return;
+        try {
+          navigator.serviceWorker.getRegistration().then(function (reg) {
+            if (reg) { try { reg.update(); } catch (e) {} }
+          });
+        } catch (e) {}
       });
     }
   } catch (e) {}

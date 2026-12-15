@@ -1,6 +1,8 @@
 /* ME Learning service worker.
    Goal: make the academy installable and usable offline, fast to reopen, and never stuck on an old build.
-   - A normal launch paints from the cached shell at once and revalidates in the background.
+   - The app shell is network-first with a 2 second ceiling: an online launch gets the published build,
+     and only a dead or very slow connection falls back to the cached shell. Cache-first was the thing
+     that left a phone on the previous build after a deploy, so a fixed defect still looked broken.
    - A launch carrying ?refresh=1 (the app's update path) is network-first and replaces the cached
      shell, so «تحديث الآن» really does move the device forward.
    - The cache name carries the published build id, so a new deploy can never be served from an old
@@ -10,7 +12,7 @@
 
 /* Bump BUILD with every publish. It names the cache, so a new deploy can never be answered from the
    previous build's cache, and the old cache is deleted on activate. */
-const BUILD = '2026-12-15T13:30';
+const BUILD = '2026-12-15T15:00';
 const CACHE_PREFIX = 'me-learning-';
 let CACHE = CACHE_PREFIX + BUILD.replace(/[^0-9A-Za-z]/g, '');
 const SHELL = [
@@ -79,8 +81,8 @@ self.addEventListener('fetch', (event) => {
 
   if (isShell) {
     /* Network first with a short race, cache as the safety net. A phone on a weak connection still
-       gets the cached shell after 2.5s, but a device can never be stuck showing an old or half-written
-       shell while the network is up. */
+       gets the cached shell after 2s, but a device can never be stuck showing an old or half-written
+       shell while the network is up. Same shape as the ME Surveying worker (sw.js v9). */
     const networkPromise = (async () => {
       const res = await fetch(req, { cache: 'no-store' });
       if (res && res.ok) {
@@ -96,7 +98,7 @@ self.addEventListener('fetch', (event) => {
       if (cached) {
         const winner = await Promise.race([
           networkPromise.then((r) => (r && r.ok ? r : null)),
-          new Promise((r) => setTimeout(() => r(null), 2500))
+          new Promise((r) => setTimeout(() => r(null), 2000))
         ]);
         return winner || cached;
       }
