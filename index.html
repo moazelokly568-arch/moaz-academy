@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-15T15:00">
+  <meta name="me-build" content="2026-12-15T17:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -14526,8 +14526,10 @@
 
     // ==================== COMPLETE MULTI-VIDEO YOUTUBE COURSES (ALL EPISODES PER COURSE) ====================
     /* Videos that YouTube itself reports as gone. The episode keeps its text, words and exercise;
-       only the player and the «فتح الفيديو في يوتيوب» link go away. */
-    const ME_DEAD_VIDEO_IDS = { _km81q6DIlM: 1 };
+       only the player and the «فتح الفيديو في يوتيوب» link go away.
+       Empty on purpose: the one id that lived here (the IH episode) was a typo for a video that
+       plays, so every embedded video in every course resolves. Keep the mechanism for later. */
+    const ME_DEAD_VIDEO_IDS = {};
 
     const YOUTUBE_FULL_COURSES = [
       {
@@ -14540,7 +14542,7 @@
         descAr: 'كورس تدريب عملي على نطق اللهجة الأمريكية، مختلف عن كورس American Accent النظري: كل حلقة صوت واحد أو مهارة واحدة، مع مقطع تدريب أمريكي أصلي وثلاث جمل لتكرارها بعد الفيديو. ابدأ من الحلقة 1 حتى لو كان مستواك أعلى، لأن الأصوات القصيرة هي أساس كل ما بعدها.',
         episodes: [
           {
-            id: 'acc_1', epNum: 1, level: 'A1', duration: '—', videoId: '_km81q6DIlM',
+            id: 'acc_1', epNum: 1, level: 'A1', duration: '—', videoId: '-km81q6DIlM',
             title: 'الحلقة 1: صوت (IH /ɪ/) — أقصر صوت في الإنجليزية (sit / ship / it)',
             desc: 'أقصر صوت متحرك في الإنجليزية، وهو أول صوت يفرّق بين النطق العربي والنطق الأمريكي. اسمع الفيديو مرة، ثم كرّر الكلمات القصيرة بعده، ولا تمدّ الصوت.',
             practiceLines: [
@@ -29857,13 +29859,18 @@
               ? '⏰ انتهى اشتراكك في الأكاديمية — يجب تجديد الاشتراك'
               : '🔒 الحساب مغلق — يجب الاشتراك في الأكاديمية للمتابعة';
           }
+          const __isSuspended = accessInfo.code === 'suspended';
           if (titleEl) {
-            titleEl.textContent = accessInfo.isTrial
+            titleEl.textContent = __isSuspended
+              ? 'تم إيقاف حسابك في أكاديمية ME Learning من الإدارة — تواصل مع أ. معاذ العكلي'
+              : accessInfo.isTrial
               ? 'انتهت فترتك التجريبية (7 أيام) في أكاديمية ME Learning — اشترك الآن للمتابعة'
               : 'انتهى اشتراكك في أكاديمية ME Learning — يرجى الاشتراك للمتابعة';
           }
           if (descEl) {
-            descEl.textContent = accessInfo.isTrial
+            descEl.textContent = __isSuspended
+              ? 'تم إيقاف حسابك في الأكاديمية بقرار من الإدارة، والدروس مغلقة حتى يتم تفعيل حسابك من جديد. للاستفسار والتواصل اضغط على زر «اشتراك / تجديد الاشتراك الآن عبر واتساب» بالأسفل للتحدث مع أ. معاذ العكلي.'
+              : accessInfo.isTrial
               ? 'لقد انتهت الفترة التجريبية المجانية الخاصة بك (7 أيام)، وتم إغلاق الأكاديمية تلقائياً. لفتح حسابك ومتابعة الدراسة في جميع المستويات، اضغط على زر «اشتراك / تجديد الاشتراك الآن عبر واتساب» بالأسفل للتواصل مع أ. معاذ العكلي وتفعيل اشتراكك فوراً.'
               : `لقد انتهت مدة تفعيل حسابك (${st.accessDurationLabel || 'مدة محددة'}). للاستمرار في الدراسة، اضغط على زر «اشتراك / تجديد الاشتراك الآن عبر واتساب» بالأسفل للتواصل مع أ. معاذ العكلي وتفعيل اشتراكك فوراً.`;
           }
@@ -30240,7 +30247,6 @@
               <td class="p-3">
                 <div class="font-en font-extrabold text-indigo-700">${gmailAddr}</div>
                 <div class="flex flex-wrap items-center gap-1 mt-0.5">
-                  <span class="inline-block px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-extrabold">📨 تم إرسال تأكيد Gmail ✓</span>
                   ${isCurrentActive ? '<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">نشط الآن على الجهاز</span>' : ''}
                 </div>
               </td>
