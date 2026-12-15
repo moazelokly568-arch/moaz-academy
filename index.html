@@ -34816,28 +34816,28 @@
     /* Only the PALE gradients get flattened. Flattening every gradient also killed the gold and
        green ones, and a gold button with navy ink on a transparent background became navy on
        navy, which is what made the «أكمل من حيث توقفت» card unreadable. Saturated gradients
-       keep their paint. */
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-white"]',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-slate-50"]:not([class*="from-slate-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-gray-50"]:not([class*="from-gray-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-indigo-50"]:not([class*="from-indigo-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-emerald-50"]:not([class*="from-emerald-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-amber-50"]:not([class*="from-amber-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-rose-50"]:not([class*="from-rose-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-sky-50"]:not([class*="from-sky-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-blue-50"]:not([class*="from-blue-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-teal-50"]:not([class*="from-teal-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-purple-50"]:not([class*="from-purple-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-violet-50"]:not([class*="from-violet-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-orange-50"]:not([class*="from-orange-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-yellow-50"]:not([class*="from-yellow-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-green-50"]:not([class*="from-green-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-red-50"]:not([class*="from-red-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-pink-50"]:not([class*="from-pink-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-cyan-50"]:not([class*="from-cyan-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-lime-50"]:not([class*="from-lime-500"])',
-    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-fuchsia-50"]:not([class*="from-fuchsia-500"])'
-      {background-image:none !important;}',
+       keep their paint. Each selector is its own complete rule on purpose: a dangling
+       selector would be dropped as invalid CSS and silently do nothing. */
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-white"]{background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-slate-50"]:not([class*="from-slate-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-gray-50"]:not([class*="from-gray-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-indigo-50"]:not([class*="from-indigo-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-emerald-50"]:not([class*="from-emerald-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-amber-50"]:not([class*="from-amber-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-rose-50"]:not([class*="from-rose-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-sky-50"]:not([class*="from-sky-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-blue-50"]:not([class*="from-blue-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-teal-50"]:not([class*="from-teal-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-purple-50"]:not([class*="from-purple-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-violet-50"]:not([class*="from-violet-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-orange-50"]:not([class*="from-orange-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-yellow-50"]:not([class*="from-yellow-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-green-50"]:not([class*="from-green-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-red-50"]:not([class*="from-red-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-pink-50"]:not([class*="from-pink-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-cyan-50"]:not([class*="from-cyan-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-lime-50"]:not([class*="from-lime-500"]){background-image:none !important;}',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-fuchsia-50"]:not([class*="from-fuchsia-500"]){background-image:none !important;}',
     'html[data-theme="dark"] [class*="from-amber-50"],html[data-theme="dark"] [class*="from-yellow-50"],html[data-theme="dark"] [class*="from-orange-50"]{background-color:#2a2312 !important;}',
     'html[data-theme="dark"] [class*="from-emerald-50"],html[data-theme="dark"] [class*="from-green-50"],html[data-theme="dark"] [class*="from-teal-50"]{background-color:#0f2b22 !important;}',
     'html[data-theme="dark"] [class*="from-indigo-50"],html[data-theme="dark"] [class*="from-purple-50"],html[data-theme="dark"] [class*="from-violet-50"]{background-color:#171a3a !important;}',
@@ -34961,6 +34961,11 @@
       /* «كل الأقسام» sits on an indigo button: the night rules were washing it to pale lavender */
       'html[data-theme] body [class*="fixed bottom-0"] #btn-mobile-bottom-all-sections span,' +
         'body.academy-dark-mode [class*="fixed bottom-0"] #btn-mobile-bottom-all-sections span{color:#ffffff !important;}',
+      /* a saturated green gradient under white text measured 3.8:1; the solid deep green is 4.8:1 */
+      '[class*="from-emerald-600"]:not([class*="from-emerald-600/"])[class*="text-white"],' +
+        '[class*="from-emerald-500"]:not([class*="from-emerald-500/"])[class*="text-white"],' +
+        '[class*="from-green-600"]:not([class*="from-green-600/"])[class*="text-white"]' +
+        '{background-image:none !important;background-color:#047857 !important;}',
       /* the small grey helper lines under the form fields were under 4.5:1 on white */
       '.text-slate-500{color:#475569 !important;}',
       '.text-slate-400{color:#5b6b80 !important;}'
