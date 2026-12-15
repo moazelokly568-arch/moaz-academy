@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-14T21:45">
+  <meta name="me-build" content="2026-12-15T05:55">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -29467,7 +29467,7 @@
         if (salawatDismissTimeout) clearTimeout(salawatDismissTimeout);
         salawatDismissTimeout = setTimeout(() => {
           banner.classList.add('hidden');
-        }, 14000);
+        }, 10000);
       }
 
       playChime('success');
@@ -35699,7 +35699,7 @@
     if (b) {
       b.classList.remove('hidden');
       if (bannerTimer) clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(hideBanner, 14000);
+      bannerTimer = setTimeout(hideBanner, 10000);
     }
     if (activeTab() !== 'exams') {
       try { if (typeof window.playChime === 'function') window.playChime('success'); } catch (e) {}
@@ -35774,7 +35774,7 @@
     if (hdr) hdr.textContent = 'الأذكار';
 
     updateToggle();
-    setInterval(tick, 30000);
+    setInterval(tick, 5000);
     setTimeout(function () {
       if (!reminderOn()) return;
       if (activeTab() === 'exams') return;
