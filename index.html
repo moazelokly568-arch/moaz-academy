@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-15T08:40">
+  <meta name="me-build" content="2026-12-15T13:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2600,7 +2600,7 @@
         <div class="md:col-span-2 bg-white rounded-2xl p-5 border-2 border-indigo-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div class="space-y-1.5 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-extrabold">📅 جملة التدريب اليومية المتجددة</span>
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-extrabold">✨ جملة التدريب اليومية المتجددة</span>
               <span id="daily-sentence-date-badge" class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold">جملة اليوم التلقائية</span>
               <span id="daily-sentence-level-badge" class="inline-block px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold font-en">A1</span>
             </div>
@@ -2626,8 +2626,8 @@
               <button type="button" id="btn-next-daily-card" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
                 🔄 جملة أخرى
               </button>
-              <button type="button" id="btn-today-daily-card" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition" title="العودة لجملة تاريخ اليوم">
-                📅 اليوم
+              <button type="button" id="btn-today-daily-card" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition whitespace-nowrap" title="العودة لجملة تاريخ اليوم">
+                اليوم
               </button>
             </div>
           </div>
@@ -8734,13 +8734,49 @@
       });
     }
 
+    // ==================== TODAY, ALWAYS IN CAIRO TIME ====================
+    // The card used to print a 📅 emoji next to the word اليوم. Android draws that glyph as a fixed
+    // "July 17", so a fake date sat right beside the real one. The date is written out as text now,
+    // worked out in Africa/Cairo whatever the phone's clock is set to.
+    const CAIRO_TZ = 'Africa/Cairo';
+    const AR_WEEKDAY = { Sunday: 'الأحد', Monday: 'الإثنين', Tuesday: 'الثلاثاء', Wednesday: 'الأربعاء', Thursday: 'الخميس', Friday: 'الجمعة', Saturday: 'السبت' };
+    const EN_WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+    function getCairoToday() {
+      let y, m, d, wdName;
+      try {
+        const parts = new Intl.DateTimeFormat('en-GB', { timeZone: CAIRO_TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(new Date());
+        const f = {};
+        parts.forEach(function (p) { if (p.type !== 'literal') f[p.type] = p.value; });
+        y = parseInt(f.year, 10);
+        d = parseInt(f.day, 10);
+        m = EN_MONTHS.indexOf(f.month);
+        wdName = f.weekday;
+      } catch (e) {
+        const n = new Date();
+        y = n.getFullYear();
+        m = n.getMonth();
+        d = n.getDate();
+        wdName = EN_WEEKDAY[n.getDay()];
+      }
+      if (!(m >= 0 && m < 12)) m = 0;
+      const monthAr = AR_MONTHS[m];
+      const weekdayAr = AR_WEEKDAY[wdName] || wdName || '';
+      const dayOfYear = Math.round((Date.UTC(y, m, d) - Date.UTC(y, 0, 1)) / 86400000) + 1;
+      return {
+        year: y,
+        month: m,
+        day: d,
+        dayOfYear: dayOfYear,
+        shortDate: d + ' ' + monthAr,
+        fullDate: (weekdayAr ? weekdayAr + ' ' : '') + d + ' ' + monthAr + ' ' + y
+      };
+    }
+
     function getTodayDailySentenceIndex() {
-      const now = new Date();
-      const start = new Date(now.getFullYear(), 0, 0);
-      const diff = now - start;
-      const oneDay = 1000 * 60 * 60 * 24;
-      const dayOfYear = Math.floor(diff / oneDay);
-      return dayOfYear % DAILY_SENTENCES.length;
+      return getCairoToday().dayOfYear % DAILY_SENTENCES.length;
     }
 
     function renderDailySentenceCard() {
@@ -8750,9 +8786,10 @@
       }
       const safeIdx = ((state.dailyIdx % DAILY_SENTENCES.length) + DAILY_SENTENCES.length) % DAILY_SENTENCES.length;
       const item = DAILY_SENTENCES[safeIdx];
-      const todayIdx = getTodayDailySentenceIndex();
+      const todayInfo = getCairoToday();
+      const todayIdx = todayInfo.dayOfYear % DAILY_SENTENCES.length;
       const isToday = (safeIdx === todayIdx);
-      const nowStr = new Date().toLocaleDateString('ar-EG', { weekday: 'long', month: 'short', day: 'numeric' });
+      const nowStr = todayInfo.fullDate;
 
       const enEl = document.getElementById('daily-sentence-en');
       const pronEl = document.getElementById('daily-sentence-pron');
@@ -8766,9 +8803,11 @@
       if (arEl) arEl.textContent = `الترجمة: ${item.ar}`;
       if (dateBadge) {
         dateBadge.textContent = isToday
-          ? `📅 جملة اليوم (${nowStr}) • #${safeIdx + 1} من ${DAILY_SENTENCES.length}`
+          ? `جملة اليوم ${nowStr} • #${safeIdx + 1} من ${DAILY_SENTENCES.length}`
           : `🔄 جملة إضافية #${safeIdx + 1} من ${DAILY_SENTENCES.length}`;
       }
+      const todayBtnEl = document.getElementById('btn-today-daily-card');
+      if (todayBtnEl) todayBtnEl.textContent = 'اليوم · ' + todayInfo.shortDate;
       if (lvBadge) lvBadge.textContent = item.level || 'A1–C2';
       if (tipEl) tipEl.textContent = `💡 سر النطق الأمريكي: ${item.tip || 'استمع للجملة بالسرعة العادية والبطيئة وكررها بصوتك.'}`;
     }
@@ -26642,7 +26681,7 @@
         todayDailyBtn.addEventListener('click', () => {
           state.dailyIdx = getTodayDailySentenceIndex();
           renderDailySentenceCard();
-          showToast('📅 تم عرض جملة التدريب الخاصة بتاريخ اليوم', 'success');
+          showToast('✅ تم عرض جملة التدريب الخاصة بتاريخ اليوم', 'success');
         });
       }
       const practiceDailyBtn = document.getElementById('btn-practice-daily-in-trainer');
