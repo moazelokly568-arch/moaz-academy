@@ -1,8 +1,9 @@
 /* ME Learning service worker.
    Goal: make the academy installable and usable offline, fast to reopen, and never stuck on an old build.
-   - The app shell is network-first with a 2 second ceiling: an online launch gets the published build,
-     and only a dead or very slow connection falls back to the cached shell. Cache-first was the thing
-     that left a phone on the previous build after a deploy, so a fixed defect still looked broken.
+   - The app shell paints from the cache at once and revalidates in the background. Waiting on the
+     network before painting made every open sit on a blank page on a slow connection, which is what
+     a student reads as the app hanging. A deploy is still picked up: the worker file changes with
+     the build id, the new worker takes over, and the page reloads once on controllerchange.
    - A launch carrying ?refresh=1 (the app's update path) is network-first and replaces the cached
      shell, so «تحديث الآن» really does move the device forward.
    - The cache name carries the published build id, so a new deploy can never be served from an old
@@ -12,7 +13,7 @@
 
 /* Bump BUILD with every publish. It names the cache, so a new deploy can never be answered from the
    previous build's cache, and the old cache is deleted on activate. */
-const BUILD = '2026-12-15T17:20';
+const BUILD = '2026-12-15T21:00';
 const CACHE_PREFIX = 'me-learning-';
 let CACHE = CACHE_PREFIX + BUILD.replace(/[^0-9A-Za-z]/g, '');
 const SHELL = [
@@ -80,9 +81,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (isShell) {
-    /* Network first with a short race, cache as the safety net. A phone on a weak connection still
-       gets the cached shell after 2s, but a device can never be stuck showing an old or half-written
-       shell while the network is up. Same shape as the ME Surveying worker (sw.js v9). */
+    /* Cache first, revalidate behind the paint. The shell is already on the device, so there is
+       nothing to wait for: hand it over now and refresh the copy in the background for the next
+       open. Nothing goes stale, because a publish changes this file too: the new worker installs,
+       claims the page, and the app reloads once on controllerchange into the build it just cached.
+       A device with no cached shell yet still waits for the network. */
     const networkPromise = (async () => {
       const res = await fetch(req, { cache: 'no-store' });
       if (res && res.ok) {
@@ -95,15 +98,9 @@ self.addEventListener('fetch', (event) => {
     event.waitUntil(networkPromise);
     event.respondWith((async () => {
       const cached = await caches.match('./index.html');
-      if (cached) {
-        const winner = await Promise.race([
-          networkPromise.then((r) => (r && r.ok ? r : null)),
-          new Promise((r) => setTimeout(() => r(null), 2000))
-        ]);
-        return winner || cached;
-      }
+      if (cached) return cached;
       const fresh = await networkPromise;
-      return fresh || (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
+      return fresh || (await caches.match('./')) || Response.error();
     })());
     return;
   }
