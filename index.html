@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-15T06:10">
+  <meta name="me-build" content="2026-12-15T06:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -8269,28 +8269,62 @@
       } catch (e) {}
     }
 
+    function meEnVoice() {
+      try {
+        const voices = window.speechSynthesis.getVoices() || [];
+        const en = voices.filter(v => v.lang && v.lang.toLowerCase().indexOf('en') === 0);
+        const us = en.filter(v => v.lang.toLowerCase().indexOf('en-us') === 0);
+        const google = us.filter(v => /google/i.test(v.name || ''))[0];
+        return google || us[0] || en[0] || null;
+      } catch (e) { return null; }
+    }
+
+    /* One place for every spoken word in the app.
+       App: window.MEAndroid.speak runs the phone's own text-to-speech engine, because Android's
+       WebView has no working speech synthesis of its own.
+       Browser: speechSynthesis, with the cancel-then-speak race and the empty voice list handled. */
     function speakEnglish(text, customRate) {
       if (!text) return;
+      const rate = customRate || (state.slowSpeech ? 0.78 : 1.0);
+      const bridge = (window.MEAndroid && typeof window.MEAndroid.speak === 'function') ? window.MEAndroid : null;
+      if (bridge) {
+        try {
+          bridge.speak(String(text), Number(rate) || 1);
+          showToast('🔊 ' + text, 'info');
+          return;
+        } catch (e) {}
+      }
       try {
         if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = 'en-US';
-          utter.rate = customRate || (state.slowSpeech ? 0.78 : 1.0);
-          utter.pitch = 1.0;
-          const voices = window.speechSynthesis.getVoices();
-          const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-us')) ||
-                          voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-          if (enVoice) utter.voice = enVoice;
-          window.speechSynthesis.speak(utter);
-          showToast(`🔊 جاري النطق: "${text}"`, 'info');
-        } else {
-          playChime('click');
-          showToast(`النطق الصوتي: ${text}`, 'info');
+          const synth = window.speechSynthesis;
+          synth.cancel();
+          /* Chrome drops an utterance queued in the same tick as cancel(), so give it a beat. */
+          setTimeout(function () {
+            try {
+              const utter = new SpeechSynthesisUtterance(text);
+              utter.lang = 'en-US';
+              utter.rate = rate;
+              utter.pitch = 1.0;
+              utter.volume = 1.0;
+              const v = meEnVoice();
+              if (v) utter.voice = v;
+              utter.onerror = function (ev) {
+                const code = (ev && ev.error) || 'unknown';
+                if (code === 'interrupted' || code === 'canceled') return;
+                showToast('🔇 النطق مش متاح على المتصفح ده — افتح الموقع من Chrome أو حدّث التطبيق', 'error');
+              };
+              synth.speak(utter);
+              showToast('🔊 جاري النطق: "' + text + '"', 'info');
+            } catch (e) {
+              playChime('click');
+              showToast('النطق الصوتي: ' + text, 'info');
+            }
+          }, 60);
+          return;
         }
-      } catch (e) {
-        playChime('click');
-      }
+      } catch (e) {}
+      playChime('click');
+      showToast('النطق الصوتي: ' + text, 'info');
     }
 
     function showToast(message, variant = 'info') {
