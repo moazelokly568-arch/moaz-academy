@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-15T07:30">
+  <meta name="me-build" content="2026-12-15T08:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34952,6 +34952,99 @@
   }
 
   /* ---------- dialog ---------- */
+  /* Daily reminders live in the Android shell: two exact alarms a day that fire while the app is
+     closed. The page only edits the times through the bridge; in a browser the section says so. */
+  function meRemindersBridge() {
+    try {
+      if (window.MEAndroid && typeof window.MEAndroid.reminders === 'function') return window.MEAndroid;
+    } catch (e) {}
+    return null;
+  }
+
+  function meReminderTimeText(h, m) {
+    var hh = (h < 10 ? '0' : '') + h;
+    var mm = (m < 10 ? '0' : '') + m;
+    return hh + ':' + mm;
+  }
+
+  function meNextText(ts) {
+    if (!ts) return 'مقفول';
+    try {
+      var d = new Date(ts);
+      var days = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      return days[d.getDay()] + ' ' + meReminderTimeText(d.getHours(), d.getMinutes());
+    } catch (e) { return ''; }
+  }
+
+  function buildReminderSection() {
+    var wrap = el('div', 'border-top:1px solid #e2e8f0;margin:2px 0 10px;padding-top:10px;');
+    wrap.appendChild(el('div', 'font:900 13px/1.4 inherit;color:#0f172a;margin-bottom:2px;', '⏰ تذكير الدروس كل يوم'));
+    var bridge = meRemindersBridge();
+    if (!bridge) {
+      wrap.appendChild(el('div', 'font:700 11.5px/1.6 inherit;color:#64748b;',
+        'التذكيرات بتوصل من التطبيق نفسه وانت قافله. نزّل التطبيق (APK) وفعّلها من هنا.'));
+      return wrap;
+    }
+    var state = null;
+    try { state = JSON.parse(bridge.reminders()); } catch (e) { state = null; }
+    if (!state || !state.reminders) {
+      wrap.appendChild(el('div', 'font:700 11.5px/1.6 inherit;color:#b45309;', 'مش قادرين نقرأ إعداد التذكيرات من التطبيق.'));
+      return wrap;
+    }
+    if (state.notificationsAllowed === false) {
+      var ask = el('button', 'width:100%;margin:4px 0 8px;border:0;border-radius:10px;padding:9px;font:800 12px/1 inherit;background:#fef3c7;color:#92400e;cursor:pointer;',
+        '🔔 اسمح بالإشعارات عشان التذكير يوصلك');
+      ask.type = 'button';
+      ask.onclick = function () {
+        try { bridge.askNotificationPermission(); } catch (e) {}
+        ask.textContent = 'اتفضل: اسمح من النافذة اللي فوق';
+      };
+      wrap.appendChild(ask);
+    }
+    state.reminders.forEach(function (r) {
+      var row = el('div', 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed #e2e8f0;');
+      var left = el('div', 'flex:1;min-width:0;');
+      left.appendChild(el('div', 'font:800 12.5px/1.5 inherit;color:#0f172a;', r.title));
+      left.appendChild(el('div', 'font:700 11px/1.5 inherit;color:#64748b;', 'الجاي: ' + meNextText(r.nextAt)));
+      row.appendChild(left);
+
+      var time = document.createElement('input');
+      time.type = 'time';
+      time.value = meReminderTimeText(r.hour, r.minute);
+      time.style.cssText = 'border:1px solid #cbd5e1;border-radius:9px;padding:6px 7px;font:800 12.5px/1 inherit;color:#0f172a;background:#fff;width:92px;';
+      time.onchange = function () {
+        var parts = (time.value || '').split(':');
+        var h = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
+        if (isNaN(h) || isNaN(m)) return;
+        try { bridge.setReminder(r.id, r.enabled, h, m); } catch (e) {}
+        refresh();
+      };
+      row.appendChild(time);
+
+      var tog = document.createElement('button');
+      tog.type = 'button';
+      tog.style.cssText = 'border:0;border-radius:9px;padding:7px 10px;font:900 11.5px/1 inherit;cursor:pointer;' +
+        (r.enabled ? 'background:#047857;color:#fff;' : 'background:#e2e8f0;color:#475569;');
+      tog.textContent = r.enabled ? 'شغال' : 'مقفول';
+      tog.onclick = function () {
+        try { bridge.setReminder(r.id, !r.enabled, r.hour, r.minute); } catch (e) {}
+        refresh();
+      };
+      row.appendChild(tog);
+      wrap.appendChild(row);
+    });
+    function refresh() {
+      var fresh = null;
+      try { fresh = JSON.parse(bridge.reminders()); } catch (e) {}
+      if (!fresh || !fresh.reminders) return;
+      state = fresh;
+      wrap.innerHTML = '';
+      var rebuilt = buildReminderSection();
+      while (rebuilt.firstChild) wrap.appendChild(rebuilt.firstChild);
+    }
+    return wrap;
+  }
+
   function openDialog() {
     var old = document.getElementById('meViewScrim');
     if (old) old.remove();
@@ -35028,6 +35121,9 @@
       'font-size:12.5px;padding:11px;border-radius:12px;text-decoration:none;margin:4px 0 10px;', '⬇️ تحميل التطبيق (APK)');
     apk.href = APK_URL;
     card.appendChild(apk);
+
+    /* ---- daily study reminders (native alarms in the app) ---- */
+    card.appendChild(buildReminderSection());
 
     var actions = el('div', 'display:flex;justify-content:flex-end;gap:6px;');
     var cancel = el('button', 'background:none;border:0;padding:10px 12px;font:800 13px/1 inherit;color:#64748b;cursor:pointer;', 'إلغاء');
