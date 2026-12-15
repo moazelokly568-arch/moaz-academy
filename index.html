@@ -34813,7 +34813,31 @@
     'html[data-theme="dark"] [class*="bg-emerald-300"]:not([class*="bg-emerald-300/"]) *,html[data-theme="dark"] [class*="bg-emerald-400"]:not([class*="bg-emerald-400/"]) *,html[data-theme="dark"] [class*="bg-emerald-500"]:not([class*="bg-emerald-500/"]) *{color:#052e16 !important;}',
     'html[data-theme="dark"] .text-purple-800,html[data-theme="dark"] .text-purple-900,html[data-theme="dark"] .text-purple-950,html[data-theme="dark"] .text-violet-900,html[data-theme="dark"] .text-fuchsia-900{color:#ddd6fe !important;}',
     /* light gradients stayed light in dark mode: flatten them so light text stays readable */
-    'html[data-theme="dark"] [class*="bg-gradient"]{background-image:none !important;}',
+    /* Only the PALE gradients get flattened. Flattening every gradient also killed the gold and
+       green ones, and a gold button with navy ink on a transparent background became navy on
+       navy, which is what made the «أكمل من حيث توقفت» card unreadable. Saturated gradients
+       keep their paint. */
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-white"]',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-slate-50"]:not([class*="from-slate-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-gray-50"]:not([class*="from-gray-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-indigo-50"]:not([class*="from-indigo-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-emerald-50"]:not([class*="from-emerald-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-amber-50"]:not([class*="from-amber-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-rose-50"]:not([class*="from-rose-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-sky-50"]:not([class*="from-sky-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-blue-50"]:not([class*="from-blue-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-teal-50"]:not([class*="from-teal-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-purple-50"]:not([class*="from-purple-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-violet-50"]:not([class*="from-violet-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-orange-50"]:not([class*="from-orange-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-yellow-50"]:not([class*="from-yellow-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-green-50"]:not([class*="from-green-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-red-50"]:not([class*="from-red-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-pink-50"]:not([class*="from-pink-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-cyan-50"]:not([class*="from-cyan-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-lime-50"]:not([class*="from-lime-500"])',
+    'html[data-theme="dark"] [class*="bg-gradient"][class*="from-fuchsia-50"]:not([class*="from-fuchsia-500"])'
+      {background-image:none !important;}',
     'html[data-theme="dark"] [class*="from-amber-50"],html[data-theme="dark"] [class*="from-yellow-50"],html[data-theme="dark"] [class*="from-orange-50"]{background-color:#2a2312 !important;}',
     'html[data-theme="dark"] [class*="from-emerald-50"],html[data-theme="dark"] [class*="from-green-50"],html[data-theme="dark"] [class*="from-teal-50"]{background-color:#0f2b22 !important;}',
     'html[data-theme="dark"] [class*="from-indigo-50"],html[data-theme="dark"] [class*="from-purple-50"],html[data-theme="dark"] [class*="from-violet-50"]{background-color:#171a3a !important;}',
