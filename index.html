@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-15T07:15">
+  <meta name="me-build" content="2026-12-15T07:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -35180,11 +35180,12 @@
        while a green badge claimed the server was connected. Read the count, and say the truth about it. */
     setTimeout(function () {
       try { if (typeof window.meRefreshStudentCount === 'function') window.meRefreshStudentCount(); } catch (e) {}
-      try {
-        var badge = document.getElementById('admin-cloud-sync-status-badge');
-        var user = null;
-        try { user = firebase.auth().currentUser; } catch (e) {}
-        if (badge) {
+      var paintSyncBadge = function () {
+        try {
+          var badge = document.getElementById('admin-cloud-sync-status-badge');
+          if (!badge) return;
+          var user = null;
+          try { user = firebase.auth().currentUser; } catch (e) {}
           if (user) {
             badge.textContent = 'متصل ✓';
             badge.className = 'px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-extrabold';
@@ -35192,8 +35193,11 @@
             badge.textContent = 'مش متصل — سجّل الدخول';
             badge.className = 'px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-extrabold';
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      };
+      paintSyncBadge();
+      setTimeout(paintSyncBadge, 900);
+      setTimeout(paintSyncBadge, 2200);
     }, 400);
   }
 
