@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-15T06:55">
+  <meta name="me-build" content="2026-12-15T07:15">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -28213,6 +28213,15 @@
           authProfileView.classList.remove('hidden');
           authFormView.classList.add('hidden');
           const isAdm = isAdminAccountActive();
+          /* A local identity is not a session: say so instead of showing the sign-in heading over a profile. */
+          let liveSession = false;
+          try { liveSession = !!(window.firebase && firebase.auth && firebase.auth().currentUser); } catch (e) {}
+          const headingEl = document.getElementById('auth-modal-heading');
+          if (headingEl) {
+            headingEl.textContent = liveSession
+              ? '👤 حسابك في ME Learning'
+              : '👤 حسابك على الجهاز — الجلسة مش متصلة';
+          }
           const roleBadge = document.getElementById('profile-role-badge');
           const adminQuickBar = document.getElementById('profile-admin-quick-bar');
           const avatarEl = document.getElementById('profile-avatar-char');
@@ -28223,10 +28232,15 @@
               : 'w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl font-extrabold shrink-0';
           }
           if (roleBadge) {
-            roleBadge.textContent = isAdm
-              ? '👑 حساب الإدارة الرسمي والمستقل (صلاحية كاملة على جميع الهواتف)'
-              : '✅ حساب طالب مسجل ومفعّل في ME Learning';
-            roleBadge.className = isAdm ? 'text-xs font-extrabold text-indigo-900' : 'text-xs font-bold text-emerald-700';
+            if (!liveSession) {
+              roleBadge.textContent = '⚠️ الجلسة مش متصلة — سجّل الدخول تاني عشان تقدمك يتزامن مع السيرفر';
+              roleBadge.className = 'text-xs font-extrabold text-amber-800 dark:text-amber-300';
+            } else {
+              roleBadge.textContent = isAdm
+                ? '👑 حساب الإدارة الرسمي والمستقل (صلاحية كاملة على جميع الهواتف)'
+                : '✅ حساب طالب مسجل ومفعّل في ME Learning';
+              roleBadge.className = isAdm ? 'text-xs font-extrabold text-indigo-900' : 'text-xs font-bold text-emerald-700';
+            }
           }
           if (adminQuickBar) {
             adminQuickBar.classList.toggle('hidden', !isAdm);
@@ -28243,6 +28257,8 @@
         } else {
           authProfileView.classList.add('hidden');
           authFormView.classList.remove('hidden');
+          const headingEl2 = document.getElementById('auth-modal-heading');
+          if (headingEl2) headingEl2.textContent = '👨‍🎓 بوابة تسجيل دخول الطلاب (الاسم + البريد الإلكتروني)';
           const mode = state.authMode || 'register';
           const isReg = mode === 'register';
           const isLog = mode === 'login';
@@ -34781,6 +34797,13 @@
     'html[data-theme="dark"] .text-rose-600,html[data-theme="dark"] .text-rose-700,html[data-theme="dark"] .text-rose-800,html[data-theme="dark"] .text-red-600,html[data-theme="dark"] .text-red-700{color:#fca5a5 !important;}',
     'html[data-theme="dark"] .text-emerald-700,html[data-theme="dark"] .text-emerald-800{color:#6ee7b7 !important;}',
     'html[data-theme="dark"] .text-indigo-700,html[data-theme="dark"] .text-indigo-800{color:#a5b4fc !important;}',
+    'html[data-theme="dark"] .text-indigo-600{color:#a5b4fc !important;}',
+    /* a truncated label carries its colour inline from JS, so it stayed slate-900 on a dark card */
+    'html[data-theme="dark"] .truncate{color:#e8eefb !important;}',
+    /* solid emerald buttons keep white text: the dark-text rule for the bright greens caught these too */
+    'html[data-theme="dark"] .bg-emerald-600,html[data-theme="dark"] .bg-emerald-600 *{color:#ffffff !important;}',
+    /* the cream paper-mode header keeps its dark ink even when the app is in dark mode */
+    'html[data-theme="dark"] body.academy-paper-mode header .text-indigo-700,html[data-theme="dark"] body.academy-paper-mode header .text-indigo-600{color:#2b2416 !important;}',
     'html[data-theme="dark"] .text-sky-700,html[data-theme="dark"] .text-sky-800{color:#7dd3fc !important;}',
     'html[data-theme="dark"] .text-indigo-900,html[data-theme="dark"] .text-indigo-950,html[data-theme="dark"] .text-slate-950,html[data-theme="dark"] .text-gray-900,html[data-theme="dark"] .text-gray-950{color:#c7d2fe !important;}',
     'html[data-theme="dark"] .text-rose-800,html[data-theme="dark"] .text-rose-900,html[data-theme="dark"] .text-rose-950,html[data-theme="dark"] .text-red-800,html[data-theme="dark"] .text-red-900,html[data-theme="dark"] .text-red-950{color:#fca5a5 !important;}',
