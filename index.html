@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-15T06:35">
+  <meta name="me-build" content="2026-12-15T06:55">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -18317,8 +18317,15 @@
       }
 
       const activeCourseGroup = YOUTUBE_FULL_COURSES.find(c => c.courseId === state.activeYtCourseGroupId) || YOUTUBE_FULL_COURSES[0];
+      /* A video YouTube has removed must never be the one the tab opens on. */
+      const __firstPlayable = activeCourseGroup.episodes.find(ep => !ME_DEAD_VIDEO_IDS[ep.videoId]) || activeCourseGroup.episodes[0];
       if (!activeCourseGroup.episodes.some(ep => ep.id === state.activeYtCourseId)) {
-        state.activeYtCourseId = activeCourseGroup.episodes[0].id;
+        state.activeYtCourseId = __firstPlayable.id;
+      } else {
+        const __curEp = activeCourseGroup.episodes.find(ep => ep.id === state.activeYtCourseId);
+        if (__curEp && ME_DEAD_VIDEO_IDS[__curEp.videoId] && state.ytAllowDeadId !== __curEp.id) {
+          state.activeYtCourseId = __firstPlayable.id;
+        }
       }
 
       // Total watched episodes across all courses
@@ -18488,6 +18495,8 @@
         `;
         btn.addEventListener('click', () => {
           state.activeYtCourseId = ep.id;
+          /* an explicit tap on a removed video is honoured once, and the note explains why */
+          state.ytAllowDeadId = ME_DEAD_VIDEO_IDS[ep.videoId] ? ep.id : null;
           renderYoutubeCoursesModule();
         });
         playlistEl.appendChild(btn);
@@ -18554,7 +18563,7 @@
           __note.className = 'absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center bg-slate-900 text-slate-200';
           __note.innerHTML = '<div class="text-3xl">🎬</div>' +
             '<div class="text-xs font-extrabold">الفيديو ده مش متاح على يوتيوب دلوقتي.</div>' +
-            '<div class="text-[11px] font-bold text-slate-400">الدرس كامل بالنص والكلمات والتمرين تحت — تقدر تذاكره عادي.</div>';
+            '<div class="text-[11px] font-bold text-slate-400">اختار حلقة تانية من قائمة الحلقات، أو ذاكر الدرس من النص والكلمات والتمرين اللي تحت.</div>';
           iframe.parentElement.appendChild(__note);
         } else if (__note) {
           __note.style.display = '';
@@ -22771,7 +22780,20 @@
         if (qObj && typeof speakEnglish === "function") speakEnglish(qObj.audioText || qObj.q);
       });
 
+      /* The button used to claim (15/15) whatever the student had actually answered. */
       const btnFinishExam = document.getElementById("btn-exam-finish");
+      if (btnFinishExam) {
+        try {
+          const __lv = newModulesState.examLevel;
+          const __exIdx = newModulesState.examIndex;
+          const __ex = (buildAllLevelExams()[__lv] || buildAllLevelExams().A1)[__exIdx];
+          let __done = 0;
+          __ex.questions.forEach((qObj, i) => {
+            if (newModulesState.examUserAnswers[`${__lv}-${__exIdx}-${i}`] === qObj.ans) __done++;
+          });
+          btnFinishExam.innerHTML = `<span>✅</span> اعتماد نتيجة الامتحان وعرض التقرير (${__done}/${__ex.questions.length})`;
+        } catch (e) {}
+      }
       if (btnFinishExam) btnFinishExam.addEventListener("click", () => {
         const allExams = buildAllLevelExams();
         const lv = newModulesState.examLevel;
@@ -34729,6 +34751,14 @@
     'html[data-theme="dark"] .bg-white,html[data-theme="dark"] .bg-slate-50,html[data-theme="dark"] .bg-slate-100,html[data-theme="dark"] .bg-gray-50{background:#111c33 !important;}',
     'html[data-theme="dark"] .bg-slate-900,html[data-theme="dark"] .bg-slate-950{background:#0a1120 !important;}',
     'html[data-theme="dark"] .bg-indigo-50,html[data-theme="dark"] .bg-emerald-50,html[data-theme="dark"] .bg-amber-50,html[data-theme="dark"] .bg-sky-50,html[data-theme="dark"] .bg-rose-50,html[data-theme="dark"] .bg-indigo-100,html[data-theme="dark"] .bg-emerald-100{background:#16233c !important;}',
+    /* tinted surfaces that only ever appear as bg-*-50/xx: they kept a near-white background in dark
+       mode while their text switched to a light colour, which made whole cards unreadable */
+    'html[data-theme="dark"] .bg-red-50,html[data-theme="dark"] .bg-red-100,html[data-theme="dark"] .bg-rose-100,html[data-theme="dark"] [class*="bg-red-50/"],html[data-theme="dark"] [class*="bg-rose-50/"]{background:#2a1418 !important;border-color:#5b2b2f !important;}',
+    'html[data-theme="dark"] [class*="bg-emerald-50/"],html[data-theme="dark"] .bg-emerald-100{background:#12251f !important;border-color:#1f4a3a !important;}',
+    'html[data-theme="dark"] [class*="bg-indigo-50/"]{background:#1a1f3d !important;border-color:#333a63 !important;}',
+    'html[data-theme="dark"] [class*="bg-amber-50/"]{background:#2a2312 !important;border-color:#6b5a1f !important;}',
+    'html[data-theme="dark"] [class*="bg-sky-50/"]{background:#0f2333 !important;border-color:#1f4a63 !important;}',
+    'html[data-theme="dark"] [class*="bg-teal-50/"],html[data-theme="dark"] [class*="bg-green-50/"],html[data-theme="dark"] [class*="bg-lime-50/"]{background:#12251f !important;border-color:#1f4a3a !important;}',
     'html[data-theme="dark"] .text-slate-900,html[data-theme="dark"] .text-slate-800,html[data-theme="dark"] .text-slate-700,html[data-theme="dark"] .text-black{color:#e8eefb !important;}',
     'html[data-theme="dark"] .text-slate-600,html[data-theme="dark"] .text-slate-500,html[data-theme="dark"] .text-slate-400{color:#9fb0c9 !important;}',
     'html[data-theme="dark"] .border-slate-100,html[data-theme="dark"] .border-slate-200,html[data-theme="dark"] .border-slate-300{border-color:#23304a !important;}',
@@ -35123,6 +35153,25 @@
       var box = document.getElementById('admin-login-box');
       if (box && box.scrollIntoView) setTimeout(function () { box.scrollIntoView({ block: 'center' }); }, 350);
     } catch (e) {}
+    /* The students card used to sit on «…» forever when the panel was opened without an admin sign-in,
+       while a green badge claimed the server was connected. Read the count, and say the truth about it. */
+    setTimeout(function () {
+      try { if (typeof window.meRefreshStudentCount === 'function') window.meRefreshStudentCount(); } catch (e) {}
+      try {
+        var badge = document.getElementById('admin-cloud-sync-status-badge');
+        var user = null;
+        try { user = firebase.auth().currentUser; } catch (e) {}
+        if (badge) {
+          if (user) {
+            badge.textContent = 'متصل ✓';
+            badge.className = 'px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-extrabold';
+          } else {
+            badge.textContent = 'مش متصل — سجّل الدخول';
+            badge.className = 'px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-extrabold';
+          }
+        }
+      } catch (e) {}
+    }, 400);
   }
 
   function buildAdminButton(kind) {
