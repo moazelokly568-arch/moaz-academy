@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-16T12:45">
+  <meta name="me-build" content="2026-12-16T12:50">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -4973,6 +4973,38 @@
             </div>
           </div>
 
+          <!-- Content packs: the paid lesson text lives in Firestore, not in this page -->
+          <div id="admin-content-packs-card" class="p-4 sm:p-5 rounded-3xl bg-indigo-50 border-2 border-indigo-200 space-y-3">
+            <div>
+              <h4 class="text-base sm:text-lg font-extrabold text-slate-900">📦 حماية المحتوى — دروس القواعد على السيرفر</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                دروس القواعد بقت على Firestore بدل ما تكون مكتوبة جوه الصفحة، وقواعد الأمان هي اللي بتقرر مين يقراها.
+                زر الرفع بياخد النسخة اللي في الصفحة دي، يرفعها، ويقراها تاني للتأكد إنها وصلت. اضغطه مرة واحدة بعد ما
+                تكون طبّقت قواعد <code class="font-en">firestore.rules</code> الجديدة، وبعد كده ارفع البيلد اللي شال المحتوى من الصفحة.
+              </p>
+            </div>
+            <div id="admin-content-packs-rows" class="space-y-2">
+              <div class="p-3 rounded-2xl bg-white border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="text-right">
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">🧩 دروس القواعد المشروحة (المرحلة 3)</div>
+                  <div class="text-[11px] font-bold text-indigo-700" data-pack-status="grammar-lessons">⏳ بيتحمّل...</div>
+                </div>
+                <button type="button" id="btn-pack-seed-grammar-lessons" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition shrink-0">
+                  ⬆️ رفع دروس القواعد إلى Firestore
+                </button>
+              </div>
+              <div class="p-3 rounded-2xl bg-white border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="text-right">
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">📐 موسوعة القواعد (60 قاعدة A1→C2)</div>
+                  <div class="text-[11px] font-bold text-indigo-700" data-pack-status="grammar-encyclopedia">⏳ بيتحمّل...</div>
+                </div>
+                <button type="button" id="btn-pack-seed-grammar-encyclopedia" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition shrink-0">
+                  ⬆️ رفع موسوعة القواعد إلى Firestore
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- Section A: Full Registered Students & Gmails Table + Search + Add New Student -->
           <div id="admin-students-crm-section" class="p-4 sm:p-5 rounded-3xl bg-slate-50 border-2 border-slate-200 space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -6107,7 +6139,7 @@
       { id: 'sb_c2_10', level: 'C2', ar: 'على الرغم من المعضلة، قدم الفريق حجة دامغة.', hint: 'مستوى C2: استخدام (Notwithstanding the conundrum, the team presented an irrefutable argument).', words: ['Notwithstanding', 'the', 'conundrum,', 'the', 'team', 'presented', 'an', 'irrefutable', 'argument.'], distractors: ['Although', 'a'] }
     ];
 
-    const GRAMMAR_LESSONS = [
+    let GRAMMAR_LESSONS = [
       // A1 Grammar (2 lessons)
       {
         id: 'g_a1_1', level: 'A1',
@@ -9597,6 +9629,15 @@
       const tabsContainer = document.getElementById('grammar-lesson-tabs');
       const contentBox = document.getElementById('grammar-lesson-content');
       if (!tabsContainer || !contentBox) return;
+
+      /* Paid lesson text comes from Firestore, and only a student the rules accept gets it. The lock
+         replaces the lessons only when there is nothing to draw: the pack is not here AND this build
+         no longer carries its own copy. Until the content is removed from the page, this screen
+         behaves exactly as it did before the pack existed. */
+      if (typeof ME_PACKS !== 'undefined' && ME_PACKS.gate('grammar-lessons')) {
+        ME_PACKS.renderLock(tabsContainer, contentBox, 'grammar-lessons');
+        return;
+      }
 
       const levelLessons = getCombinedStage3GrammarLessons(lv);
       if (!levelLessons.some(l => l.id === state.activeGrammarId) && levelLessons.length > 0) {
@@ -18917,7 +18958,7 @@
 
 
     // ==================== NEW MODULE 2: ALL ENGLISH GRAMMAR ENCYCLOPEDIA (60 RULES DISTRIBUTED A1 -> C2) ====================
-    const ALL_GRAMMAR_ENCYCLOPEDIA = [
+    let ALL_GRAMMAR_ENCYCLOPEDIA = [
       // ==================== LEVEL A1 (10 FOUNDATIONAL GRAMMAR RULES) ====================
       {
         id: 'ag_a1_1', level: 'A1', category: 'الضمائر التأسيسية',
@@ -19596,32 +19637,38 @@
     ];
 
 
-    // Normalize ALL_GRAMMAR_ENCYCLOPEDIA items and attach level keys (A1..C2)
-    ALL_GRAMMAR_ENCYCLOPEDIA.forEach((rule, idx) => {
-      rule.num = idx + 1;
-      rule.explainAr = rule.explanation || rule.explainAr || '';
-      if (!rule.titleAr || !rule.titleEn) {
-        const raw = (rule.title || '').trim();
-        const lastOpen = raw.lastIndexOf('(');
-        const lastClose = raw.lastIndexOf(')');
-        if (lastOpen > 0 && lastClose > lastOpen && raw.indexOf('(') === lastOpen) {
-          rule.titleAr = raw.slice(0, lastOpen).trim();
-          rule.titleEn = raw.slice(lastOpen + 1, lastClose).trim();
-        } else if (raw.includes('Gerund')) {
-          rule.titleAr = '26. الأفعال المتبوعة بـ (V-ing) أو المصدر (to + V)';
-          rule.titleEn = 'Gerunds (V-ing) vs. Infinitives (to + Verb)';
-        } else if (raw.includes('المبني للمجهول في الأزمنة المستمرة')) {
-          rule.titleAr = '33. المبني للمجهول في الأزمنة المستمرة والتامة والأفعال الناقصة';
-          rule.titleEn = 'Advanced Passive Voice (Continuous, Perfect & Modals)';
-        } else {
-          rule.titleAr = raw;
-          rule.titleEn = raw;
+    /* Normalize ALL_GRAMMAR_ENCYCLOPEDIA items and attach level keys (A1..C2).
+       It runs here for the copy this build carries, and again from the pack layer every
+       time the encyclopedia arrives from Firestore: a loaded pack replaces the array, and
+       the per-level keys live on the array itself. */
+    function meNormalizeGrammarEncyclopedia() {
+      ALL_GRAMMAR_ENCYCLOPEDIA.forEach((rule, idx) => {
+        rule.num = idx + 1;
+        rule.explainAr = rule.explanation || rule.explainAr || '';
+        if (!rule.titleAr || !rule.titleEn) {
+          const raw = (rule.title || '').trim();
+          const lastOpen = raw.lastIndexOf('(');
+          const lastClose = raw.lastIndexOf(')');
+          if (lastOpen > 0 && lastClose > lastOpen && raw.indexOf('(') === lastOpen) {
+            rule.titleAr = raw.slice(0, lastOpen).trim();
+            rule.titleEn = raw.slice(lastOpen + 1, lastClose).trim();
+          } else if (raw.includes('Gerund')) {
+            rule.titleAr = '26. الأفعال المتبوعة بـ (V-ing) أو المصدر (to + V)';
+            rule.titleEn = 'Gerunds (V-ing) vs. Infinitives (to + Verb)';
+          } else if (raw.includes('المبني للمجهول في الأزمنة المستمرة')) {
+            rule.titleAr = '33. المبني للمجهول في الأزمنة المستمرة والتامة والأفعال الناقصة';
+            rule.titleEn = 'Advanced Passive Voice (Continuous, Perfect & Modals)';
+          } else {
+            rule.titleAr = raw;
+            rule.titleEn = raw;
+          }
         }
-      }
-    });
-    ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].forEach(lvCode => {
-      ALL_GRAMMAR_ENCYCLOPEDIA[lvCode] = ALL_GRAMMAR_ENCYCLOPEDIA.filter(r => r.level === lvCode);
-    });
+      });
+      ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].forEach(lvCode => {
+        ALL_GRAMMAR_ENCYCLOPEDIA[lvCode] = ALL_GRAMMAR_ENCYCLOPEDIA.filter(r => r.level === lvCode);
+      });
+    }
+    meNormalizeGrammarEncyclopedia();
 
     // ============================================================================
     // 2. SURVEYING ENGINEERING ENCYCLOPEDIA & ALL JOBS DIRECTORY
@@ -21540,6 +21587,17 @@
     }
 
     function renderAllGrammarModule() {
+      /* Same rule as every other pack: the lock stands in only when there is nothing to draw. */
+      if (typeof ME_PACKS !== 'undefined' && ME_PACKS.gate('grammar-encyclopedia')) {
+        const dd = document.getElementById('grammar-selector-dropdown');
+        if (dd) dd.innerHTML = '';
+        const badge = document.getElementById('grammar-count-badge');
+        if (badge) badge.textContent = '0';
+        ME_PACKS.renderLock(document.getElementById('grammar-selectable-list'),
+                            document.getElementById('all-grammar-cards-container'),
+                            'grammar-encyclopedia');
+        return;
+      }
       const lvFilter = newModulesState.grammarLevel || "ALL";
       const query = (newModulesState.grammarSearch || "").trim().toLowerCase();
 
@@ -29825,6 +29883,8 @@
     }
 
     function checkAndEnforceStudentAccessLock() {
+      /* The paid content follows the same account state as the lock: tell the pack layer first. */
+      try { if (window.ME_PACKS) window.ME_PACKS.sync(); } catch (e) {}
       const lockModal = document.getElementById('student-access-lock-modal');
       const headerBadge = document.getElementById('header-student-access-badge');
       const headerIcon = document.getElementById('header-access-icon');
@@ -34706,6 +34766,548 @@
     window.fbStudentSignUp = async () => ({ ok: true });
     window.fbStudentLogin = async () => ({ ok: true });
   }
+})();
+</script>
+
+<script id="me-content-packs">
+/* ===== محتوى الدروس المدفوع: على Firestore، مش في الصفحة =====
+   شرح الدروس كان مكتوب جوه الملف ده، فأي حد يفتح devtools ياخده كله. بقى دلوقتي مستندات على
+   Firestore، وقواعد الأمان (firestore.rules) هي اللي تقرر مين يقرا: حساب الإدارة، أو طالب سجله
+   نفسه بيقول إن الحساب مفعّل والاشتراك لسه ما خلصش. الطبقة دي بتجيب المحتوى، بتسلّمه للتطبيق،
+   وبتسيب نسخة واحدة على الجهاز تشتغل بدون نت. النسخة دي مربوطة بطالب واحد وبميعاد انتهاء
+   الاشتراك اللي اتخزنت فيه، فبتفضل شغالة للمشترك اللي حمّلها ومش شغالة لحد تاني على نفس الموبايل.
+
+   قاعدة أساسية في الطبقة دي: طول ما البيلد ده لسه شايل نسخته من المحتوى، مفيش أي حاجة بتتغير
+   للمستخدم. البوابة (gate) بتتقفل بس لما ميكونش في المحتوى جوه الصفحة أصلًا وماوصلش من السيرفر. */
+(function () {
+  'use strict';
+
+  const COLLECTION = 'lessons';
+  const PARTS = 'parts';
+  const CHUNK = 200000;          // characters per part; Firestore caps a document at 1 MB
+  const RETRY_MS = 8000;
+
+  const memory = {};             // packId -> payload that is in the app right now
+  const memoryOwner = {};        // packId -> the account that payload was fetched for
+  const embedded = {};           // packId -> the copy this build still carries, taken at start
+  const embeddedCount = {};
+  const locked = {};             // packId -> the account may not read it
+  const errors = {};             // packId -> last failure code
+  const busy = {};
+  const lastAttempt = {};
+  const lastReady = {};
+  let rendering = false;
+
+  const PACKS = {
+    'grammar-lessons': {
+      labelAr: 'دروس القواعد المشروحة (المرحلة 3)',
+      /* The shape the page used to declare, so nothing downstream has to change. */
+      apply(payload) {
+        if (!Array.isArray(payload)) return false;
+        GRAMMAR_LESSONS = payload;
+        return true;
+      },
+      /* Lessons the owner added from the admin console used to be pushed into that array at
+         startup. A loaded pack replaces the array, so they go back in afterwards. */
+      after() {
+        try { if (typeof applyCustomCMSItemsToAcademy === 'function') applyCustomCMSItemsToAcademy(); } catch (e) {}
+      },
+      surface() {
+        try { if (typeof renderGrammarLessons === 'function') renderGrammarLessons(); } catch (e) {}
+      },
+      embeddedCopy() {
+        try { return (GRAMMAR_LESSONS || []).slice(); } catch (e) { return []; }
+      }
+    },
+    'grammar-encyclopedia': {
+      labelAr: 'موسوعة القواعد (60 قاعدة A1→C2)',
+      apply(payload) {
+        if (!Array.isArray(payload)) return false;
+        ALL_GRAMMAR_ENCYCLOPEDIA = payload;
+        return true;
+      },
+      after() {
+        /* The page normalizes the rules and hangs the per-level keys on the array at startup; a
+           loaded pack replaces the array, so both are redone here. */
+        try { if (typeof meNormalizeGrammarEncyclopedia === 'function') meNormalizeGrammarEncyclopedia(); } catch (e) {}
+      },
+      surface() {
+        try { if (typeof renderAllGrammarModule === 'function') renderAllGrammarModule(); } catch (e) {}
+        try { if (typeof renderGrammarLessons === 'function') renderGrammarLessons(); } catch (e) {}
+      },
+      embeddedCopy() {
+        try { return (ALL_GRAMMAR_ENCYCLOPEDIA || []).slice(); } catch (e) { return []; }
+      }
+    }
+  };
+
+  /* ---------- who is asking, according to the app ---------- */
+
+  function appState() {
+    try { return (typeof state !== 'undefined') ? state : null; } catch (e) { return null; }
+  }
+
+  function accessNow() {
+    const out = { allowed: false, admin: false, gmail: '', uid: '', expiresAt: null, code: 'guest' };
+    try {
+      const u = (window.firebase && window.firebase.auth) ? window.firebase.auth().currentUser : null;
+      if (u) out.uid = u.uid || '';
+    } catch (e) {}
+    let who = '';
+    try { const st = appState(); who = String((st && st.currentStudentUser) || '').toLowerCase().trim(); } catch (e) {}
+    if (!who) return out;
+    out.gmail = who;
+    try {
+      if (typeof isAdminAccountActive === 'function' && isAdminAccountActive()) {
+        out.allowed = true; out.admin = true; out.code = 'admin';
+        return out;
+      }
+      const db = getStudentsDB();
+      const key = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, who)) || who;
+      const rec = db[key];
+      if (!rec) return out;
+      const info = evaluateStudentAccessState(rec);
+      out.allowed = !!info.isAllowed;
+      out.code = info.code || 'open';
+      out.expiresAt = (rec.accessExpiresAt === undefined ? null : rec.accessExpiresAt);
+    } catch (e) { out.allowed = false; }
+    return out;
+  }
+
+  /* ---------- the device copy ----------
+     Its own small database, not the app's permanent store: this is content, keyed by pack, and it
+     must not share a fate with the progress engine. */
+
+  const CACHE_DB = 'ME_Content_Packs_v1';
+  const CACHE_STORE = 'packs';
+  let cacheDbP = null;
+
+  function cacheDb() {
+    if (cacheDbP) return cacheDbP;
+    cacheDbP = new Promise((resolve) => {
+      try {
+        if (typeof indexedDB === 'undefined') return resolve(null);
+        const req = indexedDB.open(CACHE_DB, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(CACHE_STORE)) db.createObjectStore(CACHE_STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+    return cacheDbP;
+  }
+
+  async function readCache(packId, access) {
+    const db = await cacheDb();
+    if (!db) return null;
+    const rec = await new Promise((resolve) => {
+      try {
+        const rq = db.transaction(CACHE_STORE, 'readonly').objectStore(CACHE_STORE).get(packId);
+        rq.onsuccess = () => resolve(rq.result || null);
+        rq.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+    if (!rec || !rec.payload || !rec.payload.length) return null;
+    /* One phone, more than one student: only the account it was cached under may use it. */
+    if (!access.gmail || String(rec.gmail || '').toLowerCase() !== access.gmail) return null;
+    /* And the subscription end date it was cached under still governs, online or not. */
+    if (rec.expiresAt && Date.now() >= Number(rec.expiresAt)) return null;
+    return rec.payload;
+  }
+
+  async function writeCache(packId, payload, access) {
+    const db = await cacheDb();
+    if (!db) return false;
+    return await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(CACHE_STORE, 'readwrite');
+        tx.objectStore(CACHE_STORE).put({
+          id: packId,
+          gmail: access.gmail,
+          expiresAt: access.expiresAt || null,
+          cachedAt: Date.now(),
+          payload: payload
+        });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  /* ---------- Firestore ---------- */
+
+  function firestoreDb() {
+    const fb = window.firebase;
+    if (!fb) return null;
+    try {
+      if (!fb.apps || !fb.apps.length) {
+        if (typeof ME_FIREBASE_CONFIG === 'undefined') return null;
+        fb.initializeApp(ME_FIREBASE_CONFIG);
+      }
+      return fb.firestore();
+    } catch (e) {
+      try { return fb.apps && fb.apps.length ? fb.firestore() : null; } catch (e2) { return null; }
+    }
+  }
+
+  function waitForFirebase(ms) {
+    return new Promise((resolve) => {
+      const started = Date.now();
+      (function tick() {
+        if (window.firebase && window.firebase.firestore) return resolve(true);
+        if (Date.now() - started > ms) return resolve(false);
+        setTimeout(tick, 200);
+      })();
+    });
+  }
+
+  /* The first read must not race the restored session: a read with no user attached comes back
+     permission-denied, and that must never be read as "this student is not allowed". */
+  function authSettled(ms) {
+    return new Promise((resolve) => {
+      const fb = window.firebase;
+      if (!fb || !fb.auth) return resolve(false);
+      let done = false;
+      const finish = (v) => { if (!done) { done = true; resolve(v); } };
+      try {
+        const un = fb.auth().onAuthStateChanged(() => { try { un(); } catch (e) {} finish(true); });
+      } catch (e) { finish(true); }
+      setTimeout(() => finish(true), ms);
+    });
+  }
+
+  async function fetchPack(packId) {
+    const db = firestoreDb();
+    if (!db) throw Object.assign(new Error('no-firebase'), { code: 'no-firebase' });
+    const doc = db.collection(COLLECTION).doc(packId);
+    const meta = await doc.get();
+    if (!meta.exists) throw Object.assign(new Error('missing'), { code: 'missing' });
+    const m = meta.data() || {};
+    const count = Math.max(1, Number(m.partCount) || 1);
+    let text = '';
+    for (let i = 0; i < count; i++) {
+      const part = await doc.collection(PARTS).doc(String(i)).get();
+      if (!part.exists) throw Object.assign(new Error('missing-part'), { code: 'missing' });
+      text += String((part.data() || {}).data || '');
+    }
+    return JSON.parse(text);
+  }
+
+  /* ---------- handing content to the app ---------- */
+
+  function applyPack(packId, payload, owner) {
+    const spec = PACKS[packId];
+    if (!spec) return;
+    if (payload && payload.length) {
+      if (spec.apply(payload) === false) return;
+      memory[packId] = payload;
+      memoryOwner[packId] = String(owner || '');
+      locked[packId] = false;
+      try { if (spec.after) spec.after(); } catch (e) {}
+      return;
+    }
+    memory[packId] = null;
+    memoryOwner[packId] = '';
+    /* Nothing to hand over: put back whatever this build still carries. In a build where the
+       content has been removed that is an empty array, which is the point. */
+    try { spec.apply((embedded[packId] || []).slice()); } catch (e) {}
+  }
+
+  function renderSurfaces(packId, force) {
+    /* Re-draw when what the screen would say changed: content here or not, allowed or not, and why
+       it failed. Keying on "ready" alone left the first card standing after the reason changed. */
+    const sig = (memory[packId] ? '1' : '0') + '|' + (locked[packId] ? '1' : '0') + '|' + (errors[packId] || '');
+    if (!force && lastReady[packId] === sig) return;
+    lastReady[packId] = sig;
+    if (rendering) return;
+    rendering = true;
+    try {
+      const spec = PACKS[packId];
+      if (spec && spec.surface) spec.surface();
+    } catch (e) {} finally { rendering = false; }
+  }
+
+  async function loadPack(packId, access) {
+    if (busy[packId] || memory[packId]) return;
+    busy[packId] = true;
+    lastAttempt[packId] = Date.now();
+    try {
+      /* Paint the device copy first, so a subscriber who already loaded it keeps working. */
+      const cached = await readCache(packId, access);
+      if (cached) { applyPack(packId, cached, access.gmail); renderSurfaces(packId, true); }
+
+      await waitForFirebase(5000);
+      await authSettled(4000);
+
+      try {
+        const fresh = await fetchPack(packId);
+        applyPack(packId, fresh, access.gmail);
+        errors[packId] = null;
+        await writeCache(packId, fresh, access);
+      } catch (e) {
+        let code = (e && e.code) || 'error';
+        /* A read that lands in the moment between "signed in" and "token attached" comes back
+           permission-denied too. One retry after a beat keeps a paying student from being told
+           their subscription ended because the request was early. */
+        if (code === 'permission-denied' && accessNow().uid) {
+          await new Promise((r) => setTimeout(r, 1500));
+          try {
+            const fresh = await fetchPack(packId);
+            applyPack(packId, fresh, access.gmail);
+            errors[packId] = null;
+            await writeCache(packId, fresh, access);
+            return;
+          } catch (e2) { code = (e2 && e2.code) || code; }
+        }
+        errors[packId] = code;
+        const signedIn = !!accessNow().uid;
+        if (code === 'permission-denied' && signedIn) {
+          /* The rules said no: the account is not an active subscriber any more. */
+          applyPack(packId, null);
+          locked[packId] = true;
+        }
+        /* Offline or a transient failure keeps the device copy, if its own end date still holds. */
+      }
+    } finally {
+      busy[packId] = false;
+      renderSurfaces(packId);
+      renderAdminCard();
+    }
+  }
+
+  /* ---------- the app calls this whenever the account state can have changed ---------- */
+
+  function sync() {
+    const access = accessNow();
+    Object.keys(PACKS).forEach((packId) => {
+      /* A second student on the same phone, signed in without a reload: whatever is in memory was
+         fetched for the first one and goes now, before anything else is decided. */
+      if (memory[packId] && memoryOwner[packId] !== String(access.gmail || '')) applyPack(packId, null);
+      if (!access.allowed) {
+        if (memory[packId]) applyPack(packId, null);
+        locked[packId] = true;
+        renderSurfaces(packId);
+        return;
+      }
+      locked[packId] = false;
+      if (memory[packId]) { renderSurfaces(packId); return; }
+      if (busy[packId]) return;
+      if (lastAttempt[packId] && Date.now() - lastAttempt[packId] < RETRY_MS) return;
+      loadPack(packId, access);
+    });
+    renderAdminCard();
+  }
+
+  function ready(packId) { return !!memory[packId] && !locked[packId]; }
+
+  /* The one question every screen asks: should this screen show the lock instead of the content?
+     Only when the pack is not here AND this build no longer carries its own copy. A build that
+     still carries the copy keeps behaving exactly as it did before the pack existed. */
+  function gate(packId) { return !ready(packId) && !embeddedCount[packId]; }
+
+  function hasEmbedded(packId) { return !!embeddedCount[packId]; }
+
+  function retry(packId) {
+    errors[packId] = null;
+    lastAttempt[packId] = 0;
+    sync();
+    const spec = PACKS[packId];
+    if (spec && spec.surface) spec.surface();
+  }
+
+  /* ---------- what a student sees while the content is not there ---------- */
+
+  function subscribe(isRenewal) {
+    try {
+      if (typeof buildDirectorWhatsAppUrl === 'function') {
+        window.open(buildDirectorWhatsAppUrl(!!isRenewal), '_blank', 'noopener,noreferrer');
+        return;
+      }
+    } catch (e) {}
+    try { const b = document.getElementById('btn-lock-banner-subscribe-now'); if (b) b.click(); } catch (e) {}
+  }
+
+  function lockHTML(packId) {
+    const access = accessNow();
+    const code = errors[packId] || '';
+    const guest = !access.gmail;
+    const btn = 'inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm transition';
+    const ghost = 'inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold border border-slate-300 transition';
+    let title = '';
+    let body = '';
+    let action = '';
+
+    if (guest) {
+      title = '🔒 الدروس للمشتركين';
+      body = 'المحتوى ده متاح لحساب طالب مفعّل. سجّل دخول بحسابك، ولو لسه مش مشترك ابعت طلب الاشتراك من هنا.';
+      action = '<button type="button" class="' + btn + '" onclick="ME_PACKS.subscribe(false)">🟢 اشترك الآن</button>';
+    } else if (code === 'permission-denied' || locked[packId]) {
+      title = '🔒 اشتراكك مش مفعّل — الدروس مقفولة';
+      body = 'المحتوى ده للمشتركين بس. جدّد اشتراكك وبعد التفعيل افتح التاب تاني وهتلاقي الدروس رجعت.';
+      action = '<button type="button" class="' + btn + '" onclick="ME_PACKS.subscribe(true)">🟢 جدّد الاشتراك</button>';
+    } else if (code === 'missing') {
+      title = '⚠️ المحتوى لسه مش مرفوع على السيرفر';
+      body = 'ملف المحتوى مش موجود على Firestore. كلّم أ. معاذ يرفعه من لوحة الإدارة.';
+      action = '<button type="button" class="' + ghost + '" onclick="ME_PACKS.retry(\'' + packId + '\')">🔄 حاول تاني</button>';
+    } else if (!access.uid) {
+      title = '📶 محتاج تسجيل دخول بالنت مرة واحدة';
+      body = 'حسابك على الجهاز شغال، بس المحتوى بتيجي من السيرفر. افتح النت وانت مسجّل دخول مرة واحدة، وبعدها بتتحفظ على جهازك وتشتغل بدون نت.';
+      action = '<button type="button" class="' + ghost + '" onclick="ME_PACKS.retry(\'' + packId + '\')">🔄 حاول تاني</button>';
+    } else {
+      title = '📶 المحتوى مش محمّل على الجهاز';
+      body = 'افتح النت مرة واحدة وانت مسجّل دخول عشان المحتوى تتحفظ على جهازك وتشتغل بعد كده بدون نت.';
+      action = '<button type="button" class="' + ghost + '" onclick="ME_PACKS.retry(\'' + packId + '\')">🔄 حاول تاني</button>';
+    }
+
+    return '<div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 p-5 sm:p-6 text-center space-y-3">' +
+      '<div class="w-14 h-14 mx-auto rounded-2xl bg-white border-2 border-indigo-200 flex items-center justify-center text-2xl shadow-sm">🔐</div>' +
+      '<h4 class="text-base sm:text-lg font-extrabold text-slate-900">' + title + '</h4>' +
+      '<p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto">' + body + '</p>' +
+      '<div class="flex flex-wrap items-center justify-center gap-2">' + action + '</div>' +
+      '<p class="text-[11px] font-bold text-indigo-700">محتوى مدفوع محمي على سيرفر الأكاديمية.</p>' +
+      '</div>';
+  }
+
+  function renderLock(tabsContainer, contentBox, packId) {
+    if (tabsContainer) tabsContainer.innerHTML = '';
+    if (contentBox) contentBox.innerHTML = lockHTML(packId);
+  }
+
+  /* ---------- owner: upload the copy this build still carries, then read it back ---------- */
+
+  async function seed(packId) {
+    const access = accessNow();
+    if (!access.admin) throw new Error('admin-only');
+    const db = firestoreDb();
+    if (!db) throw new Error('no-firebase');
+    const spec = PACKS[packId];
+    if (!spec) throw new Error('unknown-pack');
+    const payload = (memory[packId] && memory[packId].length) ? memory[packId] : (embedded[packId] || []);
+    if (!payload || !payload.length) throw new Error('empty');
+    const text = JSON.stringify(payload);
+    const chunks = [];
+    for (let i = 0; i < text.length; i += CHUNK) chunks.push(text.slice(i, i + CHUNK));
+    const doc = db.collection(COLLECTION).doc(packId);
+    const batch = db.batch();
+    const stamp = Date.now();
+    batch.set(doc, {
+      schema: 1,
+      packId: packId,
+      labelAr: spec.labelAr,
+      partCount: chunks.length,
+      items: payload.length,
+      chars: text.length,
+      version: stamp,
+      updatedAt: stamp,
+      seededBy: access.gmail || ''
+    });
+    chunks.forEach((c, i) => { batch.set(doc.collection(PARTS).doc(String(i)), { index: i, data: c }); });
+    await batch.commit();
+    const back = await fetchPack(packId);
+    if (JSON.stringify(back) !== text) throw new Error('verify-failed');
+    applyPack(packId, back, access.gmail);
+    await writeCache(packId, back, access);
+    renderSurfaces(packId, true);
+    return { items: payload.length, parts: chunks.length, chars: text.length };
+  }
+
+  /* ---------- the owner's card in the admin console ---------- */
+
+  function statusText(packId) {
+    if (memory[packId]) return '✅ المحتوى محمّل من السيرفر (' + memory[packId].length + ' عنصر)';
+    if (hasEmbedded(packId)) return '📦 البيلد ده لسه شايل نسخته (' + embeddedCount[packId] + ' عنصر) — المحتوى مش متحمي لسه';
+    if (locked[packId]) return '🔒 مقفول — الحساب الحالي مش مشترك مفعّل';
+    const code = errors[packId];
+    if (code === 'missing') return '⚠️ مش مرفوع على السيرفر';
+    if (code === 'permission-denied') return '⛔ القواعد رفضت القراءة';
+    if (code) return '📶 ' + code;
+    return '⏳ بيتحمّل...';
+  }
+
+  function renderAdminCard() {
+    const box = document.getElementById('admin-content-packs-rows');
+    if (!box) return;
+    const spans = box.querySelectorAll('[data-pack-status]');
+    for (let i = 0; i < spans.length; i++) {
+      const id = spans[i].getAttribute('data-pack-status');
+      spans[i].textContent = statusText(id);
+    }
+  }
+
+  function wireAdmin() {
+    Object.keys(PACKS).forEach((packId) => {
+      const btn = document.getElementById('btn-pack-seed-' + packId);
+      if (!btn || btn.__meWired) return;
+      btn.__meWired = true;
+      btn.addEventListener('click', async () => {
+        const ok = window.confirm('هيتم رفع «' + PACKS[packId].labelAr + '» من الصفحة إلى Firestore والتحقق منه. اتأكد إن قواعد الأمان متطبّقة الأول. نكمل؟');
+        if (!ok) return;
+        const label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '⏳ جاري الرفع...';
+        try {
+          const r = await seed(packId);
+          if (typeof showToast === 'function') showToast('✅ تم رفع ' + r.items + ' عنصر إلى Firestore وتم التحقق منهم.', 'success');
+        } catch (e) {
+          const msg = (e && e.message) || String(e);
+          if (typeof showToast === 'function') showToast('⚠️ الرفع مكملش: ' + msg, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = label;
+          renderAdminCard();
+        }
+      });
+    });
+  }
+
+  /* ---------- start ---------- */
+
+  function captureEmbedded() {
+    Object.keys(PACKS).forEach((packId) => {
+      let copy = [];
+      try { copy = PACKS[packId].embeddedCopy ? PACKS[packId].embeddedCopy() : []; } catch (e) { copy = []; }
+      embedded[packId] = Array.isArray(copy) ? copy : [];
+      embeddedCount[packId] = embedded[packId].length;
+    });
+  }
+
+  function init() {
+    captureEmbedded();
+    wireAdmin();
+    renderAdminCard();
+    sync();
+  }
+
+  window.ME_PACKS = {
+    ready: ready,
+    gate: gate,
+    hasEmbedded: hasEmbedded,
+    sync: sync,
+    retry: retry,
+    renderLock: renderLock,
+    subscribe: subscribe,
+    seed: seed,
+    status: function () {
+      const out = {};
+      Object.keys(PACKS).forEach((id) => {
+        out[id] = {
+          ready: ready(id),
+          gate: gate(id),
+          embedded: embeddedCount[id] || 0,
+          locked: !!locked[id],
+          error: errors[id] || null,
+          items: memory[id] ? memory[id].length : 0
+        };
+      });
+      return out;
+    }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 

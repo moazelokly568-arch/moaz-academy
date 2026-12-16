@@ -72,6 +72,31 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    /* ---- محتوى الدروس المدفوع (Content packs) ----
+       الدروس بقت مستندات هنا، مش مكتوبة جوه index.html. القراءة مسموحة للمالك أو لطالب سجله
+       نفسه بيقول إن الحساب active والاشتراك ما خلصش. القرار بيتاخد على السيرفر من المستند
+       المحفوظ، والحقول دي (accountStatus / accessExpiresAt) مش من ضمن الحقول اللي الطالب
+       يقدر يعدّلها في /students تحت، فمفيش حد يمدّد اشتراكه من المتصفح ويقرا المحتوى. */
+    function activeSubscriber() {
+      return request.auth != null
+        && exists(/databases/$(db)/documents/students/$(request.auth.uid))
+        && get(/databases/$(db)/documents/students/$(request.auth.uid)).data.accountStatus == 'active'
+        && (
+             !('accessExpiresAt' in get(/databases/$(db)/documents/students/$(request.auth.uid)).data)
+             || get(/databases/$(db)/documents/students/$(request.auth.uid)).data.accessExpiresAt == null
+             || get(/databases/$(db)/documents/students/$(request.auth.uid)).data.accessExpiresAt > request.time.toMillis()
+           );
+    }
+
+    match /lessons/{packId} {
+      allow read: if admin() || activeSubscriber();
+      allow write: if admin();
+      match /parts/{partId} {
+        allow read: if admin() || activeSubscriber();
+        allow write: if admin();
+      }
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

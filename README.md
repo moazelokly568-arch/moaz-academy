@@ -26,6 +26,37 @@ but holds a much older, smaller build — say the word and it goes too.
 to a public ntfy.sh topic with no authentication, and to apply records posted there. Do not turn it back
 on without a real authenticated backend (Firebase Auth + Firestore).
 
+## Content packs — the paid lessons are not in the page
+
+`index.html` used to carry the lesson text itself, so the subscription lock was only a modal: anyone who
+opened devtools had the content. The lesson text now lives in Firestore, and `firestore.rules` decides
+who may read it.
+
+- `lessons/{packId}` — one document per pack (`partCount`, `items`, `version`, `updatedAt`, `seededBy`).
+- `lessons/{packId}/parts/{n}` — the payload, split into parts of at most 200,000 characters.
+- `<script id="me-content-packs">` in `index.html` fetches a pack, hands it to the same array the page
+  used to declare, and keeps one device copy in IndexedDB keyed to that student and to the subscription
+  end date it was cached under. Offline keeps working for the subscriber who loaded it; another account
+  on the same phone, or the same account after that date, gets nothing.
+- The rules read the student's own record on the server: `accountStatus == 'active'` and
+  `accessExpiresAt` in the future (or null). Those fields are not in the list a student may update, so
+  no client can extend its own subscription.
+
+### First deploy (safe on its own — nothing changes for anyone)
+
+1. Paste the new `firestore.rules` in the Firebase console for project `me-learning-51e56` and publish.
+2. Deploy this build.
+3. Sign in as the owner, open `#admin`, press **رفع دروس القواعد إلى Firestore**. It writes the pack,
+   reads it back and compares it before it reports success.
+4. Check the three cases: a subscriber sees the lessons, an expired account sees the lock card, signed
+   out sees the lock card.
+
+### Second deploy (removes the lesson text from the page)
+
+Only after step 3 succeeded. The branch `content-pack/remove-embedded-lessons` empties the embedded
+array; merge it, deploy, and the lesson text exists only in Firestore. Skipping this leaves the content
+readable in devtools exactly as before, so the gate protects nothing.
+
 ## Backups
 
 The previous state of this repo before the December 2026 fixes is tagged `backup-before-fixes-20261212`.
