@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "note": "Reminder wording for the ME Learning Android app. The app reads this file at every notification and on launch; a change here is a web deploy, no new APK.",
+  "reminders": {
+    "english": {
+      "title": "وقت درس الإنجليزي 📘",
+      "body": "صباح الخير ☀️ ١٠ دقايق إنجليزي وتبقى بدأت يومك — افتح الأكاديمية وكمّل مرحلتك."
+    },
+    "english_evening": {
+      "title": "درس الإنجليزي قبل النوم 📘",
+      "body": "قبل ما تنام — ١٠ دقايق إنجليزي وتبقى خلصت يومك 📘 افتح الأكاديمية وكمّل مرحلتك."
+    }
+  }
+}
