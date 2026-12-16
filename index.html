@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-16T12:50">
+  <meta name="me-build" content="2026-12-16T13:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -54,8 +54,16 @@
   function purgeIDB() {
     try {
       if (typeof indexedDB === 'undefined') return;
-      var req = indexedDB.open(DB_NAME);
-      req.onupgradeneeded = function () {};
+      /* Same version the engine opens, and the two stores created if this is the first open on the
+         device. Opening with no version and an empty upgrade handler used to create the database
+         empty at version 1, and the engine's later open at version 1 never upgraded it, so the
+         permanent store was dead on every device whose first open came from this script. */
+      var req = indexedDB.open(DB_NAME, 2);
+      req.onupgradeneeded = function (e) {
+        var db = e.target.result;
+        if (!db.objectStoreNames.contains('students_store')) db.createObjectStore('students_store', { keyPath: 'gmail' });
+        if (!db.objectStoreNames.contains('kv_store')) db.createObjectStore('kv_store', { keyPath: 'key' });
+      };
       req.onsuccess = function () {
         var db = req.result;
         try {
@@ -7760,7 +7768,12 @@
 
     // ==================== PERMANENT 5-LAYER STUDENT & PROGRESS DATABASE ENGINE (IndexedDB + LocalStorage + Cookie + WindowName + Cloud) ====================
     const IDB_NAME = 'ME_Learning_Permanent_Database_v3';
-    const IDB_VERSION = 1;
+    /* 2, not 1: the first build that shipped the password purge created this database empty at
+       version 1 (it opened without a version and had nothing in its upgrade handler), so those
+       devices have a storeless database that version 1 can never repair. Opening at 2 runs the
+       upgrade below once, which only creates the stores that are missing and leaves every record
+       already in them untouched. */
+    const IDB_VERSION = 2;
     let __idbInstance = null;
 
     function openPermanentIndexedDB() {
