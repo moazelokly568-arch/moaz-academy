@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-15T21:50">
+  <meta name="me-build" content="2026-12-16T12:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -665,7 +665,9 @@
         /* If this page already is the published build, record it and stop asking. */
         var mine = '';
         try { mine = (document.querySelector('meta[name="me-build"]') || {}).content || ''; } catch (e) {}
-        if (mine && mine === web) {
+        /* Build ids are ISO stamps, so a page that is already this build or newer is current. Without
+           this a single stale stamp offers every device an update it can never take, for ever. */
+        if (mine && mine >= web) {
           try { localStorage.setItem(KEY, web); } catch (e) {}
           var stale = document.getElementById('me-update-card');
           if (stale) stale.remove();
