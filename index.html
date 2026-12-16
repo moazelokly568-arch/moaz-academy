@@ -2532,6 +2532,34 @@
         </div>
       </div>
 
+  <script id="me-early-paint">
+/* The summary numbers are the first thing a student reads, so they are filled here from the copy
+   this device already holds, before the big app script below has parsed. The real renderers run a
+   moment later and write the same values, so this only closes the gap where zeros were showing. */
+(function () {
+  try {
+    var p = {};
+    try { p = JSON.parse(localStorage.getItem('eng_zero_progress_v1') || '{}') || {}; } catch (e) { p = {}; }
+    var who = p.currentStudentUser || '';
+    if (!who) { try { who = localStorage.getItem('moaz_academy_active_student_v1') || ''; } catch (e) { who = ''; } }
+    if (!who) return;
+    var rec = null;
+    try {
+      var db = JSON.parse(localStorage.getItem('moaz_academy_students_db_v1') || '{}') || {};
+      rec = db[who] || null;
+    } catch (e) { rec = null; }
+    var xp = Math.max(Number(p.xp) || 0, rec ? Number(rec.xp) || 0 : 0);
+    var mastered = (p.mastered && typeof p.mastered === 'object' && Object.keys(p.mastered).length)
+      ? p.mastered
+      : ((rec && rec.mastered && typeof rec.mastered === 'object') ? rec.mastered : {});
+    var done = Object.keys(mastered).length;
+    function put(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
+    put('home-dash-xp-Sub', '\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0646\u0642\u0627\u0637: ' + xp + ' XP \u2b50');
+    put('home-dash-completed-count', done + ' \u062f\u0631\u0633 \u0648\u0645\u0647\u0627\u0631\u0629 \u0645\u0643\u062a\u0645\u0644\u0629');
+  } catch (e) {}
+})();
+  </script>
+
       <!-- SECTION 1: THE 6 GLOBALLY ACCREDITED CEFR LEVELS (A1 -> C2) -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-indigo-100 shadow-sm space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
