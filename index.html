@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-16T13:05">
+  <meta name="me-build" content="2026-12-16T13:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -5010,6 +5010,15 @@
                   ⬆️ رفع موسوعة القواعد إلى Firestore
                 </button>
               </div>
+              <div class="p-3 rounded-2xl bg-white border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="text-right">
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">🏆 أسئلة الاختبار النهائي لكل مستوى (بالأجوبة)</div>
+                  <div class="text-[11px] font-bold text-indigo-700" data-pack-status="level-quiz">⏳ بيتحمّل...</div>
+                </div>
+                <button type="button" id="btn-pack-seed-level-quiz" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition shrink-0">
+                  ⬆️ رفع أسئلة الاختبار إلى Firestore
+                </button>
+              </div>
             </div>
           </div>
 
@@ -6845,7 +6854,7 @@
     ];
 
     // ==================== STAGE 6 DATA: QUIZ QUESTIONS BY LEVEL (5 per level = 30 questions) ====================
-    const QUIZ_QUESTIONS = [
+    let QUIZ_QUESTIONS = [
       { id: 901, level: 'AmericanAccent', badge: '🇺🇸 American Accent • Flap T', title: 'كيف ينطق الأمريكيون حرف الـ T في كلمات مثل Water, Better, City عندما يقع بين حرفين متحركين؟', speakPrompt: 'Can I get a bottle of water and some butter?', options: ['يُنطق Flap T سريعة تشبه صوت (D خفيفة أو ر سريعة /ɾ/)', 'يُنطق T ثقيلة مع همس طويل', 'يُحذف تماماً ولا يُسمع له أي أثر', 'يُنطق مثل صوت SH'], correctIndex: 0, explanation: 'في اللهجة الأمريكية، عندما يقع حرف T بين صوتين متحركين ويكون في مقطع غير مشدد، يتحول إلى Flap T (/ɾ/) تشبه D سريعة جداً: Wader / Beder / Cidy.' },
       { id: 902, level: 'AmericanAccent', badge: '🇺🇸 American Accent • Glottal Stop', title: 'كيف يُنطق المقطع الأخير في كلمات مثل Mountain, Button, Cotton, Forgotten في اللهجة الأمريكية؟', speakPrompt: 'He pushed the button on the mountain.', options: ['وقفة حنجرية (Glottal T /ʔn̩/) بحبس الهواء عند T والانتقال مباشرةً لصوت N من الأنف', 'نطق T واضحة متبوعة بحرف E طويل', 'تحويل الـ N إلى M', 'حذف حرف N من آخر الكلمة'], correctIndex: 0, explanation: 'عندما يأتي حرف T متبوعاً بـ (vowel + n) في نهاية الكلمة مثل (-tten / -tain)، يطبق الأمريكيون الـ Glottal Stop: Mou-ʔn / Bu-ʔn.' },
       { id: 903, level: 'AmericanAccent', badge: '🇺🇸 American Accent • Dropped T', title: 'لماذا ينطق الكثير من الأمريكيين كلمتي Internet و Twenty كأنهما (Innernet) و (Twenny)؟', speakPrompt: 'I have twenty fast internet connections.', options: ['لأن حرف T إذا جاء بعد حرف N في مقطع غير مشدد غالباً يسقط في الكلام الأمريكي السريع (NT → N)', 'لأن حرف N صامت في الإنجليزية', 'لأنها كلمات فرنسية الأصل', 'لأن حرف R يلغي حرف T'], correctIndex: 0, explanation: 'في التحدث السريع باللهجة الأمريكية، تسقط الـ T بعد الـ N في كلمات مثل Internet, International, Twenty, Center, Interview, Wanted.' },
@@ -10061,9 +10070,21 @@
     }
 
     function renderQuiz() {
+      /* Same rule as every other pack: the lock stands in only when there is nothing to draw. */
+      if (typeof ME_PACKS !== 'undefined' && ME_PACKS.gate('level-quiz')) {
+        const cats = document.getElementById('quiz-cat-buttons');
+        if (cats) cats.innerHTML = '';
+        const sum = document.getElementById('quiz-summary-area');
+        if (sum) sum.classList.add('hidden');
+        ME_PACKS.renderLock(null, document.getElementById('quiz-active-area'), 'level-quiz');
+        return;
+      }
       const questions = getFilteredQuizQuestions();
       const activeArea = document.getElementById('quiz-active-area');
       const summaryArea = document.getElementById('quiz-summary-area');
+      /* Called from a tab switch and from the pack layer, so it can run while the panel is closed or
+         while a lock card is standing in for the markup below. Nothing to draw into: leave it. */
+      if (!activeArea || !summaryArea || !document.getElementById('quiz-q-badge')) return;
 
       if (state.quizIndex >= questions.length) {
         activeArea.classList.add('hidden');
@@ -34851,6 +34872,24 @@
       embeddedCopy() {
         try { return (ALL_GRAMMAR_ENCYCLOPEDIA || []).slice(); } catch (e) { return []; }
       }
+    },
+    'level-quiz': {
+      labelAr: 'بنك أسئلة الاختبار النهائي لكل مستوى (بالأجوبة)',
+      apply(payload) {
+        if (!Array.isArray(payload)) return false;
+        QUIZ_QUESTIONS = payload;
+        return true;
+      },
+      after() {
+        try { if (typeof applyCustomCMSItemsToAcademy === 'function') applyCustomCMSItemsToAcademy(); } catch (e) {}
+      },
+      surface() {
+        try { if (typeof renderQuizCatButtons === 'function') renderQuizCatButtons(); } catch (e) {}
+        try { if (typeof renderQuiz === 'function') renderQuiz(); } catch (e) {}
+      },
+      embeddedCopy() {
+        try { return (QUIZ_QUESTIONS || []).slice(); } catch (e) { return []; }
+      }
     }
   };
 
@@ -35038,6 +35077,9 @@
     if (rendering) return;
     rendering = true;
     try {
+      /* The pack is here: undo any lock card first, so the screen's own renderer finds the markup
+         it writes into. */
+      if (memory[packId]) restoreContainers(packId);
       const spec = PACKS[packId];
       if (spec && spec.surface) spec.surface();
     } catch (e) {} finally { rendering = false; }
@@ -35184,7 +35226,30 @@
       '</div>';
   }
 
+  /* A lock card replaces a container's contents, and some screens (the quiz tab is one) expect the
+     markup that was in there: their renderer writes into children by id. So the first time a card
+     goes in, the original markup is kept, and it is put back before the real renderer runs again. */
+  const stashed = {};
+
+  function stashContainer(packId, el) {
+    if (!el || !el.id) return;
+    const key = packId + '|' + el.id;
+    if (stashed[key] === undefined) stashed[key] = el.innerHTML;
+  }
+
+  function restoreContainers(packId) {
+    Object.keys(stashed).forEach((key) => {
+      if (key.indexOf(packId + '|') !== 0) return;
+      const id = key.slice(packId.length + 1);
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = stashed[key];
+      delete stashed[key];
+    });
+  }
+
   function renderLock(tabsContainer, contentBox, packId) {
+    stashContainer(packId, tabsContainer);
+    stashContainer(packId, contentBox);
     if (tabsContainer) tabsContainer.innerHTML = '';
     if (contentBox) contentBox.innerHTML = lockHTML(packId);
   }
