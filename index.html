@@ -4991,6 +4991,7 @@
                 تكون طبّقت قواعد <code class="font-en">firestore.rules</code> الجديدة، وبعد كده ارفع البيلد اللي شال المحتوى من الصفحة.
               </p>
             </div>
+            <p id="admin-content-packs-gate" class="hidden text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5 leading-relaxed"></p>
             <div id="admin-content-packs-rows" class="space-y-2">
               <div class="p-3 rounded-2xl bg-white border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="text-right">
@@ -35449,11 +35450,101 @@
     if (contentBox) contentBox.innerHTML = lockHTML(packId);
   }
 
+  /* ---------- is this session really allowed to write? ----------
+     The admin panel opens from a flag this page saved itself: activateOfficialAdminAccountSession
+     stores me_learning_admin_session_v3 and accessNow() believes it. Firestore does not. The rules
+     want a real session, either a uid with a document in /admins or a verified address on the admin
+     list. A panel opened that way used to offer three upload buttons whose only possible answer was
+     "Missing or insufficient permissions", so ask the database first and, when the answer is no, say
+     what to do about it instead of offering a button that cannot work. */
+  const ADMIN_MAILS = ['moazelokly568@gmail.com', 'moazelokly@gmail.com', 'moaz.elokly@gmail.com'];
+  const ADMIN_GATE = { state: 'checking', code: '', uid: '' };
+
+  function adminGateText(short) {
+    if (ADMIN_GATE.state === 'checking') return '⏳ بنتأكد إن الجلسة دي حساب إدارة...';
+    if (ADMIN_GATE.code === 'no-firebase') return '📶 الصفحة مش موصولة بـ Firebase، فالرفع مش متاح دلوقتي.';
+    if (ADMIN_GATE.code === 'signed-out') {
+      return short
+        ? '🔑 محتاج تسجيل دخول بحساب الإدارة الأول.'
+        : '🔑 اللوحة دي مفتوحة من الجلسة المحفوظة على الجهاز ومفيش جلسة دخول حقيقية وراها. سجّل دخول بحساب الإدارة الأول (بريد الإدارة وكلمة السر) من غير ما تقفل الصفحة، وبعد كده اضغط الرفع.';
+    }
+    return short
+      ? '⛔ الحساب اللي مسجّل دخول مش حساب إدارة على السيرفر.'
+      : '⛔ الحساب اللي مسجّل دخول دلوقتي مش حساب إدارة على السيرفر، فأي رفع هيترفض. اعمل خروج، وبعد كده سجّل دخول بحساب الإدارة الأول واضغط الرفع تاني.';
+  }
+
+  async function checkAdminSession() {
+    ADMIN_GATE.state = 'checking'; ADMIN_GATE.code = ''; ADMIN_GATE.uid = '';
+    const db = firestoreDb();
+    const fb = window.firebase;
+    if (!db) { ADMIN_GATE.state = 'no'; ADMIN_GATE.code = 'no-firebase'; return ADMIN_GATE; }
+    let user = null;
+    try { user = (fb && fb.auth) ? fb.auth().currentUser : null; } catch (e) { user = null; }
+    if (!user) { ADMIN_GATE.state = 'no'; ADMIN_GATE.code = 'signed-out'; return ADMIN_GATE; }
+    ADMIN_GATE.uid = user.uid || '';
+    try {
+      const snap = await db.collection('admins').doc(user.uid).get();
+      if (snap.exists) { ADMIN_GATE.state = 'ok'; return ADMIN_GATE; }
+    } catch (e) { /* a read we could not make is not permission to write */ }
+    try {
+      /* The rule's other branch: a verified address on the admin list. Ask for a fresh token, so a
+         claim that went stale after the address was verified does not decide this. */
+      const res = await user.getIdTokenResult(true);
+      const claims = (res && res.claims) || {};
+      const mail = String(claims.email || '').toLowerCase();
+      if (claims.email_verified === true && ADMIN_MAILS.indexOf(mail) > -1) { ADMIN_GATE.state = 'ok'; return ADMIN_GATE; }
+    } catch (e) { /* fall through to denied */ }
+    ADMIN_GATE.state = 'no'; ADMIN_GATE.code = 'not-admin';
+    return ADMIN_GATE;
+  }
+
+  function applyAdminGate() {
+    const ok = ADMIN_GATE.state === 'ok';
+    const box = document.getElementById('admin-content-packs-rows');
+    if (box) {
+      const btns = box.querySelectorAll('button[id^="btn-pack-seed-"]');
+      for (let i = 0; i < btns.length; i++) {
+        btns[i].disabled = !ok;
+        btns[i].setAttribute('aria-disabled', ok ? 'false' : 'true');
+        btns[i].style.opacity = ok ? '' : '0.45';
+        btns[i].style.cursor = ok ? '' : 'not-allowed';
+      }
+    }
+    const line = document.getElementById('admin-content-packs-gate');
+    if (line) {
+      line.textContent = ok ? '' : adminGateText(false);
+      line.className = ok ? 'hidden' : 'text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5 leading-relaxed';
+    }
+    renderAdminCard();
+  }
+
+  function watchAdminSession() {
+    const run = () => { checkAdminSession().then(applyAdminGate, () => {}); };
+    waitForFirebase(12000).then((up) => {
+      if (!up) { ADMIN_GATE.state = 'no'; ADMIN_GATE.code = 'no-firebase'; applyAdminGate(); return; }
+      run();
+      try {
+        const fb = window.firebase;
+        if (fb && fb.auth && !watchAdminSession.wired) {
+          watchAdminSession.wired = true;
+          fb.auth().onAuthStateChanged(run);
+        }
+      } catch (e) {}
+    });
+  }
+
   /* ---------- owner: upload the copy this build still carries, then read it back ---------- */
 
   async function seed(packId) {
     const access = accessNow();
     if (!access.admin) throw new Error('admin-only');
+    const gate = await checkAdminSession();
+    if (gate.state !== 'ok') {
+      applyAdminGate();
+      const refused = new Error(gate.code === 'signed-out' ? 'sign-in-first' : 'not-admin-session');
+      refused.ar = adminGateText(false);
+      throw refused;
+    }
     const db = firestoreDb();
     if (!db) throw new Error('no-firebase');
     const spec = PACKS[packId];
@@ -35490,6 +35581,7 @@
   /* ---------- the owner's card in the admin console ---------- */
 
   function statusText(packId) {
+    if (ADMIN_GATE.state !== 'ok') return adminGateText(true);
     if (memory[packId]) return '✅ المحتوى محمّل من السيرفر (' + memory[packId].length + ' عنصر)';
     if (hasEmbedded(packId)) return '📦 البيلد ده لسه شايل نسخته (' + embeddedCount[packId] + ' عنصر) — المحتوى مش متحمي لسه';
     if (locked[packId]) return '🔒 مقفول — الحساب الحالي مش مشترك مفعّل';
@@ -35525,10 +35617,10 @@
           const r = await seed(packId);
           if (typeof showToast === 'function') showToast('✅ تم رفع ' + r.items + ' عنصر إلى Firestore وتم التحقق منهم.', 'success');
         } catch (e) {
-          const msg = (e && e.message) || String(e);
+          const msg = (e && e.ar) || (e && e.message) || String(e);
           if (typeof showToast === 'function') showToast('⚠️ الرفع مكملش: ' + msg, 'error');
         } finally {
-          btn.disabled = false;
+          btn.disabled = ADMIN_GATE.state !== 'ok';
           btn.textContent = label;
           renderAdminCard();
         }
@@ -35550,6 +35642,8 @@
   function init() {
     captureEmbedded();
     wireAdmin();
+    applyAdminGate();          /* buttons start disabled until the session is proven */
+    watchAdminSession();
     renderAdminCard();
     sync();
   }
@@ -35563,6 +35657,7 @@
     renderLock: renderLock,
     subscribe: subscribe,
     seed: seed,
+    adminGate: function () { return { state: ADMIN_GATE.state, code: ADMIN_GATE.code, uid: ADMIN_GATE.uid }; },
     status: function () {
       const out = {};
       Object.keys(PACKS).forEach((id) => {
