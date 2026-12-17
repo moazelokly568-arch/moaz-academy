@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T13:55">
+  <meta name="me-build" content="2026-12-17T14:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -4968,14 +4968,14 @@
               <span id="admin-stat-students-source" class="text-[11px] text-indigo-600 font-semibold">بنقرأ العدد من السيرفر…</span>
             </div>
             <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
-              <span class="text-xs font-bold text-rose-700 block">📧 إجمالي حسابات Gmail المسجلة</span>
+              <span class="text-xs font-bold text-rose-700 block">📧 حسابات Gmail على هذا الجهاز</span>
               <strong id="admin-stat-gmails-count" class="text-2xl sm:text-3xl font-extrabold text-rose-950 mt-1 block">0</strong>
               <span class="text-[11px] text-rose-600 font-semibold">حساب @gmail.com — من نسخة الجهاز</span>
             </div>
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
               <span class="text-xs font-bold text-emerald-700 block">📊 توزيع مستويات الطلاب (A1–C2)</span>
               <strong id="admin-stat-levels-breakdown" class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-2 block font-en">A1: 0 | A2: 0 | B1: 0 | B2: 0 | C1: 0 | C2: 0</strong>
-              <span class="text-[11px] text-emerald-600 font-semibold">حسب المستوى الحالي لكل طالب</span>
+              <span class="text-[11px] text-emerald-600 font-semibold">حسب المستوى الحالي لكل طالب — من نسخة الجهاز</span>
             </div>
             <p class="sm:col-span-2 lg:col-span-4 text-[11px] font-bold text-slate-500 leading-relaxed">
               العدد الأول (إجمالي الطلاب المسجلين) هو عدد السيرفر الحقيقي. باقي الأرقام في هذه اللوحة محسوبة من نسخة الجهاز،
@@ -29671,7 +29671,9 @@
         const srvState = window.__meServerCountState || 'loading';
         if (srvState === 'ok' && typeof srvCount === 'number') {
           stCountEl.textContent = String(srvCount);
-          if (stSrcEl) stSrcEl.textContent = 'طالب مسجل على السيرفر ✓';
+          /* Say both numbers on the same card: the server total and the device roster. They differ
+             whenever this phone has not pulled every student, and without both the panel looks wrong. */
+          if (stSrcEl) stSrcEl.textContent = 'طالب مسجل على السيرفر ✓ • على هذا الجهاز: ' + studentKeys.length;
         } else if (srvState === 'error') {
           stCountEl.textContent = '—';
           if (stSrcEl) stSrcEl.textContent = 'تعذر قراءة العدد من السيرفر — اضغط تحديث';
@@ -29685,7 +29687,9 @@
       }
 
       const gmCountEl = document.getElementById('admin-stat-gmails-count');
-      if (gmCountEl) gmCountEl.textContent = String(gmailKeys.length || studentKeys.length);
+      /* A Gmail count that falls back to the number of students is not a Gmail count: with no @gmail.com
+         key on the device it showed the whole roster under a Gmail label. Zero is the honest answer. */
+      if (gmCountEl) gmCountEl.textContent = String(gmailKeys.length);
 
       // Level breakdown
       const lvCounts = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 };
