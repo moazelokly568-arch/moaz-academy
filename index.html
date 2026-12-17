@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T14:50">
+  <meta name="me-build" content="2026-12-17T14:55">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -27656,6 +27656,10 @@
         if (loggedIn) {
           authProfileView.classList.remove('hidden');
           authFormView.classList.add('hidden');
+          /* The account card has to describe the account that is signed in now. It used to be filled
+             once at startup, before Firebase restored the session, so it kept saying there was no
+             address on an account that had one. */
+          try { if (typeof window.meRefreshStudentAccountPanel === 'function') window.meRefreshStudentAccountPanel(); } catch (e) {}
           const isAdm = isAdminAccountActive();
           /* A local identity is not a session: say so instead of showing the sign-in heading over a profile. */
           let liveSession = false;
@@ -28380,7 +28384,7 @@
           const u = user();
           const mail = (u && u.email) || '';
           if (emailNow) {
-            if (!mail) emailNow.textContent = '—';
+            if (!mail) emailNow.textContent = 'مفيش بريد على الحساب ده';
             else if (isFakeMail(mail)) emailNow.textContent = 'مفيش بريد حقيقي على الحساب ده (رقم موبايل بس)';
             else emailNow.textContent = mail;
           }
