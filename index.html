@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T14:35">
+  <meta name="me-build" content="2026-12-17T14:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2251,40 +2251,6 @@
         </div>
 
         <div id="auth-feedback-msg" class="hidden p-2.5 rounded-xl text-xs font-bold"></div>
-
-        <div id="me-verify-gate" class="hidden fixed inset-0 z-[300] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" dir="rtl">
-          <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-md w-full border-2 border-emerald-400 shadow-2xl space-y-3">
-            <div class="flex items-center gap-2">
-              <span class="text-2xl">📧</span>
-              <div>
-                <h3 class="text-sm sm:text-base font-black text-slate-900">آخر خطوة: أكّد إيميلك</h3>
-                <p class="text-[11px] text-slate-500 font-bold">حسابك شغال من غيرها، بس تأكيد الإيميل بيأمّن حسابك وبيخليك تقدر تسترجع كلمة المرور لو نسيتها.</p>
-              </div>
-            </div>
-            <ol class="text-xs font-bold text-slate-700 space-y-1 pr-4 list-decimal">
-              <li>افتح بريدك الإلكتروني.</li>
-              <li>دوس على رابط تأكيد الحساب اللي بعتناه.</li>
-              <li>ارجع هنا ودوس «دخلت ومأكدت» وهنقولك النتيجة على طول.</li>
-            </ol>
-            <p class="text-[11px] text-slate-500 font-bold">لو مش لاقي الرسالة، بُص في مجلد «السبام» أو «العروض»، وبعدين دوس «ابعته تاني».</p>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 space-y-1">
-              <div>الإيميل: <strong id="me-verify-email" class="font-en text-indigo-700">—</strong></div>
-              <div id="me-verify-status" class="text-slate-500">ابعت الرابط، افتحه من بريدك، وبعدها اضغط «تحققت».</div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="button" id="me-verify-send" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">📨 ابعته تاني</button>
-              <button type="button" id="me-verify-check" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">✅ دخلت ومأكدت</button>
-            </div>
-            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
-              <p class="text-[11px] font-extrabold text-amber-950">📋 لو الرابط فتح صفحة بيضا أو مفيش زرار:</p>
-              <p class="text-[10px] font-bold text-amber-900 leading-relaxed">انسخ اللينك اللي في رسالة الأكاديمية كله والصقه هنا، وإحنا هنفعّل حسابك على طول.</p>
-              <textarea id="me-verify-paste" rows="2" dir="ltr" placeholder="https://...oobCode=..." class="w-full px-2.5 py-2 rounded-xl border border-amber-400 bg-white text-[10px] font-bold focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
-              <button type="button" id="me-verify-paste-go" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold transition">✅ فعّل حسابي بالرابط ده</button>
-              <p id="me-verify-paste-msg" class="text-[10px] font-bold text-slate-600"></p>
-            </div>
-            <button type="button" id="me-verify-signout" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 text-[11px] font-extrabold transition">تسجيل الخروج</button>
-          </div>
-        </div>
 
         <button type="button" id="btn-auth-submit" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-lg transition">
           ✅ تسجيل الحساب والدخول للأكاديمية الآن
@@ -7080,10 +7046,17 @@
             accessExpiresAt: trialExp,
             accessDurationLabel: '🎁 فترة تجريبية مجانية (7 أيام)',
             suspensionReason: '',
-            gmailConfirmationSent: true,
+            gmailConfirmationSent: false,
             updatedAt: Date.now(),
             adminUpdatedAt: 0,
-            adminRev: 0
+            adminRev: 0,
+            /* A valid address is the whole requirement now: the account lands activated, using the same
+               three fields the admin's own activation writes, so the record keeps one shape. */
+            adminActivated: true,
+            adminActivatedAt: Date.now(),
+            adminActivatedBy: (function () {
+              try { return (window.firebase && firebase.auth && firebase.auth().currentUser) ? firebase.auth().currentUser.uid : ''; } catch (e) { return ''; }
+            })()
           };
         }
       } catch (e) {}
@@ -26985,7 +26958,9 @@
       });
 
       // Quiz Buttons
-      document.getElementById('btn-quiz-speak-prompt').addEventListener('click', () => {
+      /* Guarded: if the quiz panel is not in the DOM at this point the rest of startup must still wire. */
+      const __el_quiz_speak = document.getElementById('btn-quiz-speak-prompt');
+      if (__el_quiz_speak) __el_quiz_speak.addEventListener('click', () => {
         const questions = getFilteredQuizQuestions();
         const q = questions[state.quizIndex];
         if (q) speakEnglish(q.speakText);
@@ -28171,10 +28146,15 @@
             accessExpiresAt: defCfg.accessExpiresAt !== undefined ? defCfg.accessExpiresAt : (Date.now() + 7 * 24 * 60 * 60 * 1000),
             accessDurationLabel: defCfg.accessDurationLabel || '🎁 فترة تجريبية مجانية (7 أيام)',
             suspensionReason: 'انتهت الفترة التجريبية المجانية (7 أيام) — يرجى الاشتراك للمتابعة',
-            gmailConfirmationSent: true,
+            gmailConfirmationSent: false,
             updatedAt: Date.now(),
             adminUpdatedAt: 0,
-            adminRev: 0
+            adminRev: 0,
+            adminActivated: true,
+            adminActivatedAt: Date.now(),
+            adminActivatedBy: (function () {
+              try { return (window.firebase && firebase.auth && firebase.auth().currentUser) ? firebase.auth().currentUser.uid : ''; } catch (e) { return ''; }
+            })()
           };
 
           if (window.ME_FB_ON) {
@@ -28203,42 +28183,6 @@
 
           authModal.classList.add('hidden');
           try { authFeedback.className = 'hidden'; authFeedback.textContent = ''; } catch (e) {}
-          if (__mode !== 'phone') {
-            try {
-              const __tw = (typeof window.meWithTimeout === 'function') ? window.meWithTimeout : function (p) { return Promise.resolve(p); };
-              const __vRaw = (typeof window.meSendVerification === 'function')
-                ? __tw(window.meSendVerification(), 12000)
-                : { ok: false, code: 'offline' };
-              const __v = (__vRaw && __vRaw.__timeout) ? { ok: false, code: 'timeout' } : (__vRaw || { ok: false, code: 'unknown' });
-              if (!__v.ok) {
-                try {
-                  if (typeof db !== 'undefined' && db[gmail]) {
-                    db[gmail].needsActivation = true;
-                    db[gmail].updatedAt = Date.now();
-                    saveStudentsDB(db, true);
-                    if (typeof pushStudentsDBToCloudRegistry === 'function') pushStudentsDBToCloudRegistry(db, true, gmail);
-                  }
-                } catch (e) {}
-              }
-              /* The owner's addresses are never asked to verify: nothing on that path can satisfy it. */
-              var __isOwnerMail = false;
-              try {
-                var __m = String(gmail || '').toLowerCase();
-                __isOwnerMail = (typeof isOfficialAdminEmail === 'function') && isOfficialAdminEmail(__m);
-              } catch (e) {}
-              if (__isOwnerMail) { try { window.meHideVerifyGate && window.meHideVerifyGate(); } catch (e) {} }
-              if (!__isOwnerMail) window.meShowVerifyGate({
-                email: gmail,
-                status: __v.ok
-                ? 'بعتنالك رابط التأكيد. افتح بريدك، ولو مفيش رسالة شوف مجلد السبام.'
-                : ((String(__v.code || '') === 'auth/too-many-requests')
-                    ? 'خدمة البريد رفضت الإرسال مؤقتاً. استنى شوية واضغط «ابعته تاني»، أو الصق رابط التأكيد لو وصلك، أو كلم الإدارة لتفعيل حسابك.'
-                    : 'مقدرناش نبعت الرابط دلوقتي. اضغط «ابعته تاني»، أو الصق رابط التأكيد من الرسالة لو وصلتك، أو كلم الإدارة لتفعيل حسابك.')
-              });
-            } catch (e) {
-              try { window.meShowVerifyGate({ email: gmail, status: 'افتح بريدك ودوس على رابط التأكيد، أو اضغط «ابعته تاني».' }); } catch (e2) {}
-            }
-          }
           const banner = document.getElementById('live-gmail-push-banner');
           if (banner) banner.classList.add('hidden');
           checkAndEnforceStudentAccessLock();
@@ -33873,63 +33817,6 @@
     }
     window.meAdminLockOwner = adminLockOwner;
 
-    /* Email verification, asked of the server and reported exactly as it answers. */
-    window.meSendVerification = async function () {
-      try {
-        await ready();
-        const u = auth && auth.currentUser;
-        if (!u) return { ok: false, code: 'no-user' };
-        if (u.emailVerified === true) return { ok: true, code: 'already-verified' };
-        /* Arabic mail, and a link that comes back to this page instead of dead-ending on the
-           stock handler at firebaseapp.com. */
-        try { auth.languageCode = 'ar'; } catch (e) {}
-        let settings = null;
-        try {
-          if (location.protocol === 'http:' || location.protocol === 'https:') {
-            settings = { url: location.origin + location.pathname + '?verify=1' };
-          }
-        } catch (e) {}
-        /* The continue URL only works when its domain is allowlisted in the Firebase project. It is
-           not, and that made every send fail with auth/unauthorized-continue-uri, so no mail ever
-           arrived. Try the nicer link first and fall back to the stock handler, which always sends. */
-        if (settings) {
-          try {
-            await u.sendEmailVerification(settings);
-            return { ok: true, code: 'accepted' };
-          } catch (e) {
-            const c = String((e && e.code) || '');
-            if (c !== 'auth/unauthorized-continue-uri' && c !== 'auth/invalid-continue-uri') throw e;
-          }
-        }
-        await u.sendEmailVerification();
-        return { ok: true, code: 'accepted-default' };
-      } catch (e) {
-        return { ok: false, code: (e && e.code) || 'error', message: (e && e.message) || '' };
-      }
-    };
-
-    /* Apply a verification code from this page, so the student never depends on the stock
-       firebaseapp.com page. Works with the continue URL, with a customized action URL, and with a
-       link the student pastes by hand when their mail app showed a blank page. */
-    window.meExtractVerifyCode = function (text) {
-      const t = String(text || '');
-      const m = t.match(/[?&]oobCode=([^&\s#]+)/i);
-      if (m && m[1]) {
-        try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
-      }
-      return '';
-    };
-    window.meApplyVerifyCode = async function (code) {
-      try {
-        await ready();
-        if (!code) return { ok: false, code: 'no-code' };
-        await auth.applyActionCode(code);
-        try { if (auth.currentUser) await auth.currentUser.reload(); } catch (e) {}
-        return { ok: true };
-      } catch (e) {
-        return { ok: false, code: (e && e.code) || 'error' };
-      }
-    };
     /* The owner can activate an account by hand when mail does not arrive; the page asks the
        student's own document, so the decision lives on the server, not in this tab. */
     window.meActivationState = async function () {
@@ -33981,17 +33868,6 @@
         return { ok: false, code: (e && e.code) || 'error' };
       }
     };
-    window.meVerificationState = async function () {
-      try {
-        await ready();
-        const u = auth && auth.currentUser;
-        if (!u) return { signedIn: false };
-        await u.reload();
-        return { signedIn: true, verified: u.emailVerified === true, email: u.email || '' };
-      } catch (e) {
-        return { signedIn: false };
-      }
-    };
     /* One email and one phone per person: the first account to claim a key owns it. */
     window.meReserveIdentity = async function (keys) {
       try {
@@ -34034,72 +33910,6 @@
     /* Verification is enforced on every entry, not only at the end of a signup: on the first load,
        on every auth state change, and when the student comes back to the tab. An account created
        before the gate shipped is never locked out, and neither is a phone account or the owner. */
-    /* Grandfathering line: every account that already existed when this build shipped is exempt from the
-       confirmation screen on sign-in. Accounts created from this build onward still confirm, so the
-       requirement keeps its point for new students. The boundary is Firebase's own creationTime, which
-       is written by the server and cannot be produced by a signup that claims to be old. */
-    const ME_VERIFY_REQUIRED_FROM = new Date('2026-12-13T02:00:00+02:00').getTime();
-    window.meVerifyDecision = function (creationTimeMs, email) {
-      var mail = String(email || '').toLowerCase();
-      if (mail.indexOf('@phone.me-learning.app') > -1) return { gated: false, reason: 'phone' };
-      if (typeof isOfficialAdminEmail === 'function' && isOfficialAdminEmail(mail)) return { gated: false, reason: 'owner' };
-      var born = Number(creationTimeMs) || 0;
-      if (!born || born < ME_VERIFY_REQUIRED_FROM) return { gated: false, reason: 'grandfathered' };
-      return { gated: true, reason: 'new-account' };
-    };
-    window.meEnforceVerification = async function () {
-      try {
-        await ready();
-        const u = auth && auth.currentUser;
-        if (!u) return { gated: false, reason: 'no-user' };
-        if (u.emailVerified === true) {
-          if (typeof window.meHideVerifyGate === 'function') window.meHideVerifyGate();
-          return { gated: false, reason: 'verified' };
-        }
-        const mail = String(u.email || '').toLowerCase();
-        if (mail.indexOf('@phone.me-learning.app') > -1) return { gated: false, reason: 'phone' };
-        if (typeof isAdmin !== 'undefined' && isAdmin === true) return { gated: false, reason: 'admin' };
-        let born = 0;
-        try { born = new Date((u.metadata && u.metadata.creationTime) || 0).getTime() || 0; } catch (e) {}
-        var __decision = window.meVerifyDecision(born, mail);
-        if (!__decision.gated) return __decision;
-        let activated = false;
-        try {
-          const st = await window.meActivationState();
-          activated = !!(st && st.activated);
-        } catch (e) {}
-        if (activated) return { gated: false, reason: 'activated' };
-        if (typeof window.meShowVerifyGate === 'function') {
-          window.meShowVerifyGate({
-            email: mail,
-            status: 'حسابك لسه متأكدش. افتح بريدك ودوس على رابط التأكيد، أو الصق الرابط هنا، أو اضغط «ابعته تاني».'
-          });
-        }
-        return { gated: true, reason: 'unverified' };
-      } catch (e) {
-        return { gated: false, reason: 'error' };
-      }
-    };
-    try {
-      if (typeof auth !== 'undefined' && auth && auth.onAuthStateChanged) {
-        auth.onAuthStateChanged(function () {
-          [1200, 3200].forEach(function (ms) {
-            setTimeout(function () { try { window.meEnforceVerification(); } catch (e) {} }, ms);
-          });
-        });
-      }
-    } catch (e) {}
-    try {
-      document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'visible') {
-          try { window.meEnforceVerification(); } catch (e) {}
-        }
-      });
-      [2600, 5200, 9000].forEach(function (ms) {
-        setTimeout(function () { try { window.meEnforceVerification(); } catch (e) {} }, ms);
-      });
-    } catch (e) {}
-
     /* Owner-only wipe: every student record and every claimed email and phone, keeping the admin's
        own account. The rules decide: a student calling this is refused. */
     /* Is this email or phone actually claimed on the server? Absent means free, whatever this
@@ -34387,6 +34197,11 @@
       accessExpiresAt: trialExpiry(), accessDurationLabel: trialLabel(),
       suspensionReason: 'انتهت الفترة التجريبية. تواصل مع الأستاذ معاذ على واتساب لتفعيل اشتراكك.',
       adminUpdatedAt: 0, adminRev: 0,
+      /* The account lands activated the moment it is created with a valid address: the same three
+         fields the admin's own activation writes, so the panel reads one shape and not two. */
+      adminActivated: st.adminActivated === true,
+      adminActivatedAt: Number(st.adminActivatedAt) || null,
+      adminActivatedBy: String(st.adminActivatedBy || ''),
       registeredAt: String(st.registeredAt || new Date().toLocaleString('sv-SE').slice(0, 16)),
       progress: toProgress(st)
     };
@@ -36134,221 +35949,8 @@
     return String(mail || '').toLowerCase().indexOf('@' + PHONE_MAIL_DOMAIN) > -1;
   }
 
-  function showVerifyGate(info) {
-    var gate = document.getElementById('me-verify-gate');
-    if (!gate) return;
-    var em = document.getElementById('me-verify-email');
-    if (em) em.textContent = (info && info.email) || '—';
-    /* The panel lives inside the auth modal in the markup; move it to <body> so it always renders
-       on top instead of inheriting a hidden parent. */
-    try {
-      if (gate.parentElement && gate.parentElement !== document.body) document.body.appendChild(gate);
-    } catch (e) {}
-    gate.classList.remove('hidden');
-    gate.style.position = 'fixed';
-    gate.style.inset = '0';
-    gate.style.zIndex = '9999';
-    gate.style.display = 'flex';
-    gate.style.alignItems = 'center';
-    gate.style.justifyContent = 'center';
-    gate.style.background = 'rgba(2,6,23,.85)';
-    gate.style.padding = '16px';
-    try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
-    var st = document.getElementById('me-verify-status');
-    if (st && info && info.status) st.textContent = info.status;
-    try { gate.scrollIntoView({ block: 'center' }); } catch (e) {}
-  }
-
-  function hideVerifyGate() {
-    var gate = document.getElementById('me-verify-gate');
-    if (gate) { gate.classList.add('hidden'); gate.style.display = 'none'; }
-    try { document.documentElement.style.overflow = ''; } catch (e) {}
-  }
-
-  /* One Arabic result panel for every verification outcome. Students never see a Firebase code. */
-  function showVerifyResult(icon, title, body, withClose) {
-    var box = document.getElementById('me-verify-result');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'me-verify-result';
-      box.setAttribute('dir', 'rtl');
-      box.className = 'fixed inset-0 z-[10000] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4';
-      box.innerHTML = '<div class="bg-white rounded-3xl p-5 max-w-md w-full border-2 border-emerald-400 shadow-2xl space-y-3 text-center">' +
-        '<div id="me-verify-result-icon" class="text-4xl">✅</div>' +
-        '<h3 id="me-verify-result-title" class="text-base font-black text-slate-900"></h3>' +
-        '<p id="me-verify-result-body" class="text-xs font-bold text-slate-600 leading-relaxed"></p>' +
-        '<button type="button" id="me-verify-result-close" class="hidden w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">تمام</button>' +
-        '</div>';
-      document.body.appendChild(box);
-      var cb = document.getElementById('me-verify-result-close');
-      if (cb) cb.addEventListener('click', function () { box.classList.add('hidden'); box.style.display = 'none'; });
-    }
-    var i = document.getElementById('me-verify-result-icon');
-    var t = document.getElementById('me-verify-result-title');
-    var b = document.getElementById('me-verify-result-body');
-    var c = document.getElementById('me-verify-result-close');
-    if (i) i.textContent = icon;
-    if (t) t.textContent = title;
-    if (b) b.textContent = body;
-    if (c) c.className = (withClose ? '' : 'hidden ') + 'w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold';
-    box.classList.remove('hidden');
-    box.style.display = 'flex';
-  }
-  window.meShowVerifyResult = showVerifyResult;
-
-  function verifyFailureText(code) {
-    if (code === 'auth/expired-action-code') return 'الرابط ده انتهت صلاحيته. اضغط «ابعته تاني» وابعت لنفسك رابط جديد، وبعدها افتحه على طول.';
-    if (code === 'auth/invalid-action-code') return 'الرابط ده مش صحيح أو اتستخدم قبل كده. اضغط «ابعته تاني» وابعت لنفسك رابط جديد.';
-    if (code === 'auth/user-disabled') return 'الحساب ده مقفول. كلم الإدارة على واتساب.';
-    if (code === 'auth/network-request-failed') return 'النت فصل. اتأكد من الاتصال وجرب تاني.';
-    return 'مقدرناش نأكد الرابط ده. اضغط «ابعته تاني» وابعت لنفسك رابط جديد، ولو المشكلة فضلت كلم الإدارة.';
-  }
-
-  async function applyCodeHere(code) {
-    var r = (typeof window.meApplyVerifyCode === 'function') ? await window.meApplyVerifyCode(code) : { ok: false, code: 'offline' };
-    if (!r || !r.ok) return { ok: false, message: verifyFailureText(r && r.code) };
-    var st = (typeof window.meVerificationState === 'function') ? await window.meVerificationState() : { signedIn: false, verified: false };
-    if (st && st.verified) {
-      hideVerifyGate();
-      return { ok: true, signedIn: true };
-    }
-    return { ok: true, signedIn: false };
-  }
-
-  /* The verification link can land on this page in three ways: our own ?mode=&oobCode= query,
-     ?verify=1 from the continue URL after the stock handler, or a link the student pastes. */
-  async function handleVerifyReturn() {
-    var q = null;
-    try { q = new URLSearchParams(location.search || ''); } catch (e) { return; }
-    var code = (q.get('oobCode') || '').trim();
-    var flag = (q.get('verify') || '').trim();
-    if (!code && !flag) return;
-    showVerifyResult('⏳', 'بنأكد بريدك...', 'استنى لحظة من غير ما تقفل الصفحة.');
-    var out = { ok: true, signedIn: false };
-    if (code) out = await applyCodeHere(code);
-    try { history.replaceState(null, '', location.pathname + (location.hash || '')); } catch (e) {}
-    if (out.ok && out.signedIn) {
-      showVerifyResult('✅', 'تم تأكيد بريدك ✓', 'حسابك اتفعّل. بنفتحلك الدروس دلوقتي...');
-      setTimeout(function () { location.reload(); }, 1400);
-      return;
-    }
-    if (out.ok) {
-      showVerifyResult('✅', 'تم تأكيد بريدك ✓', 'سجّل الدخول بنفس الإيميل وكلمة المرور، وهتلاقي الدروس فتحت.', true);
-      return;
-    }
-    showVerifyResult('⚠️', 'الرابط مش نافع', out.message, true);
-  }
-
-  window.meShowVerifyGate = showVerifyGate;
-  window.meHideVerifyGate = hideVerifyGate;
   window.meNormalizePhone = normalizePhoneE164;
   window.meIsPhoneMail = isPhoneMail;
-
-  function wireVerifyGate() {
-    var send = document.getElementById('me-verify-send');
-    var check = document.getElementById('me-verify-check');
-    var out = document.getElementById('me-verify-signout');
-    var st = document.getElementById('me-verify-status');
-    if (send && !send.getAttribute('data-wired')) {
-      send.setAttribute('data-wired', '1');
-      send.addEventListener('click', async function () {
-        send.disabled = true;
-        var r = (typeof window.meSendVerification === 'function') ? await window.meSendVerification() : { ok: false, code: 'offline' };
-        send.disabled = false;
-        if (st) {
-          st.textContent = r.ok
-            ? 'بعتنالك رابط جديد. لو مفيش رسالة، شوف مجلد السبام واستنى دقيقة وجرب تاني.'
-            : ((String(r.code || '') === 'auth/too-many-requests')
-                ? 'خدمة البريد رفضت الإرسال مؤقتاً. استنى شوية وجرب تاني، أو الصق رابط التأكيد من الرسالة لو وصلتك، أو كلم الإدارة لتفعيل حسابك.'
-                : 'مقدرناش نبعت الرابط دلوقتي. جرب تاني بعد شوية، أو الصق رابط التأكيد من الرسالة، أو كلم الإدارة لتفعيل حسابك.');
-        }
-      });
-    }
-    if (check && !check.getAttribute('data-wired')) {
-      check.setAttribute('data-wired', '1');
-      check.addEventListener('click', async function () {
-        check.disabled = true;
-        if (st) st.textContent = 'بنسأل السيرفر عن حالة التأكيد...';
-        var __wt = (typeof window.meWithTimeout === 'function') ? window.meWithTimeout : function (p) { return Promise.resolve(p); };
-        var r = { signedIn: false }, act = { activated: false };
-        try {
-          var __pair = await Promise.all([
-            (typeof window.meVerificationState === 'function') ? __wt(window.meVerificationState(), 5000) : Promise.resolve({ signedIn: false }),
-            (typeof window.meActivationState === 'function') ? __wt(window.meActivationState(), 5000) : Promise.resolve({ activated: false })
-          ]);
-          r = __pair[0]; act = __pair[1];
-          if (!r || r.__timeout) r = { signedIn: false, timeout: true };
-          if (!act || act.__timeout) act = { activated: false, timeout: true };
-        } catch (e) {
-          r = { signedIn: false, error: true };
-        } finally {
-          check.disabled = false;
-        }
-        if (r.timeout || act.timeout) {
-          var __slow = 'السيرفر ماردش في الوقت المناسب، فمش عارفين نقولك اتأكد ولا لأ. جرب تاني بعد شوية.';
-          if (st) st.textContent = __slow;
-          if (typeof showToast === 'function') showToast('⚠️ ' + __slow, 'error');
-          return;
-        }
-        if (act && act.activated) {
-          hideVerifyGate();
-          if (typeof showToast === 'function') showToast('✅ الإدارة فعّلت حسابك، الدروس اتفتحت.', 'success');
-          setTimeout(function () { location.reload(); }, 600);
-          return;
-        }
-        if (r && r.verified) {
-          hideVerifyGate();
-          if (typeof showToast === 'function') showToast('✅ تم تأكيد الإيميل، الدروس اتفتحت.', 'success');
-          setTimeout(function () { location.reload(); }, 600);
-        } else {
-          var __msg = 'الإيميل لسه متأكدش. افتح بريدك ودوس على رابط التأكيد، ولو مفيش رسالة اضغط «ابعته تاني» وشوف مجلد السبام.';
-          if (st) st.textContent = __msg;
-          if (typeof showToast === 'function') showToast('⚠️ لسه متأكدش: ' + __msg, 'error');
-        }
-      });
-    }
-    var pasteGo = document.getElementById('me-verify-paste-go');
-    var pasteBox = document.getElementById('me-verify-paste');
-    var pasteMsg = document.getElementById('me-verify-paste-msg');
-    if (pasteGo && !pasteGo.getAttribute('data-wired')) {
-      pasteGo.setAttribute('data-wired', '1');
-      pasteGo.addEventListener('click', async function () {
-        var raw = pasteBox ? pasteBox.value.trim() : '';
-        if (!raw) {
-          if (pasteMsg) pasteMsg.textContent = 'الصق اللينك اللي في الرسالة الأول.';
-          return;
-        }
-        var code = (typeof window.meExtractVerifyCode === 'function') ? window.meExtractVerifyCode(raw) : '';
-        if (!code) {
-          if (pasteMsg) pasteMsg.textContent = 'اللينك ده مش رابط تأكيد. انسخ اللينك اللي في رسالة الأكاديمية كله والصقه هنا.';
-          return;
-        }
-        pasteGo.disabled = true;
-        if (pasteMsg) pasteMsg.textContent = '⏳ بنأكد الرابط...';
-        var out = await applyCodeHere(code);
-        pasteGo.disabled = false;
-        if (!out.ok) {
-          if (pasteMsg) pasteMsg.textContent = out.message;
-          return;
-        }
-        if (pasteBox) pasteBox.value = '';
-        if (pasteMsg) pasteMsg.textContent = '';
-        if (out.signedIn) {
-          showVerifyResult('✅', 'تم تأكيد بريدك ✓', 'حسابك اتفعّل. بنفتحلك الدروس دلوقتي...');
-          setTimeout(function () { location.reload(); }, 1400);
-        } else {
-          showVerifyResult('✅', 'تم تأكيد بريدك ✓', 'سجّل الدخول بنفس الإيميل وكلمة المرور، وهتلاقي الدروس فتحت.', true);
-        }
-      });
-    }
-    if (out && !out.getAttribute('data-wired')) {
-      out.setAttribute('data-wired', '1');
-      out.addEventListener('click', async function () {
-        if (typeof window.fbSignOut === 'function') await window.fbSignOut();
-        location.reload();
-      });
-    }
-  }
 
   function setIdMode(mode) {
     window.__ME_ID_MODE__ = mode;
@@ -36359,7 +35961,7 @@
     if (phoneField) phoneField.classList.toggle('hidden', mode !== 'phone');
     if (hint) hint.textContent = mode === 'phone'
       ? 'بالموبايل: بنوحّد الرقم وبنمنع إن رقم واحد يعمل حسابين. الدروس تفتح على طول.'
-      : 'بالإيميل: نبعتلك رابط تحقق، ولازم تفتحه قبل ما الدروس تفتح.';
+      : 'بالإيميل: اكتب بريدك الحقيقي، والدروس بتفتح على طول من غير أي تأكيد.';
     var btns = document.querySelectorAll('[data-auth-id-mode]');
     for (var i = 0; i < btns.length; i++) {
       var on = btns[i].getAttribute('data-auth-id-mode') === mode;
@@ -36503,7 +36105,7 @@
   function boot() {
     /* Every step is isolated: one module failing must never leave the rest of the app unwired. */
     var steps = [
-      mountFab, wireVerifyGate, handleVerifyReturn, wireIdMode,
+      mountFab, wireIdMode,
       function () { setInterval(function () { try { mountAdminActivation(); } catch (e) {} }, 3000); },
       function () { applyMode(currentMode(), currentWidth()); },
       function () { applyFont(currentFont()); },
@@ -36930,5 +36532,105 @@
   window.meSubscriptionLockState = lockState;
 })();
 </script>
+<script>
+/* ---------- Password reset return ----------
+   Firebase sends the student back here with ?mode=resetPassword&oobCode=... . Nothing on the page used
+   to read that, so the link landed on the app and did nothing, which is the failure that reads as "the
+   reset does not work". This panel is the whole return path: it asks for the new password, sets it with
+   Firebase, and then hands the student to the sign-in form with the address filled in. */
+(function () {
+  'use strict';
+  function qs(name) { try { return new URLSearchParams(location.search).get(name) || ''; } catch (e) { return ''; } }
+  var mode = qs('mode');
+  var code = qs('oobCode');
+  if (mode !== 'resetPassword' || !code) return;
+
+  function authWhenReady() {
+    return new Promise(function (resolve) {
+      var tries = 0;
+      var t = setInterval(function () {
+        if (window.firebase && window.firebase.auth && window.firebase.apps && window.firebase.apps.length) { clearInterval(t); resolve(window.firebase.auth()); }
+        else if (++tries > 200) { clearInterval(t); resolve(null); }
+      }, 100);
+    });
+  }
+
+  function panel() {
+    var box = document.createElement('div');
+    box.id = 'me-reset-return';
+    box.setAttribute('dir', 'rtl');
+    box.className = 'fixed inset-0 z-[9999] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4';
+    box.innerHTML =
+      '<div class="bg-white rounded-3xl p-5 max-w-md w-full border-2 border-indigo-400 shadow-2xl space-y-3">' +
+        '<div class="flex items-center gap-2"><span class="text-2xl">🔑</span>' +
+          '<h3 class="text-sm font-black text-slate-900">اكتب كلمة المرور الجديدة</h3></div>' +
+        '<p id="me-reset-who" class="text-[11px] font-bold text-slate-600">بنتأكد من اللينك…</p>' +
+        '<input id="me-reset-pw" type="password" dir="ltr" autocomplete="new-password" placeholder="كلمة المرور الجديدة (6 حروف على الأقل)" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-bold">' +
+        '<input id="me-reset-pw2" type="password" dir="ltr" autocomplete="new-password" placeholder="اكتبها تاني للتأكيد" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-bold">' +
+        '<button type="button" id="me-reset-go" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">حفظ كلمة المرور والدخول</button>' +
+        '<div id="me-reset-msg" class="hidden"></div>' +
+      '</div>';
+    document.body.appendChild(box);
+    return box;
+  }
+
+  function paint(el, kind, text) {
+    if (!el) return;
+    var base = 'p-2.5 rounded-xl text-[11px] font-extrabold leading-relaxed block border ';
+    el.className = base + (kind === 'ok' ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+      : (kind === 'warn' ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-rose-50 text-rose-700 border-rose-300'));
+    el.textContent = text;
+  }
+
+  authWhenReady().then(function (auth) {
+    if (!auth) return;
+    panel();
+    var who = document.getElementById('me-reset-who');
+    var msg = document.getElementById('me-reset-msg');
+    var pw = document.getElementById('me-reset-pw');
+    var pw2 = document.getElementById('me-reset-pw2');
+    var go = document.getElementById('me-reset-go');
+    var email = '';
+    auth.verifyPasswordResetCode(code).then(function (mail) {
+      email = mail || '';
+      if (who) who.textContent = email ? ('الحساب: ' + email) : 'الحساب متأكد.';
+    }).catch(function (e) {
+      var c = (e && e.code) || '';
+      if (who) who.textContent = '';
+      if (c === 'auth/expired-action-code') paint(msg, 'bad', '⚠️ اللينك ده انتهت صلاحيته. اطلب لينك جديد من «نسيت كلمة المرور؟».');
+      else if (c === 'auth/invalid-action-code') paint(msg, 'bad', '⚠️ اللينك ده مش صالح أو اتستخدم قبل كده. اطلب لينك جديد.');
+      else paint(msg, 'bad', '⚠️ مقدرناش نقرأ اللينك ده. اطلب لينك جديد من «نسيت كلمة المرور؟».');
+      if (go) go.disabled = true;
+    });
+    if (go) go.addEventListener('click', async function () {
+      var a = pw ? pw.value : '';
+      var b = pw2 ? pw2.value : '';
+      if (String(a).length < 6) { paint(msg, 'bad', '⚠️ كلمة المرور الجديدة لازم تكون 6 حروف أو أرقام على الأقل.'); if (pw) pw.focus(); return; }
+      if (a !== b) { paint(msg, 'bad', '⚠️ الكلمتين مش زي بعض. اكتبهم تاني.'); if (pw2) pw2.focus(); return; }
+      go.disabled = true;
+      try {
+        await auth.confirmPasswordReset(code, a);
+        paint(msg, 'ok', '✅ اتغيرت كلمة المرور. بنسجّل دخولك دلوقتي…');
+        try {
+          await auth.signInWithEmailAndPassword(email, a);
+          var url = location.origin + location.pathname;
+          setTimeout(function () { location.replace(url); }, 900);
+          return;
+        } catch (e2) { /* fall through to the manual sign-in hint */ }
+        paint(msg, 'ok', '✅ اتغيرت كلمة المرور. سجّل الدخول من الشاشة بكلمة المرور الجديدة.');
+        var em = document.getElementById('auth-input-username');
+        if (em && email) em.value = email;
+      } catch (e) {
+        var c = (e && e.code) || '';
+        if (c === 'auth/expired-action-code') paint(msg, 'bad', '⚠️ اللينك انتهت صلاحيته. اطلب لينك جديد.');
+        else if (c === 'auth/weak-password') paint(msg, 'bad', '⚠️ كلمة المرور ضعيفة. اكتب واحدة أقوى.');
+        else paint(msg, 'bad', '⚠️ مقدرناش نحفظ كلمة المرور. جرب تاني.');
+        go.disabled = false;
+      }
+    });
+  });
+})();
+</script>
+
 </body>
 </html>
