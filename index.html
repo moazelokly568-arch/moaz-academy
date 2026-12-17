@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T14:30">
+  <meta name="me-build" content="2026-12-17T14:35">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2088,6 +2088,22 @@
             <strong class="text-sm font-extrabold text-indigo-600 font-en" id="profile-quiz-stat">A1</strong>
           </div>
         </div>
+        <div id="student-account-panel" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="text-xs font-extrabold text-slate-900">🔑 بريدك وكلمة المرور</div>
+          <div class="text-[11px] font-bold text-slate-600 leading-relaxed">بريدك الحالي: <span id="acct-email-now" class="font-en font-extrabold text-indigo-700">—</span></div>
+          <div id="acct-email-block" class="space-y-2">
+            <div class="text-[11px] font-bold text-slate-600 leading-relaxed">ضيف بريد Gmail حقيقي عشان تقدر ترجّع كلمة المرور بنفسك من غير ما تحتاج حد.</div>
+            <input id="acct-new-email" type="email" dir="ltr" autocomplete="email" placeholder="name@gmail.com" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-bold">
+            <button type="button" id="acct-save-email" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">حفظ البريد</button>
+          </div>
+          <div class="space-y-2 pt-1 border-t border-slate-200">
+            <div class="text-[11px] font-bold text-slate-600 leading-relaxed">تغيير كلمة المرور: اكتب الحالية والجديدة.</div>
+            <input id="acct-cur-pw" type="password" dir="ltr" autocomplete="current-password" placeholder="كلمة المرور الحالية" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-bold">
+            <input id="acct-new-pw" type="password" dir="ltr" autocomplete="new-password" placeholder="كلمة المرور الجديدة (6 حروف على الأقل)" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-bold">
+            <button type="button" id="acct-save-pw" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-950 text-amber-300 text-xs font-extrabold transition">حفظ كلمة المرور</button>
+          </div>
+          <div id="acct-msg" class="hidden"></div>
+        </div>
         <div id="profile-admin-quick-bar" class="hidden p-3 rounded-2xl bg-slate-900 text-white border border-amber-400/60 flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs font-extrabold text-amber-300">👑 أنت مسجل الدخول بحساب الإدارة الرسمي</div>
           <button type="button" id="btn-go-admin-dashboard-from-profile" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition">
@@ -2191,6 +2207,9 @@
             <p class="text-[11px] font-bold text-slate-600 leading-relaxed">اكتب بريد حسابك، وهنبعتلك عليه رابط تختار منه كلمة مرور جديدة. إحنا مش بنبعت كلمة المرور نفسها في الرسالة.</p>
             <input id="auth-reset-email" type="email" dir="ltr" autocomplete="email" placeholder="name@gmail.com" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <button type="button" id="btn-auth-reset-send" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">📨 ابعت رابط الاستعادة</button>
+            <a id="auth-reset-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden block text-center w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+              📱 ابعت لأ. معاذ على واتساب
+            </a>
             <div id="auth-reset-msg" class="hidden"></div>
           </div>
         </div>
@@ -27951,7 +27970,16 @@
             if (__phoneEl) __phoneEl.focus();
             return;
           }
-          gmail = 'p' + __phone.replace(/\D/g, '') + '@phone.me-learning.app';
+          /* Email is mandatory now. An account with no mailbox has no way to reset its own password,
+             so the number is an extra key on the record, not a replacement for the address. */
+          if (!isValidGmailAddress(gmail)) {
+            playChime('error');
+            authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block';
+            authFeedback.textContent = '⚠️ إجباري: اكتب بريد Gmail حقيقي كمان مع رقم الموبايل. الحساب بالرقم لوحده بقى مش مسموح، لأن مفيش طريقة ترجّع بيه كلمة المرور.';
+            const __mailEl = document.getElementById('auth-input-username');
+            if (__mailEl) __mailEl.focus();
+            return;
+          }
         }
         const password = document.getElementById('auth-input-password').value.trim();
         const nameAr = document.getElementById('auth-input-name-ar').value.trim();
@@ -28336,12 +28364,28 @@
           try { msgEl.scrollIntoView({ block: 'nearest' }); } catch (e) {}
         }
 
+        function showWa(mail) {
+          const waBtn = document.getElementById('auth-reset-wa-btn');
+          if (!waBtn || typeof meWhatsAppUrl !== 'function') return;
+          const who = state.studentNameAr || '';
+          const num = (typeof window.meNormalizePhone === 'function' ? window.meNormalizePhone(mail) : '') || '';
+          const phoneMatch = String(mail || '').match(/^p(\d+)@/);
+          const shown = num || (phoneMatch ? phoneMatch[1] : '') || String(mail || '');
+          waBtn.href = meWhatsAppUrl('مرحباً أ. معاذ، نسيت كلمة المرور لحسابي في ME Learning.\n• الاسم: ' + (who || '—') + '\n• الرقم: ' + shown + '\n• البريد المسجل: ' + String(mail || '') + '\nمحتاج كلمة مرور جديدة.');
+          waBtn.classList.remove('hidden');
+        }
+        function hideWa() {
+          const b = document.getElementById('auth-reset-wa-btn');
+          if (b) { b.classList.add('hidden'); b.setAttribute('href', '#'); }
+        }
         function closePanel() {
+          hideWa();
           panel.classList.add('hidden');
           if (msgEl) { msgEl.className = 'hidden'; msgEl.textContent = ''; }
         }
 
         linkBtn.addEventListener('click', function () {
+          hideWa();
           panel.classList.remove('hidden');
           if (msgEl) { msgEl.className = 'hidden'; msgEl.textContent = ''; }
           const typed = document.getElementById('auth-input-username');
@@ -28364,7 +28408,8 @@
              a link to. Say that plainly instead of promising a message that can never arrive. */
           const asPhone = (typeof window.meNormalizePhone === 'function') ? window.meNormalizePhone(mail) : '';
           if (asPhone) {
-            paint('warn', '📱 الحساب ده معمول برقم موبايل ومفيش عليه بريد إيميل، فمفيش رابط استعادة يوصلك. كلم الأستاذ معاذ على واتساب وهو يظبطلك كلمة المرور.');
+            showWa(mail);
+            paint('warn', '📱 الحساب ده معمول برقم موبايل ومفيش عليه بريد إيميل، فمفيش رابط استعادة يوصلك. اضغط الزر الأخضر تحتي وابعت لأ. معاذ على واتساب، وهو هيبعتلك كلمة مرور جديدة.');
             return;
           }
           if (typeof isValidGmailAddress === 'function' && !isValidGmailAddress(mail)) {
@@ -28402,10 +28447,108 @@
           } else if (code === 'auth/network-request-failed' || code === 'offline' || code === 'offline-mode') {
             paint('warn', '⚠️ مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني.');
           } else if (code === 'auth/phone-account') {
-            paint('warn', '📱 الحساب ده معمول برقم موبايل ومفيش عليه بريد إيميل، فمفيش رابط استعادة يوصلك. كلم الأستاذ معاذ على واتساب وهو يظبطلك كلمة المرور.');
+            showWa(mail);
+            paint('warn', '📱 الحساب ده معمول برقم موبايل ومفيش عليه بريد إيميل، فمفيش رابط استعادة يوصلك. اضغط الزر الأخضر تحتي وابعت لأ. معاذ على واتساب، وهو هيبعتلك كلمة مرور جديدة.');
           } else {
             paint('bad', '⚠️ مقدرناش نبعت الرابط دلوقتي. جرب تاني، ولو المشكلة فضلت كلم الأستاذ معاذ على واتساب.');
           }
+        });
+      })();
+
+
+      /* ---------- حساب الطالب: بريده وكلمة مروره ----------
+         The student is already signed in here. Adding an address is what makes them self-sufficient:
+         with a real mailbox the normal reset works and the owner never has to set a password by hand. */
+      (function bindStudentAccountPanel() {
+        const emailNow = document.getElementById('acct-email-now');
+        const emailBlock = document.getElementById('acct-email-block');
+        const emailIn = document.getElementById('acct-new-email');
+        const emailBtn = document.getElementById('acct-save-email');
+        const curPw = document.getElementById('acct-cur-pw');
+        const newPw = document.getElementById('acct-new-pw');
+        const pwBtn = document.getElementById('acct-save-pw');
+        const msg = document.getElementById('acct-msg');
+        if (!emailBtn || !pwBtn) return;
+        function paint(kind, text) {
+          if (!msg) return;
+          const base = 'p-2.5 rounded-xl text-[11px] font-extrabold leading-relaxed block border ';
+          const skin = kind === 'ok' ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+            : (kind === 'warn' ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-rose-50 text-rose-700 border-rose-300');
+          msg.className = base + skin;
+          msg.textContent = text;
+        }
+        function user() { try { return (window.firebase && firebase.auth) ? firebase.auth().currentUser : null; } catch (e) { return null; } }
+        function isFakeMail(m) { return /@phone\.me-learning\.app$/i.test(String(m || '')); }
+        function refresh() {
+          const u = user();
+          const mail = (u && u.email) || '';
+          if (emailNow) {
+            if (!mail) emailNow.textContent = '—';
+            else if (isFakeMail(mail)) emailNow.textContent = 'مفيش بريد حقيقي على الحساب ده (رقم موبايل بس)';
+            else emailNow.textContent = mail;
+          }
+          if (emailBlock) emailBlock.classList.toggle('hidden', !!(mail && !isFakeMail(mail)));
+        }
+        window.meRefreshStudentAccountPanel = refresh;
+        refresh();
+        async function reauth(u, pw) {
+          const cred = firebase.auth.EmailAuthProvider.credential(u.email, pw);
+          await u.reauthenticateWithCredential(cred);
+        }
+        emailBtn.addEventListener('click', async function () {
+          const u = user();
+          if (!u) { paint('bad', '⚠️ سجّل دخول الأول.'); return; }
+          const mail = String((emailIn && emailIn.value) || '').trim().toLowerCase().replace(/\s+/g, '');
+          if (typeof isValidGmailAddress === 'function' && !isValidGmailAddress(mail)) { paint('bad', '⚠️ اكتب بريد Gmail صحيح كامل زي name@gmail.com.'); return; }
+          emailBtn.disabled = true;
+          try {
+            if (curPw && curPw.value.trim()) await reauth(u, curPw.value.trim());
+            /* The project requires the new address to be verified before it can replace the old one, so
+               the plain change is refused. verifyBeforeUpdateEmail sends the link to the new address and
+               the change lands when the student opens it, which is also what keeps the address theirs. */
+            try {
+              await u.updateEmail(mail);
+              try { if (typeof window.meReserveIdentity === 'function') await window.meReserveIdentity(['email_' + mail]); } catch (e2) {}
+              paint('ok', '✅ اتسجل بريدك. من دلوقتي تقدر ترجّع كلمة المرور بنفسك من «نسيت كلمة المرور؟» من غير ما تحتاج حد.');
+            } catch (e0) {
+              if ((e0 && e0.code) !== 'auth/operation-not-allowed') throw e0;
+              await u.verifyBeforeUpdateEmail(mail);
+              paint('ok', '📧 بعتنالك لينك تأكيد على البريد الجديد. افتح الرسالة واضغط اللينك، وبعدها البريد يتحول لحسابك وتقدر ترجّع كلمة المرور بنفسك.');
+            }
+            if (emailIn) emailIn.value = '';
+            refresh();
+          } catch (e) {
+            const c = (e && e.code) || '';
+            if (c === 'auth/requires-recent-login') paint('warn', '🔐 عشان نأمّن الحساب: اكتب كلمة المرور الحالية في خانة «كلمة المرور الحالية» تحت، واضغط «حفظ البريد» تاني.');
+            else if (c === 'auth/wrong-password' || c === 'auth/invalid-credential') paint('bad', '⚠️ كلمة المرور الحالية مش صح. جرب تاني.');
+            else if (c === 'auth/email-already-in-use') paint('bad', '⚠️ البريد ده مستخدم في حساب تاني. جرب بريد تاني.');
+            else if (c === 'auth/invalid-email') paint('bad', '⚠️ البريد مكتوب غلط.');
+            else if (c === 'auth/too-many-requests') paint('warn', '⚠️ محاولات كتير في وقت قصير. استنى شوية وجرب تاني.');
+            else if (c === 'auth/network-request-failed') paint('warn', '⚠️ مفيش اتصال بالإنترنت. اتأكد وجرب تاني.');
+            else paint('bad', '⚠️ مقدرناش نسجل البريد دلوقتي. جرب تاني، ولو المشكلة فضلت كلم الأستاذ معاذ.');
+          } finally { emailBtn.disabled = false; }
+        });
+        pwBtn.addEventListener('click', async function () {
+          const u = user();
+          if (!u) { paint('bad', '⚠️ سجّل دخول الأول.'); return; }
+          const cur = curPw ? curPw.value : '';
+          const nw = newPw ? newPw.value : '';
+          if (!cur) { paint('bad', '⚠️ اكتب كلمة المرور الحالية الأول.'); if (curPw) curPw.focus(); return; }
+          if (String(nw).length < 6) { paint('bad', '⚠️ كلمة المرور الجديدة لازم تكون 6 حروف أو أرقام على الأقل.'); if (newPw) newPw.focus(); return; }
+          pwBtn.disabled = true;
+          try {
+            await reauth(u, cur);
+            await u.updatePassword(nw);
+            paint('ok', '✅ اتغيرت كلمة المرور. استخدمها المرة الجاية لما تدخل.');
+            if (curPw) curPw.value = ''; if (newPw) newPw.value = '';
+          } catch (e) {
+            const c = (e && e.code) || '';
+            if (c === 'auth/wrong-password' || c === 'auth/invalid-credential') paint('bad', '⚠️ كلمة المرور الحالية مش صح.');
+            else if (c === 'auth/weak-password') paint('bad', '⚠️ كلمة المرور ضعيفة. اكتب واحدة أقوى (6 حروف على الأقل).');
+            else if (c === 'auth/requires-recent-login') paint('warn', '🔐 سجّل خروج ودخول تاني وبعدها غيّر كلمة المرور.');
+            else if (c === 'auth/network-request-failed') paint('warn', '⚠️ مفيش اتصال بالإنترنت.');
+            else paint('bad', '⚠️ مقدرناش نغيّر كلمة المرور دلوقتي. جرب تاني.');
+          } finally { pwBtn.disabled = false; }
         });
       })();
 
