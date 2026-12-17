@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T15:15">
+  <meta name="me-build" content="2026-12-17T15:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -27989,7 +27989,40 @@
           /* A record on this device is a student's own data, so a signup never deletes or rewrites it
              to make room. If the address already has a record, registration refuses here: nothing is
              written, no Firebase user is created, and the record is left exactly as it was. */
-          const __claimedElsewhere = !!(existingKey && db[existingKey]);
+          /* The server decides whether an address is taken, never this device's list. A record can
+             outlive the account it describes, and a stale one used to refuse a signup the server
+             would have accepted. When the list says «already registered», ask the claim itself: a
+             real claim refuses below, a missing one lets the signup through, and the stale record is
+             moved aside under a marked key so its data is kept on this device and it can never block
+             this address again. A failed or offline check also lets the signup through: Firebase
+             Auth is the authority and it refuses a taken address on its own. */
+          let __claimedElsewhere = !!(existingKey && db[existingKey]);
+          if (__claimedElsewhere) {
+            let __serverSaysFree = false;
+            try {
+              if (window.ME_FB_ON && fs) {
+                const __keyName = (__mode === 'phone')
+                  ? ('phone_' + String((__phoneEl && __phoneEl.value) || '').replace(/\D/g, ''))
+                  : ('email_' + gmail);
+                const __claim = await fs.collection('identities').doc(__keyName).get();
+                __serverSaysFree = !__claim.exists;
+              }
+            } catch (e) { __serverSaysFree = false; }
+            if (__serverSaysFree) {
+              try {
+                const __parkedKey = 'stale::' + gmail;
+                db[__parkedKey] = Object.assign({}, db[existingKey], {
+                  gmail: __parkedKey,
+                  staleReason: 'server-had-no-claim',
+                  staleAt: Date.now()
+                });
+                delete db[existingKey];
+                saveStudentsDB(db, true);
+              } catch (e) {}
+              existingKey = null;
+              __claimedElsewhere = false;
+            }
+          }
           if (__claimedElsewhere && existingKey && db[existingKey]) {
             const existingSt = db[existingKey];
             playChime('error');
