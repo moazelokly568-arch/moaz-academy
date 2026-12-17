@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T15:05">
+  <meta name="me-build" content="2026-12-17T15:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -7999,6 +7999,8 @@
           recordCompletedLessonHistory(key, toastMsg || key, xpReward);
         }
         saveProgress();
+        /* A mastered rule is real progress: send it now instead of waiting for the debounce. */
+        if (typeof window.meNoteDurableProgress === 'function') window.meNoteDurableProgress('mastery');
         playChime('success');
         if (toastMsg) showToast(`${toastMsg} (+${xpReward} XP ⭐)`, 'success');
       } else {
@@ -26056,10 +26058,19 @@
       // 7. Permanent Database Lifecycle Auto-Save & Hydration
       hydrateFromPermanentIndexedDBOnStartup();
       window.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') saveProgress();
+        if (document.visibilityState === 'hidden') {
+          saveProgress();
+          if (typeof window.meFlushDurableProgress === 'function') window.meFlushDurableProgress('hidden');
+        }
       });
-      window.addEventListener('pagehide', () => saveProgress());
-      window.addEventListener('beforeunload', () => saveProgress());
+      window.addEventListener('pagehide', () => {
+        saveProgress();
+        if (typeof window.meFlushDurableProgress === 'function') window.meFlushDurableProgress('pagehide');
+      });
+      window.addEventListener('beforeunload', () => {
+        saveProgress();
+        if (typeof window.meFlushDurableProgress === 'function') window.meFlushDurableProgress('beforeunload');
+      });
 
       // 1. Resume & Student Dashboard Buttons
       ['btn-hero-resume-last-lesson', 'btn-home-resume-lesson', 'btn-sd-resume-main', 'btn-mobile-drawer-resume'].forEach(id => {
@@ -27109,6 +27120,7 @@
           if (added > 0) {
             state.xp += added * 10;
             saveProgress();
+            if (typeof window.meNoteDurableProgress === 'function') window.meNoteDurableProgress('quiz-mastery');
             updateGlobalStatsUI();
             playChime('success');
             showToast(`✅ تم تسجيل إتقان ${added} سؤال ومقابلة شخصية!`, 'success');
@@ -27187,6 +27199,7 @@
           updateGlobalStatsUI();
           playChime('success');
           showToast(`✅ تم تسجيل إتقان ${added} كلمة جديدة من هذه الصفحة!`, 'success');
+          if (typeof window.meNoteDurableProgress === 'function') window.meNoteDurableProgress('word-mastery');
         } else {
           showToast('جميع كلمات هذه الصفحة مسجلة كمتقنة بالفعل', 'info');
         }
@@ -27246,6 +27259,7 @@
           if (added > 0) {
             state.xp += added * 3;
             saveProgress();
+            if (typeof window.meNoteDurableProgress === 'function') window.meNoteDurableProgress('sentence-mastery');
             updateGlobalStatsUI();
             playChime('success');
             showToast(`✅ تم تسجيل إتقان ${added} جملة جديدة من هذه الصفحة!`, 'success');
@@ -30547,6 +30561,7 @@
           unlockAll10StagesForStudentRecord(lv, state.mastered);
           state.xp += 200;
           saveProgress();
+          if (typeof window.meNoteDurableProgress === 'function') window.meNoteDurableProgress('level-unlock');
           updateGlobalStatsUI();
           renderLevelSelectorUI();
           switchTab('certificate');
@@ -33615,6 +33630,7 @@
             updateGlobalStatsUI();
             playChime('success');
             showToast(`✅ ممتاز! تم تسجيل إتقان ${added} كلمة جديدة في مستوى ${activeLv}!`, 'success');
+            if (typeof window.meNoteDurableProgress === 'function') window.meNoteDurableProgress('level-word-mastery');
           } else {
             showToast(`جميع كلمات هذا الجزء في مستوى ${activeLv} متقنة بالفعل`, 'info');
           }
@@ -34390,6 +34406,88 @@
       return { ok: true, pushed: 0 };
     } catch (e) { setBadge('🔴 ' + msgFor(e).replace('⚠️ ', ''), false); return { ok: false, reason: (e && (e.code || e.message)) || 'error' }; }
   };
+  /* ---------- دفع فوري عند إتمام الدرس ----------
+     A finished lesson has to reach the server before the student can leave the page. saveProgress()
+     still writes the device first, so the screen stays instant, and it keeps its own timers for
+     ordinary clicks. The moments that mean real progress ask for a durable push instead: the first
+     award starts a write at once, and any award that lands while a write is already on the wire
+     coalesces into one trailing write, so a student clicking through ten rules costs two writes,
+     not ten. This build has no offline persistence, so a timer that outlives the page would simply
+     drop the write; that is why the first award never waits. */
+  const DURABLE_PUSH_MIN_GAP_MS = 1500;
+  let __durablePushInFlight = false;
+  let __durablePushQueued = false;
+  let __durablePushDirty = false;
+  let __durablePushTrailing = null;
+  let __durablePushLastAt = 0;
+  const __durablePushStats = { started: 0, completed: 0, failed: 0, lastReason: '', lastMs: 0, lastAt: 0 };
+
+  async function runDurablePush(why) {
+    if (!ON) return false;
+    try {
+      await ready();
+      const session = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
+      if (!session) return false;
+      if (isAdmin) return true;
+      const startedAt = Date.now();
+      __durablePushStats.started++;
+      await pushSelf(getStudentsDB());
+      __durablePushStats.completed++;
+      __durablePushStats.lastMs = Date.now() - startedAt;
+      __durablePushStats.lastReason = why || '';
+      __durablePushStats.lastAt = Date.now();
+      return true;
+    } catch (e) {
+      __durablePushStats.failed++;
+      __durablePushStats.lastReason = 'error:' + ((e && (e.code || e.message)) || 'unknown');
+      return false;
+    }
+  }
+
+  function startDurablePush(why) {
+    if (__durablePushInFlight) { __durablePushQueued = true; return; }
+    __durablePushInFlight = true;
+    __durablePushQueued = false;
+    __durablePushLastAt = Date.now();
+    runDurablePush(why).then(function (ok) {
+      __durablePushInFlight = false;
+      if (ok && !__durablePushQueued) __durablePushDirty = false;
+      if (__durablePushQueued) { __durablePushQueued = false; startDurablePush(why); }
+    });
+  }
+
+  function scheduleDurablePush(why) {
+    const wait = Math.max(0, DURABLE_PUSH_MIN_GAP_MS - (Date.now() - __durablePushLastAt));
+    if (__durablePushTrailing) clearTimeout(__durablePushTrailing);
+    __durablePushTrailing = setTimeout(function () {
+      __durablePushTrailing = null;
+      startDurablePush(why);
+    }, wait);
+  }
+
+  /* Called by the actions that represent real progress: a rule mastered, a level or exam finished,
+     XP awarded. Never by ordinary navigation. */
+  function noteDurableProgress(why) {
+    __durablePushDirty = true;
+    if (__durablePushInFlight || __durablePushTrailing) { __durablePushQueued = true; return; }
+    if (Date.now() - __durablePushLastAt < DURABLE_PUSH_MIN_GAP_MS) { scheduleDurablePush(why); return; }
+    startDurablePush(why);
+  }
+
+  /* Leaving the page: drop any waiting window and write now, so closing the tab or switching apps
+     does not strand the last lesson. Best effort by nature: the browser may end the page first. */
+  function flushDurableProgress(why) {
+    if (__durablePushTrailing) { clearTimeout(__durablePushTrailing); __durablePushTrailing = null; }
+    if (__studentProgressCloudDebounce) { clearTimeout(__studentProgressCloudDebounce); __studentProgressCloudDebounce = null; }
+    if (selfTimer) { clearTimeout(selfTimer); selfTimer = null; }
+    if (!__durablePushDirty) return;
+    if (__durablePushInFlight) { __durablePushQueued = true; return; }
+    startDurablePush(why || 'flush');
+  }
+  window.meNoteDurableProgress = noteDurableProgress;
+  window.meFlushDurableProgress = flushDurableProgress;
+  window.meDurablePushStats = function () { return __durablePushStats; };
+
   const pullFn = async function (showToastFlag) {
     if (!ON) return;
     try {
