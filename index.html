@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T14:55">
+  <meta name="me-build" content="2026-12-17T15:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -18763,6 +18763,25 @@
     }
 
     // ==================== CERTIFICATE ELIGIBILITY & RENDERER (10 MASTERY STAGES) ====================
+    /* The whole platform locks when the subscription ends, and the certificate is not an exception.
+       Two separate reasons can stop it, and the student is told which one it is, so they know whether
+       to renew or to keep studying. */
+    function certificateBlockReason() {
+      let access = null;
+      try { access = (window.ME_PACKS && typeof window.ME_PACKS.access === 'function') ? window.ME_PACKS.access() : null; } catch (e) {}
+      if (access && access.allowed === false && access.code && access.code !== 'guest') {
+        return access.code === 'suspended'
+          ? '⛔ حسابك موقوف من الإدارة، والشهادة مقفولة مع باقي المنصة. كلم أ. معاذ العكلي على واتساب.'
+          : '⏰ اشتراكك خلص، والشهادة بتفتح مع باقي المنصة بعد التجديد. اضغط «اشتراك / تجديد الاشتراك» وتكلم مع أ. معاذ العكلي.';
+      }
+      const lv = normalizeLevel(state.studentLevel);
+      if (!isLevelCourseCompleted(lv)) {
+        const prog = getLevelOverallProgress(lv);
+        return `📚 لسه مكمّلتش مراحل المستوى (${prog.pct}%). الشهادة بتفتح لما تخلص 100%.`;
+      }
+      return '';
+    }
+
     function isLevelCourseCompleted(lv) {
       const prog = getLevelOverallProgress(lv);
       /* Ten of ten, so the certificate's own text is true. Flip the number to 7 to go back. */
@@ -18860,8 +18879,10 @@
       const printLabel = document.getElementById('btn-print-cert-label');
       const statusPill = document.getElementById('cert-status-pill');
 
-      if (lockBanner) lockBanner.classList.toggle('hidden', isUnlocked);
-      if (cardOverlay) cardOverlay.classList.toggle('hidden', isUnlocked);
+      const __certBlockView = certificateBlockReason();
+      const __certOpen = isUnlocked && !__certBlockView;
+      if (lockBanner) lockBanner.classList.toggle('hidden', __certOpen);
+      if (cardOverlay) cardOverlay.classList.toggle('hidden', __certOpen);
 
       const lockPct = document.getElementById('cert-lock-pct');
       const lockStagesCnt = document.getElementById('cert-lock-stages-count');
@@ -18870,16 +18891,20 @@
 
       if (lockPct) lockPct.textContent = `${lvProg.pct}%`;
       if (lockStagesCnt) lockStagesCnt.textContent = `${lvProg.completedStages} من 10 مراحل مكتملة في ${lv}`;
-      if (lockHeading) lockHeading.textContent = `🔒 شهادة المستوى (${lv}) مقفلة حالياً — أكمل مراحل المستوى (${lvProg.pct}%) لفتحها!`;
-      if (overlayMsg) overlayMsg.textContent = `أنجزت حالياً ${lvProg.pct}% (⁦${lvProg.completedStages} / 10⁩ مراحل) من ${meta.shortAr}. لا يمكن استخراج أو طباعة الشهادة إلا بعد إتمام مراحل الكورس بنسبة 100%.`;
+      if (lockHeading) lockHeading.textContent = __certBlockView
+        ? '🔒 الشهادة مقفولة — ' + __certBlockView
+        : `🔒 شهادة المستوى (${lv}) مقفلة حالياً — أكمل مراحل المستوى (${lvProg.pct}%) لفتحها!`;
+      if (overlayMsg) overlayMsg.textContent = __certBlockView
+        ? __certBlockView
+        : `أنجزت حالياً ${lvProg.pct}% (⁦${lvProg.completedStages} / 10⁩ مراحل) من ${meta.shortAr}. لا يمكن استخراج أو طباعة الشهادة إلا بعد إتمام مراحل الكورس بنسبة 100%.`;
 
       if (statusPill) {
-        statusPill.className = isUnlocked
+        statusPill.className = __certOpen
           ? 'text-xs font-extrabold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-md'
           : 'text-xs font-extrabold text-rose-800 bg-rose-100 px-3 py-1 rounded-md';
-        statusPill.textContent = isUnlocked
+        statusPill.textContent = __certOpen
           ? `✅ الشهادة مفعّلة ومعتمدة (${lv} مكتمل 100%)`
-          : `🔒 الشهادة مقفلة لحين إتمام مراحل ${lv} (${lvProg.pct}%)`;
+          : (__certBlockView ? `🔒 الشهادة مقفولة — ${__certBlockView}` : `🔒 الشهادة مقفلة لحين إتمام مراحل ${lv} (${lvProg.pct}%)`);
       }
 
       if (dlBtn && printBtn) {
@@ -27258,11 +27283,10 @@
       });
 
       document.getElementById('btn-print-cert').addEventListener('click', () => {
-        const lv = normalizeLevel(state.studentLevel);
-        if (!isLevelCourseCompleted(lv)) {
-          const prog = getLevelOverallProgress(lv);
+        const __certBlock = certificateBlockReason();
+        if (__certBlock) {
           playChime('error');
-          showToast(`🔒 عفواً! لا يمكن طباعة الشهادة قبل إتمام الكورس 100% (إنجازك الحالي: ${prog.pct}%)`, 'error');
+          showToast('🔒 ' + __certBlock, 'error');
           return;
         }
         window.print();
@@ -29324,7 +29348,15 @@
     }
 
     function evaluateStudentAccessState(st) {
-      if (!st) return { isAllowed: true, code: 'open', isTrial: false, badgeHtml: '', shortText: 'مفتوح' };
+      /* No record on this device is not "allowed". We cannot vouch for a subscription we cannot see,
+         so the answer is locked, with a state that says why and resolves itself when the roster lands. */
+      if (!st) return {
+        isAllowed: false,
+        code: 'no-record',
+        isTrial: false,
+        badgeHtml: `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold">⏳ لسه بنجيب بيانات حسابك</span>`,
+        shortText: '⏳ لسه بنجيب بيانات حسابك على الجهاز ده'
+      };
       const isTrial = st.subscriptionType === 'trial' || (st.accessDurationLabel && st.accessDurationLabel.includes('تجريب'));
       if (st.accountStatus === 'suspended') {
         return {
@@ -29402,13 +29434,44 @@
       const db = getStudentsDB();
       const matchedKey = findExistingStudentKeyByGmail(db, state.currentStudentUser) || state.currentStudentUser;
       const st = db[matchedKey];
+      const evalInfo = evaluateStudentAccessState(st);
+      /* The header answers the same question the pack layer answers, and only says "allowed" when both
+         agree, so a stale device record can never sit over content that is locked. */
+      let packAllowed = null;
+      try {
+        if (window.ME_PACKS && typeof window.ME_PACKS.access === 'function') packAllowed = !!window.ME_PACKS.access().allowed;
+      } catch (e) {}
+      const accessInfo = {
+        isAllowed: packAllowed === null ? !!evalInfo.isAllowed : (!!evalInfo.isAllowed && packAllowed),
+        code: evalInfo.code,
+        isTrial: evalInfo.isTrial,
+        shortText: evalInfo.shortText
+      };
+      const benefitsEl = document.getElementById('lock-modal-benefits');
+
+      /* No record on this device yet: lock it, say so, and keep the renew and switch-account routes.
+         It resolves by itself the moment the roster arrives. */
       if (!st) {
-        if (lockModal) lockModal.classList.add('hidden');
-        if (headerBadge) headerBadge.classList.add('hidden');
+        if (headerBadge && headerIcon && headerText) {
+          headerBadge.classList.remove('hidden');
+          headerBadge.classList.add('inline-flex');
+          headerBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-300 shadow-sm';
+          headerIcon.textContent = '⏳';
+          headerText.textContent = 'لسه بنجيب بيانات حسابك';
+        }
+        if (lockModal) {
+          const badgeEl = document.getElementById('lock-modal-status-badge');
+          const titleEl = document.getElementById('lock-modal-title');
+          const descEl = document.getElementById('lock-modal-desc');
+          if (badgeEl) badgeEl.textContent = '⏳ لسه بنجيب بيانات حسابك على الجهاز ده';
+          if (titleEl) titleEl.textContent = 'بنحمّل بيانات حسابك — استنى لحظة';
+          if (descEl) descEl.textContent = 'مقدرناش نلاقي سجل حسابك على الجهاز ده لحد دلوقتي، ومش بنفتح الدروس قبل ما نتأكد من حالة اشتراكك. سيب الصفحة مفتوحة شوية والسجل هيوصل لوحده. لو فضل مش واصل: اضغط زر «اشتراك / تجديد الاشتراك الآن عبر واتساب» تحت وتكلم مع أ. معاذ العكلي، أو اضغط «تبديل الحساب» وسجّل الدخول تاني.';
+          if (benefitsEl) benefitsEl.classList.add('hidden');
+          lockModal.classList.remove('hidden');
+        }
         return;
       }
-
-      const accessInfo = evaluateStudentAccessState(st);
+      if (benefitsEl) benefitsEl.classList.remove('hidden');
 
       // Update live header badge
       if (headerBadge && headerIcon && headerText) {
@@ -29919,6 +29982,7 @@
         // Bind Pause / Resume 1-click button
         tbody.querySelectorAll('.btn-admin-row-pause').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (!adminTapGuard(btn)) return;
             const uKey = btn.getAttribute('data-admin-toggle-pause');
             const st = db[uKey];
             if (!st) return;
@@ -29953,6 +30017,7 @@
         // Bind Quick Duration Dropdown per row
         tbody.querySelectorAll('.sel-admin-row-dur').forEach(sel => {
           sel.addEventListener('change', (e) => {
+            if (!adminTapGuard(sel)) return;
             const code = e.target.value;
             if (!code) return;
             const uKey = sel.getAttribute('data-admin-quick-dur');
@@ -32550,6 +32615,18 @@
       }
     }
 
+    /* A second tap on an admin control inside this window is ignored, so one gesture cannot flip a
+       subscription twice or push two records. A deliberate later tap still works. */
+    function adminTapGuard(el, ms) {
+      try {
+        const now = Date.now();
+        const last = Number(el.__meTapAt) || 0;
+        if (now - last < (ms || 900)) return false;
+        el.__meTapAt = now;
+      } catch (e) {}
+      return true;
+    }
+
     // Fast Single-Pass Admin Database Renderer with 1-Click Subscription Controls & Zero-Lag Fingerprint Guard
     window.__useUpgradedFastAdminRenderer = true;
     let __lastAdminTableFingerprint = '';
@@ -32781,6 +32858,7 @@
       // Bind 1-Click Fast Subscription Buttons (reads the fresh DB, writes locally, then reports what the server actually took)
       tbody.querySelectorAll('[data-admin-fast-sub]').forEach(btn => {
         btn.addEventListener('click', async () => {
+          if (!adminTapGuard(btn)) return;
           const freshDb = getStudentsDB();
           const uKey = btn.getAttribute('data-admin-fast-sub');
           const code = btn.getAttribute('data-sub-code');
@@ -32820,6 +32898,7 @@
       // Bind Toggle Pause / Activate Button
       tbody.querySelectorAll('.btn-admin-row-pause').forEach(btn => {
         btn.addEventListener('click', async () => {
+          if (!adminTapGuard(btn)) return;
           const freshDb = getStudentsDB();
           const uKey = btn.getAttribute('data-admin-toggle-pause');
           const mKey = findExistingStudentKeyByGmail(freshDb, uKey) || uKey;
@@ -34390,25 +34469,8 @@
     window.pullAllStudentsFromCloudRegistry = pullFn;
     try { pushStudentsDBToCloudRegistry = pushFn; pullAllStudentsFromCloudRegistry = pullFn; } catch (e) {}
     try { ntfyEventSource = { close() {} }; } catch (e) {}
-    const origDel = window.markStudentDeletedPermanently;
-    if (typeof origDel === 'function') {
-      const wrapped = function (raw, ts) {
-        const r = origDel.apply(this, arguments);
-        try {
-          const email = String(raw || '').trim().toLowerCase();
-          if (ON && isAdmin && email && auth && auth.currentUser) {
-            const db = getStudentsDB();
-            const st = db[email];
-            const uid = st && st.uid;
-            if (uid) fs.collection('students').doc(uid).delete().catch(() => {});
-            else fs.collection('students').where('gmail', '==', email).get().then(s => s.forEach(d => d.ref.delete())).catch(() => {});
-          }
-        } catch (e) {}
-        return r;
-      };
-      try { markStudentDeletedPermanently = wrapped; } catch (e) {}
-      window.markStudentDeletedPermanently = wrapped;
-    }
+    /* Marking a student deleted stays a local fact. The students document on the server is deleted only
+       by the admin's own delete action, never as a side effect of a pull or a sync. */
     if (ON) document.addEventListener('click', (ev) => {
       const t = ev.target && ev.target.closest && ev.target.closest('#btn-student-logout, #btn-admin-logout');
       if (t) { window.__ME_FB_FORCED_LOGOUT__ = false; setTimeout(() => { window.fbSignOut(); }, 50); }
@@ -34536,7 +34598,8 @@
       const db = getStudentsDB();
       const key = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, who)) || who;
       const rec = db[key];
-      if (!rec) return out;
+      /* Signed in, but no record for them on this device: not a subscriber we can vouch for. */
+      if (!rec) { out.code = 'no-record'; return out; }
       const info = evaluateStudentAccessState(rec);
       out.allowed = !!info.isAllowed;
       out.code = info.code || 'open';
@@ -35077,6 +35140,7 @@
 
   window.ME_PACKS = {
     ready: ready,
+    access: accessNow,
     gate: gate,
     hasEmbedded: hasEmbedded,
     sync: sync,
