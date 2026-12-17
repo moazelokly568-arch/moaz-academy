@@ -80,6 +80,15 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    /* A removed account leaves a tombstone here so it cannot sign back in and be given a fresh
+       trial. A student may read only their own tombstone; only an admin may write one, and nobody
+       can delete one. */
+    match /deleted/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if admin();
+      allow delete: if false;
+    }
+
     /* ---- محتوى الدروس المدفوع (Content packs) ----
        الدروس بقت مستندات هنا، مش مكتوبة جوه index.html. القراءة مسموحة للمالك أو لطالب سجله
        نفسه بيقول إن الحساب active والاشتراك ما خلصش. القرار بيتاخد على السيرفر من المستند
