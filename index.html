@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T13:35">
+  <meta name="me-build" content="2026-12-17T13:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -32657,9 +32657,18 @@
         `;
       }).join('');
 
-      // Bind 1-Click Fast Subscription Buttons (Always reads fresh DB & pushes unified snapshot to all phones!)
+      /* Plain-Arabic reason for a sync that did not land, so the toast never has to invent one. */
+      function arabicSyncReason(sync) {
+        const r = sync && sync.reason;
+        if (r === 'not-registered') return 'الطالب مش مسجل على السيرفر، لازم يسجّل بنفسه من الموقع';
+        if (r === 'no-cloud') return 'المزامنة السحابية متوقفة في هذا البناء';
+        if (r === 'no-session') return 'مفيش جلسة دخول للسيرفر';
+        return String(r || 'خطأ غير معروف').replace('⚠️ ', '');
+      }
+
+      // Bind 1-Click Fast Subscription Buttons (reads the fresh DB, writes locally, then reports what the server actually took)
       tbody.querySelectorAll('[data-admin-fast-sub]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const freshDb = getStudentsDB();
           const uKey = btn.getAttribute('data-admin-fast-sub');
           const code = btn.getAttribute('data-sub-code');
@@ -32677,18 +32686,28 @@
           st.adminUpdatedAt = nowTs;
           st.adminRev = getNextAdminRevision(st.adminRev);
           saveStudentsDB(freshDb, true);
-          pushStudentsDBToCloudRegistry(freshDb, true, mKey);
           appendAdminAuditLog('تحديث اشتراك طالب', mKey, st.nameAr, cfg.accessDurationLabel);
           renderAppDownloadModule(true);
           checkAndEnforceStudentAccessLock();
           playChime('success');
-          showToast(`✅ تم تحديث اشتراك (${st.nameAr || mKey}) إلى: ${cfg.accessDurationLabel} وتوحيده فوراً على كل الهواتف!`, 'success');
+          /* The old sentence promised "every phone" before the write had even been attempted. Now the
+             sentence waits for the answer: saved on the server, this device only, or this device and
+             the upload failed with the reason. */
+          const sync = await pushStudentsDBToCloudRegistry(freshDb, true, mKey);
+          const who = st.nameAr || mKey;
+          if (sync && sync.ok) {
+            showToast(`✅ تم تحديث اشتراك (${who}) إلى: ${cfg.accessDurationLabel} وتم حفظها على السيرفر.`, 'success');
+          } else if (sync && sync.reason === 'no-session') {
+            showToast(`✅ تم تحديث اشتراك (${who}) إلى: ${cfg.accessDurationLabel} على هذا الجهاز فقط.`, 'success');
+          } else {
+            showToast(`⚠️ تم تحديث اشتراك (${who}) إلى: ${cfg.accessDurationLabel} على هذا الجهاز فقط، والرفع للسيرفر فشل: ${arabicSyncReason(sync)}`, 'error');
+          }
         });
       });
 
       // Bind Toggle Pause / Activate Button
       tbody.querySelectorAll('.btn-admin-row-pause').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const freshDb = getStudentsDB();
           const uKey = btn.getAttribute('data-admin-toggle-pause');
           const mKey = findExistingStudentKeyByGmail(freshDb, uKey) || uKey;
@@ -32696,6 +32715,7 @@
           if (!st) return;
           const acc = evaluateStudentAccessState(st);
           const nowTs = Date.now();
+          let saidIt = '';
           if (!acc.isAllowed) {
             st.accountStatus = 'active';
             st.subscriptionType = 'paid';
@@ -32707,7 +32727,7 @@
               st.accessDurationLabel = '💎 اشتراك شهر (30 يوماً)';
             }
             st.suspensionReason = '';
-            showToast(`▶️ تم تفعيل اشتراك الطالب (${st.nameAr || mKey}) وتوحيده فوراً على كل الهواتف!`, 'success');
+            saidIt = `▶️ تم تفعيل اشتراك الطالب (${st.nameAr || mKey})`;
           } else {
             st.accountStatus = 'suspended';
             st.subscriptionType = 'locked';
@@ -32716,12 +32736,15 @@
             st.adminRev = getNextAdminRevision(st.adminRev);
             st.accessDurationLabel = '🔒 مغلق — يلزم الاشتراك';
             st.suspensionReason = 'تم إيقاف الحساب من الإدارة — يرجى التجديد للمتابعة';
-            showToast(`🔒 تم إغلاق الأكاديمية عند الطالب (${st.nameAr || mKey}) فوراً على جميع الهواتف!`, 'info');
+            saidIt = `🔒 تم إغلاق الأكاديمية عند الطالب (${st.nameAr || mKey})`;
           }
           saveStudentsDB(freshDb, true);
-          pushStudentsDBToCloudRegistry(freshDb, true, mKey);
           renderAppDownloadModule(true);
           checkAndEnforceStudentAccessLock();
+          const sync = await pushStudentsDBToCloudRegistry(freshDb, true, mKey);
+          if (sync && sync.ok) showToast(`${saidIt} وتم حفظها على السيرفر.`, 'success');
+          else if (sync && sync.reason === 'no-session') showToast(`${saidIt} على هذا الجهاز فقط.`, 'success');
+          else showToast(`⚠️ ${saidIt} على هذا الجهاز فقط، والرفع للسيرفر فشل: ${arabicSyncReason(sync)}`, 'error');
         });
       });
 
@@ -34183,17 +34206,31 @@
       await fs.collection('students').doc(stUid).set(o, { merge: true });
     }
     if (skipped && typeof showToast === 'function') showToast('ℹ️ ' + skipped + ' طالب مش مسجل على السيرفر. لازم الطالب يسجّل بنفسه من الموقع.', 'error');
+    /* The caller reports what landed, so it needs the count, not just the side effects. */
+    return keys.length - skipped;
   }
 
   const pushFn = async function (localDb, immediate, targets) {
-    if (!ON) return;
+    /* Every caller that tells the admin "saved to the server" awaits this and reads the answer.
+       Returning nothing made a failed or skipped write look exactly like a successful one. */
+    if (!ON) return { ok: false, reason: 'no-cloud' };
     try {
       await ready();
+      const session = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
+      if (!session) return { ok: false, reason: 'no-session' };
       const db = localDb || getStudentsDB();
-      if (isAdmin) { if (immediate || targets) { await pushAdmin(db, targets); setBadge('🟢 تم الحفظ على السيرفر', true); } return; }
-      if (immediate) { clearTimeout(selfTimer); await pushSelf(db); }
-      else { clearTimeout(selfTimer); selfTimer = setTimeout(() => { pushSelf(getStudentsDB()).catch(() => {}); }, 4000); }
-    } catch (e) { setBadge('🔴 ' + msgFor(e).replace('⚠️ ', ''), false); if (isAdmin && typeof showToast === 'function') showToast(msgFor(e), 'error'); }
+      if (isAdmin) {
+        if (immediate || targets) {
+          const pushed = await pushAdmin(db, targets);
+          setBadge('🟢 تم الحفظ على السيرفر', true);
+          return pushed > 0 ? { ok: true, pushed: pushed } : { ok: false, reason: 'not-registered' };
+        }
+        return { ok: true, pushed: 0 };
+      }
+      if (immediate) { clearTimeout(selfTimer); await pushSelf(db); return { ok: true, pushed: 1 }; }
+      clearTimeout(selfTimer); selfTimer = setTimeout(() => { pushSelf(getStudentsDB()).catch(() => {}); }, 4000);
+      return { ok: true, pushed: 0 };
+    } catch (e) { setBadge('🔴 ' + msgFor(e).replace('⚠️ ', ''), false); return { ok: false, reason: (e && (e.code || e.message)) || 'error' }; }
   };
   const pullFn = async function (showToastFlag) {
     if (!ON) return;
