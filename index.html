@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T12:45">
+  <meta name="me-build" content="2026-12-17T12:55">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -840,7 +840,7 @@
 (function () {
   'use strict';
   /* The app already knows which address is the owner's; matching on it avoids a typed uid. */
-  var OWNER_MAIL = 'moazelokly568@gmail.com';
+  var OWNER_MAIL = '';   /* no address is hardcoded any more; the box starts empty */
   var ID = 'me-admin-entry';
   var LABEL = '\uD83D\uDD10 \u0627\u0644\u0625\u062F\u0627\u0631\u0629';
 
@@ -932,18 +932,7 @@
       if (!u) return false;
       var mail = String(u.email || '').toLowerCase();
       if (!mail) return false;
-      if (mail === OWNER_MAIL) return true;
-      try {
-        if (typeof ADMIN_MASTER_EMAIL !== 'undefined' && String(ADMIN_MASTER_EMAIL).toLowerCase() === mail) return true;
-      } catch (e1) {}
-      try {
-        if (typeof ME_ADMIN_MAILS !== 'undefined' && ME_ADMIN_MAILS && ME_ADMIN_MAILS.length) {
-          for (var i = 0; i < ME_ADMIN_MAILS.length; i++) {
-            if (String(ME_ADMIN_MAILS[i]).toLowerCase() === mail) return true;
-          }
-        }
-      } catch (e2) {}
-      return false;
+      return (typeof isOfficialAdminEmail === 'function') && isOfficialAdminEmail(mail);
     } catch (e) { return false; }
   }
 
@@ -7025,8 +7014,11 @@
     };
 
     // ==================== OFFICIAL DEDICATED ADMIN ACCOUNT & MULTI-DEVICE CLOUD SYNC ENGINE ====================
-    const ADMIN_MASTER_EMAIL = 'moazelokly568@gmail.com';
-    const ADMIN_MASTER_PASSWORD_SHA256 = '57aba1fea85a3d3f7dced32d61e0c7285d19c2e690e5b26fbbefdf79be2d695c';
+    /* The address of the admin session that is signed in, or empty. Never a constant: the admin
+       account has already changed once, and every copy of the old one became a dead end. */
+    function adminIdentity() {
+      try { return (window.ME_ADMIN && window.ME_ADMIN.email) ? String(window.ME_ADMIN.email).toLowerCase() : ''; } catch (e) { return ''; }
+    }
     function sha256Hex(str) {
       const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
       const bytes = Array.from(new TextEncoder().encode(String(str)));
@@ -7077,22 +7069,18 @@
     window.isStudentLoggedIn = isStudentLoggedIn;
 
     function isOfficialAdminEmail(rawEmail) {
+      /* True only for the address of the admin session that is signed in right now, proven by the
+         /admins document for that uid. Changing the admin account is a data edit, not a code change. */
       const clean = String(rawEmail || '').trim().toLowerCase().replace(/\s+/g, '');
       if (!clean) return false;
-      if (clean === 'moazelokly568@gmail.com' || clean === 'moaz.elokly@gmail.com' || clean === 'moazelokly@gmail.com') return true;
-      const localPart = clean.split('@')[0].replace(/\./g, '');
-      const domainPart = clean.split('@')[1] || '';
-      if ((!domainPart || domainPart === 'gmail.com' || domainPart === 'googlemail.com') && (localPart === 'moazelokly568' || localPart === 'moazelokly')) {
-        return true;
-      }
-      return false;
+      const m = window.ME_ADMIN;
+      return !!(m && m.state === 'ok' && m.email && String(m.email).toLowerCase() === clean);
     }
 
     function isAdminAccountActive() {
-      if (typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked) return true;
-      if (state && state.isAdminAccount) return true;
-      if (state && state.currentStudentUser && isOfficialAdminEmail(state.currentStudentUser)) return true;
-      return false;
+      /* The panel being open is a UI state; being an admin is a fact about the session. Only the
+         second one decides here. */
+      return !!(window.ME_ADMIN && window.ME_ADMIN.state === 'ok');
     }
 
     window.__ME_STUDENTS_MEM_DB__ = window.__ME_STUDENTS_MEM_DB__ || {};
@@ -7954,8 +7942,8 @@
             if (parsedAdm && parsedAdm.unlocked) {
               if (typeof isAdminUnlocked !== 'undefined') isAdminUnlocked = true;
               window.__ME_ADMIN_SESSION_RESTORED__ = true;
-              state.isAdminAccount = true;
-              state.currentStudentUser = ADMIN_MASTER_EMAIL;
+              state.isAdminAccount = !!(window.ME_ADMIN && window.ME_ADMIN.state === 'ok');
+              if (state.isAdminAccount) state.currentStudentUser = adminIdentity();
               state.studentNameAr = 'أ. معاذ العكلي (حساب الإدارة)';
               state.studentNameEn = 'Director Moaz Elokly';
             }
@@ -7963,7 +7951,7 @@
         }
 
         // 2. Check active student from localStorage, sessionStorage, or 365-day Cookie
-        let activeUser = state.isAdminAccount ? ADMIN_MASTER_EMAIL : '';
+        let activeUser = state.isAdminAccount ? adminIdentity() : '';
         if (!activeUser) {
           try { activeUser = localStorage.getItem('moaz_academy_active_student_v1') || ''; } catch (e) {}
         }
@@ -7975,9 +7963,9 @@
         }
 
         if (activeUser && isOfficialAdminEmail(activeUser)) {
-          if (savedAdminRaw) {
+          if (savedAdminRaw && window.ME_ADMIN && window.ME_ADMIN.state === 'ok') {
             state.isAdminAccount = true;
-            state.currentStudentUser = ADMIN_MASTER_EMAIL;
+            state.currentStudentUser = adminIdentity();
             state.studentNameAr = 'أ. معاذ العكلي (حساب الإدارة)';
             state.studentNameEn = 'Director Moaz Elokly';
           } else {
@@ -8740,7 +8728,7 @@
       const heroBadge = document.getElementById('hero-welcome-badge');
       if (heroBadge) {
         if (isAdminAccountActive()) {
-          heroBadge.textContent = `👑 مرحباً بمدير الأكاديمية أ. معاذ العكلي (${ADMIN_MASTER_EMAIL}) • حساب الإدارة الرسمي متصل وموحّد`;
+          heroBadge.textContent = `👑 مرحباً بمدير الأكاديمية أ. معاذ العكلي (${adminIdentity()}) • حساب الإدارة الرسمي متصل وموحّد`;
         } else if (state.studentNameAr) {
           heroBadge.textContent = `✨ مرحباً بالطالب ${state.studentNameAr} في أكاديمية ME Learning • المستويات المعتمدة (A1 → C2)`;
         } else {
@@ -28450,9 +28438,19 @@
       window.isValidEnglishFullName = isValidEnglishFullName;
 
       function activateOfficialAdminAccountSession(navigateToAdminTab) {
+        if (!(window.ME_ADMIN && window.ME_ADMIN.state === 'ok')) {
+          /* A saved flag is not an admin session any more. Say what is missing and how to fix it
+             instead of opening a panel whose every action the database would refuse. */
+          try { showToast('🔑 اللوحة دي محتاجة تسجيل دخول بحساب الإدارة. سجّل دخول بحساب الإدارة الأول، وبعد كده هتفتح لوحدها.', 'error'); } catch (e) {}
+          const loginBox = document.getElementById('admin-login-box'); if (loginBox) loginBox.classList.remove('hidden');
+          const dashBox = document.getElementById('admin-dashboard-controls'); if (dashBox) dashBox.classList.add('hidden');
+          const pillBox = document.getElementById('admin-status-pill');
+          if (pillBox) { pillBox.className = 'px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold'; pillBox.textContent = '🔑 مفيش جلسة إدارة — سجّل دخول الأول'; }
+          return;
+        }
         isAdminUnlocked = true;
         state.isAdminAccount = true;
-        state.currentStudentUser = ADMIN_MASTER_EMAIL;
+        state.currentStudentUser = adminIdentity();
         state.studentNameAr = 'أ. معاذ العكلي (حساب الإدارة)';
         state.studentNameEn = 'Director Moaz Elokly';
 
@@ -28460,14 +28458,14 @@
         try {
           localStorage.removeItem('me_learning_logged_out_flag_v3');
           localStorage.setItem('me_learning_admin_session_v3', JSON.stringify({
-            email: ADMIN_MASTER_EMAIL,
+            uid: (window.ME_ADMIN && window.ME_ADMIN.uid) || '',
             unlocked: true,
             loginAt: Date.now()
           }));
           sessionStorage.setItem('me_learning_admin_session_v3', 'true');
-          localStorage.setItem('moaz_academy_active_student_v1', ADMIN_MASTER_EMAIL);
-          sessionStorage.setItem('moaz_academy_active_student_v1', ADMIN_MASTER_EMAIL);
-          setPermanentCookie('me_active_student', ADMIN_MASTER_EMAIL);
+          localStorage.setItem('moaz_academy_active_student_v1', adminIdentity());
+          sessionStorage.setItem('moaz_academy_active_student_v1', adminIdentity());
+          setPermanentCookie('me_active_student', adminIdentity());
         } catch (e) {}
 
         // Ensure Admin email is never kept as a student row in the students DB
@@ -28481,7 +28479,7 @@
             }
           });
           if (cleaned) saveStudentsDB(db, true);
-          deleteFromPermanentIDB('students_store', ADMIN_MASTER_EMAIL);
+          deleteFromPermanentIDB('students_store', adminIdentity());
           deleteFromPermanentIDB('students_store', 'moaz.elokly@gmail.com');
         } catch (e) {}
 
@@ -28734,7 +28732,7 @@
       async function verifyFirstTimeAuthAdminPin() {
         const enteredEmail = authAdminEmailInput ? normalizeGmailInput(authAdminEmailInput.value) : '';
         const enteredPin = authAdminPinInput ? authAdminPinInput.value.trim() : '';
-        if (isOfficialAdminEmail(enteredEmail) && await adminLoginCheck(enteredPin)) {
+        if (await adminLoginCheck(enteredPin, enteredEmail)) {
           if (authAdminEmailInput) authAdminEmailInput.value = '';
           if (authAdminPinInput) authAdminPinInput.value = '';
           if (authAdminPinError) authAdminPinError.classList.add('hidden');
@@ -29070,8 +29068,7 @@
               var __isOwnerMail = false;
               try {
                 var __m = String(gmail || '').toLowerCase();
-                __isOwnerMail = (__m === 'moazelokly568@gmail.com') ||
-                  (typeof ME_ADMIN_MAILS !== 'undefined' && ME_ADMIN_MAILS.map(function (x) { return String(x).toLowerCase(); }).indexOf(__m) > -1);
+                __isOwnerMail = (typeof isOfficialAdminEmail === 'function') && isOfficialAdminEmail(__m);
               } catch (e) {}
               if (__isOwnerMail) { try { window.meHideVerifyGate && window.meHideVerifyGate(); } catch (e) {} }
               if (!__isOwnerMail) window.meShowVerifyGate({
@@ -30125,7 +30122,7 @@
           headerBadge.classList.add('inline-flex');
           headerBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-amber-300 border border-amber-400/60 shadow-sm';
           headerIcon.textContent = '👑';
-          headerText.textContent = `حساب الإدارة (${ADMIN_MASTER_EMAIL}) • مفتوح دائماً`;
+          headerText.textContent = `حساب الإدارة (${adminIdentity()}) • مفتوح دائماً`;
         }
         return;
       }
@@ -30382,7 +30379,7 @@
       async function handleLockModalAdminVerify() {
         const emailVal = lockEmailInput ? normalizeGmailInput(lockEmailInput.value) : '';
         const pinVal = lockPinInput ? lockPinInput.value.trim() : '';
-        if (isOfficialAdminEmail(emailVal) && await adminLoginCheck(pinVal)) {
+        if (await adminLoginCheck(pinVal, emailVal)) {
           if (lockEmailInput) lockEmailInput.value = '';
           if (lockPinInput) lockPinInput.value = '';
           if (lockPinErr) lockPinErr.classList.add('hidden');
@@ -30878,7 +30875,7 @@
         const pinInputEl = document.getElementById('admin-pin-input');
         const enteredEmail = emailEl ? normalizeGmailInput(emailEl.value) : '';
         const pin = pinInputEl ? pinInputEl.value.trim() : '';
-        if (isOfficialAdminEmail(enteredEmail) && await adminLoginCheck(pin, enteredEmail)) {
+        if (await adminLoginCheck(pin, enteredEmail)) {
           if (emailEl) emailEl.value = '';
           if (pinInputEl) pinInputEl.value = '';
           /* Land straight in the panel: signing in with the admin account must not need a second tap. */
@@ -34237,6 +34234,43 @@
   const uidMap = {};
   let fb = null, auth = null, fs = null, isAdmin = false, unsub = null, readyP = null;
 
+  /* Who is the owner? Whoever the database says: a document in /admins for the uid that is signed in
+     right now. Nothing on this page is allowed to answer that from an address list, because the
+     address changed once already and every hardcoded copy of it became a dead end. A saved local
+     flag is not an answer either: with no session behind it, every admin action would be refused. */
+  window.ME_ADMIN = {
+    state: 'unknown', uid: '', email: '', subs: [],
+    subscribe: function (fn) {
+      if (typeof fn !== 'function') return;
+      this.subs.push(fn);
+      try { fn(this, this.state); } catch (e) {}
+    },
+    isCurrent: function (mail) {
+      var m = String(mail || '').trim().toLowerCase().replace(/\s+/g, '');
+      return !!(this.state === 'ok' && m && this.email && this.email === m);
+    },
+    check: async function () {
+      var prev = this.state;
+      this.state = 'unknown';
+      var user = null;
+      try { user = auth && auth.currentUser; } catch (e) { user = null; }
+      if (!user) { this.state = 'no'; this.uid = ''; this.email = ''; return this.announce(prev); }
+      this.uid = user.uid || '';
+      this.email = String(user.email || '').toLowerCase();
+      try {
+        var snap = await fs.collection('admins').doc(this.uid).get();
+        this.state = snap.exists ? 'ok' : 'no';
+      } catch (e) {
+        this.state = 'no';   /* a read we could not make is not permission */
+      }
+      return this.announce(prev);
+    },
+    announce: function (prev) {
+      for (var i = 0; i < this.subs.length; i++) { try { this.subs[i](this, prev); } catch (e) {} }
+      return this.state;
+    }
+  };
+
   function setBadge(txt, ok) {
     const b = document.getElementById('admin-cloud-sync-status-badge');
     if (!b) return;
@@ -34263,6 +34297,17 @@
          LOCAL means the token survives closing the browser, not just the tab. */
       try { await auth.setPersistence(fb.auth.Auth.Persistence.LOCAL); } catch (e) {}
       auth.onAuthStateChanged(onAuth);
+      /* Every auth change re-asks the database, and so does a saved admin flag that is waiting for a
+         session: the panel opens by itself once the session is proven, never before. */
+      auth.onAuthStateChanged(function () { window.ME_ADMIN.check(); });
+      window.ME_ADMIN.subscribe(function (st, prev) {
+        if (st.state !== 'ok' || prev === 'ok') return;
+        var saved = '';
+        try { saved = localStorage.getItem('me_learning_admin_session_v3') || sessionStorage.getItem('me_learning_admin_session_v3') || ''; } catch (e) {}
+        if (!saved) return;
+        try { if (typeof window.activateOfficialAdminAccountSession === 'function') window.activateOfficialAdminAccountSession(false); } catch (e) {}
+      });
+      window.ME_ADMIN.check();
       return true;
     })().catch(e => { readyP = null; setBadge('🔴 تعذر الاتصال بـ Firebase', false); throw e; });
     return readyP;
@@ -34538,12 +34583,10 @@
       var mail = String(email || '').toLowerCase();
       if (mail.indexOf('@phone.me-learning.app') > -1) return { gated: false, reason: 'phone' };
       if (typeof isOfficialAdminEmail === 'function' && isOfficialAdminEmail(mail)) return { gated: false, reason: 'owner' };
-      if (ME_ADMIN_MAILS.map(function (x) { return String(x).toLowerCase(); }).indexOf(mail) > -1) return { gated: false, reason: 'owner' };
       var born = Number(creationTimeMs) || 0;
       if (!born || born < ME_VERIFY_REQUIRED_FROM) return { gated: false, reason: 'grandfathered' };
       return { gated: true, reason: 'new-account' };
     };
-    const ME_ADMIN_MAILS = ['moazelokly568@gmail.com', 'moazelokly@gmail.com', 'moaz.elokly@gmail.com'];
     window.meEnforceVerification = async function () {
       try {
         await ready();
@@ -34555,7 +34598,6 @@
         }
         const mail = String(u.email || '').toLowerCase();
         if (mail.indexOf('@phone.me-learning.app') > -1) return { gated: false, reason: 'phone' };
-        if (ME_ADMIN_MAILS.indexOf(mail) > -1) return { gated: false, reason: 'owner' };
         if (typeof isAdmin !== 'undefined' && isAdmin === true) return { gated: false, reason: 'admin' };
         let born = 0;
         try { born = new Date((u.metadata && u.metadata.creationTime) || 0).getTime() || 0; } catch (e) {}
@@ -34815,7 +34857,8 @@
   window.fbAdminLogin = async function (pw, email) {
     try {
       await ready();
-      const mail = normalizeGmailInput(email || ADMIN_MASTER_EMAIL) || ADMIN_MASTER_EMAIL;
+      const mail = normalizeGmailInput(email);
+      if (!mail) { try { showToast('✍️ اكتب بريد حساب الإدارة الأول، وبعد كده كلمة السر.', 'error'); } catch (e) {} return false; }
       const cred = await auth.signInWithEmailAndPassword(mail, pw);
       const u = cred.user;
       /* The rules are the authority here; this only mirrors them so the UI does not open a panel
@@ -34828,8 +34871,7 @@
         return false;
       }
       const a = await fs.collection('admins').doc(u.uid).get();
-      const allowedByEmail = (typeof isOfficialAdminEmail === 'function') && isOfficialAdminEmail(u.email || '');
-      if (!a.exists && !allowedByEmail) {
+      if (!a.exists) {
         /* Not an admin. Ask the database for the real reason so the refusal comes from the rules
            rather than from a message this page made up. */
         let why = 'permission-denied';
@@ -34844,6 +34886,7 @@
         return false;
       }
       isAdmin = true;
+      try { await window.ME_ADMIN.check(); } catch (e) {}
       return true;
     } catch (e) { return false; }
   };
@@ -35457,7 +35500,6 @@
      list. A panel opened that way used to offer three upload buttons whose only possible answer was
      "Missing or insufficient permissions", so ask the database first and, when the answer is no, say
      what to do about it instead of offering a button that cannot work. */
-  const ADMIN_MAILS = ['moazelokly568@gmail.com', 'moazelokly@gmail.com', 'moaz.elokly@gmail.com'];
   const ADMIN_GATE = { state: 'checking', code: '', uid: '' };
 
   function adminGateText(short) {
@@ -35473,6 +35515,8 @@
       : '⛔ الحساب اللي مسجّل دخول دلوقتي مش حساب إدارة على السيرفر، فأي رفع هيترفض. اعمل خروج، وبعد كده سجّل دخول بحساب الإدارة الأول واضغط الرفع تاني.';
   }
 
+  /* One source of truth: the firebase layer's ME_ADMIN, which reads /admins for the signed-in uid and
+     mirrors the rules' verified-address branch with a fresh token. No address list lives here. */
   async function checkAdminSession() {
     ADMIN_GATE.state = 'checking'; ADMIN_GATE.code = ''; ADMIN_GATE.uid = '';
     const db = firestoreDb();
@@ -35482,19 +35526,10 @@
     try { user = (fb && fb.auth) ? fb.auth().currentUser : null; } catch (e) { user = null; }
     if (!user) { ADMIN_GATE.state = 'no'; ADMIN_GATE.code = 'signed-out'; return ADMIN_GATE; }
     ADMIN_GATE.uid = user.uid || '';
-    try {
-      const snap = await db.collection('admins').doc(user.uid).get();
-      if (snap.exists) { ADMIN_GATE.state = 'ok'; return ADMIN_GATE; }
-    } catch (e) { /* a read we could not make is not permission to write */ }
-    try {
-      /* The rule's other branch: a verified address on the admin list. Ask for a fresh token, so a
-         claim that went stale after the address was verified does not decide this. */
-      const res = await user.getIdTokenResult(true);
-      const claims = (res && res.claims) || {};
-      const mail = String(claims.email || '').toLowerCase();
-      if (claims.email_verified === true && ADMIN_MAILS.indexOf(mail) > -1) { ADMIN_GATE.state = 'ok'; return ADMIN_GATE; }
-    } catch (e) { /* fall through to denied */ }
-    ADMIN_GATE.state = 'no'; ADMIN_GATE.code = 'not-admin';
+    let state = 'no';
+    try { state = (window.ME_ADMIN && window.ME_ADMIN.check) ? await window.ME_ADMIN.check() : 'no'; } catch (e) { state = 'no'; }
+    ADMIN_GATE.state = (state === 'ok') ? 'ok' : 'no';
+    if (ADMIN_GATE.state !== 'ok') ADMIN_GATE.code = 'not-admin';
     return ADMIN_GATE;
   }
 
@@ -35528,6 +35563,18 @@
         if (fb && fb.auth && !watchAdminSession.wired) {
           watchAdminSession.wired = true;
           fb.auth().onAuthStateChanged(run);
+          /* Follow the single source of truth: if the /admins document goes away while the panel is
+             open, the buttons stop being offered in the same breath. */
+          if (window.ME_ADMIN && window.ME_ADMIN.subscribe) {
+            window.ME_ADMIN.subscribe(function (st) {
+              const want = (st && st.state === 'ok') ? 'ok' : 'no';
+              if (ADMIN_GATE.state === 'checking' || ADMIN_GATE.state === want) return;
+              ADMIN_GATE.state = want;
+              ADMIN_GATE.code = want === 'ok' ? '' : 'not-admin';
+              ADMIN_GATE.uid = (st && st.uid) || '';
+              applyAdminGate();
+            });
+          }
         }
       } catch (e) {}
     });
