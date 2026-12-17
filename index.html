@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T14:40">
+  <meta name="me-build" content="2026-12-17T14:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -28116,12 +28116,37 @@
             const __rs = await __rsRaw;
             if (__rs && __rs.__timeout) { /* slow or undeployed rules: never block the student */ }
             if (__rs && __rs.ok === false) {
-              try { await window.fbSignOut(); } catch (e) {}
+              /* The account was created a moment ago and then lost the reservation, so take it back out:
+                 a failed sign-up must not leave a user behind in Firebase. */
+              let __clean = { deleted: false, signedOut: false, code: '' };
+              try {
+                __clean = (typeof window.meCleanupFailedSignup === 'function')
+                  ? await window.meCleanupFailedSignup()
+                  : { deleted: false, signedOut: false, code: 'no-helper' };
+              } catch (eClean) {
+                __clean = { deleted: false, signedOut: false, code: 'cleanup-error' };
+              }
+              if (!__clean.signedOut) { try { await window.fbSignOut(); } catch (eOut) {} }
               playChime('error');
-              authFeedback.className = 'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block';
-              authFeedback.textContent = (String(__rs.reason || '').indexOf('phone') === 0)
-                ? '⚠️ رقم الموبايل ده مستخدم بالفعل في حساب تاني. كل رقم لحساب واحد بس.'
-                : '⚠️ الإيميل ده مستخدم بالفعل في حساب تاني. كل إيميل لحساب واحد بس.';
+              const __takenKey = String(__rs.reason || '');
+              const __takenIsPhone = __takenKey.indexOf('phone') === 0;
+              const __takenIsEmail = __takenKey.indexOf('email') === 0;
+              let __msg = '';
+              if (__takenIsPhone) {
+                __msg = '<div>🚫 <strong>رقم الموبايل ده مسجل بحساب بالفعل.</strong></div>' +
+                  '<div class="text-[11px] text-rose-700">كل رقم موبايل لحساب واحد بس. سجّل الدخول بالرقم ده من تاب «دخول طالب مسجل»، أو استخدم رقم تاني.</div>';
+              } else if (__takenIsEmail) {
+                __msg = '<div>🚫 <strong>البريد ده مسجل بحساب بالفعل.</strong></div>' +
+                  '<div class="text-[11px] text-rose-700">كل بريد لحساب واحد بس. سجّل الدخول من تاب «دخول طالب مسجل»، أو استخدم بريد تاني.</div>';
+              } else {
+                __msg = '<div>⚠️ <strong>مقدرناش نحفظ بيانات حسابك.</strong></div>' +
+                  '<div class="text-[11px] text-rose-700">جرّب تاني، ولو الرسالة دي ظهرت أكتر من مرة كلم الإدارة.</div>';
+              }
+              if (!__clean.deleted) {
+                __msg += '<div class="text-[11px] text-rose-700">⚠️ اتفتح حساب مؤقت ومقدرناش نمسحه من السيرفر (' + (__clean.code || 'unknown') + '). كلّم الإدارة عشان يتشال.</div>';
+              }
+              authFeedback.className = 'p-3.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-800 border-2 border-rose-400 block space-y-2';
+              authFeedback.innerHTML = __msg;
               return;
             }
           }
@@ -33869,30 +33894,66 @@
       }
     };
     /* One email and one phone per person: the first account to claim a key owns it. */
+    /* A key that belongs to someone else cannot be read, so the rules answer a transaction read of it
+       with permission-denied. That answer means the same thing as "this key is taken", and the caller
+       has to hear it as a taken key rather than as a broken connection. */
     window.meReserveIdentity = async function (keys) {
       try {
         await ready();
         const u = auth && auth.currentUser;
         if (!u || !Array.isArray(keys) || !keys.length) return { ok: true };
         const refs = keys.map((k) => fs.collection('identities').doc(String(k)));
-        const res = await fs.runTransaction(async (tx) => {
-          const snaps = [];
-          for (const r of refs) snaps.push(await tx.get(r));
-          for (let i = 0; i < snaps.length; i++) {
-            if (snaps[i].exists) {
-              const owner = (snaps[i].data() || {}).uid || '';
-              if (owner !== u.uid) return { ok: false, reason: keys[i] };
+        let res;
+        try {
+          res = await fs.runTransaction(async (tx) => {
+            const snaps = [];
+            for (let i = 0; i < refs.length; i++) {
+              try {
+                snaps.push(await tx.get(refs[i]));
+              } catch (eRead) {
+                if (((eRead && eRead.code) || '') === 'permission-denied') {
+                  const taken = new Error('identity-taken');
+                  taken.meTakenKey = String(keys[i]);
+                  throw taken;
+                }
+                throw eRead;
+              }
             }
-          }
-          refs.forEach((r, i) => {
-            if (!snaps[i].exists) tx.set(r, { uid: u.uid, at: Date.now(), kind: keys[i].split('_')[0] });
+            for (let i = 0; i < snaps.length; i++) {
+              if (snaps[i].exists) {
+                const owner = (snaps[i].data() || {}).uid || '';
+                if (owner !== u.uid) return { ok: false, reason: keys[i], taken: true };
+              }
+            }
+            refs.forEach((r, i) => {
+              if (!snaps[i].exists) tx.set(r, { uid: u.uid, at: Date.now(), kind: keys[i].split('_')[0] });
+            });
+            return { ok: true };
           });
-          return { ok: true };
-        });
+        } catch (eTx) {
+          if (eTx && eTx.meTakenKey) return { ok: false, reason: eTx.meTakenKey, taken: true };
+          throw eTx;
+        }
         return res || { ok: true };
       } catch (e) {
         return { ok: false, reason: 'error', code: (e && e.code) || 'error' };
       }
+    };
+
+    /* A sign-up that loses the reservation must not leave an account behind. Deleting the account we
+       just created needs a recent credential, which a brand new sign-up has; if Firebase still refuses,
+       the caller says which code it refused with instead of pretending the account is gone. */
+    window.meCleanupFailedSignup = async function () {
+      const out = { deleted: false, signedOut: false, code: '' };
+      try {
+        const u = auth && auth.currentUser;
+        if (u) {
+          try { await u.delete(); out.deleted = true; }
+          catch (e) { out.code = (e && (e.code || e.message)) || 'delete-failed'; }
+        }
+      } catch (e) { out.code = out.code || ((e && e.code) || 'error'); }
+      try { if (auth) { await auth.signOut(); out.signedOut = true; } } catch (e) {}
+      return out;
     };
 
     /* The verification link comes back to this page: apply it once. */
