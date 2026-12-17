@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T15:25">
+  <meta name="me-build" content="2026-12-17T15:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -7745,7 +7745,6 @@
           const matchedKey = findExistingStudentKeyByGmail(db, state.currentStudentUser) || state.currentStudentUser;
           state.currentStudentUser = matchedKey;
           const existing = db[matchedKey] || { gmail: matchedKey };
-          const defaultTrialExp = Date.now() + 7 * 24 * 60 * 60 * 1000;
           const updatedRecord = {
             ...existing,
             gmail: matchedKey,
@@ -7757,8 +7756,10 @@
             studentLevel: state.studentLevel || existing.studentLevel || 'A1',
             accountStatus: existing.accountStatus || 'active',
             subscriptionType: existing.subscriptionType || 'trial',
-            accessExpiresAt: existing.accessExpiresAt !== undefined ? existing.accessExpiresAt : defaultTrialExp,
-            accessDurationLabel: existing.accessDurationLabel || '🎁 فترة تجريبية مجانية (7 أيام)',
+            /* A record with no stored expiry lands expired, never on a fresh trial: time is granted by
+               the academy, not by a client writing to a record it does not have. */
+            accessExpiresAt: existing.accessExpiresAt !== undefined ? existing.accessExpiresAt : Date.now(),
+            accessDurationLabel: existing.accessDurationLabel || '',
             suspensionReason: existing.suspensionReason || '',
             adminUpdatedAt: Number(existing.adminUpdatedAt) || 0,
             adminRev: Number(existing.adminRev) || 0,
@@ -27997,20 +27998,29 @@
              this address again. A failed or offline check also lets the signup through: Firebase
              Auth is the authority and it refuses a taken address on its own. */
           let __claimedElsewhere = !!(existingKey && db[existingKey]);
+          let __claimUnknown = false;
           if (__claimedElsewhere) {
             let __serverSaysFree = false;
+            let __claimUnverified = false;
             try {
               if (window.ME_FB_ON && fs) {
                 const __keyName = (__mode === 'phone')
                   ? ('phone_' + String((__phoneEl && __phoneEl.value) || '').replace(/\D/g, ''))
                   : ('email_' + gmail);
-                const __claim = await fs.collection('identities').doc(__keyName).get();
-                __serverSaysFree = !__claim.exists;
+                /* Every other network call in this handler has a clock, and this one used to have none:
+                   a read that never answered left the button on «جاري التسجيل...» forever. On a timeout
+                   the signup goes ahead, because Firebase Auth refuses a taken address on its own. */
+                const __claimPromise = fs.collection('identities').doc(__keyName).get();
+                const __claim = (typeof window.meWithTimeout === 'function')
+                  ? await window.meWithTimeout(__claimPromise, 5000)
+                  : await __claimPromise;
+                if (!__claim || __claim.__timeout) __claimUnverified = true;
+                else __serverSaysFree = !__claim.exists;
               }
-            } catch (e) { __serverSaysFree = false; }
+            } catch (e) { __claimUnverified = true; }
             if (__serverSaysFree) {
               try {
-                const __parkedKey = 'stale::' + gmail;
+                const __parkedKey = 'stale::' + gmail + '::' + Date.now();
                 db[__parkedKey] = Object.assign({}, db[existingKey], {
                   gmail: __parkedKey,
                   staleReason: 'server-had-no-claim',
@@ -28021,8 +28031,13 @@
               } catch (e) {}
               existingKey = null;
               __claimedElsewhere = false;
+            } else if (__claimUnverified) {
+              /* The claim could not be read, so this device's record is not evidence of anything. The
+                 signup proceeds and the local record is left exactly as it is. */
+              __claimUnknown = true;
             }
           }
+          if (__claimUnknown) __claimedElsewhere = false;
           if (__claimedElsewhere && existingKey && db[existingKey]) {
             const existingSt = db[existingKey];
             playChime('error');
@@ -29817,6 +29832,9 @@
     function renderAppDownloadModule() {
       const db = getStudentsDB();
       const studentKeys = Object.keys(db).filter(k => {
+        /* A parked record is an archive of something the server does not have. It is not a student and
+           it must not be counted as one on any card. */
+        if (String(k).indexOf('stale::') === 0) return false;
         /* The admin's own record is not a student on this device either. Match by uid, because the
            app recreates that record on every admin sign-in and the address is not stable. */
         const rec = db[k] || {};
@@ -30469,12 +30487,18 @@
           if (accStatus === 'suspended') {
             expiresAtTimestamp = prevRecord.accessExpiresAt || null;
             durLabel = 'موقوف من الإدارة';
-          } else if (durUnit === 'keep_current' && prevRecord.accessExpiresAt && Date.now() < prevRecord.accessExpiresAt) {
-            expiresAtTimestamp = prevRecord.accessExpiresAt;
-            durLabel = prevRecord.accessDurationLabel || `ينتهي ${new Date(prevRecord.accessExpiresAt).toLocaleString('sv-SE').slice(0, 16)}`;
-          } else if (durUnit === 'keep_current' && prevRecord.accessExpiresAt && Date.now() >= prevRecord.accessExpiresAt) {
-            expiresAtTimestamp = Date.now() + (30 * 24 * 60 * 60 * 1000);
-            durLabel = '💎 اشتراك شهر (30 يوماً)';
+          } else if (durUnit === 'keep_current') {
+            /* Keeping the duration means keeping the stored expiry exactly as it is, even when it has
+               already passed. Adding time is a deliberate choice, never a side effect of pressing save:
+               this branch used to hand an expired student a free month. */
+            expiresAtTimestamp = (prevRecord.accessExpiresAt !== undefined) ? prevRecord.accessExpiresAt : null;
+            if (expiresAtTimestamp === null) {
+              durLabel = 'مفتوح دائماً بلا انتهاء';
+            } else if (expiresAtTimestamp <= Date.now()) {
+              durLabel = `منتهي — ${new Date(expiresAtTimestamp).toLocaleString('sv-SE').slice(0, 16)} (لم تُضف أي مدة)`;
+            } else {
+              durLabel = prevRecord.accessDurationLabel || `ينتهي ${new Date(expiresAtTimestamp).toLocaleString('sv-SE').slice(0, 16)}`;
+            }
           } else if (durUnit === 'exact_date' && exactDtVal) {
             const parsedTs = new Date(exactDtVal).getTime();
             if (!isNaN(parsedTs)) {
@@ -33018,34 +33042,46 @@
              does nothing at all if the answer is no. */
           const confirmedDelete = window.confirm(
             'هتحذف حساب «' + deletedName + '» نهائياً.\n\n' +
-            'هيتشال سجل الطالب وتقدمه من السيرفر، والإيميل والرقم بتاعه هيبقوا متاحين لأي حد تاني يسجل بيهم.\n\n' +
-            'مفيش رجوع بعد التأكيد. متأكد؟'
+            'هيتشال سجل الطالب وتقدمه من السيرفر، والحساب هيقف عن الشغل ومش هيعرف يدخل تاني.\n\n' +
+            'ملحوظة: الإيميل هيفضل مربوط بحساب الدخول، فمش هينفع حد تاني يسجل بيه، لحد ما الإدارة تشيله من عندها.\n\n' +
+            'متأكد؟'
           );
           if (!confirmedDelete) {
             showToast('اتلغى الحذف — مفيش حاجة اتشالت من الجهاز ولا من السيرفر.', 'info');
             return;
           }
-          const delTs = Date.now();
-          markStudentDeletedPermanently(mKey, delTs);
-          if (record.gmail) markStudentDeletedPermanently(record.gmail, delTs);
-          delete freshDb[mKey];
-          delete freshDb[uKey];
-          saveStudentsDB(freshDb, true);
-          renderAppDownloadModule(true);
-          /* The row is gone here; the document on the server is a separate write. Say which of the two
-             happened, and never claim the other phones saw anything. */
+          /* Server first, on purpose. The tombstone, the students document and the keys are the delete;
+             this device's row is only a copy. If the server half fails the row stays where it is and
+             the panel says why, so there is something left to retry. The other order left him with no
+             row and a live account. */
           const server = (typeof window.meDeleteStudentOnServer === 'function')
             ? await window.meDeleteStudentOnServer(record, mKey)
             : { ok: false, reason: 'no-cloud' };
-          if (server && server.ok) {
-            showToast(`🗑️ تم حذف حساب الطالب (${deletedName}) من هذا الجهاز ومن السيرفر.`, 'success');
-          } else if (server && server.reason === 'no-session') {
-            showToast(`🗑️ تم حذف حساب الطالب (${deletedName}) من هذا الجهاز فقط — مفيش جلسة دخول للسيرفر، فهو لسه موجود على السيرفر.`, 'error');
-          } else if (server && server.reason === 'not-registered') {
-            showToast(`🗑️ تم حذف حساب الطالب (${deletedName}) من هذا الجهاز فقط — مالوش حساب على السيرفر.`, 'info');
-          } else {
-            showToast(`⚠️ تم حذف حساب الطالب (${deletedName}) من هذا الجهاز فقط، والحذف من السيرفر فشل: ${arabicSyncReason(server)}`, 'error');
+          if (!server || !server.ok) {
+            if (server && server.reason === 'not-registered') {
+              /* Nothing on the server backs this row, so there is nothing to delete there. Drop it here
+                 and say exactly that. */
+              const __db0 = getStudentsDB();
+              const __ts0 = Date.now();
+              markStudentDeletedPermanently(mKey, __ts0);
+              if (record.gmail) markStudentDeletedPermanently(record.gmail, __ts0);
+              delete __db0[mKey]; delete __db0[uKey];
+              saveStudentsDB(__db0, true);
+              renderAppDownloadModule(true);
+              showToast(`🗑️ تم حذف الصف (${deletedName}) من هذا الجهاز — مالوش حساب على السيرفر.`, 'info');
+              return;
+            }
+            showToast(`⚠️ الحذف من السيرفر فشل، والصف زي ما هو ومحصلش أي حذف: ${arabicSyncReason(server)}`, 'error');
+            return;
           }
+          const delTs = Date.now();
+          markStudentDeletedPermanently(mKey, delTs);
+          if (record.gmail) markStudentDeletedPermanently(record.gmail, delTs);
+          const __db1 = getStudentsDB();
+          delete __db1[mKey]; delete __db1[uKey];
+          saveStudentsDB(__db1, true);
+          renderAppDownloadModule(true);
+          showToast(`🗑️ تم حذف حساب الطالب (${deletedName}) من السيرفر ومن هذا الجهاز.`, 'success');
         });
       });
     };
@@ -34204,12 +34240,7 @@
         if (tomb.exists) {
           const td = tomb.data() || {};
           try { await auth.signOut(); } catch (e0) {}
-          return {
-            ok: false,
-            deleted: true,
-            msg: '🚫 تم حذف حسابك من الأكاديمية' + (td.gmail ? ' (' + td.gmail + ')' : '') +
-                 '. لو ده حصل بالغلط، كلّم إدارة الأكاديمية على واتساب وهيترجع حسابك.'
-          };
+          return { ok: false, deleted: true, msg: window.meDeletedAccountMessage(td) };
         }
       } catch (e1) {}
       let snap = null;
@@ -34334,7 +34365,12 @@
     return false;
   };
 
-  function createDoc(st, email) {
+  /* keepStoredAccess: used by the push. A client writing to a document that does not exist must not
+     be able to hand itself time. It carries the expiry the record already had, and a record with none
+     lands expired, so the server document can never come back as a fresh trial. */
+  function createDoc(st, email, opts) {
+    const __keep = !!(opts && opts.keepStoredAccess);
+    const __storedExp = (typeof st.accessExpiresAt === 'number') ? st.accessExpiresAt : null;
     const o = {
       gmail: String(email || st.gmail).toLowerCase(),
       nameAr: String(st.nameAr || ''), nameEn: String(st.nameEn || ''),
@@ -34342,8 +34378,9 @@
       xp: num(st.xp, 0), bestQuizScore: num(st.bestQuizScore, 0),
       lastLoginAt: String(st.lastLoginAt || ''), loginCount: num(st.loginCount, 1),
       updatedAt: Date.now(),
-      accountStatus: 'active', subscriptionType: 'trial',
-      accessExpiresAt: trialExpiry(), accessDurationLabel: trialLabel(),
+      accountStatus: 'active', subscriptionType: __keep ? String(st.subscriptionType || 'trial') : 'trial',
+      accessExpiresAt: __keep ? (__storedExp === null ? Date.now() : __storedExp) : trialExpiry(),
+      accessDurationLabel: __keep ? String(st.accessDurationLabel || '') : trialLabel(),
       suspensionReason: 'انتهت الفترة التجريبية. تواصل مع الأستاذ معاذ على واتساب لتفعيل اشتراكك.',
       adminUpdatedAt: 0, adminRev: 0,
       /* The account lands activated the moment it is created with a valid address: the same three
@@ -34357,6 +34394,14 @@
     return o;
   }
 
+  /* One wording for a removed account, used by every path that discovers it: the sign-in form, the
+     push that finds no document, and the boot pull that finds the same. */
+  window.meDeletedAccountMessage = function (td) {
+    const d = td || {};
+    return '🚫 تم حذف حسابك من الأكاديمية' + (d.gmail ? ' (' + d.gmail + ')' : '') +
+      '. لو ده حصل بالغلط، كلّم إدارة الأكاديمية على واتساب وهيترجع حسابك.';
+  };
+
   /* ---------- دفع البيانات ---------- */
   let selfTimer = null;
   async function pushSelf(db) {
@@ -34366,7 +34411,20 @@
     const st = db[k2]; if (!st) return;
     const ref = fs.collection('students').doc(u.uid);
     const snap = await ref.get();
-    if (!snap.exists) { await ref.set(createDoc(st, u.email)); return; }
+    if (!snap.exists) {
+      /* A missing document is not permission to mint one. If this uid was removed, the tombstone is
+         the authority: no create, no push, and the session ends here with the same message the
+         sign-in form shows. This is the door a deleted student used to walk back through. */
+      let __tomb = null;
+      try { __tomb = await fs.collection('deleted').doc(u.uid).get(); } catch (e) { __tomb = null; }
+      if (__tomb && __tomb.exists) {
+        try { await auth.signOut(); } catch (e0) {}
+        try { if (typeof showToast === 'function') showToast(window.meDeletedAccountMessage(__tomb.data()), 'error'); } catch (e2) {}
+        return;
+      }
+      await ref.set(createDoc(st, u.email, { keepStoredAccess: true }));
+      return;
+    }
     const upd = pickTop(st, ['nameAr','nameEn','studentLevel','xp','bestQuizScore','lastLoginAt','loginCount']);
     upd.xp = num(st.xp, 0); upd.bestQuizScore = num(st.bestQuizScore, 0);
     upd.updatedAt = Date.now(); upd.progress = toProgress(st);
@@ -34488,6 +34546,7 @@
   let __durablePushQueued = false;
   let __durablePushDirty = false;
   let __durablePushTrailing = null;
+  let __durablePushClosing = false;
   let __durablePushLastAt = 0;
   const __durablePushStats = { started: 0, completed: 0, failed: 0, lastReason: '', lastMs: 0, lastAt: 0 };
 
@@ -34546,6 +34605,10 @@
   /* Leaving the page: drop any waiting window and write now, so closing the tab or switching apps
      does not strand the last lesson. Best effort by nature: the browser may end the page first. */
   function flushDurableProgress(why) {
+    /* pagehide, beforeunload and a hidden tab can all fire for one close. Only the first one writes;
+       the rest see the flag and do nothing, so closing the page does not send two writes. */
+    if (__durablePushClosing) return;
+    if (why === 'pagehide' || why === 'beforeunload' || why === 'hidden') __durablePushClosing = true;
     if (__durablePushTrailing) { clearTimeout(__durablePushTrailing); __durablePushTrailing = null; }
     if (__studentProgressCloudDebounce) { clearTimeout(__studentProgressCloudDebounce); __studentProgressCloudDebounce = null; }
     if (selfTimer) { clearTimeout(selfTimer); selfTimer = null; }
@@ -34563,7 +34626,7 @@
       await ready();
       const u = auth.currentUser; if (!u) return;
       if (isAdmin) {
-        const snap = await fs.collection('students').get();
+        const snap = await fs.collection('students').get({ source: 'server' });
         const db = {};
         /* His own admin record lives in the same collection: the app writes a students document for
            the admin uid every time he signs in on the student side, so it is always there. It is not a
@@ -34585,7 +34648,7 @@
         /* The device roster is not the register. Anything on this phone the server does not back is
            moved to the marked archive instead of being shown as a student, so the panel's rows and
            counts describe the database and nothing else. */
-        window.__meServerRoster = { at: Date.now(), uids: serverUids, emails: serverEmails };
+        window.__meServerRoster = { at: Date.now(), uids: serverUids, emails: serverEmails, fromServer: true };
         window.__meParkedCount = parkUnbackedRecords(db);
         saveStudentsDB(db, true);
         window.__meServerStudentCount = realCount;
@@ -34594,6 +34657,16 @@
       } else {
         const s = await fs.collection('students').doc(u.uid).get();
         if (s.exists) { const db = getStudentsDB(); applyDoc(db, u.uid, s.data(), false); saveStudentsDB(db, true); }
+        else {
+          /* The server has no record for this session. If that is because the account was removed, the
+             device copy is a cache and must not keep the student inside the app. */
+          let __t2 = null;
+          try { __t2 = await fs.collection('deleted').doc(u.uid).get(); } catch (e) { __t2 = null; }
+          if (__t2 && __t2.exists) {
+            try { await auth.signOut(); } catch (e0) {}
+            try { if (typeof showToast === 'function') showToast(window.meDeletedAccountMessage(__t2.data()), 'error'); } catch (e3) {}
+          }
+        }
       }
       refreshUI();
       if (showToastFlag && typeof showToast === 'function') showToast('✅ تم تحديث البيانات من السيرفر', 'success');
@@ -34612,7 +34685,9 @@
   function parkUnbackedRecords(db) {
     try {
       const roster = window.__meServerRoster;
-      if (!roster || !roster.uids) return 0;
+      /* Only a roster read from the server itself can park a student. A cache answer must never be
+         allowed to archive a real record. */
+      if (!roster || !roster.uids || roster.fromServer !== true) return 0;
       let parked = 0;
       Object.keys(db || {}).forEach(function (k) {
         const rec = db[k];
@@ -34623,7 +34698,7 @@
         if (!gmail || gmail.indexOf('@') < 0) return;
         const backed = (rec.uid && roster.uids[rec.uid]) || roster.emails[gmail];
         if (backed) return;
-        const parkedKey = 'stale::' + gmail;
+        const parkedKey = 'stale::' + gmail + '::' + Date.now();
         db[parkedKey] = Object.assign({}, rec, {
           gmail: parkedKey,
           staleReason: 'not-on-server',
@@ -34658,7 +34733,7 @@
           const d = doc.data() || {};
           if (d.gmail) serverEmails[String(d.gmail).toLowerCase()] = true;
         });
-        window.__meServerRoster = { at: Date.now(), uids: serverUids, emails: serverEmails };
+        window.__meServerRoster = { at: Date.now(), uids: serverUids, emails: serverEmails, fromServer: true };
         const dbR = getStudentsDB();
         window.__meParkedCount = parkUnbackedRecords(dbR);
         saveStudentsDB(dbR, true);
