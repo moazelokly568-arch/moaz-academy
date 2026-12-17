@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T15:00">
+  <meta name="me-build" content="2026-12-17T15:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2051,24 +2051,23 @@
   <div id="student-auth-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 no-print overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border-2 border-indigo-500/40 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-en font-black text-base shadow-sm">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-en font-black text-base shadow-sm shrink-0">
             ME
           </div>
-          <div>
-            <span class="text-[11px] font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md border border-indigo-200">أكاديمية ME Learning لتعلم الإنجليزية</span>
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5" id="auth-modal-heading">👨‍🎓 بوابة تسجيل دخول الطلاب (الاسم + البريد الإلكتروني)</h3>
+          <div class="min-w-0">
+            <span class="inline-block max-w-full text-[11px] font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md border border-indigo-200 whitespace-nowrap">أكاديمية ME Learning</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1 leading-snug" id="auth-modal-heading">👨‍🎓 بوابة تسجيل دخول الطلاب (الاسم + البريد الإلكتروني)</h3>
           </div>
         </div>
-        <button type="button" id="btn-close-auth-modal" class="hidden text-slate-400 hover:text-slate-600 text-lg font-bold px-2 py-1 rounded-lg hover:bg-slate-100">✕</button>
       </div>
 
       <!-- Logged-in Student or Admin Profile View -->
       <div id="auth-profile-view" class="hidden space-y-4">
         <div id="profile-card-box" class="p-4 rounded-2xl bg-gradient-to-l from-indigo-50 to-emerald-50 border border-indigo-200 flex items-center gap-3.5">
           <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl font-extrabold shrink-0" id="profile-avatar-char">ط</div>
-          <div class="space-y-0.5">
-            <div class="text-xs font-bold text-emerald-700" id="profile-role-badge">✅ حساب طالب مسجل ومفعّل في ME Learning</div>
+          <div class="space-y-0.5 min-w-0 flex-1">
+            <div class="text-xs font-bold text-emerald-700 leading-relaxed break-words" id="profile-role-badge">✅ حساب طالب مسجل ومفعّل في ME Learning</div>
             <h4 class="text-base font-extrabold text-slate-900" id="profile-name-ar">طالب الأكاديمية</h4>
             <p class="text-xs text-slate-600 font-en font-bold" id="profile-name-en">Student</p>
             <p class="text-xs text-indigo-700 font-en font-extrabold" id="profile-email-display"></p>
@@ -27464,7 +27463,6 @@
       const authFormView = document.getElementById('auth-form-view');
       const authRegFields = document.getElementById('auth-register-fields');
       const authFeedback = document.getElementById('auth-feedback-msg');
-      const closeAuthBtn = document.getElementById('btn-close-auth-modal');
 
       function normalizeGmailInput(rawEmail) {
         // Do NOT auto-append @gmail.com if the user didn't type it — require a real full @gmail.com address
@@ -27673,9 +27671,6 @@
         if (!authFeedback) return;
         authFeedback.className = 'hidden';
         const loggedIn = isStudentLoggedIn() || isAdminAccountActive();
-        if (closeAuthBtn) {
-          closeAuthBtn.classList.toggle('hidden', !loggedIn);
-        }
 
         if (loggedIn) {
           authProfileView.classList.remove('hidden');
@@ -27810,13 +27805,6 @@
         authModal.classList.remove('hidden');
       });
 
-      if (closeAuthBtn) {
-        closeAuthBtn.addEventListener('click', () => {
-          if (isStudentLoggedIn() || isAdminAccountActive()) {
-            authModal.classList.add('hidden');
-          }
-        });
-      }
 
       const btnContinueAcademy = document.getElementById('btn-continue-to-academy');
       if (btnContinueAcademy) {
