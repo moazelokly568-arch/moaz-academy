@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T13:25">
+  <meta name="me-build" content="2026-12-17T13:35">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -26628,6 +26628,12 @@
         }
         try {
           localStorage.setItem('moaz_academy_theme_v1', mode);
+          /* One theme, two switches: this one paints body.academy-dark-mode, the floating switch paints
+             html[data-theme]. Each half of the stylesheet answers to only one of them, so setting one
+             left the other half in the old theme (dark cards carrying dark text). Write both marks and
+             both keys from both switches. */
+          document.documentElement.setAttribute('data-theme', mode === 'night' ? 'dark' : 'light');
+          localStorage.setItem('me_theme', mode === 'night' ? 'dark' : 'light');
         } catch (e) {}
         if (typeof renderBooksModule === 'function' && state.activeTab === 'books') {
           renderBooksModule();
@@ -35151,12 +35157,26 @@
     'html[data-theme="dark"] [class*="fixed bottom-0"] span,html[data-theme="dark"] [class*="fixed bottom-0"] a{color:#c7d2fe !important;}',
     'html[data-theme="dark"] [class*="fixed bottom-0"] .text-emerald-600,html[data-theme="dark"] [class*="fixed bottom-0"] .text-emerald-700{color:#6ee7b7 !important;}',
     'html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0f1a2e !important;color:#e8eefb !important;border-color:#2a3854 !important;}',
-    /* Scoped to the admin panel on purpose. Those panels paint dark in BOTH theme states, so their
-       fields take the light text colour in both. Nothing here reaches an input outside the panel, so
-       every other field keeps the colour it inherited, which was readable before this rule existed. */
-    '#admin-portal-section input,#admin-portal-section select,#admin-portal-section textarea{color:#e8eefb !important;-webkit-text-fill-color:#e8eefb !important;caret-color:#e8eefb !important;}',
-    '#admin-portal-section input::placeholder,#admin-portal-section textarea::placeholder{color:#93a6c2 !important;-webkit-text-fill-color:#93a6c2 !important;opacity:1;}',
-    '#admin-portal-section input[type="date"],#admin-portal-section input[type="datetime-local"],#admin-portal-section input[type="time"],#admin-portal-section input[type="month"]{color-scheme:dark;}',
+    /* The admin panel is white in the light theme and dark in the night theme, so one ink colour cannot
+       serve both. Light theme: dark ink on every field, except the few that sit on a dark surface of
+       their own (the admin sign-in box and the default-duration select), which keep light ink. Night
+       theme: light ink everywhere. Before this, a single near-white rule covered the whole panel, so on
+       white the student search, both filter selects, the token box and every field of the edit form
+       painted white on white: the value was saved and never seen. */
+    '#admin-portal-section input,#admin-portal-section select,#admin-portal-section textarea{color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;caret-color:#0f172a !important;}',
+    '#admin-portal-section input::placeholder,#admin-portal-section textarea::placeholder{color:#64748b !important;-webkit-text-fill-color:#64748b !important;opacity:1;}',
+    '#admin-portal-section input[type="date"],#admin-portal-section input[type="datetime-local"],#admin-portal-section input[type="time"],#admin-portal-section input[type="month"]{color-scheme:light;}',
+    /* Night theme: the dark stylesheet lightens .text-amber-900/.text-slate-900 across the board. On the
+       row chips whose own fill it darkens (amber-50 / amber-100) that left dark ink on a dark chip, and
+       on the solid teal/emerald buttons whose fill stays bright it left light ink on a bright fill.
+       Both are unreadable; this restores the ink each one was designed with. */
+    'body.academy-dark-mode #admin-portal-section [class*="bg-amber-50"],body.academy-dark-mode #admin-portal-section [class*="bg-amber-100"],html[data-theme="dark"] #admin-portal-section [class*="bg-amber-50"],html[data-theme="dark"] #admin-portal-section [class*="bg-amber-100"]{color:#fcd34d !important;-webkit-text-fill-color:#fcd34d !important;}',
+    'body.academy-dark-mode #admin-portal-section [class*="bg-teal-5"][class*="text-slate-9"],body.academy-dark-mode #admin-portal-section [class*="bg-emerald-5"][class*="text-slate-9"],body.academy-dark-mode #admin-portal-section [class*="bg-amber-4"][class*="text-slate-9"]{color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;}',
+    '#admin-portal-section #admin-login-box input,#admin-portal-section #admin-login-box select,#admin-portal-section #admin-default-new-student-duration{color:#e8eefb !important;-webkit-text-fill-color:#e8eefb !important;caret-color:#e8eefb !important;}',
+    '#admin-portal-section #admin-login-box input::placeholder{color:#93a6c2 !important;-webkit-text-fill-color:#93a6c2 !important;opacity:1;}',
+    'body.academy-dark-mode #admin-portal-section input,body.academy-dark-mode #admin-portal-section select,body.academy-dark-mode #admin-portal-section textarea{color:#e8eefb !important;-webkit-text-fill-color:#e8eefb !important;caret-color:#e8eefb !important;}',
+    'body.academy-dark-mode #admin-portal-section input::placeholder,body.academy-dark-mode #admin-portal-section textarea::placeholder{color:#93a6c2 !important;-webkit-text-fill-color:#93a6c2 !important;opacity:1;}',
+    'body.academy-dark-mode #admin-portal-section input[type="date"],body.academy-dark-mode #admin-portal-section input[type="datetime-local"],body.academy-dark-mode #admin-portal-section input[type="time"],body.academy-dark-mode #admin-portal-section input[type="month"]{color-scheme:dark;}',
     'html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:#23304a !important;}',
     'html[data-theme="dark"] tr:nth-child(even){background:#0f1a2e !important;}',
     'html[data-theme="dark"] #toast-container > div{background:#12203a !important;color:#e8eefb !important;}',
@@ -35566,6 +35586,15 @@
   }
   function applyTheme(t) {
     document.documentElement.setAttribute('data-theme', t);
+    /* Mirror of applyAcademyTheme: the other switch writes body.academy-dark-mode, and half the dark
+       stylesheet is keyed to it. Paper mode is not a dark mode, so a light refresh leaves it alone. */
+    try {
+      var academyNow = localStorage.getItem('moaz_academy_theme_v1');
+      if (!(academyNow === 'paper' && t !== 'dark')) {
+        document.body.classList.toggle('academy-dark-mode', t === 'dark');
+        localStorage.setItem('moaz_academy_theme_v1', t === 'dark' ? 'night' : 'day');
+      }
+    } catch (e) {}
     var b = document.getElementById('me-theme-fab');
     if (b) {
       b.textContent = t === 'dark' ? '\u2600\ufe0f' : '\ud83c\udf19';
