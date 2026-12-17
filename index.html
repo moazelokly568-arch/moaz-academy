@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T13:40">
+  <meta name="me-build" content="2026-12-17T13:50">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -32591,33 +32591,33 @@
 
         return `
           <tr class="${isCurrentActive ? 'bg-indigo-50/70' : isPausedOrExpired ? 'bg-rose-50/30' : 'hover:bg-slate-50'} transition border-b border-slate-100">
-            <td class="p-3 font-en font-extrabold text-slate-500">${idx + 1}</td>
-            <td class="p-3">
+            <td class="p-3 font-en font-extrabold text-slate-500" data-label="#">${idx + 1}</td>
+            <td class="p-3" data-label="حساب Gmail">
               <div class="font-en font-extrabold text-indigo-700">${gmailAddr}</div>
               <div class="flex flex-wrap items-center gap-1 mt-0.5">
                 <span class="inline-block px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">Gmail موثق ✓</span>
                 ${isCurrentActive ? '<span class="inline-block px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">نشط الآن</span>' : ''}
               </div>
             </td>
-            <td class="p-3">
+            <td class="p-3" data-label="اسم الطالب">
               <div class="font-extrabold text-slate-900">${st.nameAr || '-'}</div>
               <div class="font-en text-[11px] text-indigo-700 font-bold">${st.nameEn || '-'}</div>
               ${st.password ? `<div class="font-en text-[10px] text-slate-500 mt-0.5">🔑 كلمة المرور: <span class="font-bold text-slate-800">${st.password}</span></div>` : ''}
             </td>
-            <td class="p-3">
+            <td class="p-3" data-label="المستوى">
               <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-en font-extrabold text-xs">Level ${st.studentLevel || 'A1'}</span>
             </td>
-            <td class="p-3 min-w-[210px]">
+            <td class="p-3 min-w-[210px]" data-label="حالة الأكاديمية">
               <div>${acc.badgeHtml}</div>
               <div class="text-[11px] text-slate-700 font-extrabold mt-1">الباقة: ${st.accessDurationLabel || '🎁 فترة تجريبية (7 أيام)'}</div>
               ${st.accessExpiresAt ? `<div class="text-[10px] font-en font-extrabold ${Date.now() >= st.accessExpiresAt ? 'text-rose-600' : 'text-indigo-700'} mt-0.5">📅 ينتهي: ${new Date(st.accessExpiresAt).toLocaleString('sv-SE').slice(0, 16)}</div>` : '<div class="text-[10px] text-emerald-700 font-bold mt-0.5">♾️ بدون تاريخ انتهاء</div>'}
             </td>
-            <td class="p-3">
+            <td class="p-3" data-label="XP">
               <div class="font-en font-extrabold text-amber-700">${st.xp || 0} XP</div>
               <div class="text-[11px] font-bold text-slate-600">${stMastered} عنصر متقن</div>
             </td>
-            <td class="p-3 text-[11px] text-slate-500 font-en">${regDate}</td>
-            <td class="p-3 min-w-[290px]">
+            <td class="p-3 text-[11px] text-slate-500 font-en" data-label="تاريخ التسجيل">${regDate}</td>
+            <td class="p-3 min-w-[290px]" data-label="تحكم المدير">
               <div class="space-y-1.5">
                 <!-- Row 1: Easy 1-Click Subscription Duration Buttons -->
                 <div class="p-1.5 rounded-xl bg-slate-100 border border-slate-200 space-y-1">
@@ -35214,6 +35214,26 @@
     'body.academy-dark-mode #admin-portal-section input,body.academy-dark-mode #admin-portal-section select,body.academy-dark-mode #admin-portal-section textarea{color:#e8eefb !important;-webkit-text-fill-color:#e8eefb !important;caret-color:#e8eefb !important;}',
     'body.academy-dark-mode #admin-portal-section input::placeholder,body.academy-dark-mode #admin-portal-section textarea::placeholder{color:#93a6c2 !important;-webkit-text-fill-color:#93a6c2 !important;opacity:1;}',
     'body.academy-dark-mode #admin-portal-section input[type="date"],body.academy-dark-mode #admin-portal-section input[type="datetime-local"],body.academy-dark-mode #admin-portal-section input[type="time"],body.academy-dark-mode #admin-portal-section input[type="month"]{color-scheme:dark;}',
+    /* The student table is eight columns and 1,018px wide, so on a phone the subscription block sat off
+       the right edge and the admin had to drag the table sideways to reach it. Below sm each row becomes
+       a card: name and status first, the subscription block full width underneath, nothing to scroll.
+       The desktop table is untouched above sm. */
+    '@media (max-width:639px){',
+    '#admin-students-crm-section table{display:block;width:100%;}',
+    '#admin-students-crm-section thead{display:none;}',
+    '#admin-students-crm-section tbody{display:block;}',
+    '#admin-students-crm-section tbody tr{display:flex;flex-wrap:wrap;gap:2px 8px;border:1px solid rgba(148,163,184,.45);border-radius:16px;padding:10px 12px;margin-bottom:10px;background:transparent;}',
+    '#admin-students-crm-section tbody td{display:block;flex:1 1 100%;min-width:0;width:auto;padding:2px 0;border:0;}',
+    '#admin-students-crm-section tbody td::before{content:attr(data-label);display:block;font-size:10px;font-weight:800;opacity:.65;margin-bottom:1px;}',
+    '#admin-students-crm-section tbody td:nth-child(1){display:none;}',
+    '#admin-students-crm-section tbody td:nth-child(3){order:1;}',
+    '#admin-students-crm-section tbody td:nth-child(5){order:2;}',
+    '#admin-students-crm-section tbody td:nth-child(2){order:3;}',
+    '#admin-students-crm-section tbody td:nth-child(4){order:4;flex:0 0 auto;}',
+    '#admin-students-crm-section tbody td:nth-child(6){order:5;flex:0 0 auto;}',
+    '#admin-students-crm-section tbody td:nth-child(7){order:6;flex:0 0 auto;}',
+    '#admin-students-crm-section tbody td:nth-child(8){order:7;flex:1 1 100%;padding-top:8px;margin-top:4px;border-top:1px dashed rgba(148,163,184,.45);}',
+    '}',
     'html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:#23304a !important;}',
     'html[data-theme="dark"] tr:nth-child(even){background:#0f1a2e !important;}',
     'html[data-theme="dark"] #toast-container > div{background:#12203a !important;color:#e8eefb !important;}',
