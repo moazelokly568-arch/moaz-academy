@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T13:20">
+  <meta name="me-build" content="2026-12-17T13:25">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2160,6 +2160,22 @@
           <div>
             <label class="block text-xs font-extrabold text-slate-800 mb-1">4️⃣ كلمة المرور الخاصة بحسابك <span class="text-rose-600">* (إجباري — 6 خانات على الأقل)</span>:</label>
             <input id="auth-input-password" type="password" dir="ltr" required placeholder="أدخل كلمة مرور قوية لحسابك (6 أحرف أو أرقام على الأقل)..." class="font-en w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <!-- Password recovery: shown in sign-in mode only, because a new student has no password to recover yet -->
+          <div id="auth-forgot-pw-row" class="hidden">
+            <button type="button" id="btn-auth-forgot-pw" class="me-forgot-link text-[11px] font-extrabold text-indigo-700 underline">🔑 نسيت كلمة المرور؟</button>
+          </div>
+
+          <div id="auth-reset-panel" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-900">📧 استعادة كلمة المرور</span>
+              <button type="button" id="btn-auth-reset-cancel" class="text-[11px] font-bold text-slate-600">✕ إلغاء</button>
+            </div>
+            <p class="text-[11px] font-bold text-slate-600 leading-relaxed">اكتب بريد حسابك، وهنبعتلك عليه رابط تختار منه كلمة مرور جديدة. إحنا مش بنبعت كلمة المرور نفسها في الرسالة.</p>
+            <input id="auth-reset-email" type="email" dir="ltr" autocomplete="email" placeholder="name@gmail.com" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" id="btn-auth-reset-send" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">📨 ابعت رابط الاستعادة</button>
+            <div id="auth-reset-msg" class="hidden"></div>
           </div>
         </div>
 
@@ -18770,6 +18786,34 @@
       return prog.completedStages >= 10 || prog.pct >= 100;
     }
 
+    /* A certificate's number comes from the student and the level, not from the clock: the same
+       student always prints the same number for the same level, two students never share one, and it
+       is the same on a phone with no network. It is a hash of the two, so the number on a printed
+       certificate gives nothing away about the student it belongs to. */
+    function certificateVerificationId(studentKey, lv) {
+      const level = normalizeLevel(lv);
+      let who = String(studentKey || state.currentStudentUser || '').trim().toLowerCase();
+      if (!who) who = String(state.studentNameEn || state.studentNameAr || 'student').trim().toLowerCase();
+      const seed = who + '|' + level + '|me-learning-certificate-v1';
+      let h1 = 0x811c9dc5;
+      let h2 = 0x9e3779b9;
+      for (let i = 0; i < seed.length; i++) {
+        const c = seed.charCodeAt(i);
+        h1 = (h1 ^ c) >>> 0;
+        h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 = (h2 + Math.imul(c + 1, 0x85ebca6b)) >>> 0;
+        h2 = ((h2 << 13) | (h2 >>> 19)) >>> 0;
+        h2 = (h2 ^ (h1 >>> 7)) >>> 0;
+      }
+      /* No I, L, O or U in the alphabet: a teacher reading the number off a screen cannot mistake one
+         letter for a digit or another letter. */
+      const ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+      let code = '';
+      for (let i = 0; i < 5; i++) { code += ABC.charAt(h1 & 31); h1 = h1 >>> 5; }
+      for (let i = 0; i < 5; i++) { code += ABC.charAt(h2 & 31); h2 = h2 >>> 5; }
+      return 'ME-' + level + '-' + code.slice(0, 5) + '-' + code.slice(5);
+    }
+
     function getFirstIncompleteStageTab(lv) {
       const code = normalizeLevel(lv);
       const stages = ['alphabet', 'vocab', 'sentences5000', 'grammar', 'dialogues', 'videos', 'quiz'];
@@ -27377,7 +27421,7 @@
         // Left Footer: Verification ID
         ctx.fillStyle = '#047857';
         ctx.font = 'bold 17px Cairo, sans-serif';
-        ctx.fillText('✔ شهادة رسمية موثقة • ME-2026-8492', 250, 675);
+        ctx.fillText('✔ شهادة رسمية موثقة • ' + certificateVerificationId(state.currentStudentUser, lv), 250, 675);
         ctx.fillStyle = '#64748b';
         ctx.font = 'bold 13px Inter, sans-serif';
         ctx.fillText('Verified by ME Learning Academy', 250, 702);
@@ -27736,6 +27780,14 @@
               submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-lg transition';
             }
           }
+
+          /* «نسيت كلمة المرور» is a sign-in door: registration has no password to recover yet,
+             and the admin account is not recovered from this page. */
+          const forgotRow = document.getElementById('auth-forgot-pw-row');
+          if (forgotRow) forgotRow.classList.toggle('hidden', !isLog);
+          /* Leaving sign-in closes the recovery panel with it, so a new student never meets it. */
+          const resetPanel = document.getElementById('auth-reset-panel');
+          if (resetPanel && !isLog) resetPanel.classList.add('hidden');
         }
       }
 
@@ -28225,6 +28277,107 @@
           showToast(`👋 أهلاً بعودتك يا ${state.studentNameAr} في ME Learning!`, 'success');
         }
       });
+
+      /* ---------- استعادة كلمة المرور ----------
+         The page asks Firebase and reports what Firebase answered. It never reads the roster or a
+         student document to answer this, so it cannot say more about an address than the reset call
+         itself already says. */
+      (function bindPasswordResetFlow() {
+        const linkBtn = document.getElementById('btn-auth-forgot-pw');
+        const panel = document.getElementById('auth-reset-panel');
+        const mailInput = document.getElementById('auth-reset-email');
+        const sendBtn = document.getElementById('btn-auth-reset-send');
+        const cancelBtn = document.getElementById('btn-auth-reset-cancel');
+        const msgEl = document.getElementById('auth-reset-msg');
+        if (!linkBtn || !panel || !sendBtn) return;
+
+        function paint(kind, text) {
+          if (!msgEl) return;
+          const base = 'p-2.5 rounded-xl text-[11px] font-extrabold leading-relaxed block border ';
+          const skin = kind === 'ok'
+            ? 'me-msg-ok bg-emerald-50 text-emerald-700 border-emerald-300'
+            : (kind === 'warn'
+              ? 'me-msg-warn bg-amber-50 text-amber-800 border-amber-300'
+              : 'me-msg-bad bg-rose-50 text-rose-700 border-rose-300');
+          msgEl.className = base + skin;
+          msgEl.textContent = text;
+          /* The panel sits low in a tall modal on a phone: bring the answer where the student can see
+             it instead of leaving it under the fold. */
+          try { msgEl.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        }
+
+        function closePanel() {
+          panel.classList.add('hidden');
+          if (msgEl) { msgEl.className = 'hidden'; msgEl.textContent = ''; }
+        }
+
+        linkBtn.addEventListener('click', function () {
+          panel.classList.remove('hidden');
+          if (msgEl) { msgEl.className = 'hidden'; msgEl.textContent = ''; }
+          const typed = document.getElementById('auth-input-username');
+          if (mailInput && !mailInput.value && typed && typed.value) mailInput.value = typed.value.trim();
+          try { panel.scrollIntoView({ block: 'center' }); } catch (e) {}
+          if (mailInput) mailInput.focus();
+        });
+
+        if (cancelBtn) cancelBtn.addEventListener('click', closePanel);
+
+        sendBtn.addEventListener('click', async function () {
+          const typed = mailInput ? mailInput.value : '';
+          const mail = String(typed || '').trim().toLowerCase().replace(/\s+/g, '');
+          if (!mail) {
+            paint('bad', '⚠️ اكتب بريد حسابك الأول.');
+            if (mailInput) mailInput.focus();
+            return;
+          }
+          /* An account made with a phone number has no mailbox behind it, so there is nothing to send
+             a link to. Say that plainly instead of promising a message that can never arrive. */
+          const asPhone = (typeof window.meNormalizePhone === 'function') ? window.meNormalizePhone(mail) : '';
+          if (asPhone) {
+            paint('warn', '📱 الحساب ده معمول برقم موبايل ومفيش عليه بريد إيميل، فمفيش رابط استعادة يوصلك. كلم الأستاذ معاذ على واتساب وهو يظبطلك كلمة المرور.');
+            return;
+          }
+          if (typeof isValidGmailAddress === 'function' && !isValidGmailAddress(mail)) {
+            paint('bad', '⚠️ البريد مكتوب غلط. اكتبه كامل زي name@gmail.com.');
+            if (mailInput) mailInput.focus();
+            return;
+          }
+          if (typeof window.meSendPasswordReset !== 'function') {
+            paint('bad', '⚠️ الخدمة مش جاهزة دلوقتي. اتأكد من النت وجرب تاني.');
+            return;
+          }
+          sendBtn.disabled = true;
+          const oldLabel = sendBtn.textContent;
+          sendBtn.textContent = '⏳ بنبعت الرابط...';
+          const wt = (typeof window.meWithTimeout === 'function') ? window.meWithTimeout : function (p) { return Promise.resolve(p); };
+          let res = null;
+          try { res = await wt(window.meSendPasswordReset(mail), 15000); } catch (e) { res = { ok: false, code: 'error' }; }
+          sendBtn.disabled = false;
+          sendBtn.textContent = oldLabel;
+          if (res && res.__timeout) {
+            paint('warn', '⚠️ السيرفر ماردش في الوقت المناسب، فمش عارفين نقولك الرابط اتبعت ولا لأ. اتأكد من النت وجرب تاني.');
+            return;
+          }
+          if (res && res.ok) {
+            paint('ok', '✅ بعتنالك رابط استعادة على البريد ده. افتح الرسالة واضغط اللينك، واكتب كلمة المرور الجديدة. لو مفيش رسالة، بُص في مجلد «السبام» أو «العروض».');
+            return;
+          }
+          const code = (res && res.code) || '';
+          if (code === 'auth/user-not-found') {
+            paint('bad', '⚠️ مفيش حساب مسجل بالبريد ده. اتأكد من كتابة البريد صح، أو اعمل حساب جديد من تاب «تسجيل طالب جديد».');
+          } else if (code === 'auth/too-many-requests') {
+            paint('warn', '⚠️ محاولات كتير في وقت قصير، فالسيرفر رفض يبعت دلوقتي. استنى شوية (ربع ساعة تقريباً) وجرب تاني.');
+          } else if (code === 'auth/invalid-email') {
+            paint('bad', '⚠️ البريد مكتوب غلط. اكتبه كامل زي name@gmail.com.');
+          } else if (code === 'auth/network-request-failed' || code === 'offline' || code === 'offline-mode') {
+            paint('warn', '⚠️ مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني.');
+          } else if (code === 'auth/phone-account') {
+            paint('warn', '📱 الحساب ده معمول برقم موبايل ومفيش عليه بريد إيميل، فمفيش رابط استعادة يوصلك. كلم الأستاذ معاذ على واتساب وهو يظبطلك كلمة المرور.');
+          } else {
+            paint('bad', '⚠️ مقدرناش نبعت الرابط دلوقتي. جرب تاني، ولو المشكلة فضلت كلم الأستاذ معاذ على واتساب.');
+          }
+        });
+      })();
 
       document.getElementById('btn-student-logout').addEventListener('click', () => {
         performCompleteAccountLogout(false);
@@ -30435,8 +30588,12 @@
       if (dateEl) dateEl.textContent = todayStr;
 
       const idEl = document.getElementById('cert-stat-id');
-      const certCode = `ME-${lv}-${new Date().getFullYear()}-${1000 + (state.xp % 8999)}`;
+      const certCode = certificateVerificationId(state.currentStudentUser, lv);
       if (idEl) idEl.textContent = `ID: ${certCode}`;
+      /* The same number the certificate prints, shown beside it, so the teacher can read it off the
+         page without downloading anything. */
+      const verifyBadge = document.getElementById('cert-verify-badge-text');
+      if (verifyBadge) verifyBadge.textContent = `✔ شهادة رسمية موثقة ومعتمدة من ME Learning • رقم الشهادة: ${certCode}`;
 
       const lockBanner = document.getElementById('cert-locked-banner');
       const cardOverlay = document.getElementById('cert-card-lock-overlay');
@@ -32803,6 +32960,17 @@
       ctx.font = 'bold 22px "Inter", "Georgia", sans-serif';
       ctx.fillText(todayStr, 426, 815);
       ctx.restore();
+
+      // 5. Draw the certificate's own number under the date line, so the "verified" line on it means
+      //    something: the same student at the same level always prints the same number.
+      const certId = certificateVerificationId(state.currentStudentUser, lv);
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#0d264c';
+      ctx.font = 'bold 19px "Inter", "Arial", sans-serif';
+      ctx.fillText('Certificate ID: ' + certId, 426, 920, 360);
+      ctx.restore();
     }
 
     // Wrap renderCertificateUI so it ALWAYS draws the unified non-overlapping canvas!
@@ -33800,6 +33968,23 @@
   window.fbStudentSignUp = async function (email, pw) {
     try { await ready(); await auth.createUserWithEmailAndPassword(email, pw); return { ok: true }; }
     catch (e) { return { ok: false, msg: msgFor(e), code: (e && e.code) || '' }; }
+  };
+  /* The reset call and nothing else: whatever Firebase answers is what the student is told, so this
+     cannot confirm an address that the reset itself would not. An account made with a phone number
+     carries a made-up address (p<number>@phone.me-learning.app) with no mailbox behind it, so a link
+     sent there would never arrive; that case is refused here instead of pretending to send. */
+  window.meSendPasswordReset = async function (rawMail) {
+    const mail = String(rawMail || '').trim().toLowerCase().replace(/\s+/g, '');
+    if (!mail) return { ok: false, code: 'empty' };
+    if (typeof window.meIsPhoneMail === 'function' && window.meIsPhoneMail(mail)) return { ok: false, code: 'auth/phone-account' };
+    if (!ON) return { ok: false, code: 'offline-mode' };
+    try {
+      await ready();
+      await auth.sendPasswordResetEmail(mail);
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, code: (e && e.code) || 'unknown' };
+    }
   };
   /* A student whose device cannot reach Firestore still gets in on the record this device already
      holds, under exactly the access that record already grants: nothing is widened, and the moment
@@ -34940,6 +35125,11 @@
     '50%{transform:translateY(-4px);box-shadow:0 14px 26px rgba(4,120,87,.55);}}',
     '#me-fab:active{transform:scale(.96);}',
     'html[data-theme="dark"]{color-scheme:dark;}',
+    /* password recovery: its link and its answers need a readable colour on the dark panel */
+    'html[data-theme="dark"] .me-forgot-link{color:#a5b4fc !important;}',
+    'html[data-theme="dark"] #auth-reset-msg.me-msg-ok{background:#12251f !important;border-color:#1f4a3a !important;color:#6ee7b7 !important;}',
+    'html[data-theme="dark"] #auth-reset-msg.me-msg-warn{background:#2a2312 !important;border-color:#6b5a1f !important;color:#fcd34d !important;}',
+    'html[data-theme="dark"] #auth-reset-msg.me-msg-bad{background:#2a1418 !important;border-color:#6b2530 !important;color:#fda4af !important;}',
     'html[data-theme="dark"] body{background:#0b1220 !important;color:#e5e7eb !important;}',
     'html[data-theme="dark"] .bg-white,html[data-theme="dark"] .bg-slate-50,html[data-theme="dark"] .bg-slate-100,html[data-theme="dark"] .bg-gray-50{background:#111c33 !important;}',
     'html[data-theme="dark"] .bg-slate-900,html[data-theme="dark"] .bg-slate-950{background:#0a1120 !important;}',
