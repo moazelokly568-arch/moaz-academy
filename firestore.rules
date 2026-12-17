@@ -6,7 +6,7 @@ service cloud.firestore {
     function admin() {
       return request.auth != null && (
         (request.auth.token.email_verified == true && request.auth.token.email in [
-          'moazelokly568@gmail.com', 'moazelokly@gmail.com', 'moaz.elokly@gmail.com'
+          'moazelokly@gmail.com', 'moaz.elokly@gmail.com'
         ]) ||
         exists(/databases/$(db)/documents/admins/$(request.auth.uid))
       );
@@ -63,7 +63,15 @@ service cloud.firestore {
        overwrite or delete it afterwards: the client reserves it inside a transaction, so two signups
        racing for the same address cannot both win. */
     match /identities/{key} {
-      allow read: if request.auth != null;
+      /* A signed-in student may read a key that is free (so sign-up can claim it) or a key they
+         already own (so the app can confirm the claim). Anyone else's key is refused. exists() is
+         tested first, so a missing document never touches resource.data and reads as not-found
+         instead of an error. The old rule let any signed-in account read every key, which meant
+         one query could list every student's email and phone. */
+      allow read: if request.auth != null && (
+        !exists(/databases/$(db)/documents/identities/$(key))
+        || resource.data.uid == request.auth.uid
+      );
       allow create: if request.auth != null
         && !exists(/databases/$(db)/documents/identities/$(key));
       // An admin may release a claim, so a wiped account's email and phone can be used again.
