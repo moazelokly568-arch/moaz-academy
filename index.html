@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T15:35">
+  <meta name="me-build" content="2026-12-17T15:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1522,7 +1522,7 @@
     </div>
 
     <!-- ==================== POPOVER 1: COMPACT TOOLS, SETTINGS & ADMIN MENU ==================== -->
-    <div id="header-tools-popover" class="hidden border-t border-slate-200 bg-slate-50/98 backdrop-blur shadow-xl">
+    <div id="header-tools-popover" class="hidden border-t border-slate-200 bg-white/95 dark:bg-slate-900 backdrop-blur shadow-xl">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <!-- Academy Night / Day / Reading Mode Toggle -->
@@ -1789,7 +1789,7 @@
   </div>
 
   <!-- Un-bypassable External Student Subscription Lock Screen (Outside Academy When Subscription Ends) -->
-  <div id="student-access-lock-modal" class="fixed inset-0 z-[80] hidden bg-slate-950/98 backdrop-blur-xl flex flex-col items-center justify-center p-4 no-print overflow-y-auto">
+  <div id="student-access-lock-modal" class="fixed inset-0 z-[80] hidden bg-slate-950/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 no-print overflow-y-auto">
     <!-- External Top Renewal Banner Outside the Academy -->
     <div class="max-w-lg w-full mb-3 p-3.5 rounded-2xl bg-gradient-to-l from-amber-700 via-orange-700 to-rose-700 text-white shadow-xl border border-amber-300 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2 text-right">
@@ -1820,7 +1820,7 @@
         </p>
         <!-- What the student gets back when the subscription is renewed. The four items are the
              academy's own words from the invite text; nothing new was invented for this list. -->
-        <ul id="lock-modal-benefits" class="text-[11px] sm:text-xs text-slate-300 text-right space-y-1 leading-relaxed list-none">
+        <ul id="lock-modal-benefits" class="text-[11px] sm:text-xs text-slate-300 text-right space-y-1 leading-relaxed" style="list-style:none">
           <li>🎓 تعلم اللغة الإنجليزية من الصفر حتى الاحتراف (A1-C2)</li>
           <li>🔊 بالصوت والكتب PDF</li>
           <li>📝 الامتحانات والاختبارات لكل المستويات</li>
@@ -2195,7 +2195,7 @@
 
           <!-- Password recovery: shown in sign-in mode only, because a new student has no password to recover yet -->
           <div id="auth-forgot-pw-row" class="hidden">
-            <button type="button" id="btn-auth-forgot-pw" class="me-forgot-link text-[11px] font-extrabold text-indigo-700 underline">🔑 نسيت كلمة المرور؟</button>
+            <button type="button" id="btn-auth-forgot-pw" class="me-forgot-link text-[11px] font-extrabold text-indigo-700" style="text-decoration:underline">🔑 نسيت كلمة المرور؟</button>
           </div>
 
           <div id="auth-reset-panel" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
@@ -13505,7 +13505,7 @@
         <div class="p-5 sm:p-6 bg-gradient-to-l from-slate-950 via-teal-950 to-slate-900 text-white border-b border-teal-500/30">
           <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
             <div class="flex items-start gap-4">
-              <div class="w-16 h-22 sm:w-20 sm:h-26 rounded-2xl bg-gradient-to-br ${activeBook.coverGradient} border-2 border-amber-300/70 shadow-xl flex flex-col items-center justify-center shrink-0 text-center p-2.5">
+              <div class="w-16 h-20 sm:w-20 sm:h-24 rounded-2xl bg-gradient-to-br ${activeBook.coverGradient} border-2 border-amber-300/70 shadow-xl flex flex-col items-center justify-center shrink-0 text-center p-2.5">
                 <span class="text-3xl sm:text-4xl">${activeBook.coverEmoji}</span>
                 <span class="font-en text-[11px] font-black text-amber-200 mt-1">${activeBook.level}</span>
               </div>
@@ -13855,7 +13855,7 @@
         card.innerHTML = `
           <div class="space-y-3">
             <div class="flex items-start gap-3.5">
-              <div class="w-14 h-18 rounded-2xl bg-gradient-to-br ${book.coverGradient} text-white flex flex-col items-center justify-center p-2.5 shrink-0 shadow-md">
+              <div class="w-14 h-16 rounded-2xl bg-gradient-to-br ${book.coverGradient} text-white flex flex-col items-center justify-center p-2.5 shrink-0 shadow-md">
                 <span class="text-2xl">${book.coverEmoji}</span>
                 <span class="font-en text-[10px] font-black text-amber-300 mt-0.5">${book.level}</span>
               </div>
@@ -36930,7 +36930,10 @@
     var box = document.createElement('div');
     box.id = 'me-reset-return';
     box.setAttribute('dir', 'rtl');
-    box.className = 'fixed inset-0 z-[9999] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4';
+    box.className = 'fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4';
+    /* The stylesheet has no z-[9999] rule, so the arbitrary class did nothing and this box could sit
+       under another layer. The stacking order is set here instead. */
+    box.style.zIndex = '9999';
     box.innerHTML =
       '<div class="bg-white rounded-3xl p-5 max-w-md w-full border-2 border-indigo-400 shadow-2xl space-y-3">' +
         '<div class="flex items-center gap-2"><span class="text-2xl">🔑</span>' +
