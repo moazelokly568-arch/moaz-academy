@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T15:10">
+  <meta name="me-build" content="2026-12-17T15:15">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34157,6 +34157,24 @@
       await ready();
       const cred = await auth.signInWithEmailAndPassword(email, pw);
       const u = cred.user;
+      /* A removed account must not walk back in. Deleting the row deletes the students document, so
+         without this check the code below simply rebuilds a record with a fresh trial. One read that
+         normally returns nothing, before anything is created or restored. A read that errors (rules
+         not published yet, or no network) lets the sign-in continue: an unpublished rule must not
+         lock every student out of the app. */
+      try {
+        const tomb = await fs.collection('deleted').doc(u.uid).get();
+        if (tomb.exists) {
+          const td = tomb.data() || {};
+          try { await auth.signOut(); } catch (e0) {}
+          return {
+            ok: false,
+            deleted: true,
+            msg: '🚫 تم حذف حسابك من الأكاديمية' + (td.gmail ? ' (' + td.gmail + ')' : '') +
+                 '. لو ده حصل بالغلط، كلّم إدارة الأكاديمية على واتساب وهيترجع حسابك.'
+          };
+        }
+      } catch (e1) {}
       let snap = null;
       let offline = false;
       try {
@@ -34350,7 +34368,21 @@
       const gmail = String((rec && rec.gmail) || key || '').toLowerCase();
       const uid = (rec && rec.uid) || uidMap[gmail];
       let touched = false;
-      if (uid) { await fs.collection('students').doc(uid).delete(); touched = true; }
+      /* The tombstone is written first, on purpose. If it cannot be written the delete stops here and
+         the panel shows the failure, instead of removing the row and leaving the account free to sign
+         straight back in with a fresh trial. */
+      if (uid) {
+        await fs.collection('deleted').doc(uid).set({
+          uid: uid,
+          gmail: gmail,
+          nameAr: String((rec && rec.nameAr) || ''),
+          deletedAt: Date.now(),
+          deletedBy: String(u.uid || ''),
+          deletedByEmail: String(u.email || '')
+        });
+        await fs.collection('students').doc(uid).delete();
+        touched = true;
+      }
       const identityKeys = [];
       if (gmail.includes('@')) identityKeys.push('email_' + gmail);
       const phoneMatch = gmail.match(/^p(\d+)@/);
