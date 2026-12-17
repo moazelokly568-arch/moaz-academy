@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T14:20">
+  <meta name="me-build" content="2026-12-17T14:25">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -36648,6 +36648,118 @@
   window.addEventListener('error', function () { setTimeout(fail, 1500); });
   window.addEventListener('unhandledrejection', function () { setTimeout(fail, 1500); });
   setTimeout(fail, 9000);
+})();
+</script>
+<!-- Whole-platform subscription gate: a lapsed student is stopped at the door, not just at the packs.
+     The lock card already existed and already showed; what it never did was stop the app underneath,
+     so the exams tab still built its 90 exams and 971 questions behind the overlay. -->
+<script>
+(function () {
+  if (window.__mePlatformGate) return;
+  window.__mePlatformGate = true;
+  var ACTIVE = 'moaz_academy_active_student_v1';
+  var DB = 'moaz_academy_students_db_v1';
+
+  function read(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+  function roster() { try { return JSON.parse(read(DB) || '{}') || {}; } catch (e) { return {}; } }
+
+  /* The same record lookup the rest of the app uses: exact key, then case-insensitive, then by gmail. */
+  function findRecord(db, who) {
+    if (!who) return null;
+    if (db[who]) return db[who];
+    var lw = String(who).toLowerCase();
+    for (var k in db) { if (String(k).toLowerCase() === lw) return db[k]; }
+    for (var k2 in db) {
+      var g = String((db[k2] && db[k2].gmail) || '').toLowerCase();
+      if (g && g === lw) return db[k2];
+    }
+    return null;
+  }
+
+  function adminActive() {
+    try { if (typeof state !== 'undefined' && state.isAdminAccount) return true; } catch (e) {}
+    try { if (typeof isAdminAccountActive === 'function' && isAdminAccountActive()) return true; } catch (e) {}
+    return false;
+  }
+
+  /* null means "no lock": no student signed in (guest), the admin, or a record we cannot read. */
+  function lockState() {
+    if (adminActive()) return null;
+    var who = read(ACTIVE);
+    if (!who) return null;
+    var rec = findRecord(roster(), who);
+    if (!rec) return null;
+    try { if (window.__meAdminUid && rec.uid === window.__meAdminUid) return null; } catch (e) {}
+    if (rec.accountStatus && rec.accountStatus !== 'active') return { rec: rec, code: rec.accountStatus };
+    var exp = Number(rec.accessExpiresAt) || 0;
+    if (exp && Date.now() >= exp) return { rec: rec, code: 'expired' };
+    return null;
+  }
+
+  function showLock() {
+    try { if (typeof checkAndEnforceStudentAccessLock === 'function') checkAndEnforceStudentAccessLock(); } catch (e) {}
+  }
+
+  function blankExams() {
+    var tab = document.getElementById('tab-exams');
+    if (!tab) return;
+    /* Hide the built content instead of emptying the tab: the exam module rebuilds into its own
+       containers, so wiping them would leave a blank tab after the subscription is renewed. */
+    tab.setAttribute('data-me-locked', '1');
+    tab.style.display = 'none';
+  }
+  function unlockExams() {
+    var tab = document.getElementById('tab-exams');
+    if (!tab) return;
+    if (tab.getAttribute('data-me-locked') !== '1') return;
+    tab.removeAttribute('data-me-locked');
+    tab.style.display = '';
+    try { if (typeof renderActiveTabContent === 'function' && typeof state !== 'undefined' && state.activeTab === 'exams') renderActiveTabContent('exams'); } catch (e) {}
+  }
+
+  var originalSwitch = window.switchTab;
+  if (typeof originalSwitch === 'function' && !originalSwitch.__meGated) {
+    var gated = function (tabId, opts) {
+      if (lockState()) { showLock(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      return originalSwitch.apply(this, arguments);
+    };
+    gated.__meGated = true;
+    window.switchTab = gated;
+  }
+
+  var originalExams = window.renderExamsModule;
+  if (typeof originalExams === 'function' && !originalExams.__meGated) {
+    var gatedExams = function () {
+      if (lockState()) { showLock(); blankExams(); return; }
+      return originalExams.apply(this, arguments);
+    };
+    gatedExams.__meGated = true;
+    window.renderExamsModule = gatedExams;
+  }
+
+  /* The admin panel changes a subscription on the same page, so the gate re-reads it on a short timer
+     instead of waiting for a reload. When access comes back the lock card hides itself. */
+  var lastLocked = null;
+  function tick() {
+    var st = lockState();
+    var locked = !!st;
+    if (locked) { showLock(); blankExams(); }
+    if (locked !== lastLocked) {
+      lastLocked = locked;
+      if (!locked) {
+        try { if (typeof checkAndEnforceStudentAccessLock === 'function') checkAndEnforceStudentAccessLock(); } catch (e) {}
+        /* The exams tab was hidden while locked, so it comes back the moment access returns. */
+        unlockExams();
+        try { if (typeof state !== 'undefined' && state.activeTab && typeof renderActiveTabContent === 'function') renderActiveTabContent(state.activeTab); } catch (e) {}
+      }
+    }
+  }
+  setInterval(tick, 1200);
+  window.addEventListener('popstate', function () { if (lockState()) showLock(); });
+  window.addEventListener('storage', function (e) { if (!e || e.key === ACTIVE || e.key === DB) tick(); });
+  setTimeout(tick, 400);
+  setTimeout(tick, 1600);
+  window.meSubscriptionLockState = lockState;
 })();
 </script>
 </body>
