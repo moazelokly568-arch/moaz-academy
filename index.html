@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T13:50">
+  <meta name="me-build" content="2026-12-17T13:55">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -35214,6 +35214,13 @@
     'body.academy-dark-mode #admin-portal-section input,body.academy-dark-mode #admin-portal-section select,body.academy-dark-mode #admin-portal-section textarea{color:#e8eefb !important;-webkit-text-fill-color:#e8eefb !important;caret-color:#e8eefb !important;}',
     'body.academy-dark-mode #admin-portal-section input::placeholder,body.academy-dark-mode #admin-portal-section textarea::placeholder{color:#93a6c2 !important;-webkit-text-fill-color:#93a6c2 !important;opacity:1;}',
     'body.academy-dark-mode #admin-portal-section input[type="date"],body.academy-dark-mode #admin-portal-section input[type="datetime-local"],body.academy-dark-mode #admin-portal-section input[type="time"],body.academy-dark-mode #admin-portal-section input[type="month"]{color-scheme:dark;}',
+    /* Phone tap targets. The speaker buttons, the story and word-game icons and the exam number pills are
+       24-36px squares, under the 40px a thumb needs. On a phone they get a 40px floor; desktop is
+       untouched because the rule only exists inside the phone media query, and only buttons are hit. */
+    '@media (max-width:639px){',
+    'button.w-7,button.w-8,button.w-9{min-width:40px;min-height:40px;}',
+    '#tab-jobs button[class*="bg-slate-800"],#tab-books button.btn-speak-book-title{min-width:40px;min-height:40px;}',
+    '}',
     /* The student table is eight columns and 1,018px wide, so on a phone the subscription block sat off
        the right edge and the admin had to drag the table sideways to reach it. Below sm each row becomes
        a card: name and status first, the subscription block full width underneath, nothing to scroll.
