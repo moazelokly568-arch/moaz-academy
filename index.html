@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T15:20">
+  <meta name="me-build" content="2026-12-17T15:25">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -29838,7 +29838,11 @@
           stCountEl.textContent = String(srvCount);
           /* Say both numbers on the same card: the server total and the device roster. They differ
              whenever this phone has not pulled every student, and without both the panel looks wrong. */
-          if (stSrcEl) stSrcEl.textContent = 'طالب مسجل على السيرفر ✓ • على هذا الجهاز: ' + studentKeys.length;
+          if (stSrcEl) {
+            const parked = Number(window.__meParkedCount) || 0;
+            stSrcEl.textContent = 'طالب مسجل على السيرفر ✓ • على هذا الجهاز: ' + studentKeys.length +
+              (parked ? (' • ' + parked + ' سجل محلي مش على السيرفر (متحفظ في أرشيف الجهاز)') : '');
+          }
         } else if (srvState === 'error') {
           stCountEl.textContent = '—';
           if (stSrcEl) stSrcEl.textContent = 'تعذر قراءة العدد من السيرفر — اضغط تحديث';
@@ -34567,12 +34571,22 @@
         const adminUid = u.uid;
         window.__meAdminUid = adminUid;
         let realCount = 0;
+        const serverUids = {};
+        const serverEmails = {};
         snap.forEach(doc => {
           if (doc.id === adminUid) return;
           realCount++;
+          serverUids[doc.id] = true;
+          const d = doc.data() || {};
+          if (d.gmail) serverEmails[String(d.gmail).toLowerCase()] = true;
           applyDoc(db, doc.id, doc.data(), true);
         });
         clearStaleSuspensionNotes(db);
+        /* The device roster is not the register. Anything on this phone the server does not back is
+           moved to the marked archive instead of being shown as a student, so the panel's rows and
+           counts describe the database and nothing else. */
+        window.__meServerRoster = { at: Date.now(), uids: serverUids, emails: serverEmails };
+        window.__meParkedCount = parkUnbackedRecords(db);
         saveStudentsDB(db, true);
         window.__meServerStudentCount = realCount;
         window.__meServerCountState = 'ok';
@@ -34591,6 +34605,38 @@
     }
   };
 
+  /* A record on this device that the server does not back is not a student. It is not deleted either:
+     a student's own data stays on this phone, moved to a marked key that cannot match the address
+     again, so the panel's rows and counts can only describe what the database actually holds.
+     Returns how many records were parked, so the panel can say so out loud. */
+  function parkUnbackedRecords(db) {
+    try {
+      const roster = window.__meServerRoster;
+      if (!roster || !roster.uids) return 0;
+      let parked = 0;
+      Object.keys(db || {}).forEach(function (k) {
+        const rec = db[k];
+        if (!rec || typeof rec !== 'object') return;
+        if (String(k).indexOf('stale::') === 0) return;
+        if (window.__meAdminUid && rec.uid === window.__meAdminUid) return;
+        const gmail = String(rec.gmail || k || '').toLowerCase();
+        if (!gmail || gmail.indexOf('@') < 0) return;
+        const backed = (rec.uid && roster.uids[rec.uid]) || roster.emails[gmail];
+        if (backed) return;
+        const parkedKey = 'stale::' + gmail;
+        db[parkedKey] = Object.assign({}, rec, {
+          gmail: parkedKey,
+          staleReason: 'not-on-server',
+          staleAt: Date.now()
+        });
+        delete db[k];
+        parked++;
+      });
+      return parked;
+    } catch (e) { return 0; }
+  }
+  window.meParkUnbackedRecords = function () { return parkUnbackedRecords(getStudentsDB()); };
+
   /* The dashboard's students number comes from here and nowhere else. */
   window.meRefreshStudentCount = async function () {
     try {
@@ -34603,7 +34649,19 @@
         const adminUid = auth.currentUser.uid;
         window.__meAdminUid = adminUid;
         let realCount = 0;
-        snap.forEach(doc => { if (doc.id !== adminUid) realCount++; });
+        const serverUids = {};
+        const serverEmails = {};
+        snap.forEach(doc => {
+          if (doc.id === adminUid) return;
+          realCount++;
+          serverUids[doc.id] = true;
+          const d = doc.data() || {};
+          if (d.gmail) serverEmails[String(d.gmail).toLowerCase()] = true;
+        });
+        window.__meServerRoster = { at: Date.now(), uids: serverUids, emails: serverEmails };
+        const dbR = getStudentsDB();
+        window.__meParkedCount = parkUnbackedRecords(dbR);
+        saveStudentsDB(dbR, true);
         window.__meServerStudentCount = realCount;
         window.__meServerCountState = 'ok';
       }
