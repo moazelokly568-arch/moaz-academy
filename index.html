@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T13:05">
+  <meta name="me-build" content="2026-12-17T13:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -35917,16 +35917,12 @@
     'html[data-theme="dark"] [class*="fixed bottom-0"] span,html[data-theme="dark"] [class*="fixed bottom-0"] a{color:#c7d2fe !important;}',
     'html[data-theme="dark"] [class*="fixed bottom-0"] .text-emerald-600,html[data-theme="dark"] [class*="fixed bottom-0"] .text-emerald-700{color:#6ee7b7 !important;}',
     'html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0f1a2e !important;color:#e8eefb !important;border-color:#2a3854 !important;}',
-    /* Form controls: an explicit text colour for both themes, and -webkit-text-fill-color, because
-       iOS paints date, number and select controls with the system scheme and can ignore `color` for
-       the text inside them. Without this a field can show text the same colour as its own background:
-       it looks empty, and a value typed into it stays invisible while still being saved. */
-    'input,select,textarea{color:#0f172a;-webkit-text-fill-color:#0f172a;}',
-    'input::placeholder,textarea::placeholder{color:#64748b !important;-webkit-text-fill-color:#64748b !important;opacity:1;}',
-    'html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{-webkit-text-fill-color:#e8eefb !important;caret-color:#e8eefb !important;}',
-    'html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#93a6c2 !important;-webkit-text-fill-color:#93a6c2 !important;opacity:1;}',
-    'input[type="date"],input[type="datetime-local"],input[type="time"],input[type="month"]{color-scheme:light;}',
-    'html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="datetime-local"],html[data-theme="dark"] input[type="time"],html[data-theme="dark"] input[type="month"]{color-scheme:dark;}',
+    /* Scoped to the admin panel on purpose. Those panels paint dark in BOTH theme states, so their
+       fields take the light text colour in both. Nothing here reaches an input outside the panel, so
+       every other field keeps the colour it inherited, which was readable before this rule existed. */
+    '#admin-portal-section input,#admin-portal-section select,#admin-portal-section textarea{color:#e8eefb !important;-webkit-text-fill-color:#e8eefb !important;caret-color:#e8eefb !important;}',
+    '#admin-portal-section input::placeholder,#admin-portal-section textarea::placeholder{color:#93a6c2 !important;-webkit-text-fill-color:#93a6c2 !important;opacity:1;}',
+    '#admin-portal-section input[type="date"],#admin-portal-section input[type="datetime-local"],#admin-portal-section input[type="time"],#admin-portal-section input[type="month"]{color-scheme:dark;}',
     'html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:#23304a !important;}',
     'html[data-theme="dark"] tr:nth-child(even){background:#0f1a2e !important;}',
     'html[data-theme="dark"] #toast-container > div{background:#12203a !important;color:#e8eefb !important;}',
