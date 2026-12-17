@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T14:10">
+  <meta name="me-build" content="2026-12-17T14:15">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -29415,7 +29415,7 @@
           }
           if (durEl) durEl.textContent = accessInfo.shortText;
           if (noteRow) {
-            if (st.suspensionReason) {
+            if (st.suspensionReason && st.accountStatus === 'suspended') {
               noteRow.classList.remove('hidden');
               noteRow.textContent = `📌 ملاحظة الإدارة: ${st.suspensionReason}`;
             } else {
@@ -29657,7 +29657,13 @@
 
     function renderAppDownloadModule() {
       const db = getStudentsDB();
-      const studentKeys = Object.keys(db);
+      const studentKeys = Object.keys(db).filter(k => {
+        /* The admin's own record is not a student on this device either. Match by uid, because the
+           app recreates that record on every admin sign-in and the address is not stable. */
+        const rec = db[k] || {};
+        if (window.__meAdminUid && rec.uid === window.__meAdminUid) return false;
+        return true;
+      });
 
       // Count total registered students and total Gmails
       const gmailKeys = studentKeys.filter(k => k.toLowerCase().includes('@gmail.com') || (db[k] && db[k].gmail && db[k].gmail.toLowerCase().includes('@gmail.com')));
@@ -34274,6 +34280,24 @@
     }
   }
   window.meDeleteStudentOnServer = deleteStudentOnServer;
+  window.meClearStaleSuspensionNotes = clearStaleSuspensionNotes;
+
+  /* A trial record keeps the «انتهت الفترة التجريبية» note from the day it lapsed even after the admin
+     renews it, and the student's own lock screen then shows an expiry notice on a live subscription.
+     An active record with a future expiry has nothing to warn about, so the stale note is dropped here
+     (on this device only; nothing is written back to the database). */
+  function clearStaleSuspensionNotes(db) {
+    try {
+      const now = Date.now();
+      Object.keys(db).forEach(k => {
+        const rec = db[k];
+        if (!rec || !rec.suspensionReason) return;
+        if (rec.accountStatus === 'suspended') return;
+        const exp = Number(rec.accessExpiresAt) || 0;
+        if (exp > now) delete rec.suspensionReason;
+      });
+    } catch (e) {}
+  }
 
   const pushFn = async function (localDb, immediate, targets) {
     /* Every caller that tells the admin "saved to the server" awaits this and reads the answer.
@@ -34305,11 +34329,22 @@
       if (isAdmin) {
         const snap = await fs.collection('students').get();
         const db = {};
-        snap.forEach(doc => applyDoc(db, doc.id, doc.data(), true));
+        /* His own admin record lives in the same collection: the app writes a students document for
+           the admin uid every time he signs in on the student side, so it is always there. It is not a
+           student, and counting it made the dashboard read one higher than the roster. */
+        const adminUid = u.uid;
+        window.__meAdminUid = adminUid;
+        let realCount = 0;
+        snap.forEach(doc => {
+          if (doc.id === adminUid) return;
+          realCount++;
+          applyDoc(db, doc.id, doc.data(), true);
+        });
+        clearStaleSuspensionNotes(db);
         saveStudentsDB(db, true);
-        window.__meServerStudentCount = snap.size;
+        window.__meServerStudentCount = realCount;
         window.__meServerCountState = 'ok';
-        setBadge('🟢 متصل بقاعدة البيانات (' + snap.size + ' طالب)', true);
+        setBadge('🟢 متصل بقاعدة البيانات (' + realCount + ' طالب)', true);
       } else {
         const s = await fs.collection('students').doc(u.uid).get();
         if (s.exists) { const db = getStudentsDB(); applyDoc(db, u.uid, s.data(), false); saveStudentsDB(db, true); }
@@ -34333,7 +34368,11 @@
         window.__meServerCountState = 'loading';
         try { if (typeof renderAppDownloadModule === 'function') renderAppDownloadModule(true); } catch (e) {}
         const snap = await fs.collection('students').get({ source: 'server' });
-        window.__meServerStudentCount = snap.size;
+        const adminUid = auth.currentUser.uid;
+        window.__meAdminUid = adminUid;
+        let realCount = 0;
+        snap.forEach(doc => { if (doc.id !== adminUid) realCount++; });
+        window.__meServerStudentCount = realCount;
         window.__meServerCountState = 'ok';
       }
     } catch (e) {
