@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T12:40">
+  <meta name="me-build" content="2026-12-17T12:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -9199,6 +9199,23 @@
         } catch (e) {}
       });
     })();
+
+    /* The entry the page starts on has to describe the screen it is actually showing. A reload keeps
+       the old history state, so without this the first back press after any reload is spent restoring
+       the screen already on screen, and the next one leaves. replaceState only relabels the current
+       entry: it adds nothing, so the home tab still has nothing behind it for the shell to pop. */
+    function meSyncEntryToScreen() {
+      try {
+        const st = history.state || {};
+        const sub = meScreenSub();
+        if ((st.meTab || '') === (state.activeTab || '') && String(st.meSub || '') === sub) return;
+        history.replaceState(meHistoryState(state.activeTab, sub), '');
+      } catch (e) {}
+    }
+    try {
+      if (document.readyState === 'complete') setTimeout(meSyncEntryToScreen, 0);
+      else window.addEventListener('load', function () { setTimeout(meSyncEntryToScreen, 0); });
+    } catch (e) {}
 
     // ==================== STAGE 1: LEVEL PHONETICS + ALPHABET & DIGRAPHS ====================
     function renderLevelPhonetics() {
