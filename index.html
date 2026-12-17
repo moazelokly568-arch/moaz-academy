@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T14:00">
+  <meta name="me-build" content="2026-12-17T14:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -30126,23 +30126,35 @@
         });
       }
 
+      /* Plain-Arabic reason for a sync that did not land, so these bulk toasts never invent one.
+         The row handlers carry their own copy of this inside the table renderer. */
+      function arabicSyncReason(sync) {
+        const r = sync && sync.reason;
+        if (r === 'not-registered') return 'الطالب مش مسجل على السيرفر، لازم يسجّل بنفسه من الموقع';
+        if (r === 'no-cloud') return 'المزامنة السحابية متوقفة في هذا البناء';
+        if (r === 'no-session') return 'مفيش جلسة دخول للسيرفر';
+        return String(r || 'خطأ غير معروف').replace('⚠️ ', '');
+      }
+
       // Global Default Duration & Bulk Activate/Pause Buttons
       const saveDefDurBtn = document.getElementById('btn-admin-save-default-duration');
       if (saveDefDurBtn) {
-        saveDefDurBtn.addEventListener('click', () => {
+        saveDefDurBtn.addEventListener('click', async () => {
           const sel = document.getElementById('admin-default-new-student-duration');
           const val = sel ? sel.value : '7_days_trial';
           try { localStorage.setItem('me_learning_default_student_duration_v2', val); } catch (e) {}
           const db = getStudentsDB();
-          pushStudentsDBToCloudRegistry(db, true);
           playChime('success');
-          showToast('✅ تم حفظ المدة الافتراضية ومزامنتها على جميع الهواتف!', 'success');
+          const sync = await pushStudentsDBToCloudRegistry(db, true);
+          if (sync && sync.ok) showToast('✅ تم حفظ المدة الافتراضية على هذا الجهاز وعلى السيرفر.', 'success');
+          else if (sync && sync.reason === 'no-session') showToast('✅ تم حفظ المدة الافتراضية على هذا الجهاز فقط.', 'success');
+          else showToast('⚠️ تم حفظ المدة الافتراضية على هذا الجهاز فقط، والرفع للسيرفر فشل: ' + arabicSyncReason(sync), 'error');
         });
       }
 
       const activateAllBtn = document.getElementById('btn-admin-activate-all-students');
       if (activateAllBtn) {
-        activateAllBtn.addEventListener('click', () => {
+        activateAllBtn.addEventListener('click', async () => {
           const db = getStudentsDB();
           const sel = document.getElementById('admin-default-new-student-duration');
           const presetCode = (sel && sel.value !== 'paused') ? sel.value : 'unlimited';
@@ -30158,17 +30170,20 @@
             db[k].adminRev = getNextAdminRevision(db[k].adminRev);
           });
           saveStudentsDB(db, true);
-          pushStudentsDBToCloudRegistry(db, true);
           renderAppDownloadModule(true);
           checkAndEnforceStudentAccessLock();
           playChime('success');
-          showToast(`▶️ تم تشغيل وتفعيل الأكاديمية لجميع الطلاب (${cfg.accessDurationLabel}) وتعميمها على كل الهواتف!`, 'success');
+          const sync = await pushStudentsDBToCloudRegistry(db, true);
+          const said = `▶️ تم تشغيل وتفعيل الأكاديمية لجميع الطلاب (${cfg.accessDurationLabel})`;
+          if (sync && sync.ok) showToast(`${said} وتم حفظها على السيرفر.`, 'success');
+          else if (sync && sync.reason === 'no-session') showToast(`${said} على هذا الجهاز فقط.`, 'success');
+          else showToast(`⚠️ ${said} على هذا الجهاز فقط، والرفع للسيرفر فشل: ${arabicSyncReason(sync)}`, 'error');
         });
       }
 
       const pauseAllBtn = document.getElementById('btn-admin-pause-all-students');
       if (pauseAllBtn) {
-        pauseAllBtn.addEventListener('click', () => {
+        pauseAllBtn.addEventListener('click', async () => {
           const db = getStudentsDB();
           const nowTs = Date.now();
           Object.keys(db).forEach(k => {
@@ -30180,11 +30195,14 @@
             db[k].adminRev = getNextAdminRevision(db[k].adminRev);
           });
           saveStudentsDB(db, true);
-          pushStudentsDBToCloudRegistry(db, true);
           renderAppDownloadModule(true);
           checkAndEnforceStudentAccessLock();
           playChime('click');
-          showToast('⏸️ تم إيقاف الأكاديمية مؤقتاً لجميع الطلاب وتعميم القفل على كل الهواتف.', 'info');
+          const sync = await pushStudentsDBToCloudRegistry(db, true);
+          const said = '⏸️ تم إيقاف الأكاديمية مؤقتاً لجميع الطلاب';
+          if (sync && sync.ok) showToast(`${said} وتم حفظها على السيرفر.`, 'success');
+          else if (sync && sync.reason === 'no-session') showToast(`${said} على هذا الجهاز فقط.`, 'success');
+          else showToast(`⚠️ ${said} على هذا الجهاز فقط، والرفع للسيرفر فشل: ${arabicSyncReason(sync)}`, 'error');
         });
       }
 
@@ -31667,7 +31685,7 @@
       const executePush = async () => {
         try {
           if (statusBadge && immediateAdminPush) {
-            statusBadge.textContent = '⏳ جاري حفظ الاشتراك وتوحيده فوراً على كل الهواتف...';
+            statusBadge.textContent = '⏳ جاري الحفظ على السيرفر...';
           }
           const allRecords = keysToSerialize.map(k => toCompactStudentPacketItem(dbToPush[k], k)).filter(Boolean);
           const delEntries = Object.keys(window.__ME_DELETED_STUDENTS__ || {}).slice(0, 30).map(dk => ({
@@ -31732,7 +31750,7 @@
             }
 
             if (pushedOk && statusBadge) {
-              statusBadge.textContent = `🟢 متزامن وموحّد على كل الهواتف (${Object.keys(dbToPush).length} طالب) ✓`;
+              statusBadge.textContent = `🟢 محفوظ على السيرفر (${Object.keys(dbToPush).length} طالب) ✓`;
             }
             if (cIdx + 1 < chunks.length) {
               await new Promise(r => setTimeout(r, 400));
