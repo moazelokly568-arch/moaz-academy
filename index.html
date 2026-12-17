@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T15:30">
+  <meta name="me-build" content="2026-12-17T15:35">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1828,13 +1828,13 @@
         </ul>
       </div>
       <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 text-right space-y-1.5 text-xs">
-        <div class="flex items-center justify-between">
-          <span class="text-slate-400 font-bold">👤 اسم الطالب (عربي / EN):</span>
-          <strong id="lock-modal-student-name" class="text-amber-300 font-extrabold">-</strong>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-slate-400 font-bold shrink-0">👤 اسم الطالب (عربي / EN):</span>
+          <strong id="lock-modal-student-name" class="text-amber-300 font-extrabold min-w-0 break-words">-</strong>
         </div>
-        <div class="flex items-center justify-between">
-          <span class="text-slate-400 font-bold">📧 حساب الـ Gmail:</span>
-          <strong id="lock-modal-student-gmail" class="font-en text-indigo-300 font-extrabold">-</strong>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-slate-400 font-bold shrink-0">📧 حساب الـ Gmail:</span>
+          <strong id="lock-modal-student-gmail" class="font-en text-indigo-300 font-extrabold" style="word-break:break-all;overflow-wrap:anywhere;min-width:0;text-align:left">-</strong>
         </div>
         <div class="flex items-center justify-between">
           <span class="text-slate-400 font-bold">⏱️ حالة الاشتراك:</span>
@@ -2089,7 +2089,7 @@
         </div>
         <div id="student-account-panel" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <div class="text-xs font-extrabold text-slate-900">🔑 بريدك وكلمة المرور</div>
-          <div class="text-[11px] font-bold text-slate-600 leading-relaxed">بريدك الحالي: <span id="acct-email-now" class="font-en font-extrabold text-indigo-700">—</span></div>
+          <div class="text-[11px] font-bold text-slate-600 leading-relaxed break-words">بريدك الحالي: <span id="acct-email-now" class="font-en font-extrabold text-indigo-700" style="word-break:break-all;overflow-wrap:anywhere">—</span></div>
           <div id="acct-email-block" class="space-y-2">
             <div class="text-[11px] font-bold text-slate-600 leading-relaxed">ضيف بريد Gmail حقيقي عشان تقدر ترجّع كلمة المرور بنفسك من غير ما تحتاج حد.</div>
             <input id="acct-new-email" type="email" dir="ltr" autocomplete="email" placeholder="name@gmail.com" class="font-en w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-bold">
@@ -4760,7 +4760,7 @@
           <div class="space-y-2">
             <div class="inline-flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-black">📊 لوحة تحكم الطالب الشخصية</span>
-              <span id="sd-student-name-badge" class="px-3 py-1 rounded-full bg-white/10 text-amber-300 border border-amber-400/30 text-xs font-extrabold">طالب أكاديمية ME Learning</span>
+              <span id="sd-student-name-badge" class="px-3 py-1 rounded-full bg-white/10 text-amber-300 border border-amber-400/30 text-xs font-extrabold leading-tight" style="word-break:break-all;overflow-wrap:anywhere;max-width:100%">طالب أكاديمية ME Learning</span>
             </div>
             <h2 class="text-2xl sm:text-3xl font-black text-white">متابعة المستوى الحالي، الدروس المكتملة، نتائج الاختبارات، وآخر درس وصلت إليه</h2>
             <p class="text-xs sm:text-sm text-emerald-100">كل خطوة تدرسها أو تتقنها في الأكاديمية تُحفظ هنا تلقائياً لتتمكن من إكمال دراستك في أي وقت من حيث توقفت تماماً.</p>
@@ -7687,23 +7687,25 @@
           }
         }
 
-        // 3. Also load general progress snapshot
+        /* 3. The progress snapshot belongs to the student this device last had signed in, and it is only
+           loaded for that student. A guest gets the app's defaults: on a shared phone the next person
+           used to see the last student's level, XP and resume point on a screen nobody had signed in
+           for. The snapshot itself stays where it is, so the offline behaviour is unchanged; this is
+           only about what a guest session is allowed to read from it. */
         try {
           const raw = localStorage.getItem('eng_zero_progress_v1') || sessionStorage.getItem('eng_zero_progress_v1');
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (typeof parsed.xp === 'number') state.xp = parsed.xp;
-            if (parsed.mastered && typeof parsed.mastered === 'object') state.mastered = { ...state.mastered, ...parsed.mastered };
-            if (typeof parsed.slowSpeech === 'boolean') state.slowSpeech = parsed.slowSpeech;
-            if (!state.isAdminAccount) {
+            if (activeUser && !isOfficialAdminEmail(activeUser) && !state.isAdminAccount) {
+              if (typeof parsed.xp === 'number') state.xp = parsed.xp;
+              if (parsed.mastered && typeof parsed.mastered === 'object') state.mastered = { ...state.mastered, ...parsed.mastered };
               if (typeof parsed.studentNameAr === 'string' && parsed.studentNameAr) state.studentNameAr = parsed.studentNameAr;
               if (typeof parsed.studentNameEn === 'string' && parsed.studentNameEn) state.studentNameEn = parsed.studentNameEn;
-              if (!activeUser && parsed.currentStudentUser && !isOfficialAdminEmail(parsed.currentStudentUser)) {
-                activeUser = parsed.currentStudentUser;
-              }
+              if (typeof parsed.bestQuizScore === 'number') state.bestQuizScore = parsed.bestQuizScore;
+              if (parsed.studentLevel) state.studentLevel = normalizeLevel(parsed.studentLevel);
             }
-            if (typeof parsed.bestQuizScore === 'number') state.bestQuizScore = parsed.bestQuizScore;
-            if (parsed.studentLevel) state.studentLevel = normalizeLevel(parsed.studentLevel);
+            /* Slow speech is a device setting, not a student's progress, so it is always honoured. */
+            if (typeof parsed.slowSpeech === 'boolean') state.slowSpeech = parsed.slowSpeech;
           }
         } catch (e) {}
 
@@ -8250,7 +8252,9 @@
       });
 
       const activePill = document.getElementById('active-level-pill');
-      if (activePill) activePill.textContent = `المستوى المختار: ${meta.shortAr}`;
+      if (activePill) activePill.textContent = state.currentStudentUser
+        ? `المستوى المختار: ${meta.shortAr}`
+        : `المستوى المختار: ${meta.shortAr} (افتراضي — سجّل دخولك لحفظ تقدمك)`;
 
       const startBtnTxt = document.getElementById('btn-start-journey-text');
       if (startBtnTxt) startBtnTxt.textContent = `🚀 ابدأ المرحلة 1 في مستواك المختار (${lv})`;
@@ -24324,6 +24328,10 @@
     };
 
     function getStudentExtendedMeta() {
+      /* The stored meta describes the student this browser last had. With nobody signed in it is not a
+         guest's to read: the resume point and the placement result belong to that student, so a guest
+         session gets the neutral default instead. Signing in restores it untouched. */
+      if (!state.currentStudentUser) return defaultStudentExtendedMeta();
       try {
         const raw = localStorage.getItem('me_learning_student_meta_v2');
         if (raw) {
@@ -24331,12 +24339,16 @@
           if (parsed && typeof parsed === 'object') return parsed;
         }
       } catch (e) {}
+      return defaultStudentExtendedMeta();
+    }
+
+    function defaultStudentExtendedMeta() {
       return {
         lastLesson: {
           tab: 'alphabet',
-          level: state.studentLevel || 'A1',
+          level: state.currentStudentUser ? (state.studentLevel || 'A1') : 'A1',
           titleAr: 'المرحلة 1: الصوتيات ومخارج النطق والحروف',
-          detailAr: 'المستوى ' + (state.studentLevel || 'A1'),
+          detailAr: 'المستوى ' + (state.currentStudentUser ? (state.studentLevel || 'A1') : 'A1'),
           updatedAt: 'الآن'
         },
         placementResult: null,
@@ -28047,10 +28059,10 @@
             authFeedback.innerHTML = `
               <div>🚫 <strong>${__dupPhone
                 ? 'عفواً! رقم الموبايل ده مسجل بحساب بالفعل.'
-                : 'عفواً! البريد ده مسجل بحساب بالفعل.'}</strong></div>
+                : '⚠️ هذا البريد مسجل بالفعل.'}</strong></div>
               <div class="text-[12px] font-extrabold text-rose-800">${__dupPhone
-                ? 'الرقم ده مسجل بالفعل، سجل دخول'
-                : 'الإيميل ده مسجل بالفعل، سجل دخول'}</div>
+                ? 'هذا الرقم مسجل بالفعل — سجّل الدخول بحسابك.'
+                : 'هذا البريد مسجل بالفعل — سجّل الدخول من تاب «دخول طالب مسجل».'}</div>
               <div class="text-[11px] text-rose-700">${__dupPhone
                 ? 'كل رقم موبايل لحساب واحد بس. بيانات حسابك زي ما هي، مفيش حاجة اتغيرت.'
                 : 'كل بريد لحساب واحد بس. بيانات حسابك زي ما هي، مفيش حاجة اتغيرت.'}</div>
@@ -28075,7 +28087,7 @@
             }
             showToast(__dupPhone
               ? '🚫 رقم الموبايل ده مسجل بحساب بالفعل. كل رقم لحساب واحد بس.'
-              : '🚫 البريد ده مسجل بحساب بالفعل. كل بريد لحساب واحد بس.', 'error');
+              : '⚠️ هذا البريد مسجل بالفعل — سجّل الدخول من تاب «دخول طالب مسجل».', 'error');
             return;
           }
 
@@ -28106,7 +28118,7 @@
                 authFeedback.innerHTML = __mode === 'phone'
                   ? '<div>🚫 <strong>عفواً! رقم الموبايل ده مسجل بحساب بالفعل.</strong></div>' +
                     '<div class="text-[11px] text-rose-700">كل رقم موبايل لحساب واحد بس. سجّل الدخول بالرقم ده من تاب «دخول طالب مسجل»، أو استخدم رقم تاني.</div>'
-                  : '<div>🚫 <strong>عفواً! البريد ده مسجل بحساب بالفعل.</strong></div>' +
+                  : '<div>⚠️ <strong>هذا البريد مسجل بالفعل.</strong></div>' +
                     '<div class="text-[11px] text-rose-700">كل بريد لحساب واحد بس. سجّل الدخول من تاب «دخول طالب مسجل»، أو استخدم بريد تاني.</div>';
                 return;
               }
@@ -28142,7 +28154,7 @@
                 __msg = '<div>🚫 <strong>رقم الموبايل ده مسجل بحساب بالفعل.</strong></div>' +
                   '<div class="text-[11px] text-rose-700">كل رقم موبايل لحساب واحد بس. سجّل الدخول بالرقم ده من تاب «دخول طالب مسجل»، أو استخدم رقم تاني.</div>';
               } else if (__takenIsEmail) {
-                __msg = '<div>🚫 <strong>البريد ده مسجل بحساب بالفعل.</strong></div>' +
+                __msg = '<div>⚠️ <strong>هذا البريد مسجل بالفعل.</strong></div>' +
                   '<div class="text-[11px] text-rose-700">كل بريد لحساب واحد بس. سجّل الدخول من تاب «دخول طالب مسجل»، أو استخدم بريد تاني.</div>';
               } else {
                 __msg = '<div>⚠️ <strong>مقدرناش نحفظ بيانات حسابك.</strong></div>' +
