@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T14:25">
+  <meta name="me-build" content="2026-12-17T14:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -265,8 +265,12 @@
         '<div id="me-srs-feedback" class="text-xs font-extrabold text-center"></div>' +
         '</div>';
       document.body.appendChild(modal);
-      document.getElementById('me-srs-close').addEventListener('click', function () { modal.remove(); syncChip(); });
-      document.getElementById('me-srs-say').addEventListener('click', function () {
+      /* me-srs-close is not in the page; guarding it keeps the rest of the startup wiring alive. */
+      const __el_me_srs_close = document.getElementById('me-srs-close');
+      if (__el_me_srs_close) __el_me_srs_close.addEventListener('click', function () { modal.remove(); syncChip(); });
+      /* me-srs-say is not in the page; guarding it keeps the rest of the startup wiring alive. */
+      const __el_me_srs_say = document.getElementById('me-srs-say');
+      if (__el_me_srs_say) __el_me_srs_say.addEventListener('click', function () {
         if (session && session.cards[session.idx] && typeof speakEnglish === 'function') speakEnglish(session.cards[session.idx].word);
       });
     }
@@ -647,12 +651,16 @@
     /* Inside the open section, not floating over it: a fixed card covered the section's own buttons. */
     var host = document.querySelector('.tab-panel:not(.hidden)') || document.body;
     try { host.insertBefore(d, host.firstChild); } catch (e) { document.body.appendChild(d); }
-    document.getElementById('me-update-close').addEventListener('click', function () {
+    /* me-update-close is not in the page; guarding it keeps the rest of the startup wiring alive. */
+      const __el_me_update_close = document.getElementById('me-update-close');
+      if (__el_me_update_close) __el_me_update_close.addEventListener('click', function () {
       /* Dismissing counts for this build only: a genuinely newer build still shows. */
       try { localStorage.setItem(KEY, build); } catch (e) {}
       d.remove();
     });
-    document.getElementById('me-update-go').addEventListener('click', function () {
+    /* me-update-go is not in the page; guarding it keeps the rest of the startup wiring alive. */
+      const __el_me_update_go = document.getElementById('me-update-go');
+      if (__el_me_update_go) __el_me_update_go.addEventListener('click', function () {
       try { localStorage.setItem(KEY, build); } catch (e) {}
       /* refresh=1 is what tells the service worker to go to the network and replace its cached shell. */
       location.replace(location.href.split('#')[0].split('?')[0] + '?v=' + encodeURIComponent(build) + '&refresh=1');
@@ -1844,7 +1852,7 @@
           <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.359 5.016L2 22l5.156-1.359c1.484.813 3.172 1.25 4.875 1.25 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.828 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.953-.125-.453-.141-1.031-.328-1.766-.641-3.094-1.328-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.609-.391.813-.391.203 0 .406.005.578.016.188.009.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.641 2.047 1.125 1.016 2.078 1.328 2.375 1.484.297.156.469.125.641-.078.172-.203.734-.859.938-1.156.203-.297.391-.25.656-.156.266.094 1.703.813 2 .953.297.141.484.219.563.344.078.125.078.734-.172 1.438z"/>
           </svg>
-          <span>اشتراك / تجديد الاشتراك الآن عبر واتساب</span>
+          <span>اشتراك / تجديد الاشتراك الآن عبر واتساب (01065009853)</span>
         </button>
       </div>
 
@@ -1930,17 +1938,17 @@
           تواصل الآن معي على الواتساب للاشتراك وتفعيل حسابك
         </h3>
         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-semibold">
-          للاشتراك في أكاديمية <strong>ME Learning</strong> أو تجديد اشتراكك، اضغط بالأسفل للتواصل المباشر مع مدير الأكاديمية <strong>أ. معاذ العكلي (<span class="font-en">moaz.elokly</span>)</strong> على الواتساب.
+          للاشتراك في أكاديمية <strong>ME Learning</strong> أو تجديد اشتراكك، اضغط بالأسفل للتواصل المباشر مع مدير الأكاديمية <strong>أ. معاذ العكلي (<span class="font-en">01065009853</span>)</strong> على الواتساب.
         </p>
       </div>
       <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 font-bold space-y-1">
-        <div>👤 حساب الواتساب الرسمي للإدارة: <span class="font-en font-extrabold text-emerald-700">moaz.elokly</span></div>
+        <div>👤 حساب الواتساب الرسمي للإدارة: <span class="font-en font-extrabold text-emerald-700">01065009853</span></div>
         <div id="wa-prompt-student-summary" class="text-[11px] text-slate-500">سيتم فتح محادثة الواتساب مباشرة وإرسال بيانات حسابك لتسريع التفعيل.</div>
       </div>
       <div class="flex flex-col gap-2">
         <button type="button" id="btn-wa-prompt-go-chat" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-l from-emerald-600 to-green-500 hover:from-emerald-700 hover:to-green-600 text-white text-xs sm:text-sm font-extrabold shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
           <span>💬</span>
-          <span>التواصل على محادثة الواتساب الآن (moaz.elokly)</span>
+          <span>التواصل على محادثة الواتساب الآن (01065009853)</span>
         </button>
         <button type="button" id="btn-wa-prompt-close" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
           إغلاق
@@ -9044,13 +9052,19 @@
         </div>
       `;
 
-      document.getElementById('btn-spot-speak-letter').addEventListener('click', () => {
+      /* btn-spot-speak-letter is not in the page; guarding it keeps the rest of the startup wiring alive. */
+      const __el_btn_spot_speak_letter = document.getElementById('btn-spot-speak-letter');
+      if (__el_btn_spot_speak_letter) __el_btn_spot_speak_letter.addEventListener('click', () => {
         speakEnglish(`${item.letter}. ${item.word}`);
       });
-      document.getElementById('btn-spot-speak-sentence').addEventListener('click', () => {
+      /* btn-spot-speak-sentence is not in the page; guarding it keeps the rest of the startup wiring alive. */
+      const __el_btn_spot_speak_sentence = document.getElementById('btn-spot-speak-sentence');
+      if (__el_btn_spot_speak_sentence) __el_btn_spot_speak_sentence.addEventListener('click', () => {
         speakEnglish(item.sentence);
       });
-      document.getElementById('btn-spot-master').addEventListener('click', () => {
+      /* btn-spot-master is not in the page; guarding it keeps the rest of the startup wiring alive. */
+      const __el_btn_spot_master = document.getElementById('btn-spot-master');
+      if (__el_btn_spot_master) __el_btn_spot_master.addEventListener('click', () => {
         markItemMastered(`alpha_${item.letter}`, 5, `أتقنت حرف ${item.letter}`);
         renderAlphabetSpotlight();
         renderAlphabetGrid();
@@ -26958,7 +26972,9 @@
         if (q) speakEnglish(q.speakText);
       });
 
-      document.getElementById('btn-quiz-next').addEventListener('click', () => {
+      /* btn-quiz-next is not in the page; guarding it keeps the rest of the startup wiring alive. */
+      const __el_btn_quiz_next = document.getElementById('btn-quiz-next');
+      if (__el_btn_quiz_next) __el_btn_quiz_next.addEventListener('click', () => {
         state.quizIndex += 1;
         renderQuiz();
       });
@@ -28443,7 +28459,7 @@
       if (window.location && window.location.href && !window.location.href.startsWith('about:') && !window.location.href.startsWith('blob:')) {
         return window.location.href;
       }
-      return 'https://wa.me/moaz.elokly?text=ME_Learning_Academy';
+      return meWhatsAppUrl('ME_Learning_Academy');
     }
 
     function drawQrFinderPattern(ctx, x, y, modSize, colorDark) {
@@ -28583,7 +28599,7 @@
       }
       if (linkIn) {
         linkIn.addEventListener('input', (e) => {
-          const val = e.target.value.trim() || 'https://wa.me/moaz.elokly';
+          const val = e.target.value.trim() || meWhatsAppUrl('');
           try { localStorage.setItem('me_learning_invite_url_v1', val); } catch (err) {}
           drawInviteQrCodeWithCenterLogo(val);
         });
@@ -28604,7 +28620,7 @@
       if (waShareBtn && linkIn) {
         waShareBtn.addEventListener('click', () => {
           const val = linkIn.value.trim();
-          const msg = `🎓 أدعوك للانضمام إلى أكاديمية *ME Learning* لتعلم اللغة الإنجليزية من الصفر حتى الاحتراف (A1-C2) بالصوت والكتب PDF والامتحانات!\n🔗 رابط الدخول المباشر:\n${val}\n💬 للتواصل والاشتراك عبر واتساب: moaz.elokly`;
+          const msg = `🎓 أدعوك للانضمام إلى أكاديمية *ME Learning* لتعلم اللغة الإنجليزية من الصفر حتى الاحتراف (A1-C2) بالصوت والكتب PDF والامتحانات!\n🔗 رابط الدخول المباشر:\n${val}\n💬 للتواصل والاشتراك عبر واتساب: 01065009853`;
           window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
         });
       }
@@ -29438,6 +29454,15 @@
       }
     }
 
+    /* The academy's WhatsApp number, in international form for wa.me. It is defined once here and
+       every subscribe / renew / contact button builds its link from it. */
+    const ME_WHATSAPP_NUMBER = '201065009853';
+    function meWhatsAppUrl(text) {
+      return 'https://wa.me/' + ME_WHATSAPP_NUMBER + (text ? '?text=' + encodeURIComponent(text) : '');
+    }
+    window.ME_WHATSAPP_NUMBER = ME_WHATSAPP_NUMBER;
+    window.meWhatsAppUrl = meWhatsAppUrl;
+
     function buildDirectorWhatsAppUrl(isRenewal) {
       const db = getStudentsDB();
       const st = (state.currentStudentUser && db[state.currentStudentUser]) ? db[state.currentStudentUser] : null;
@@ -29456,7 +29481,7 @@
       msg += `• المستوى: ${lv}`;
       if (syncToken) msg += `\n• كود مزامنة الحساب للإدارة: ${syncToken}`;
 
-      return `https://wa.me/moaz.elokly?text=${encodeURIComponent(msg)}`;
+      return meWhatsAppUrl(msg);
     }
 
     function openWhatsAppSubscribePromptModal() {
@@ -29466,7 +29491,7 @@
         if (state.currentStudentUser && state.studentNameAr) {
           summaryEl.textContent = `حسابك الحالي: ${state.studentNameAr} (${state.currentStudentUser}) — اضغط بالأسفل لفتح محادثة الواتساب مع أ. معاذ العكلي.`;
         } else {
-          summaryEl.textContent = 'اضغط بالأسفل لفتح محادثة الواتساب المباشرة مع أ. معاذ العكلي (moaz.elokly) للاشتراك وتفعيل حسابك.';
+          summaryEl.textContent = 'اضغط بالأسفل لفتح محادثة الواتساب المباشرة مع أ. معاذ العكلي (01065009853) للاشتراك وتفعيل حسابك.';
         }
       }
       if (modal) modal.classList.remove('hidden');
