@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T12:55">
+  <meta name="me-build" content="2026-12-17T13:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -860,7 +860,9 @@
           tries++;
           var mail = document.getElementById('admin-email-input') ||
             document.getElementById('auth-modal-admin-email-input');
-          if (mail && mail.value !== OWNER_MAIL) {
+          /* No hardcoded address any more, so there is nothing to fill: without this guard the loop
+             rewrites the box to an empty string every 300ms and eats what he types. */
+          if (OWNER_MAIL && mail && mail.value !== OWNER_MAIL) {
             mail.value = OWNER_MAIL;
             try { mail.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
           }
