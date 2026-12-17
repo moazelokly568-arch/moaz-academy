@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-16T20:25">
+  <meta name="me-build" content="2026-12-17T12:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -9017,13 +9017,188 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    /* ==================== BACK NAVIGATION (hardware back key / browser back) ====================
+       The Android shell hands the hardware back key to WebView.goBack() whenever the WebView has an
+       entry behind it, and only finishes the activity at the root (MainActivity.onKeyDown). So every
+       screen the student can be on needs a history entry carrying enough state to restore it. The
+       old handler here only understood tab entries and ignored the root entry, which is why back
+       from a tab looked like it did nothing and the next press left the app.
+       Rules kept on purpose: back at the home tab still leaves the app; a screen that has nothing
+       behind it falls back to the tab it came from; the browser's own back keeps working. */
+    const ME_SUB_SCREENS = {
+      grammar: {
+        get: () => state.activeGrammarId,
+        set: (v) => { state.activeGrammarId = v || ''; }
+      },
+      allgrammar: {
+        get: () => (typeof newModulesState !== 'undefined' ? newModulesState.selectedGrammarId : ''),
+        set: (v) => { if (typeof newModulesState !== 'undefined') newModulesState.selectedGrammarId = v || ''; }
+      },
+      dialogues: {
+        get: () => state.activeDialogueId,
+        set: (v) => { state.activeDialogueId = v || ''; }
+      },
+      books: {
+        get: () => state.activeBookId,
+        set: (v) => { state.activeBookId = v || ''; }
+      },
+      ytcourses: {
+        get: () => state.activeYtCourseId,
+        set: (v) => { state.activeYtCourseId = v || ''; }
+      },
+      videos: {
+        get: () => state.activeVideoId,
+        set: (v) => { state.activeVideoId = v || ''; }
+      },
+      americanaccent: {
+        get: () => (typeof americanAccentState !== 'undefined' ? americanAccentState.selectedLessonId : ''),
+        set: (v) => { if (typeof americanAccentState !== 'undefined' && v) americanAccentState.selectedLessonId = v; }
+      },
+      exams: {
+        get: () => (typeof newModulesState !== 'undefined' ? (newModulesState.examLevel + ':' + newModulesState.examIndex) : ''),
+        set: (v) => {
+          if (typeof newModulesState === 'undefined') return;
+          const parts = String(v || '').split(':');
+          if (parts[0] && CEFR_LEVELS.includes(parts[0])) newModulesState.examLevel = parts[0];
+          const idx = parseInt(parts[1], 10);
+          newModulesState.examIndex = isNaN(idx) ? 0 : Math.max(0, idx);
+        }
+      },
+      stories: {
+        get: () => (typeof newModulesState !== 'undefined' ? (newModulesState.storyLevel + ':' + newModulesState.storyIndex) : ''),
+        set: (v) => {
+          if (typeof newModulesState === 'undefined') return;
+          const parts = String(v || '').split(':');
+          if (parts[0] && CEFR_LEVELS.includes(parts[0])) newModulesState.storyLevel = parts[0];
+          const idx = parseInt(parts[1], 10);
+          newModulesState.storyIndex = isNaN(idx) ? 0 : Math.max(0, idx);
+        }
+      },
+      jobs: {
+        get: () => (typeof newModulesState !== 'undefined' ? (newModulesState.jobsViewMode + ':' + newModulesState.selectedJobIndex) : ''),
+        set: (v) => {
+          if (typeof newModulesState === 'undefined') return;
+          const parts = String(v || '').split(':');
+          newModulesState.jobsViewMode = parts[0] === 'study' ? 'study' : 'directory';
+          const idx = parseInt(parts[1], 10);
+          newModulesState.selectedJobIndex = isNaN(idx) ? 0 : Math.max(0, idx);
+        }
+      }
+    };
+
+    /* Full-screen overlays that back should close before it leaves the screen. The subscription
+       lock modal is deliberately not in this list: back must never dismiss it. */
+    const ME_BACK_OVERLAYS = [
+      'student-auth-modal', 'global-search-modal', 'azkar-modal', 'pdf-book-preview-modal',
+      'academy-invite-qr-modal', 'whatsapp-subscribe-prompt-modal', 'mobile-nav-drawer'
+    ];
+    const __meOverlayShown = {};
+    let __meRestoringHistory = false;
+
+    function meScreenSub(tabId) {
+      const def = ME_SUB_SCREENS[tabId || state.activeTab];
+      if (!def) return '';
+      try { return String(def.get() || ''); } catch (e) { return ''; }
+    }
+
+    function meSetScreenSub(tabId, value) {
+      const def = ME_SUB_SCREENS[tabId];
+      if (!def) return;
+      try { def.set(value); } catch (e) {}
+    }
+
+    function meHistoryState(tabId, sub, overlayId) {
+      const st = { meTab: tabId || state.activeTab || 'roadmap' };
+      if (sub) st.meSub = sub;
+      if (overlayId) st.meOverlay = overlayId;
+      return st;
+    }
+
+    function mePushScreenEntry() {
+      if (__meRestoringHistory) return;
+      try {
+        const sub = meScreenSub();
+        const cur = history.state || {};
+        if (cur.meTab === state.activeTab && String(cur.meSub || '') === sub) return;
+        history.pushState(meHistoryState(state.activeTab, sub), '');
+      } catch (e) {}
+    }
+
+    function meApplyHistoryState(st) {
+      __meRestoringHistory = true;
+      try {
+        const keepOverlay = (st && st.meOverlay) || '';
+        ME_BACK_OVERLAYS.forEach(function (id) {
+          if (id === keepOverlay) return;
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            el.classList.add('hidden');
+            __meOverlayShown[id] = false;
+          }
+        });
+        const wanted = (st && st.meTab) || 'roadmap';
+        const tab = document.getElementById('tab-' + wanted) ? wanted : 'roadmap';
+        meSetScreenSub(tab, (st && st.meSub) || '');
+        if (state.activeTab !== tab) {
+          switchTab(tab, { noHistory: true });
+        } else {
+          renderActiveTabContent(tab);
+        }
+      } catch (e) {
+      } finally {
+        setTimeout(function () { __meRestoringHistory = false; }, 0);
+      }
+    }
+
     try {
       window.addEventListener('popstate', function (ev) {
-        var t = (ev && ev.state && ev.state.meTab) || '';
-        if (!t || !document.getElementById('tab-' + t)) return;
-        switchTab(t, { noHistory: true });
+        meApplyHistoryState(ev && ev.state);
       });
     } catch (e) {}
+
+    /* A click or a dropdown change that lands on a different lesson / exam / story inside the same
+       tab is a screen change too, so it gets its own entry. A change that also switches tab is
+       already covered by the entry switchTab pushes. */
+    try {
+      ['click', 'change'].forEach(function (type) {
+        document.addEventListener(type, function () {
+          const before = state.activeTab + '\u0000' + meScreenSub();
+          setTimeout(function () {
+            if (__meRestoringHistory) return;
+            const after = state.activeTab + '\u0000' + meScreenSub();
+            if (after === before) return;
+            if (after.split('\u0000')[0] !== before.split('\u0000')[0]) return;
+            mePushScreenEntry();
+          }, 0);
+        }, true);
+      });
+    } catch (e) {}
+
+    /* Opening an overlay pushes an entry; closing it by its own button consumes that entry, so the
+       two stay balanced and back closes the overlay instead of leaving the screen. */
+    (function meWatchBackOverlays() {
+      if (typeof MutationObserver === 'undefined') return;
+      ME_BACK_OVERLAYS.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        __meOverlayShown[id] = !el.classList.contains('hidden');
+        try {
+          new MutationObserver(function () {
+            const shown = !el.classList.contains('hidden');
+            if (shown === __meOverlayShown[id]) return;
+            __meOverlayShown[id] = shown;
+            if (__meRestoringHistory) return;
+            try {
+              if (shown) {
+                history.pushState(meHistoryState(state.activeTab, meScreenSub(), id), '');
+              } else if (history.state && history.state.meOverlay === id) {
+                history.back();
+              }
+            } catch (e) {}
+          }).observe(el, { attributes: true, attributeFilter: ['class'] });
+        } catch (e) {}
+      });
+    })();
 
     // ==================== STAGE 1: LEVEL PHONETICS + ALPHABET & DIGRAPHS ====================
     function renderLevelPhonetics() {
@@ -33828,14 +34003,17 @@
     // Wrap switchTab so the Persistent 6-Levels + 6-Stages Bar ALWAYS updates when switching tabs,
     // and when opening 'certificate', automatically select the student's passed level if applicable!
     const _origSwitchTabV4 = switchTab;
-    switchTab = function(tabId) {
+    /* opts has to be forwarded: the back-navigation handler calls switchTab with noHistory, and this
+       wrapper used to drop the second argument, so every restore pushed a new history entry and back
+       never actually moved. */
+    switchTab = function(tabId, opts) {
       if (tabId === 'certificate') {
         const bestLv = getStudentPassedOrHighestCompletedLevel();
         if (bestLv && bestLv !== state.studentLevel && isLevelCourseCompleted(bestLv)) {
           state.studentLevel = bestLv;
         }
       }
-      _origSwitchTabV4(tabId);
+      _origSwitchTabV4(tabId, opts);
       updatePersistentMasterNavigatorUI();
       if (tabId === 'certificate') {
         renderCertificateUI();
