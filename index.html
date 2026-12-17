@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T13:15">
+  <meta name="me-build" content="2026-12-17T13:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -35509,42 +35509,9 @@
     }, 400);
   }
 
-  function buildAdminButton(kind) {
-    var b = el('button', '', 'الإدارة');
-    b.type = 'button';
-    b.id = kind === 'drawer' ? 'me-admin-btn-drawer' : 'me-admin-btn';
-    b.setAttribute('data-me-admin', '1');
-    b.setAttribute('aria-label', 'لوحة الإدارة');
-    if (kind === 'drawer') {
-      b.className = 'w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-black shadow-md transition text-center';
-    } else {
-      b.className = 'px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-500 text-[11px] sm:text-xs font-black shrink-0 shadow-sm transition';
-    }
-    b.addEventListener('click', openAdminPanel);
-    return b;
-  }
-
-  function mountAdminControls() {
-    var narrow = window.matchMedia && window.matchMedia('(max-width: 560px)').matches;
-    var hdr = document.querySelector('header.compact-academy-header');
-    var wrap = hdr ? hdr.children[0] : null;
-    var row = wrap ? wrap.children[0] : null;
-    var actions = row && row.children.length > 2 ? row.children[2] : null;
-    if (narrow) {
-      var drawer = document.getElementById('mobile-nav-drawer');
-      var list = drawer ? drawer.querySelector('div.space-y-4') : null;
-      if (list && !document.getElementById('me-admin-btn-drawer')) {
-        var block = el('div', 'space-y-2');
-        block.id = 'me-admin-drawer-block';
-        block.appendChild(buildAdminButton('drawer'));
-        list.insertBefore(block, list.firstChild);
-      }
-    }
-    if (actions && !document.getElementById('me-admin-btn')) {
-      actions.insertBefore(buildAdminButton('header'), actions.firstChild);
-    }
-  }
-
+  /* The owner asked for one admin entry, the blue «🔐 الإدارة» chip, and picked it by colour: the
+     yellow buttons this used to mount are gone. The chip is mounted by the admin-entry script and
+     opens the same panel; nothing here may draw a second entry. */
   function unmountAdminControls() {
     ['me-admin-btn', 'me-admin-btn-drawer', 'me-admin-drawer-block'].forEach(function (id) {
       var n = document.getElementById(id);
@@ -35554,8 +35521,10 @@
 
   /* Called by the Firebase layer only after it has checked /config/admin_lock. */
   window.meAdminGateUpdate = function (isOwner) {
-    if (isOwner) mountAdminControls();
-    else unmountAdminControls();
+    /* Only ever cleans up: a device that still holds the old yellow buttons from a cached page
+       loses them here. No admin entry is created from this path any more; the blue chip is the
+       one entry, and the admin-entry script decides when it shows. */
+    unmountAdminControls();
   };
 
   /* ---------- phone identity + email verification gate ---------- */
