@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T14:45">
+  <meta name="me-build" content="2026-12-17T14:50">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -7475,38 +7475,7 @@
       return null;
     }
 
-    function buildGmailConfirmationLinks(studentRecord) {
-      const subject = `تأكيد تسجيل حسابك في أكاديمية ME Learning - ${studentRecord.nameAr}`;
-      const bodyLines = [
-        `🎉 مرحباً بك في أكاديمية ME Learning لتعلم اللغة الإنجليزية!`,
-        ``,
-        `تم تأكيد تسجيل حسابك بنجاح في الأكاديمية وتوثيق بياناتك في لوحة إدارة أ. معاذ العكلي:`,
-        `• الاسم بالعربية: ${studentRecord.nameAr}`,
-        `• الاسم بالإنجليزية: ${studentRecord.nameEn}`,
-        `• البريد الإلكتروني (Gmail): ${studentRecord.gmail}`,
-        `• المستوى الدراسي الحالي: ${studentRecord.studentLevel}`,
-        `• حالة الأكاديمية: ${studentRecord.accessDurationLabel || 'مفعّل ونشط'}`,
-        `• تاريخ التسجيل: ${studentRecord.registeredAt}`,
-        ``,
-        `مع تحيات إدارة أكاديمية ME Learning — أ. معاذ العكلي (moaz.elokly)`
-      ];
-      const bodyText = bodyLines.join('\n');
-      const mailtoUrl = `mailto:${encodeURIComponent(studentRecord.gmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
-      const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(studentRecord.gmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
-      return { subject, bodyText, mailtoUrl, gmailWebUrl };
-    }
-
-    async function sendMandatoryGmailRegistrationConfirmation(studentRecord, autoTriggerClient) {
-      // Gmail confirmation email/popup removed per user request: only show an in-app notification that registration succeeded
-      const banner = document.getElementById('live-gmail-push-banner');
-      if (banner) banner.classList.add('hidden');
-      const confStep = document.getElementById('auth-gmail-confirmation-step');
-      if (confStep) confStep.classList.add('hidden');
-      const stName = (studentRecord && (studentRecord.nameAr || studentRecord.nameEn)) || '';
-      showToast(stName ? `🎉 تم التسجيل بنجاح! مرحباً بك يا ${stName} في أكاديمية ME Learning.` : '🎉 تم التسجيل بنجاح في أكاديمية ME Learning!', 'success');
-    }
-
-    function normalizeLevel(lv) {
+            function normalizeLevel(lv) {
       return CEFR_LEVELS.includes(lv) ? lv : 'A1';
     }
 
@@ -27744,7 +27713,6 @@
 
           const tabRegBtn = document.getElementById('btn-auth-tab-register');
           const tabLogBtn = document.getElementById('btn-auth-tab-login');
-          const tabAdmBtn = document.getElementById('btn-auth-tab-admin');
           if (tabRegBtn) {
             tabRegBtn.className = isReg
               ? 'py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition'
@@ -27755,12 +27723,6 @@
               ? 'py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition'
               : 'py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition';
           }
-          if (tabAdmBtn) {
-            tabAdmBtn.className = isAdm
-              ? 'py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold bg-slate-900 text-amber-300 shadow-sm transition'
-              : 'py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-700 hover:text-indigo-900 transition';
-          }
-
           /* The heading and the welcome line belong to the mode: a returning student must not read
              registration wording. */
           const headEl = document.getElementById('auth-modal-heading');
@@ -27843,7 +27805,6 @@
         });
       }
 
-      const btnAuthGoAdmin = document.getElementById('btn-auth-modal-go-admin');
       const authAdminPinPanel = document.getElementById('auth-modal-admin-pin-panel');
       const authAdminEmailInput = document.getElementById('auth-modal-admin-email-input');
       const authAdminPinInput = document.getElementById('auth-modal-admin-pin-input');
@@ -27870,14 +27831,6 @@
         }
       }
 
-      if (btnAuthGoAdmin) {
-        btnAuthGoAdmin.addEventListener('click', () => {
-          state.authMode = 'admin';
-          refreshAuthModalUI();
-          const userEl = document.getElementById('auth-input-username');
-          if (userEl) userEl.focus();
-        });
-      }
       if (btnAuthCancelAdmin && authAdminPinPanel) {
         btnAuthCancelAdmin.addEventListener('click', () => {
           authAdminPinPanel.classList.add('hidden');
@@ -27905,31 +27858,6 @@
         state.authMode = 'login';
         refreshAuthModalUI();
       });
-
-      const btnAuthTabAdmin = document.getElementById('btn-auth-tab-admin');
-      if (btnAuthTabAdmin) {
-        btnAuthTabAdmin.addEventListener('click', () => {
-          state.authMode = 'admin';
-          refreshAuthModalUI();
-          const userEl = document.getElementById('auth-input-username');
-          if (userEl) userEl.focus();
-        });
-      }
-
-      const authGmailConfStep = document.getElementById('auth-gmail-confirmation-step');
-      const btnCompleteGmailVerified = document.getElementById('btn-complete-gmail-verified-entry');
-
-      if (btnCompleteGmailVerified) {
-        btnCompleteGmailVerified.addEventListener('click', () => {
-          if (authGmailConfStep) authGmailConfStep.classList.add('hidden');
-          refreshAuthModalUI();
-          renderAppDownloadModule();
-          authModal.classList.add('hidden');
-          checkAndEnforceStudentAccessLock();
-          playChime('success');
-          showToast(`🎉 مرحباً بك يا ${state.studentNameAr} (${state.studentNameEn}) في أكاديمية ME Learning! تم تأكيد رسالة Gmail بنجاح.`, 'success');
-        });
-      }
 
       document.getElementById('btn-auth-submit').addEventListener('click', async () => {
         const rawEmail = document.getElementById('auth-input-username').value;
@@ -29293,19 +29221,12 @@
 
     function initFiveMinuteSalawatReminder() {
       const dismissBtn = document.getElementById('btn-dismiss-salawat-banner');
-      const nextAzkarBtn = document.getElementById('btn-next-azkar-banner');
       const banner = document.getElementById('salawat-notification-banner');
       if (dismissBtn && banner) {
         dismissBtn.addEventListener('click', () => {
           banner.classList.add('hidden');
         });
       }
-      if (nextAzkarBtn) {
-        nextAzkarBtn.addEventListener('click', () => {
-          triggerSalawatNotification(true);
-        });
-      }
-
       const headerSalawatBtn = document.getElementById('btn-header-salawat-now');
       if (headerSalawatBtn) {
         headerSalawatBtn.addEventListener('click', () => {
@@ -29612,7 +29533,6 @@
 
     function initStudentAccessControlEngine() {
       const switchBtn = document.getElementById('btn-lock-modal-switch-student');
-      const adminBtn = document.getElementById('btn-lock-modal-admin-unlock');
       const lockModal = document.getElementById('student-access-lock-modal');
       const authModal = document.getElementById('student-auth-modal');
 
@@ -29748,14 +29668,6 @@
         }
       }
 
-      if (adminBtn) {
-        adminBtn.addEventListener('click', () => {
-          if (lockPinBox) {
-            lockPinBox.classList.toggle('hidden');
-            if (lockPinInput) lockPinInput.focus();
-          }
-        });
-      }
       if (lockPinVerifyBtn) {
         lockPinVerifyBtn.addEventListener('click', handleLockModalAdminVerify);
       }
@@ -29921,6 +29833,20 @@
           const isCurrentActive = state.currentStudentUser === uKey;
           const acc = evaluateStudentAccessState(st);
           const isPausedOrExpired = !acc.isAllowed;
+          /* His own row must never be a place he can delete himself or lock himself out from. */
+          const isAdminSelfRow = (function () {
+            try {
+              const ad = window.ME_ADMIN;
+              if (!ad || ad.state !== 'ok') return false;
+              const rowUid = String(st.uid || uKey || '');
+              if (ad.uid && rowUid && rowUid === String(ad.uid)) return true;
+              const rowMail = String(st.gmail || uKey || '').toLowerCase().trim();
+              if (rowMail && typeof ad.isCurrent === 'function' && ad.isCurrent(rowMail)) return true;
+              const adMail = String(ad.email || '').toLowerCase().trim();
+              if (rowMail && adMail && rowMail === adMail) return true;
+            } catch (e) {}
+            return false;
+          })();
 
           return `
             <tr class="${isCurrentActive ? 'bg-indigo-50/70' : 'hover:bg-slate-50'} transition">
@@ -29950,14 +29876,15 @@
               <td class="p-3 text-[11px] text-slate-500 font-en">${regDate}</td>
               <td class="p-3">
                 <div class="flex flex-wrap items-center justify-center gap-1.5">
-                  <button type="button" data-admin-toggle-pause="${uKey}" class="btn-admin-row-pause px-2.5 py-1.5 rounded-lg ${
+                  ${isAdminSelfRow ? '<div class="w-full text-[11px] font-extrabold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1.5 text-center leading-relaxed">🔒 الصف ده حسابك انت — الحذف والإيقاف ومدة التشغيل مقفولين هنا عشان متقفلش نفسك بالغلط.</div>' : ''}
+                  ${isAdminSelfRow ? '' : `<button type="button" data-admin-toggle-pause="${uKey}" class="btn-admin-row-pause px-2.5 py-1.5 rounded-lg ${
                     isPausedOrExpired
                       ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                       : 'bg-rose-600 hover:bg-rose-700 text-white'
                   } text-[11px] font-extrabold transition shadow-sm" title="${isPausedOrExpired ? 'تشغيل وتفعيل الأكاديمية لهذا الطالب' : 'إيقاف الأكاديمية فوراً عند هذا الطالب'}">
                     ${isPausedOrExpired ? '▶️ تشغيل الأكاديمية' : '⏸️ إيقاف الأكاديمية'}
-                  </button>
-                  <select data-admin-quick-dur="${uKey}" class="sel-admin-row-dur px-2 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-950 text-[11px] font-extrabold cursor-pointer" title="تحديد أو تغيير مدة تشغيل الأكاديمية للطالب فوراً">
+                  </button>`}
+                  ${isAdminSelfRow ? '' : `<select data-admin-quick-dur="${uKey}" class="sel-admin-row-dur px-2 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-950 text-[11px] font-extrabold cursor-pointer" title="تحديد أو تغيير مدة تشغيل الأكاديمية للطالب فوراً">
                     <option value="">⏱️ اختر مدة التشغيل...</option>
                     <option value="unlimited">♾️ تفعيل مفتوح دائماً</option>
                     <option value="30_min">⏱️ تشغيل لمدة 30 دقيقة</option>
@@ -29969,19 +29896,16 @@
                     <option value="90_days">📅 تشغيل لمدة 3 أشهر</option>
                     <option value="365_days">📅 تشغيل لمدة سنة كاملة</option>
                     <option value="paused">⏸️ إيقاف الحساب فوراً</option>
-                  </select>
-                  <button type="button" data-admin-send-gmail="${uKey}" class="btn-admin-row-gmail px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold transition shadow-sm" title="إرسال أو إعادة إرسال رسالة تأكيد التسجيل إلى Gmail الطالب">
-                    📧 رسالة Gmail
-                  </button>
+                  </select>`}
                   <button type="button" data-admin-edit="${uKey}" class="btn-admin-row-edit px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold transition">
                     ✏️ تعديل شامل
                   </button>
                   <button type="button" data-admin-switch="${uKey}" class="btn-admin-row-switch px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold transition" title="الدخول بحساب هذا الطالب">
                     🎓 فتح الحساب
                   </button>
-                  <button type="button" data-admin-del="${uKey}" class="btn-admin-row-del px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-[11px] font-extrabold transition">
+                  ${isAdminSelfRow ? '' : `<button type="button" data-admin-del="${uKey}" class="btn-admin-row-del px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-[11px] font-extrabold transition">
                     🗑️
-                  </button>
+                  </button>`}
                 </div>
               </td>
             </tr>
@@ -30047,21 +29971,7 @@
           });
         });
 
-        // Bind Send Gmail Confirmation button per student row
-        tbody.querySelectorAll('.btn-admin-row-gmail').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const uKey = btn.getAttribute('data-admin-send-gmail');
-            const st = db[uKey];
-            if (!st) return;
-            const links = buildGmailConfirmationLinks(st);
-            sendMandatoryGmailRegistrationConfirmation(st, true);
-            window.open(links.gmailWebUrl, '_blank', 'noopener,noreferrer');
-            playChime('success');
-            showToast(`📧 تم فتح وإرسال رسالة تأكيد التسجيل إلى Gmail الطالب (${st.gmail})!`, 'success');
-          });
-        });
-
-        // Bind Edit / Switch / Delete buttons
+                // Bind Edit / Switch / Delete buttons
         tbody.querySelectorAll('.btn-admin-row-edit').forEach(btn => {
           btn.addEventListener('click', () => {
             openAdminStudentEditor(btn.getAttribute('data-admin-edit'));
@@ -30094,6 +30004,14 @@
             const uKey = btn.getAttribute('data-admin-del');
             if (!db[uKey]) return;
             const deletedName = db[uKey].nameAr || uKey;
+            const confirmedDelete = window.confirm(
+              'هتحذف حساب «' + deletedName + '» نهائياً من سجل الأكاديمية على الجهاز.\n\n' +
+              'مفيش رجوع بعد التأكيد. متأكد؟'
+            );
+            if (!confirmedDelete) {
+              showToast('اتلغى الحذف — مفيش حاجة اتشالت.', 'info');
+              return;
+            }
             window.__ME_DELETED_STUDENTS__[uKey.trim().toLowerCase()] = true;
             delete db[uKey];
             saveStudentsDB(db);
@@ -32761,6 +32679,21 @@
         const isCurrentActive = state.currentStudentUser === uKey;
         const acc = evaluateStudentAccessState(st);
         const isPausedOrExpired = !acc.isAllowed;
+        /* His own row must never be a place he can delete himself or lock himself out from. */
+        const isAdminSelfRow = (function () {
+          try {
+            const ad = window.ME_ADMIN;
+            if (!ad || ad.state !== 'ok') return false;
+            const rowUid = String(st.uid || uKey || '');
+            if (ad.uid && rowUid && rowUid === String(ad.uid)) return true;
+            if (window.__meAdminUid && rowUid && rowUid === String(window.__meAdminUid)) return true;
+            const rowMail = String(st.gmail || uKey || '').toLowerCase().trim();
+            if (rowMail && typeof ad.isCurrent === 'function' && ad.isCurrent(rowMail)) return true;
+            const adMail = String(ad.email || '').toLowerCase().trim();
+            if (rowMail && adMail && rowMail === adMail) return true;
+          } catch (e) {}
+          return false;
+        })();
 
         return `
           <tr class="${isCurrentActive ? 'bg-indigo-50/70' : isPausedOrExpired ? 'bg-rose-50/30' : 'hover:bg-slate-50'} transition border-b border-slate-100">
@@ -32792,7 +32725,8 @@
             <td class="p-3 text-[11px] text-slate-500 font-en" data-label="تاريخ التسجيل">${regDate}</td>
             <td class="p-3 min-w-[290px]" data-label="تحكم المدير">
               <div class="space-y-1.5">
-                <!-- Row 1: Easy 1-Click Subscription Duration Buttons -->
+                ${isAdminSelfRow ? '<div class="text-[10px] font-extrabold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1.5 text-center leading-relaxed">🔒 الصف ده حسابك انت — الحذف والإيقاف ومدد الاشتراك مقفولين هنا عشان متقفلش نفسك بالغلط.</div>' : ''}
+                ${isAdminSelfRow ? '' : `<!-- Row 1: Easy 1-Click Subscription Duration Buttons -->
                 <div class="p-1.5 rounded-xl bg-slate-100 border border-slate-200 space-y-1">
                   <div class="text-[10px] font-extrabold text-slate-600 text-center">⚡ تحديد الاشتراك بضغطة واحدة:</div>
                   <div class="flex flex-wrap items-center justify-center gap-1">
@@ -32804,13 +32738,14 @@
                     <button type="button" data-admin-fast-sub="${uKey}" data-sub-code="paused" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-extrabold transition" title="قفل الأكاديمية فوراً عند الطالب ومطالبته بالاشتراك">🔒 قفل فوراً</button>
                   </div>
                 </div>
+                `}
                 <!-- Row 2: Management & Report Actions -->
                 <div class="flex flex-wrap items-center justify-center gap-1">
-                  <button type="button" data-admin-toggle-pause="${uKey}" class="btn-admin-row-pause px-2 py-1 rounded-lg ${
+                  ${isAdminSelfRow ? '' : `<button type="button" data-admin-toggle-pause="${uKey}" class="btn-admin-row-pause px-2 py-1 rounded-lg ${
                     isPausedOrExpired ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-rose-100 hover:bg-rose-600 text-rose-800 hover:text-white'
                   } text-[10px] font-extrabold transition">
                     ${isPausedOrExpired ? '▶️ تشغيل الحساب' : '⏸️ إيقاف مؤقت'}
-                  </button>
+                  </button>`}
                   <button type="button" data-admin-edit="${uKey}" class="btn-admin-row-edit px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-200 text-[10px] font-extrabold transition">
                     ✏️ تاريخ مخصص / تعديل
                   </button>
@@ -32820,9 +32755,9 @@
                   <button type="button" data-admin-switch="${uKey}" class="btn-admin-row-switch px-2 py-1 rounded-lg bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white border border-teal-200 text-[10px] font-extrabold transition">
                     🎓 فتح
                   </button>
-                  <button type="button" data-admin-del="${uKey}" class="btn-admin-row-del px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-extrabold transition" title="حذف الحساب نهائياً">
+                  ${isAdminSelfRow ? '' : `<button type="button" data-admin-del="${uKey}" class="btn-admin-row-del px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-extrabold transition" title="حذف الحساب نهائياً">
                     🗑️
-                  </button>
+                  </button>`}
                 </div>
               </div>
             </td>
@@ -32956,6 +32891,17 @@
           if (!freshDb[mKey]) return;
           const record = freshDb[mKey];
           const deletedName = record.nameAr || mKey;
+          /* A delete reaches the server and frees the address and the number, so it asks first and
+             does nothing at all if the answer is no. */
+          const confirmedDelete = window.confirm(
+            'هتحذف حساب «' + deletedName + '» نهائياً.\n\n' +
+            'هيتشال سجل الطالب وتقدمه من السيرفر، والإيميل والرقم بتاعه هيبقوا متاحين لأي حد تاني يسجل بيهم.\n\n' +
+            'مفيش رجوع بعد التأكيد. متأكد؟'
+          );
+          if (!confirmedDelete) {
+            showToast('اتلغى الحذف — مفيش حاجة اتشالت من الجهاز ولا من السيرفر.', 'info');
+            return;
+          }
           const delTs = Date.now();
           markStudentDeletedPermanently(mKey, delTs);
           if (record.gmail) markStudentDeletedPermanently(record.gmail, delTs);
@@ -36672,6 +36618,22 @@
       try {
         await auth.confirmPasswordReset(code, a);
         paint(msg, 'ok', '✅ اتغيرت كلمة المرور. بنسجّل دخولك دلوقتي…');
+        /* A reset link can be opened on a phone that is already signed in as someone else. Nothing of
+           that session may survive into the account this link belongs to, so the previous session and
+           the record this device keeps for it are cleared before the new sign-in. */
+        try { await auth.signOut(); } catch (eOut) {}
+        try { localStorage.removeItem('moaz_academy_active_student_v1'); } catch (eLs) {}
+        try { localStorage.removeItem('me_learning_student_meta_v2'); } catch (eLs2) {}
+        try {
+          if (window.state && typeof window.state === 'object') {
+            window.state.currentStudentUser = '';
+            window.state.studentNameAr = '';
+            window.state.studentNameEn = '';
+            window.state.xp = 0;
+            window.state.mastered = {};
+            window.state.bestQuizScore = 0;
+          }
+        } catch (eSt) {}
         try {
           await auth.signInWithEmailAndPassword(email, a);
           var url = location.origin + location.pathname;
