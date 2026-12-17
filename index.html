@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-17T14:05">
+  <meta name="me-build" content="2026-12-17T14:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -32798,21 +32798,34 @@
       });
 
       tbody.querySelectorAll('.btn-admin-row-del').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const freshDb = getStudentsDB();
           const uKey = btn.getAttribute('data-admin-del');
           const mKey = findExistingStudentKeyByGmail(freshDb, uKey) || uKey;
           if (!freshDb[mKey]) return;
-          const deletedName = freshDb[mKey].nameAr || mKey;
+          const record = freshDb[mKey];
+          const deletedName = record.nameAr || mKey;
           const delTs = Date.now();
           markStudentDeletedPermanently(mKey, delTs);
-          if (freshDb[mKey].gmail) markStudentDeletedPermanently(freshDb[mKey].gmail, delTs);
+          if (record.gmail) markStudentDeletedPermanently(record.gmail, delTs);
           delete freshDb[mKey];
           delete freshDb[uKey];
           saveStudentsDB(freshDb, true);
-          pushStudentsDBToCloudRegistry(freshDb, true);
           renderAppDownloadModule(true);
-          showToast(`🗑️ تم حذف حساب الطالب (${deletedName}) نهائياً من جميع الهواتف والأجهزة.`, 'info');
+          /* The row is gone here; the document on the server is a separate write. Say which of the two
+             happened, and never claim the other phones saw anything. */
+          const server = (typeof window.meDeleteStudentOnServer === 'function')
+            ? await window.meDeleteStudentOnServer(record, mKey)
+            : { ok: false, reason: 'no-cloud' };
+          if (server && server.ok) {
+            showToast(`🗑️ تم حذف حساب الطالب (${deletedName}) من هذا الجهاز ومن السيرفر.`, 'success');
+          } else if (server && server.reason === 'no-session') {
+            showToast(`🗑️ تم حذف حساب الطالب (${deletedName}) من هذا الجهاز فقط — مفيش جلسة دخول للسيرفر، فهو لسه موجود على السيرفر.`, 'error');
+          } else if (server && server.reason === 'not-registered') {
+            showToast(`🗑️ تم حذف حساب الطالب (${deletedName}) من هذا الجهاز فقط — مالوش حساب على السيرفر.`, 'info');
+          } else {
+            showToast(`⚠️ تم حذف حساب الطالب (${deletedName}) من هذا الجهاز فقط، والحذف من السيرفر فشل: ${arabicSyncReason(server)}`, 'error');
+          }
         });
       });
     };
@@ -34231,6 +34244,36 @@
     /* The caller reports what landed, so it needs the count, not just the side effects. */
     return keys.length - skipped;
   }
+
+  /* Removing a student has to reach the server, not just this device: the panel used to drop the row
+     locally and leave the students document behind, which is why the server count stayed above the
+     roster on his phone. This deletes the students document and releases the identity keys the account
+     claimed (email_… and phone_…), so the address and the number are free to be used again. */
+  async function deleteStudentOnServer(rec, key) {
+    if (!ON) return { ok: false, reason: 'no-cloud' };
+    try {
+      await ready();
+      const u = auth.currentUser;
+      if (!u) return { ok: false, reason: 'no-session' };
+      if (!isAdmin) return { ok: false, reason: 'no-admin' };
+      const gmail = String((rec && rec.gmail) || key || '').toLowerCase();
+      const uid = (rec && rec.uid) || uidMap[gmail];
+      let touched = false;
+      if (uid) { await fs.collection('students').doc(uid).delete(); touched = true; }
+      const identityKeys = [];
+      if (gmail.includes('@')) identityKeys.push('email_' + gmail);
+      const phoneMatch = gmail.match(/^p(\d+)@/);
+      const digits = String((rec && rec.phone) || (phoneMatch ? phoneMatch[1] : '')).replace(/\D/g, '');
+      if (digits) identityKeys.push('phone_' + digits);
+      for (const k of identityKeys) {
+        try { await fs.collection('identities').doc(k).delete(); touched = true; } catch (e) {}
+      }
+      return touched ? { ok: true } : { ok: false, reason: 'not-registered' };
+    } catch (e) {
+      return { ok: false, reason: (e && (e.code || e.message)) || 'error' };
+    }
+  }
+  window.meDeleteStudentOnServer = deleteStudentOnServer;
 
   const pushFn = async function (localDb, immediate, targets) {
     /* Every caller that tells the admin "saved to the server" awaits this and reads the answer.
