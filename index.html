@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-18T14:55">
+  <meta name="me-build" content="2026-12-18T15:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -666,46 +666,58 @@
       location.replace(location.href.split('#')[0].split('?')[0] + '?v=' + encodeURIComponent(build) + '&refresh=1');
     });
   }
+  /* A launch compares the build this page is running with the published one and, if it is behind,
+     moves to the published build in that same launch instead of the next one. The version file is
+     network-first in the service worker, so an old cache cannot answer it.
+     Guarded so it can never loop: one automatic move per launch, none again within three minutes of
+     the last one, and nothing at all if the version file cannot be read in time. */
   function check() {
     if (busy) return;
+    var mine = '';
+    try { mine = (document.querySelector('meta[name="me-build"]') || {}).content || ''; } catch (e) {}
+    if (!mine) return;
+    /* This load already came from the refresh route, which is network-first: nothing to move to. */
+    try { if (new URL(location.href).searchParams.has('refresh')) return; } catch (e) {}
     busy = true;
-    fetch('app-version.json?ts=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
+    var ctl = null, timer = null;
+    try {
+      if (window.AbortController) {
+        ctl = new AbortController();
+        timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 5000);
+      }
+    } catch (e) {}
+    fetch('app-version.json?ts=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r || !r.ok) throw new Error('no version'); return r.json(); })
       .then(function (j) {
+        if (timer) clearTimeout(timer);
         var web = j && j.web ? String(j.web) : '';
         if (!web) return;
-        var seen = null;
-        try { seen = localStorage.getItem(KEY); } catch (e) {}
-        if (!seen) { try { localStorage.setItem(KEY, web); } catch (e) {} return; }
-        if (seen === web) return;
-        /* If this page already is the published build, record it and stop asking. */
-        var mine = '';
-        try { mine = (document.querySelector('meta[name="me-build"]') || {}).content || ''; } catch (e) {}
-        /* Build ids are ISO stamps, so a page that is already this build or newer is current. Without
-           this a single stale stamp offers every device an update it can never take, for ever. */
-        if (mine && mine >= web) {
-          try { localStorage.setItem(KEY, web); } catch (e) {}
+        try { localStorage.setItem(KEY, web); } catch (e) {}
+        /* Build ids are ISO stamps, so this page is current when it is this build or newer. */
+        if (mine >= web) {
           var stale = document.getElementById('me-update-card');
           if (stale) stale.remove();
           return;
         }
-        /* A device holding an older build moves itself forward once, silently, instead of staying a
-           version behind. If it is still behind after that, the card asks him to tap. */
-        var moved = '0';
-        try { moved = sessionStorage.getItem('me_update_auto') || '0'; } catch (e) {}
-        if (moved !== '1') {
-          try { sessionStorage.setItem('me_update_auto', '1'); } catch (e) {}
+        /* Behind the published build: move to it once, in this launch. */
+        var last = 0;
+        try { last = Number(sessionStorage.getItem('me_update_auto') || 0) || 0; } catch (e) {}
+        if (!last || (Date.now() - last) >= 180000) {
+          try { sessionStorage.setItem('me_update_auto', String(Date.now())); } catch (e) {}
           try {
             location.replace(location.href.split('#')[0].split('?')[0] + '?v=' + encodeURIComponent(web) + '&refresh=1');
             return;
           } catch (e) {}
         }
+        /* Moved once and still behind, or moved too recently: ask him to tap instead of moving again. */
         card(web);
       })
-      .catch(function () {})
+      .catch(function () { if (timer) clearTimeout(timer); })
       .then(function () { busy = false; });
   }
-  window.addEventListener('load', function () { setTimeout(check, 3500); });
+  /* At launch, not seconds into it: the point is that this launch is the current build. */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check);
+  else check();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   window.meUpdateCheck = check;
 })();
