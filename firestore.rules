@@ -48,12 +48,15 @@ service cloud.firestore {
         request.auth != null && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
              'nameAr','nameEn','studentLevel','xp','bestQuizScore',
-             'lastLoginAt','loginCount','updatedAt','progress'
+             'lastLoginAt','loginCount','updatedAt','progress','gmail'
            ])
         && request.resource.data.accountStatus == resource.data.accountStatus
         && request.resource.data.subscriptionType == resource.data.subscriptionType
         && request.resource.data.accessExpiresAt == resource.data.accessExpiresAt
-        && request.resource.data.gmail == resource.data.gmail
+        && (
+             request.resource.data.gmail == resource.data.gmail
+             || request.resource.data.gmail == request.auth.token.email
+           )
       );
 
       allow delete: if admin();
