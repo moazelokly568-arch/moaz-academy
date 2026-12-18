@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-18T11:15">
+  <meta name="me-build" content="2026-12-18T14:55">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34268,6 +34268,8 @@
         refreshUI();
       }, e => setBadge('🔴 ' + msgFor(e).replace('⚠️ ', ''), false));
     } else {
+      /* A restored student session whose document is gone must not sit on the sign-up wall. */
+      try { window.meAuditRestoredSessionStudentDoc(u); } catch (e) {}
       unsub = fs.collection('students').doc(u.uid).onSnapshot(s => {
         if (!s.exists) return;
         const db = getStudentsDB();
@@ -34280,7 +34282,12 @@
 
   /* ---------- مصادقة الطالب ---------- */
   window.fbStudentSignUp = async function (email, pw) {
-    try { await ready(); await auth.createUserWithEmailAndPassword(email, pw); return { ok: true }; }
+    try {
+      await ready();
+      await auth.createUserWithEmailAndPassword(email, pw);
+      try { window.__ME_AUTH_JUST_CHANGED__ = Date.now(); } catch (e0) {}
+      return { ok: true };
+    }
     catch (e) { return { ok: false, msg: msgFor(e), code: (e && e.code) || '' }; }
   };
   /* The reset call and nothing else: whatever Firebase answers is what the student is told, so this
@@ -34321,6 +34328,7 @@
       await ready();
       const cred = await auth.signInWithEmailAndPassword(email, pw);
       const u = cred.user;
+      try { window.__ME_AUTH_JUST_CHANGED__ = Date.now(); } catch (e0) {}
       /* A removed account must not walk back in. Deleting the row deletes the students document, so
          without this check the code below simply rebuilds a record with a fresh trial. One read that
          normally returns nothing, before anything is created or restored. A read that errors (rules
@@ -34375,6 +34383,13 @@
       }
       if (!snap.exists) {
         const key = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, email)) || email;
+        /* The same rule as the boot push: a synced record whose document is gone was removed, so the
+           sign-in does not write a replacement, it ends and says why. A record that was never synced
+           has no uid, and this is where it first reaches the server. */
+        if (db[key] && db[key].uid) {
+          try { await auth.signOut(); } catch (e6) {}
+          return { ok: false, noServer: true, msg: window.meNoServerAccountText(email) };
+        }
         const base = db[key] || { gmail: email, nameAr: email.split('@')[0], nameEn: email.split('@')[0], xp: 0, studentLevel: 'A1' };
         /* The first sign-in writes the student document. A write that never answers must not hang the
            sign-in: the local copy stands in and the cloud catches up on the next pull. */
@@ -34496,6 +34511,88 @@
       '. لو ده حصل بالغلط، كلّم إدارة الأكاديمية على واتساب وهيترجع حسابك.';
   };
 
+  /* A session can outlive the document it describes: a partial delete, a delete whose tombstone never
+     landed, or a document removed by hand. The session is real, so the app used to leave the student
+     on the sign-up wall with nothing that explained it, and signing up again only said the address
+     was taken. This is the one place that state is named: the session ends, the student is told in
+     plain Arabic that there is no account on the server, and the WhatsApp route is put in front of
+     them. It never creates a document and never grants anything. */
+  window.meNoServerAccountText = function (mail) {
+    return 'إنت مسجّل دخول بالبريد ' + (mail || '') + '، لكن مفيش حساب ليك على سيرفر الأكاديمية. '
+      + 'سجّلنا خروجك عشان ما تفضلش معلّق. كلّم إدارة الأكاديمية على واتساب وهنرجعلك حسابك أو نفتحلك واحد جديد.';
+  };
+  window.meShowNoServerAccountNotice = function (mail) {
+    try {
+      var old = document.getElementById('me-no-server-account');
+      if (old) { try { old.remove(); } catch (e0) {} }
+      var wrap = document.createElement('div');
+      wrap.id = 'me-no-server-account';
+      wrap.setAttribute('dir', 'rtl');
+      wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.72);display:flex;'
+        + 'align-items:center;justify-content:center;padding:16px;';
+      var card = document.createElement('div');
+      card.style.cssText = 'background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px;'
+        + 'box-shadow:0 24px 60px rgba(0,0,0,.35);font-family:Cairo,Tahoma,sans-serif;text-align:right;';
+      var h = document.createElement('div');
+      h.textContent = '⚠️ مفيش حساب ليك على السيرفر';
+      h.style.cssText = 'font-size:17px;font-weight:800;color:#0f172a;margin-bottom:10px;';
+      var b = document.createElement('p');
+      b.textContent = window.meNoServerAccountText(mail);
+      b.style.cssText = 'font-size:13px;line-height:1.9;color:#334155;margin:0 0 16px;';
+      var wa = document.createElement('a');
+      var waText = 'مرحباً أ. معاذ، أنا ' + (mail || '') + ' — حسابي مش موجود على السيرفر وعايز مساعدة.';
+      wa.href = (typeof window.meWhatsAppUrl === 'function') ? window.meWhatsAppUrl(waText)
+        : ('https://wa.me/' + (window.ME_WHATSAPP_NUMBER || '201065009853') + '?text=' + encodeURIComponent(waText));
+      wa.target = '_blank'; wa.rel = 'noopener';
+      wa.textContent = '💬 كلّم الإدارة على واتساب';
+      wa.style.cssText = 'display:block;text-align:center;background:#059669;color:#fff;font-weight:800;'
+        + 'font-size:14px;padding:12px 16px;border-radius:12px;text-decoration:none;margin-bottom:8px;';
+      var close = document.createElement('button');
+      close.type = 'button'; close.textContent = 'إغلاق';
+      close.style.cssText = 'display:block;width:100%;background:#e2e8f0;color:#0f172a;font-weight:800;'
+        + 'font-size:13px;padding:10px 16px;border-radius:12px;border:0;cursor:pointer;';
+      close.addEventListener('click', function () { try { wrap.remove(); } catch (e1) {} });
+      card.appendChild(h); card.appendChild(b); card.appendChild(wa); card.appendChild(close);
+      wrap.appendChild(card);
+      document.body.appendChild(wrap);
+    } catch (e2) {}
+  };
+  /* Cheap by design: it only runs for a session that was restored on load, never for a sign-in or a
+     sign-up made in this page (those carry a fresh credential and write their document themselves).
+     A read that fails or never answers is not evidence, so it changes nothing. */
+  window.meAuditRestoredSessionStudentDoc = function (u) {
+    if (!u || !u.uid || !ON) return;
+    try {
+      if (window.__ME_AUTH_JUST_CHANGED__ && (Date.now() - window.__ME_AUTH_JUST_CHANGED__ < 20000)) return;
+    } catch (e0) {}
+    setTimeout(async function () {
+      try {
+        if (!auth || !auth.currentUser || auth.currentUser.uid !== u.uid) return;
+        var snap = await Promise.race([
+          fs.collection('students').doc(u.uid).get(),
+          new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 6000); })
+        ]);
+        if (!snap || snap.__meTimeout) return;
+        if (snap.exists) return;
+        var tomb = null;
+        try {
+          tomb = await Promise.race([
+            fs.collection('deleted').doc(u.uid).get(),
+            new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 6000); })
+          ]);
+        } catch (e1) { tomb = null; }
+        if (!tomb || tomb.__meTimeout) return;
+        if (tomb.exists) {
+          try { await auth.signOut(); } catch (e2) {}
+          try { if (typeof showToast === 'function') showToast(window.meDeletedAccountMessage(tomb.data()), 'error'); } catch (e3) {}
+          return;
+        }
+        try { await auth.signOut(); } catch (e4) {}
+        window.meShowNoServerAccountNotice(u.email || '');
+      } catch (e5) {}
+    }, 3000);
+  };
+
   /* ---------- دفع البيانات ---------- */
   let selfTimer = null;
   async function pushSelf(db) {
@@ -34514,6 +34611,15 @@
       if (__tomb && __tomb.exists) {
         try { await auth.signOut(); } catch (e0) {}
         try { if (typeof showToast === 'function') showToast(window.meDeletedAccountMessage(__tomb.data()), 'error'); } catch (e2) {}
+        return;
+      }
+      /* A record that already carries its server uid has been synced before, so the document existed
+         and its absence means it was removed. Writing it again is exactly how a removed student came
+         back with a fresh trial. A record that has never been synced has no uid, and this write is
+         what puts it on the server the first time. */
+      if (st.uid) {
+        try { await auth.signOut(); } catch (e1) {}
+        try { if (typeof window.meShowNoServerAccountNotice === 'function') window.meShowNoServerAccountNotice(u.email || st.gmail || ''); } catch (e2) {}
         return;
       }
       await ref.set(createDoc(st, u.email, { keepStoredAccess: true }));
