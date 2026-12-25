@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-25T17:20">
+  <meta name="me-build" content="2026-12-25T17:15">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34909,6 +34909,14 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
          LOCAL means the token survives closing the browser, not just the tab. */
       try { await auth.setPersistence(fb.auth.Auth.Persistence.LOCAL); } catch (e) {}
       auth.onAuthStateChanged(onAuth);
+      /* A record whose first write was refused or lost gets another chance on every load where a
+         session is restored. It does nothing unless the record is still marked. */
+      auth.onAuthStateChanged(function (u) {
+        if (!u) return;
+        setTimeout(function () {
+          try { if (typeof window.meFlushPendingStudentWrite === 'function') window.meFlushPendingStudentWrite(); } catch (e) {}
+        }, 2500);
+      });
       /* Every auth change re-asks the database, and so does a saved admin flag that is waiting for a
          session: the panel opens by itself once the session is proven, never before. */
       auth.onAuthStateChanged(function () { window.ME_ADMIN.check(); });
@@ -35464,9 +35472,23 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             fs.collection('students').doc(u.uid).set(createDoc(base, email)).then(function () { return { ok: true }; }),
             new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 8000); })
           ]);
-        } catch (e) { wrote = { ok: false }; }
+        } catch (e) {
+          /* A refused write is not a slow network. The database answered, and that answer is kept
+             instead of being thrown away: the reason goes to the console and the record is marked so
+             a later load tries again. Without this, a student whose first write was refused lives on
+             this device only and the server never learns they exist. */
+          wrote = { ok: false, code: (e && e.code) || 'write-failed' };
+        }
+        if (wrote && wrote.ok === false) {
+          applyDoc(db, u.uid, createDoc(base, email), false);
+          markPendingServerWrite(db, email, String(wrote.code || 'write-failed'));
+          saveStudentsDB(db, true);
+          try { console.warn('[ME] students/' + u.uid + ' refused by the server (' + wrote.code + '). Kept on this device; the write is retried on the next load.'); } catch (eW) {}
+          return { ok: true, pendingWrite: true, code: String(wrote.code || '') };
+        }
         if (!wrote || wrote.__meTimeout) {
           applyDoc(db, u.uid, createDoc(base, email), false);
+          markPendingServerWrite(db, email, 'timeout');
           saveStudentsDB(db, true);
           return { ok: true, slow: true };
         }
@@ -35479,6 +35501,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         } catch (e) { snap2 = null; }
         if (!snap2 || snap2.__meTimeout) {
           applyDoc(db, u.uid, createDoc(base, email), false);
+          markPendingServerWrite(db, email, 'read-timeout');
           saveStudentsDB(db, true);
           return { ok: true, slow: true };
         }
@@ -35567,6 +35590,55 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     };
     return o;
   }
+
+  /* ---------- a record that never reached the server ----------
+     The first write of a student document can be refused (the database answered) or lost (the network
+     went away). Either way the student is inside the app on the device copy while the server has no
+     row for them. This retries that one write until it lands. Safe to run on every load and as often
+     as it likes: it does nothing unless the record is still marked, it never writes over a document
+     that already exists, and it sends up the access dates the device already holds, so a student who
+     is away for a week does not come back to a brand new trial. */
+  function markPendingServerWrite(db, mail, code) {
+    try {
+      const key = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, String(mail || '').toLowerCase())) || String(mail || '').toLowerCase();
+      if (!db[key]) return;
+      db[key].__pendingServerWrite = true;
+      db[key].__pendingServerCode = String(code || '');
+    } catch (e) {}
+  }
+
+  window.meFlushPendingStudentWrite = async function () {
+    try {
+      await ready();
+      const u = auth && auth.currentUser;
+      if (!u) return { ok: false, code: 'signed-out' };
+      const mail = String(u.email || '').toLowerCase().trim();
+      const db = getStudentsDB();
+      const key = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, mail)) || mail;
+      const rec = db[key];
+      if (!rec || !rec.__pendingServerWrite) return { ok: true, skipped: 'not-pending' };
+      let snap = null;
+      try { snap = await fs.collection('students').doc(u.uid).get(); }
+      catch (e) { return { ok: false, code: (e && e.code) || 'read-failed' }; }
+      if (snap && snap.exists) {
+        delete rec.__pendingServerWrite; delete rec.__pendingServerCode;
+        saveStudentsDB(db, true);
+        return { ok: true, skipped: 'server-has-record' };
+      }
+      const clean = Object.assign({}, rec);
+      delete clean.__pendingServerWrite; delete clean.__pendingServerCode;
+      /* keepStoredAccess: the dates this device already holds go up exactly as they are. */
+      await fs.collection('students').doc(u.uid).set(createDoc(clean, mail, { keepStoredAccess: true }));
+      delete rec.__pendingServerWrite; delete rec.__pendingServerCode;
+      saveStudentsDB(db, true);
+      try { console.info('[ME] students/' + u.uid + ' written on retry.'); } catch (eI) {}
+      return { ok: true, wrote: true };
+    } catch (e) {
+      const code = (e && e.code) || 'failed';
+      try { console.warn('[ME] students retry failed: ' + code); } catch (eC) {}
+      return { ok: false, code: code };
+    }
+  };
 
   /* One wording for a removed account, used by every path that discovers it: the sign-in form, the
      push that finds no document, and the boot pull that finds the same. */
