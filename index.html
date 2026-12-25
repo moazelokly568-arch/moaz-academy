@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-25T17:55">
+  <meta name="me-build" content="2026-12-25T18:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -20902,172 +20902,9 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
     let ME_EXAMS_BANK = null;
 
     function buildAllLevelExams() {
-      if (ME_EXAMS_BANK && Object.keys(ME_EXAMS_BANK).length) return ME_EXAMS_BANK;
-      if (_cachedAllLevelExams) return _cachedAllLevelExams;
-      const levels = ["A1", "A2", "B1", "B2", "C1", "C2"];
-      const allWords = (typeof getAll5000Words === "function") ? getAll5000Words() : [];
-      const allSents = (typeof getAll5000Sentences === "function") ? getAll5000Sentences() : [];
-      /* Simple jobs for A1 and A2: the level's own word cards name doctor, engineer, nurse and
-         student, so the first exams ask about work a beginner already knows in English. */
-      const BASIC_JOBS_DATA = [
-        { sector: 'BASIC', en: 'Teacher', ar: 'معلم / مدرس', duties: 'تدريس الطلاب في الفصل', exEn: 'My teacher reads a book with us every morning.', exAr: 'معلمي يقرأ معنا كتاباً كل صباح.' },
-        { sector: 'BASIC', en: 'Doctor', ar: 'طبيب', duties: 'مساعدة المرضى في المستشفى', exEn: 'The doctor works in a big hospital in the city.', exAr: 'الطبيب يعمل في مستشفى كبير في المدينة.' },
-        { sector: 'BASIC', en: 'Nurse', ar: 'ممرض / ممرضة', duties: 'رعاية المرضى مع الطبيب', exEn: 'The nurse is kind and helps the doctor every day.', exAr: 'الممرضة لطيفة وتساعد الطبيب كل يوم.' },
-        { sector: 'BASIC', en: 'Engineer', ar: 'مهندس', duties: 'بناء وإصلاح الطرق والبيوت', exEn: 'My father is an engineer and he works in a new city.', exAr: 'والدي مهندس ويعمل في مدينة جديدة.' },
-        { sector: 'BASIC', en: 'Driver', ar: 'سائق', duties: 'قيادة حافلة أو سيارة أو تاكسي', exEn: 'The bus driver goes to the city at seven every morning.', exAr: 'سائق الحافلة يذهب إلى المدينة في السابعة كل صباح.' },
-        { sector: 'BASIC', en: 'Farmer', ar: 'مزارع', duties: 'العمل في الأرض مع الزرع والحيوانات', exEn: 'The farmer gets up early and works in his field.', exAr: 'المزارع يستيقظ مبكراً ويعمل في حقله.' },
-        { sector: 'BASIC', en: 'Shop assistant', ar: 'بائع في محل', duties: 'مساعدة الناس على الشراء في محل', exEn: 'The shop assistant says hello and helps the people.', exAr: 'البائع يقول مرحباً ويساعد الناس.' }
-      ];
-
-      /* B1 keeps the simple jobs and adds the everyday professional roles; the specialist titles
-         (surveying, MEP, BIM, surgery) stay for B2 and above. */
-      const MID_JOBS_KEYS = /English Teacher|Physician|Registered Nurse|Customer Service|Executive Assistant|Travel Agent|Tour Guide|Graphic Designer|Automotive Mechanic|Banker/;
-
-      function examJobsForLevel(lv) {
-        const band = String(lv || '').toUpperCase();
-        if (band === 'A1' || band === 'A2') return BASIC_JOBS_DATA;
-        if (band === 'B1') return BASIC_JOBS_DATA.concat(ALL_JOBS_DATA.filter(j => MID_JOBS_KEYS.test(j.en)));
-        return ALL_JOBS_DATA.filter(j => !/مساح|مساحة|جيوماتكس|هيدروغراف|جيوديسي|طبوغراف|GIS|Civil 3D|Survey|Geomatics|Photogrammetr|ArcGIS/i.test([j.en, j.ar, j.duties, j.exEn, j.exAr].join(' ')));
-      }
-
-      const result = {};
-
-      levels.forEach((lv, lvIdx) => {
-        const lvWords = allWords.filter(w => w.level === lv);
-        const lvSents = allSents.filter(s => s.level === lv);
-        const lvGrammar = ALL_GRAMMAR_ENCYCLOPEDIA[lv] || [];
-        const lvStories = LEVEL_STORIES_DATA[lv] || [];
-        const examsForLevel = [];
-
-        for (let eIdx = 0; eIdx < 15; eIdx++) {
-          const examNum = eIdx + 1;
-          const questions = [];
-          /* One pool per level band: simple jobs at A1/A2, the everyday roles at B1, the specialist
-             titles from B2 up. */
-          const examJobs = examJobsForLevel(lv);
-
-          for (let qIdx = 0; qIdx < 15; qIdx++) {
-            const globalSeed = (lvIdx * 225) + (eIdx * 15) + qIdx;
-            const qType = qIdx % 5; // 0: Vocab EN->AR, 1: Grammar Rule, 2: Surveying/Jobs, 3: Sentence Context, 4: Vocab AR->EN
-
-            if (qType === 0 && lvWords.length > 10) {
-              const wObj = lvWords[(eIdx * 7 + qIdx * 3) % lvWords.length];
-              const d1 = lvWords[(eIdx * 7 + qIdx * 3 + 5) % lvWords.length];
-              const d2 = lvWords[(eIdx * 7 + qIdx * 3 + 11) % lvWords.length];
-              const d3 = lvWords[(eIdx * 7 + qIdx * 3 + 19) % lvWords.length];
-              const rawOpts = [wObj.ar, d1.ar, d2.ar, d3.ar];
-              const shift = globalSeed % 4;
-              const opts = [0, 1, 2, 3].map(i => rawOpts[(i + shift) % 4]);
-              const ans = (4 - shift) % 4;
-              questions.push({
-                num: qIdx + 1,
-                cat: "مفردات المستوى " + lv,
-                q: `ما المعنى العربي الدقيق لكلمة "${wObj.en}" في سياق المستوى ${lv}؟`,
-                audioText: wObj.en,
-                opts,
-                ans,
-                exp: `كلمة "${wObj.en}" (${wObj.cat || "مفردات"}) تعني بالعربية: «${wObj.ar}».`
-              });
-            } else if (qType === 1 && lvGrammar.length > 0) {
-              const gRule = lvGrammar[(eIdx + qIdx) % lvGrammar.length];
-              const exPair = gRule.examples[(eIdx + qIdx) % gRule.examples.length];
-              const otherG1 = lvGrammar[(eIdx + qIdx + 1) % lvGrammar.length];
-              const otherG2 = lvGrammar[(eIdx + qIdx + 2) % lvGrammar.length];
-              const otherG3 = lvGrammar[(eIdx + qIdx + 3) % lvGrammar.length];
-              const rawOpts = [
-                `${gRule.titleEn} (${gRule.titleAr})`,
-                `${otherG1.titleEn} (${otherG1.titleAr})`,
-                `${otherG2.titleEn} (${otherG2.titleAr})`,
-                `${otherG3.titleEn} (${otherG3.titleAr})`
-              ];
-              const shift = (globalSeed + 1) % 4;
-              const opts = [0, 1, 2, 3].map(i => rawOpts[(i + shift) % 4]);
-              const ans = (4 - shift) % 4;
-              questions.push({
-                num: qIdx + 1,
-                cat: "قواعد المستوى " + lv,
-                q: `أي قاعدة نحوية من قواعد المستوى (${lv}) تنطبق على الجملة التالية: "${exPair.en}"؟`,
-                audioText: exPair.en,
-                opts,
-                ans,
-                exp: `هذه الجملة مثال تطبيقي على قاعدة «${gRule.titleAr}» وصيغتها: (${gRule.formula}) ومعناها: «${exPair.ar}».`
-              });
-            } else if (qType === 2) {
-              /* English only: this slot used to hand every other question to the surveying
-                 encyclopedia, which is not this academy's subject. It now asks the job-title
-                 question the other half already asked, at the same level and in the same slot. */
-              const jIdx = (lvIdx * 7 + eIdx * 5 + qIdx) % examJobs.length;
-              const jItem = examJobs[jIdx];
-              const d1 = examJobs[(jIdx + 5) % examJobs.length];
-              const d2 = examJobs[(jIdx + 11) % examJobs.length];
-              const d3 = examJobs[(jIdx + 17) % examJobs.length];
-              const rawOpts = [jItem.en, d1.en, d2.en, d3.en];
-              const shift = (globalSeed + 3) % 4;
-              const opts = [0, 1, 2, 3].map(i => rawOpts[(i + shift) % 4]);
-              const ans = (4 - shift) % 4;
-              questions.push({
-                num: qIdx + 1,
-                cat: "الوظائف والمهن",
-                q: `ما المسمى الوظيفي الصحيح بالإنجليزية لمهنة «${jItem.ar}» (المختص بـ: ${jItem.duties})؟`,
-                audioText: jItem.en,
-                opts,
-                ans,
-                exp: `المسمى الوظيفي هو "${jItem.en}". مثال: ${jItem.exEn} (${jItem.exAr}).`
-              });
-            } else if (qType === 3 && lvSents.length > 10) {
-              const sObj = lvSents[(eIdx * 11 + qIdx * 5) % lvSents.length];
-              const d1 = lvSents[(eIdx * 11 + qIdx * 5 + 6) % lvSents.length];
-              const d2 = lvSents[(eIdx * 11 + qIdx * 5 + 13) % lvSents.length];
-              const d3 = lvSents[(eIdx * 11 + qIdx * 5 + 21) % lvSents.length];
-              const rawOpts = [sObj.ar, d1.ar, d2.ar, d3.ar];
-              const shift = (globalSeed + 1) % 4;
-              const opts = [0, 1, 2, 3].map(i => rawOpts[(i + shift) % 4]);
-              const ans = (4 - shift) % 4;
-              questions.push({
-                num: qIdx + 1,
-                cat: "فهم الجمل والسياق",
-                q: `ما الترجمة العربية الدقيقة للجملة التالية: "${sObj.en}"؟`,
-                audioText: sObj.en,
-                opts,
-                ans,
-                exp: `الجملة "${sObj.en}" تترجم بدقة إلى: «${sObj.ar}».`
-              });
-            } else {
-              const wObj = lvWords[(eIdx * 13 + qIdx * 7 + 3) % lvWords.length];
-              const d1 = lvWords[(eIdx * 13 + qIdx * 7 + 9) % lvWords.length];
-              const d2 = lvWords[(eIdx * 13 + qIdx * 7 + 16) % lvWords.length];
-              const d3 = lvWords[(eIdx * 13 + qIdx * 7 + 23) % lvWords.length];
-              const rawOpts = [wObj.en, d1.en, d2.en, d3.en];
-              const shift = (globalSeed + 2) % 4;
-              const opts = [0, 1, 2, 3].map(i => rawOpts[(i + shift) % 4]);
-              const ans = (4 - shift) % 4;
-              questions.push({
-                num: qIdx + 1,
-                cat: "تحويل المفردات للإنجليزية",
-                q: `أي كلمة إنجليزية مما يلي تؤدي معنى «${wObj.ar}» في المستوى (${lv})؟`,
-                audioText: wObj.en,
-                opts,
-                ans,
-                exp: `الكلمة الإنجليزية المقابلة لـ «${wObj.ar}» هي "${wObj.en}".`
-              });
-            }
-          }
-
-          examsForLevel.push({
-            examNumber: examNum,
-            id: `${lv}-EX-${examNum}`,
-            level: lv,
-            title: EXAM_TITLES_BY_NUM[eIdx] || `الامتحان رقم ${examNum}`,
-            questionsCount: 15,
-            questions
-          });
-        }
-
-        result[lv] = examsForLevel;
-      });
-
-      _cachedAllLevelExams = result;
-      return result;
+      /* Stage 2: the bank is served from Firestore. This build carries no questions and cannot make
+         any, so the only bank that exists is the one that arrived from the server. */
+      return (ME_EXAMS_BANK && Object.keys(ME_EXAMS_BANK).length) ? ME_EXAMS_BANK : {};
     }
 
     // ============================================================================
@@ -36276,14 +36113,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       surface() {
         try { if (typeof renderExamsModule === 'function') renderExamsModule(); } catch (e) {}
       },
-      /* What this build still carries. Removed in the build that serves the bank only. */
-      embeddedCopy() {
-        try { return (typeof buildAllLevelExams === 'function') ? buildAllLevelExams() : {}; } catch (e) { return {}; }
-      },
-      /* What the owner uploads: the bank this page can build right now. */
-      payload() {
-        try { return (typeof buildAllLevelExams === 'function') ? buildAllLevelExams() : null; } catch (e) { return null; }
-      }
+      /* This build carries no copy of the bank: until the pack arrives the stage shows its lock. */
+      embeddedCopy() { return {}; }
     }
   };
 
@@ -36584,6 +36415,17 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     const access = accessNow();
     const code = errors[packId] || '';
     const guest = !access.gmail;
+    /* A pack on its way is not a lock, it is a wait. A student who has paid must never be told to
+       subscribe because their own connection is slow; they get a plain waiting card while a fetch is
+       in flight, and the moment it stops being in flight without an answer they get the try-again
+       card instead, so nothing here can spin for ever. */
+    if (!code && !locked[packId] && access.allowed && (busy[packId] || (lastAttempt[packId] && Date.now() - lastAttempt[packId] < 20000))) {
+      return '<div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 p-5 sm:p-6 text-center space-y-3">' +
+        '<div class="w-14 h-14 mx-auto rounded-2xl bg-white border-2 border-indigo-200 flex items-center justify-center text-2xl shadow-sm">\u23f3</div>' +
+        '<h4 class="text-base sm:text-lg font-extrabold text-slate-900">\u23f3 \u0628\u0646\u062c\u064a\u0628 \u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0645\u0646 \u0627\u0644\u0633\u064a\u0631\u0641\u0631\u2026</h4>' +
+        '<p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto">\u0627\u0644\u0627\u0645\u062a\u062d\u0627\u0646\u0627\u062a \u0628\u062a\u062c\u064a \u0645\u0646 \u0633\u064a\u0631\u0641\u0631 \u0627\u0644\u0623\u0643\u0627\u062f\u064a\u0645\u064a\u0629 \u062f\u0644\u0648\u0642\u062a\u064a. \u062b\u0627\u0646\u064a\u0629 \u0648\u0627\u062d\u062f\u0629 \u0648\u0647\u062a\u0644\u0627\u0642\u064a\u0647\u0627 \u0647\u0646\u0627.</p>' +
+        '</div>';
+    }
     const btn = 'inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm transition';
     const ghost = 'inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold border border-slate-300 transition';
     let title = '';
@@ -36594,6 +36436,12 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       title = '🔒 الدروس للمشتركين';
       body = 'المحتوى ده متاح لحساب طالب مفعّل. سجّل دخول بحسابك، ولو لسه مش مشترك ابعت طلب الاشتراك من هنا.';
       action = '<button type="button" class="' + btn + '" onclick="ME_PACKS.subscribe(false)">🟢 اشترك الآن</button>';
+    } else if (!access.uid) {
+      /* No real session behind this device record: that is a sign-in problem, not a subscription
+         problem, and it must never read as "your subscription is not active". */
+      title = '\u{1F4F6} \u0645\u062d\u062a\u0627\u062c \u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644 \u0628\u0627\u0644\u0646\u062a \u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629';
+      body = '\u062d\u0633\u0627\u0628\u0643 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u0634\u063a\u0627\u0644\u060c \u0628\u0633 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0628\u062a\u062c\u064a \u0645\u0646 \u0627\u0644\u0633\u064a\u0631\u0641\u0631. \u0627\u0641\u062a\u062d \u0627\u0644\u0646\u062a \u0648\u0627\u0646\u062a \u0645\u0633\u062c\u0644 \u062f\u062e\u0648\u0644 \u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629\u060c \u0648\u0628\u0639\u062f\u0647\u0627 \u0628\u062a\u062a\u062d\u0641\u0638 \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643 \u0648\u062a\u0634\u062a\u063a\u0644 \u0628\u062f\u0648\u0646 \u0646\u062a.';
+      action = '<button type="button" class="' + ghost + '" onclick="ME_PACKS.retry(\'' + packId + '\')">\u{1F504} \u062d\u0627\u0648\u0644 \u062a\u0627\u0646\u064a</button>';
     } else if (code === 'permission-denied' || locked[packId]) {
       title = '🔒 اشتراكك مش مفعّل — الدروس مقفولة';
       body = 'المحتوى ده للمشتركين بس. جدّد اشتراكك وبعد التفعيل افتح التاب تاني وهتلاقي الدروس رجعت.';
