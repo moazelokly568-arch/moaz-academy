@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-25T16:35">
+  <meta name="me-build" content="2026-12-25T17:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1757,6 +1757,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         <div class="hidden xl:flex items-center gap-1.5 shrink-0">
           <button type="button" data-tab-jump="roadmap" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 transition">🏠 الرئيسية</button>
           <button type="button" data-tab-jump="studentdashboard" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">📊 لوحة الطالب</button>
+          <button type="button" data-tab-jump="courses" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition">🎓 الكورسات</button>
           <button type="button" data-tab-jump="americanaccent" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 transition">🇺🇸 النطق الأمريكي</button>
           <button type="button" data-tab-jump="ytcourses" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition">▶️ اليوتيوب</button>
           <button type="button" data-tab-jump="placement" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition">🧭 تحديد المستوى</button>
@@ -1922,53 +1923,53 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               <span>▶️</span>
               <span>كورسات اليوتيوب</span>
             </button>
-            <button type="button" data-tab="alphabet" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
+                        <button type="button" data-tab="alphabet" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
               <span>🔤</span>
-              <span class="nav-stage-label" data-stage-num="1">مرحلة 1: الصوتيات والنطق</span>
+              <span class="nav-stage-label" data-stage-num="1">مرحلة 1: الصوتيات</span>
             </button>
             <button type="button" data-tab="vocab" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
               <span>🗂️</span>
-              <span class="nav-stage-label" data-stage-num="2">مرحلة 2: الكلمات والبطاقات</span>
+              <span class="nav-stage-label" data-stage-num="2">مرحلة 2: الكلمات</span>
             </button>
             <button type="button" data-tab="grammar" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
               <span>🧩</span>
-              <span class="nav-stage-label" data-stage-num="3">مرحلة 3: القواعد والجمل</span>
+              <span class="nav-stage-label" data-stage-num="3">مرحلة 3: القواعد</span>
+            </button>
+            <button type="button" data-tab="sentences5000" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
+              <span>🗣️</span>
+              <span class="nav-stage-label" data-stage-num="4">مرحلة 4: الجمل</span>
             </button>
             <button type="button" data-tab="dialogues" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
               <span>💬</span>
-              <span class="nav-stage-label" data-stage-num="4">مرحلة 4: المحادثات</span>
+              <span class="nav-stage-label" data-stage-num="5">مرحلة 5: المحادثات</span>
             </button>
-            <button type="button" data-tab="videos" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200">
+            <button type="button" data-tab="stories" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
+              <span>📖</span>
+              <span class="nav-stage-label" data-stage-num="6">مرحلة 6: القصص</span>
+            </button>
+            <button type="button" data-tab="books" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
+              <span>📕</span>
+              <span class="nav-stage-label" data-stage-num="7">مرحلة 7: الكتب</span>
+            </button>
+            <button type="button" data-tab="videos" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
               <span>🎬</span>
-              <span class="nav-stage-label" data-stage-num="5">مرحلة 5: Hearing & Speaking</span>
+              <span class="nav-stage-label" data-stage-num="8">مرحلة 8: الاستماع</span>
+            </button>
+            <button type="button" data-tab="exams" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
+              <span>📝</span>
+              <span class="nav-stage-label" data-stage-num="9">مرحلة 9: الامتحانات</span>
             </button>
             <button type="button" data-tab="quiz" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
               <span>🏆</span>
-              <span class="nav-stage-label" data-stage-num="6">مرحلة 6: اختبار المستوى</span>
-            </button>
-            <button type="button" data-tab="exams" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-indigo-800 bg-indigo-50 border border-indigo-200">
-              <span>📝</span>
-              <span>90 امتحان للمستويات</span>
+              <span class="nav-stage-label" data-stage-num="10">مرحلة 10: الاختبار</span>
             </button>
             <button type="button" data-tab="allgrammar" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-emerald-800 bg-emerald-50 border border-emerald-200">
               <span>⚖️</span>
               <span>موسوعة كل القواعد</span>
             </button>
-            <button type="button" data-tab="books" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-teal-800 bg-teal-50 border border-teal-200">
-              <span>📚</span>
-              <span>كتب الإنجليزية PDF</span>
-            </button>
-            <button type="button" data-tab="stories" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-rose-800 bg-rose-50 border border-rose-200">
-              <span>📖</span>
-              <span>قصص المستويات</span>
-            </button>
             <button type="button" data-tab="words5000" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-indigo-700 bg-indigo-50 border border-indigo-200">
               <span>📘</span>
               <span>أهم 5000 كلمة</span>
-            </button>
-            <button type="button" data-tab="sentences5000" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-emerald-700 bg-emerald-50 border border-emerald-200">
-              <span>🗣️</span>
-              <span>أهم 5000 جملة</span>
             </button>
             <button type="button" data-tab="dialogues5000" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-sky-800 bg-sky-50 border border-sky-200">
               <span>👔</span>
@@ -2447,7 +2448,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
             <label class="block text-xs font-extrabold text-slate-800 mb-1">1️⃣ اسم الطالب الكامل بالعربية <span class="text-rose-600">* (إجباري)</span>:</label>
             <input id="auth-input-name-ar" type="text" required placeholder="اكتب اسمك الكامل باللغة العربية (مثال: أحمد محمد علي)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 gap-2.5">
             <div>
               <label class="block text-xs font-extrabold text-slate-800 mb-1">2️⃣ الاسم الكامل بالإنجليزية <span class="text-rose-600">* (إجباري)</span>:</label>
               <input id="auth-input-name-en" type="text" dir="ltr" required placeholder="e.g. Ahmed Mohamed Ali" class="font-en w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -2455,12 +2456,12 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
             <div>
               <label class="block text-xs font-extrabold text-slate-800 mb-1">📊 مستواك الحالي للبدء:</label>
               <select id="auth-input-init-level" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="A1">A1 • مبتدئ من الصفر (Beginner)</option>
-                <option value="A2">A2 • أساسي (Elementary)</option>
-                <option value="B1">B1 • متوسط (Intermediate)</option>
-                <option value="B2">B2 • فوق المتوسط (Upper-Int)</option>
-                <option value="C1">C1 • متقدم (Advanced)</option>
-                <option value="C2">C2 • إتقان وطلاقة (Mastery)</option>
+                <option value="A1">A1 • تأسيسي ومبتدئ</option>
+                <option value="A2">A2 • أساسي وما قبل المتوسط</option>
+                <option value="B1">B1 • متوسط مستقل</option>
+                <option value="B2">B2 • فوق المتوسط</option>
+                <option value="C1">C1 • متقدم وأكاديمي</option>
+                <option value="C2">C2 • إتقان تام (Mastery)</option>
               </select>
             </div>
           </div>
@@ -5737,25 +5738,19 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         <div class="space-y-2">
           <span class="text-xs font-black text-indigo-700 block">📚 مراحل الدراسة الأساسية للمستوى:</span>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-mobile-tab="alphabet" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🔤 1. الصوتيات والنطق</button>
-            <button type="button" data-mobile-tab="vocab" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🗂️ 2. الكلمات والبطاقات</button>
-            <button type="button" data-mobile-tab="grammar" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🧩 3. القواعد والجمل</button>
-            <button type="button" data-mobile-tab="dialogues" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">💬 4. المحادثات</button>
-            <button type="button" data-mobile-tab="videos" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🎬 5. استوديو التحدث</button>
-            <button type="button" data-mobile-tab="quiz" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🏆 6. اختبار المستوى</button>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <span class="text-xs font-black text-purple-700 block">🌟 الموسوعات الشاملة واليوتيوب والامتحانات:</span>
-          <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-mobile-tab="alphabet" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🔤 1. الصوتيات</button>
+            <button type="button" data-mobile-tab="vocab" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🗂️ 2. الكلمات</button>
+            <button type="button" data-mobile-tab="grammar" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🧩 3. القواعد</button>
+            <button type="button" data-mobile-tab="sentences5000" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🗣️ 4. الجمل</button>
+            <button type="button" data-mobile-tab="dialogues" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">💬 5. المحادثات</button>
+            <button type="button" data-mobile-tab="stories" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">📖 6. القصص</button>
+            <button type="button" data-mobile-tab="books" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">📕 7. الكتب</button>
+            <button type="button" data-mobile-tab="videos" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🎬 8. الاستماع</button>
+            <button type="button" data-mobile-tab="exams" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">📝 9. الامتحانات</button>
+            <button type="button" data-mobile-tab="quiz" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🏆 10. الاختبار</button>
             <button type="button" data-mobile-tab="ytcourses" class="p-2.5 rounded-xl bg-red-50 text-red-900 text-xs font-extrabold text-right">▶️ كورسات اليوتيوب</button>
-            <button type="button" data-mobile-tab="exams" class="p-2.5 rounded-xl bg-indigo-50 text-indigo-900 text-xs font-extrabold text-right">📝 90 امتحاناً شاملاً</button>
             <button type="button" data-mobile-tab="allgrammar" class="p-2.5 rounded-xl bg-emerald-50 text-emerald-900 text-xs font-extrabold text-right">⚖️ موسوعة القواعد</button>
-            <button type="button" data-mobile-tab="stories" class="p-2.5 rounded-xl bg-rose-50 text-rose-900 text-xs font-extrabold text-right">📖 قصص المستويات</button>
-            <button type="button" data-mobile-tab="books" class="p-2.5 rounded-xl bg-teal-50 text-teal-900 text-xs font-extrabold text-right">📚 كتب الإنجليزية PDF</button>
             <button type="button" data-mobile-tab="words5000" class="p-2.5 rounded-xl bg-indigo-50 text-indigo-900 text-xs font-bold text-right">📘 أهم 5000 كلمة</button>
-            <button type="button" data-mobile-tab="sentences5000" class="p-2.5 rounded-xl bg-emerald-50 text-emerald-900 text-xs font-bold text-right">🗣️ أهم 5000 جملة</button>
             <button type="button" data-mobile-tab="dialogues5000" class="p-2.5 rounded-xl bg-sky-50 text-sky-900 text-xs font-bold text-right">👔 المقابلات الشخصية</button>
             <button type="button" data-mobile-tab="jobs" class="p-2.5 rounded-xl bg-amber-50 text-amber-900 text-xs font-bold text-right">📐 الوظائف والمساحة</button>
             <button type="button" data-mobile-tab="wordgame" class="p-2.5 rounded-xl bg-purple-50 text-purple-900 text-xs font-bold text-right">🎮 لعبة الكلمات</button>
@@ -5814,7 +5809,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         titleAr: 'المستوى الأول (A1) • المبتدئ والتأسيس الشامل (Beginner)',
         colorBtn: 'bg-indigo-600 hover:bg-indigo-700 text-white',
         colorBadge: 'bg-indigo-600 text-white',
-        desc: 'منهج تأسيسي متكامل من 10 مراحل متدرجة: لا ينتقل الطالب منه إلا بعد إتقان الحروف والأصوات المركبة، الثروة اللغوية التأسيسية، جمل الحياة اليومية، القواعد المشروحة بالكامل، المحادثات، القصص، كتاب المستوى PDF، والامتحانات الشاملة.',
+        desc: 'منهج تأسيسي متكامل من 10 مراحل متدرجة: لا ينتقل الطالب منه إلا بعد إتقان الحروف والأصوات المركبة، الثروة اللغوية التأسيسية، القواعد المشروحة بالكامل، جمل الحياة اليومية، المحادثات، القصص، كتب المستوى PDF، والامتحانات الشاملة.',
         stages: [
           { tab: 'alphabet',      num: 1,  icon: '🔤', title: 'المرحلة 1 (A1): الحروف الأبجدية و10 قواعد صوتيات ونطق تأسيسية', desc: 'إتقان الـ 26 حرفاً، الحروف المتحركة والساكنة، والأصوات المركبة (sh, ch, th, ph)، مع قواعد نطق الحرفين c و g.' },
           { tab: 'vocab',         num: 2,  icon: '🗂️', title: 'المرحلة 2 (A1): الكلمات المكثفة والبطاقات وجمل المستوى التأسيسية', desc: 'الضمائر، التحيات، العائلة، الأرقام، الألوان، الوظائف، وبنك الجمل السياقية لمستوى A1.' },
@@ -5822,7 +5817,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           { tab: 'sentences5000', num: 4,  icon: '🗣️', title: 'المرحلة 4 (A1): إتقان الجمل اليومية والتعبيرات الحياتية للمستوى', desc: 'حفظ وتطبيق الجمل الإنجليزية الأساسية للمواقف اليومية والتعارف بالصوت والترجمة.' },
           { tab: 'dialogues',     num: 5,  icon: '💬', title: 'المرحلة 5 (A1): المحادثات الواقعية الناطقة (5 سيناريوهات كاملة)', desc: 'محادثات كاملة للتعارف، العائلة والمنزل، قاعة الدراسة والسؤال عن الكتب والواجب، الروتين اليومي وأيام الأسبوع، ومتجر البقالة.' },
           { tab: 'stories',       num: 6,  icon: '📖', title: 'المرحلة 6 (A1): القراءة التحليلية وقصص المستوى (3 قصص + 30 سؤالاً)', desc: 'قراءة واستماع 3 قصص مشوقة لمستوى A1 وحل 10 أسئلة فهم واستيعاب لكل قصة.' },
-          { tab: 'books',         num: 7,  icon: '📕', title: 'المرحلة 7 (A1): دراسة كتاب المستوى الأول المعتمد (قراءة وتنزيل PDF)', desc: 'قراءة وتنزيل كتاب التأسيس الشامل لمستوى A1 وحل تدريبات فصوله الخمسة.' },
+          { tab: 'books',         num: 7,  icon: '📕', title: 'المرحلة 7 (A1): دراسة كتب المستوى الأول المعتمدة (قراءة وتنزيل PDF)', desc: 'قراءة وتنزيل كتب المستوى الأول الثلاثة: كتاب إبراهيم عادل (Level 1)، وEssential Grammar in Use (الكتاب الأحمر)، وOxford Word Skills Basic، وحل تدريباتها.' },
           { tab: 'videos',        num: 8,  icon: '🎬', title: 'المرحلة 8 (A1): استوديو الاستماع والتحدث بالمايك (Hearing & Speaking)', desc: 'دروس مرئية تفاعلية لمحاكاة النطق الصحيح وتقديم نفسك بالإنجليزية بثقة.' },
           { tab: 'exams',         num: 9,  icon: '📝', title: 'المرحلة 9 (A1): بنك امتحانات المستوى الأول (15 امتحاناً تفاعلياً)', desc: 'التدرب على امتحانات مستوى A1 المتدرجة (15 سؤالاً لكل امتحان مع التصحيح الفوري).' },
           { tab: 'quiz',          num: 10, icon: '🏆', title: 'المرحلة 10 (A1): الاختبار النهائي الشامل واعتماد شهادة مستوى A1', desc: 'اختبار تقييمي شامل من 12 سؤالاً يغطي الصوتيات والكلمات والجمل والقواعد لإصدار شهادة A1.' }
@@ -5845,7 +5840,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           { tab: 'sentences5000', num: 4,  icon: '🗣️', title: 'المرحلة 4 (A2): إتقان جمل المواقف اليومية والسفر والتسوق', desc: 'حفظ وممارسة الجمل الحوارية الأساسية في الشارع والمطعم والمطار والطبيب.' },
           { tab: 'dialogues',     num: 5,  icon: '💬', title: 'المرحلة 5 (A2): المحادثات العملية الناطقة (5 سيناريوهات كاملة)', desc: 'حوارات واقعية في المقهى، شراء الملابس، السؤال عن الاتجاهات، عيادة الطبيب، وحجز القطار.' },
           { tab: 'stories',       num: 6,  icon: '📖', title: 'المرحلة 6 (A2): القراءة التحليلية وقصص المستوى (3 قصص + 30 سؤالاً)', desc: 'قراءة واستماع 3 قصص متدرجة لمستوى A2 مع الكلمات المفتاحية و10 أسئلة لكل قصة.' },
-          { tab: 'books',         num: 7,  icon: '📗', title: 'المرحلة 7 (A2): دراسة كتاب المستوى الثاني المعتمد (قراءة وتنزيل PDF)', desc: 'قراءة وتنزيل كتب المستوى الثاني: كتاب إبراهيم عادل (Level 2)، وInterchange Intro، وقصص Oxford Bookworms، وحل تدريباتها.' },
+          { tab: 'books',         num: 7,  icon: '📗', title: 'المرحلة 7 (A2): دراسة كتب المستوى الثاني المعتمدة (قراءة وتنزيل PDF)', desc: 'قراءة وتنزيل كتب المستوى الثاني: كتاب إبراهيم عادل (Level 2)، وInterchange Intro، وقصص Oxford Bookworms، وحل تدريباتها.' },
           { tab: 'videos',        num: 8,  icon: '🎬', title: 'المرحلة 8 (A2): استوديو الاستماع والتحدث بالمايك (Hearing & Speaking)', desc: 'فيديوهات تفاعلية لطلب الطعام ووصف الأماكن والاتجاهات والقراءة المسموعة.' },
           { tab: 'exams',         num: 9,  icon: '📝', title: 'المرحلة 9 (A2): بنك امتحانات المستوى الثاني (15 امتحاناً تفاعلياً)', desc: 'اجتياز امتحانات مستوى A2 الشاملة على المفردات والأزمنة والمواقف.' },
           { tab: 'quiz',          num: 10, icon: '🏆', title: 'المرحلة 10 (A2): الاختبار النهائي الشامل واعتماد شهادة مستوى A2', desc: 'اختبار نهائي من 12 سؤالاً شاملاً للتأكد من الإتقان التام لمستوى A2 وإصدار الشهادة.' }
@@ -5868,7 +5863,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           { tab: 'sentences5000', num: 4,  icon: '🗣️', title: 'المرحلة 4 (B1): إتقان جمل التعبير عن الرأي والخبرات والأهداف', desc: 'دراسة وحفظ الجمل المهنية والحياتية للتحدث عن خبراتك وخططك المستقبلية بطلاقة.' },
           { tab: 'dialogues',     num: 5,  icon: '💬', title: 'المرحلة 5 (B1): محادثات المطار والفنادق وبيئة العمل (5 سيناريوهات)', desc: 'حوارات متكاملة في المطار، استقبال الفندق، التخطيط المهني، وحل المشكلات التقنية.' },
           { tab: 'stories',       num: 6,  icon: '📖', title: 'المرحلة 6 (B1): القراءة التحليلية وقصص المستوى (3 قصص + 30 سؤالاً)', desc: 'قراءة واستماع قصص المستوى المتوسط B1 مع استخراج المفردات وحل أسئلة الاستيعاب.' },
-          { tab: 'books',         num: 7,  icon: '📘', title: 'المرحلة 7 (B1): دراسة كتاب المستوى الثالث المعتمد (قراءة وتنزيل PDF)', desc: 'قراءة وتنزيل كتب المستوى الثالث: كتاب إبراهيم عادل (Level 3)، وEnglish Grammar in Use (الكتاب الأزرق)، وEnglish Vocabulary in Use، وAmerican Accent Training.' },
+          { tab: 'books',         num: 7,  icon: '📘', title: 'المرحلة 7 (B1): دراسة كتب المستوى الثالث المعتمدة (قراءة وتنزيل PDF)', desc: 'قراءة وتنزيل كتب المستوى الثالث: كتاب إبراهيم عادل (Level 3)، وEnglish Grammar in Use (الكتاب الأزرق)، وEnglish Vocabulary in Use، وAmerican Accent Training.' },
           { tab: 'videos',        num: 8,  icon: '🎬', title: 'المرحلة 8 (B1): استوديو الاستماع والتحدث وتقنية Shadowing', desc: 'تدريبات سمعية وصوتية لتطوير سرعة البديهة والطلاقة الطبيعية بالمايك.' },
           { tab: 'exams',         num: 9,  icon: '📝', title: 'المرحلة 9 (B1): بنك امتحانات المستوى الثالث (15 امتحاناً تفاعلياً)', desc: 'اختبارات متدرجة تغطي كافة قواعد ومفردات ومواقف المستوى المتوسط B1.' },
           { tab: 'quiz',          num: 10, icon: '🏆', title: 'المرحلة 10 (B1): الاختبار النهائي الشامل واعتماد شهادة مستوى B1', desc: 'اختبار ختامي من 12 سؤالاً لاعتماد إتقانك الكامل لمستوى B1.' }
@@ -5891,7 +5886,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           { tab: 'sentences5000', num: 4,  icon: '🗣️', title: 'المرحلة 4 (B2): إتقان جمل الاجتماعات والمراسلات الرسمية والتفاوض', desc: 'حفظ وتطبيق الجمل الاحترافية المستخدمة في الشركات والاجتماعات والإيميلات.' },
           { tab: 'dialogues',     num: 5,  icon: '💬', title: 'المرحلة 5 (B2): محادثات مقابلات العمل وإدارة المشاريع (5 سيناريوهات)', desc: 'حوارات متقدمة لاجتياز مقابلات التوظيف والتفاوض على العقود وإدارة فرق العمل.' },
           { tab: 'stories',       num: 6,  icon: '📖', title: 'المرحلة 6 (B2): القراءة التحليلية وقصص المستوى (3 قصص + 30 سؤالاً)', desc: 'قراءة نصوص وقصص المستوى فوق المتوسط B2 وحل تدريبات الفهم النقدي.' },
-          { tab: 'books',         num: 7,  icon: '📙', title: 'المرحلة 7 (B2): دراسة كتاب المستوى الرابع وSlango (قراءة وتنزيل PDF)', desc: 'قراءة وتنزيل كتاب الطلاقة المهنية وتعبيرات الحياة اليومية وإيميلات العمل.' },
+          { tab: 'books',         num: 7,  icon: '📙', title: 'المرحلة 7 (B2): دراسة كتب المستوى الرابع وSlango (قراءة وتنزيل PDF)', desc: 'قراءة وتنزيل كتابَي المستوى الرابع: كتاب إبراهيم عادل (Level 4) وEnglish Collocations in Use، وحل تدريباتهما.' },
           { tab: 'videos',        num: 8,  icon: '🎬', title: 'المرحلة 8 (B2): استوديو العروض التقديمية والتحدث المهني بالمايك', desc: 'فيديوهات تفاعلية للتدرب على الإقناع والتفاوض والتحدث تحت ضغط العمل.' },
           { tab: 'exams',         num: 9,  icon: '📝', title: 'المرحلة 9 (B2): بنك امتحانات المستوى الرابع (15 امتحاناً تفاعلياً)', desc: 'امتحانات شاملة لقياس جاهزيتك المهنية واللغوية في مستوى B2.' },
           { tab: 'quiz',          num: 10, icon: '🏆', title: 'المرحلة 10 (B2): الاختبار النهائي الشامل واعتماد شهادة مستوى B2', desc: 'اختبار ختامي من 12 سؤالاً لاعتماد إتقانك الكامل لمستوى B2.' }
@@ -5914,7 +5909,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           { tab: 'sentences5000', num: 4,  icon: '🗣️', title: 'المرحلة 4 (C1): إتقان جمل الأبحاث والمؤتمرات والمناظرات العلمية', desc: 'التدرب على الصياغات الأكاديمية الرصينة المستخدمة في اختبارات IELTS و TOEFL.' },
           { tab: 'dialogues',     num: 5,  icon: '💬', title: 'المرحلة 5 (C1): محادثات المؤتمرات والنقاش الأكاديمي (5 سيناريوهات)', desc: 'مناقشات علمية وأكاديمية متعمقة حول منهجيات البحث والتحول الرقمي والقيادة.' },
           { tab: 'stories',       num: 6,  icon: '📖', title: 'المرحلة 6 (C1): القراءة النقدية وقصص المستوى (3 قصص + 30 سؤالاً)', desc: 'تحليل نصوص وقصص المستوى المتقدم C1 والإجابة عن أسئلة الاستيعاب الدقيق.' },
-          { tab: 'books',         num: 7,  icon: '📓', title: 'المرحلة 7 (C1): دراسة كتاب المستوى الخامس والتحضير لـ IELTS (PDF)', desc: 'قراءة وتنزيل كتب المستوى الخامس: دليل إبراهيم عادل للمستوى المتقدم والتحضير لـ IELTS & TOEFL، وAdvanced Grammar in Use (الكتاب الأخضر).' },
+          { tab: 'books',         num: 7,  icon: '📓', title: 'المرحلة 7 (C1): دراسة كتب المستوى الخامس والتحضير لـ IELTS (PDF)', desc: 'قراءة وتنزيل كتب المستوى الخامس: دليل إبراهيم عادل للمستوى المتقدم والتحضير لـ IELTS & TOEFL، وAdvanced Grammar in Use (الكتاب الأخضر).' },
           { tab: 'videos',        num: 8,  icon: '🎬', title: 'المرحلة 8 (C1): استوديو المحاضرات والعروض التقديمية الكبرى (Keynotes)', desc: 'فيديوهات تفاعلية لإلقاء الكلمات الرئيسية والرد الاحترافي على أسئلة الجمهور.' },
           { tab: 'exams',         num: 9,  icon: '📝', title: 'المرحلة 9 (C1): بنك امتحانات المستوى الخامس (15 امتحاناً تفاعلياً)', desc: 'امتحانات متقدمة تحاكي المعايير الأكاديمية الدولية لمستوى C1.' },
           { tab: 'quiz',          num: 10, icon: '🏆', title: 'المرحلة 10 (C1): الاختبار النهائي الشامل واعتماد شهادة مستوى C1', desc: 'اختبار ختامي من 12 سؤالاً لاعتماد إتقانك الكامل لمستوى C1.' }
@@ -5931,13 +5926,13 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         colorBadge: 'bg-slate-900 text-amber-300',
         desc: 'قمة الإطار العالمي للغات (CEFR) في 10 مراحل شاملة: يضمن إتقان البلاغة الرفيعة، القلب اللغوي (Inversion)، الصيغة الشرطية الدبلوماسية، والفروق الدقيقة في المعنى (Nuance).',
         stages: [
-          { tab: 'alphabet',      num: 1,  icon: '🔤', title: 'المرحلة 1 (C2): البلاغة الصوتية وسرعة المتحدث الأصلي (10 قواعد نطق)', desc: 'إتقان الكادينزا البلاغية، النبرة الدبلوماسية، والوصل الصوتي الكامل بسرعة المتحدث الأصلي.' },
+          { tab: 'alphabet',      num: 1,  icon: '🔤', title: 'المرحلة 1 (C2): البلاغة الصوتية وسرعة المتحدث الأصلي (10 قواعد نطق)', desc: 'إتقان الإيقاع البلاغي، النبرة الدبلوماسية، والوصل الصوتي الكامل بسرعة المتحدث الأصلي.' },
           { tab: 'vocab',         num: 2,  icon: '🗂️', title: 'المرحلة 2 (C2): المفردات البلاغية والدبلوماسية الرفيعة وجمل الإتقان', desc: 'أرقى المصطلحات الأدبية والفكرية والدبلوماسية وبنك الجمل البلاغية لمستوى C2.' },
           { tab: 'grammar',       num: 3,  icon: '🧩', title: 'المرحلة 3 (C2): قواعد البلاغة والقلب اللغوي المشروحة بالكامل', desc: 'شرح تفصيلي لـ 14 قاعدة (القلب البلاغي Inversion، الشرط بدون If، صيغة Subjunctive، والتحويل الاسمي).' },
           { tab: 'sentences5000', num: 4,  icon: '🗣️', title: 'المرحلة 4 (C2): إتقان جمل الخطاب الدبلوماسي والتنفيذي الرفيع', desc: 'حفظ وممارسة أرقى الصياغات البلاغية المستخدمة في القمم الدولية والمؤلفات الفكرية.' },
           { tab: 'dialogues',     num: 5,  icon: '💬', title: 'المرحلة 5 (C2): محادثات القمم الدولية والفكر والأدب (5 سيناريوهات)', desc: 'حوارات رفيعة المستوى في الدبلوماسية الدولية والفلسفة اللغوية والقيادة العليا.' },
           { tab: 'stories',       num: 6,  icon: '📖', title: 'المرحلة 6 (C2): القراءة الأدبية والفكرية العميقة (3 قصص + 30 سؤالاً)', desc: 'قراءة وتحليل نصوص مستوى الإتقان C2 وحل أسئلة الفهم والاستنباط.' },
-          { tab: 'books',         num: 7,  icon: '👑', title: 'المرحلة 7 (C2): دراسة كتاب قمة الإتقان والبلاغة C2 (قراءة وتنزيل PDF)', desc: 'قراءة وتنزيل المرجع الكامل للمستوى السادس C2 وحل تدريباته.' },
+          { tab: 'books',         num: 7,  icon: '👑', title: 'المرحلة 7 (C2): دراسة كتب قمة الإتقان والبلاغة C2 (قراءة وتنزيل PDF)', desc: 'قراءة وتنزيل كتابَي المستوى السادس: كتاب إبراهيم عادل (Level 6) وCambridge IELTS & Longman TOEFL، وحل تدريباتهما.' },
           { tab: 'videos',        num: 8,  icon: '🎬', title: 'المرحلة 8 (C2): استوديو الخطابة التنفيذية والدبلوماسية بالمايك', desc: 'فيديوهات تفاعلية لإتقان الإلقاء البلاغي والتفاوض الدولي الرفيع.' },
           { tab: 'exams',         num: 9,  icon: '📝', title: 'المرحلة 9 (C2): بنك امتحانات مستوى الإتقان السادس (15 امتحاناً تفاعلياً)', desc: 'اختبارات شاملة لقياس الإتقان الكامل للغة الإنجليزية بمستوى المتحدث الأصلي.' },
           { tab: 'quiz',          num: 10, icon: '🏆', title: 'المرحلة 10 (C2): الاختبار النهائي الشامل واعتماد شهادة الإتقان C2', desc: 'الاختبار الختامي الأكبر (12 سؤالاً) للتخرج من مستوى الإتقان C2 وإصدار الشهادة الموثقة.' }
@@ -8318,6 +8313,13 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       return { done: 0, total: 1, pct: 0 };
     }
 
+    /* A stage whose content lives on the server has no count on this device yet. Printing 0 / 0
+       tells a student a fraction that can never move, so it says why instead. */
+    function stageFractionText(done, total) {
+      if (!total) return '🔒 للمشتركين';
+      return done + ' / ' + total;
+    }
+
     function getLevelOverallProgress(lv) {
       /* The ten stages the level roadmap and the certificate both name. */
       const stages = ['alphabet', 'vocab', 'grammar', 'sentences5000', 'dialogues', 'stories', 'books', 'videos', 'exams', 'quiz'];
@@ -8579,16 +8581,10 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
       // Update Nav Stage Labels with current level code
       document.querySelectorAll('.nav-stage-label').forEach(span => {
-        const stNum = span.getAttribute('data-stage-num');
-        const names = {
-          '1': `مرحلة 1 (${lv}): الصوتيات والنطق`,
-          '2': `مرحلة 2 (${lv}): الكلمات والبطاقات`,
-          '3': `مرحلة 3 (${lv}): القواعد والجمل`,
-          '4': `مرحلة 4 (${lv}): المحادثات`,
-          '5': `مرحلة 5 (${lv}): فيديوهات الاستماع`,
-          '6': `مرحلة 6 (${lv}): اختبار ${lv}`
-        };
-        if (names[stNum]) span.textContent = names[stNum];
+        /* The same ten stages the bar numbers, so the nav can never drift from it. */
+        const stNum = Number(span.getAttribute('data-stage-num'));
+        const stObj = (typeof CORE_TEN_STAGES !== 'undefined') ? CORE_TEN_STAGES[stNum - 1] : null;
+        if (stObj) span.textContent = `مرحلة ${stObj.idx} (${lv}): ${stObj.shortAr}`;
       });
 
       const activePill = document.getElementById('active-level-pill');
@@ -8610,15 +8606,12 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           const isSelected = code === lv;
           const prog = getLevelOverallProgress(code);
 
-          const unifiedStagesForCard = [
-            { tab: 'alphabet',      icon: '🔤', title: `المرحلة 1 (${code}): الصوتيات والحروف المركبة للمستوى` },
-            { tab: 'vocab',         icon: '🗂️', title: `المرحلة 2 (${code}): مرحلة الكلمات الخاصة بمستوى ${code} (من الـ 5000 كلمة)` },
-            { tab: 'sentences5000', icon: '🗣️', title: `المرحلة 3 (${code}): مرحلة الجمل الخاصة بمستوى ${code} (من الـ 5000 جملة)` },
-            { tab: 'grammar',       icon: '🧩', title: `المرحلة 4 (${code}): القواعد المشروحة ومختبر تكوين الجمل` },
-            { tab: 'dialogues',     icon: '💬', title: `المرحلة 5 (${code}): المحادثات الواقعية الناطقة للمستوى` },
-            { tab: 'videos',        icon: '🎬', title: `المرحلة 6 (${code}): الاستماع والتحدث بالمايك للمستوى` },
-            { tab: 'quiz',          icon: '🏆', title: `المرحلة 7 (${code}): الاختبار النهائي واعتماد شهادة ${code}` }
-          ];
+          const unifiedStagesForCard = ((typeof CORE_TEN_STAGES !== 'undefined') ? CORE_TEN_STAGES : []).map(st => ({
+            tab: st.tab,
+            icon: st.icon,
+            title: `المرحلة ${st.idx} (${code}): ${String(st.titleAr).replace(/^المرحلة\s*\d+\s*:\s*/, '')}`
+          }));
+
           const stagesListHtml = unifiedStagesForCard.map(st => {
             const stStat = getStageStatsForLevel(code, st.tab);
             const isStDone = stStat.done > 0 && stStat.done >= stStat.total;
@@ -8627,7 +8620,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
                 isStDone ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-slate-50 hover:bg-indigo-50 text-slate-700 border border-slate-200/80'
               }">
                 <span class="truncate">${st.icon} ${st.title}</span>
-                <span class="shrink-0 text-[10px] font-extrabold ${isStDone ? 'text-emerald-700' : 'text-indigo-600'}">${stStat.done}/${stStat.total} ${isStDone ? '✅' : '⬅️'}</span>
+                <span class="shrink-0 text-[10px] font-extrabold ${isStDone ? 'text-emerald-700' : 'text-indigo-600'}">${stageFractionText(stStat.done, stStat.total)} ${isStDone ? '✅' : '⬅️'}</span>
               </button>
             `;
           }).join('');
@@ -8659,7 +8652,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               </div>
               <!-- The 7 Unified Stages of this Level -->
               <div class="space-y-1.5">
-                <span class="text-[11px] font-extrabold text-indigo-900 block">📋 المراحل الـ 7 المنظمة لإتقان مستوى ${code} (شاملة كلمات وجمل المستوى من الـ 5000):</span>
+                <span class="text-[11px] font-extrabold text-indigo-900 block">📋 المراحل الـ 10 المنظمة لإتقان مستوى ${code} بالترتيب من 1 لـ 10:</span>
                 <div class="space-y-1">
                   ${stagesListHtml}
                 </div>
@@ -8809,7 +8802,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       const titleEl = document.getElementById('stages-box-title');
       const descEl = document.getElementById('stages-box-desc');
       if (badgeEl) badgeEl.textContent = `Level ${meta.num} • ${lv} (10 مراحل إتقان متكاملة)`;
-      if (titleEl) titleEl.textContent = `🗺️ المراحل الـ 7 المنظمة لإتقان ${meta.titleAr}`;
+      if (titleEl) titleEl.textContent = `🗺️ المراحل الـ 10 المنظمة لإتقان ${meta.titleAr}`;
       if (descEl) descEl.textContent = `ادرس المراحل الـ 10 بالترتيب (1. الصوتيات، 2. كلمات المستوى من الـ 5000 كلمة، 3. جمل المستوى من الـ 5000 جملة، 4. القواعد، 5. المحادثات، 6. الاستماع والتحدث، 7. اختبار وشهادة المستوى ${lv}):`;
 
       const tabsBox = document.getElementById('stages-level-tabs');
@@ -8850,7 +8843,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           </div>
           <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
             <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
-              <span>إنجاز المرحلة في ${lv}: ⁦${stat.done} / ${stat.total}⁩</span>
+              <span>إنجاز المرحلة في ${lv}: ⁦${stageFractionText(stat.done, stat.total)}⁩</span>
               <span class="text-emerald-600 font-extrabold">${stat.pct}%</span>
             </div>
             <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -19347,7 +19340,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           itemBtn.innerHTML = `
             <span class="text-xs font-extrabold truncate">${st.icon} ${st.title}</span>
             <span class="text-[11px] font-extrabold shrink-0 px-2 py-0.5 rounded ${stDone ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400 text-slate-950'}">
-              ⁦${stStat.done} / ${stStat.total}⁩ ${stDone ? '✓' : 'أكمل الآن'}
+              ⁦${stageFractionText(stStat.done, stStat.total)}⁩ ${stDone ? '✓' : 'أكمل الآن'}
             </span>
           `;
           itemBtn.addEventListener('click', () => switchTab(st.tab));
@@ -20852,9 +20845,29 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       const levels = ["A1", "A2", "B1", "B2", "C1", "C2"];
       const allWords = (typeof getAll5000Words === "function") ? getAll5000Words() : [];
       const allSents = (typeof getAll5000Sentences === "function") ? getAll5000Sentences() : [];
-      /* The job-title slot asks English job vocabulary, and surveying is not this academy's
-         subject: the pool skips surveying and geomatics jobs so none can come back this way. */
-      const examJobs = ALL_JOBS_DATA.filter(j => !/مساح|مساحة|جيوماتكس|هيدروغراف|جيوديسي|طبوغراف|GIS|Civil 3D|Survey|Geomatics|Photogrammetr|ArcGIS/i.test([j.en, j.ar, j.duties, j.exEn, j.exAr].join(" ")));
+      /* Simple jobs for A1 and A2: the level's own word cards name doctor, engineer, nurse and
+         student, so the first exams ask about work a beginner already knows in English. */
+      const BASIC_JOBS_DATA = [
+        { sector: 'BASIC', en: 'Teacher', ar: 'معلم / مدرس', duties: 'تدريس الطلاب في الفصل', exEn: 'My teacher reads a book with us every morning.', exAr: 'معلمي يقرأ معنا كتاباً كل صباح.' },
+        { sector: 'BASIC', en: 'Doctor', ar: 'طبيب', duties: 'مساعدة المرضى في المستشفى', exEn: 'The doctor works in a big hospital in the city.', exAr: 'الطبيب يعمل في مستشفى كبير في المدينة.' },
+        { sector: 'BASIC', en: 'Nurse', ar: 'ممرض / ممرضة', duties: 'رعاية المرضى مع الطبيب', exEn: 'The nurse is kind and helps the doctor every day.', exAr: 'الممرضة لطيفة وتساعد الطبيب كل يوم.' },
+        { sector: 'BASIC', en: 'Engineer', ar: 'مهندس', duties: 'بناء وإصلاح الطرق والبيوت', exEn: 'My father is an engineer and he works in a new city.', exAr: 'والدي مهندس ويعمل في مدينة جديدة.' },
+        { sector: 'BASIC', en: 'Driver', ar: 'سائق', duties: 'قيادة حافلة أو سيارة أو تاكسي', exEn: 'The bus driver goes to the city at seven every morning.', exAr: 'سائق الحافلة يذهب إلى المدينة في السابعة كل صباح.' },
+        { sector: 'BASIC', en: 'Farmer', ar: 'مزارع', duties: 'العمل في الأرض مع الزرع والحيوانات', exEn: 'The farmer gets up early and works in his field.', exAr: 'المزارع يستيقظ مبكراً ويعمل في حقله.' },
+        { sector: 'BASIC', en: 'Shop assistant', ar: 'بائع في محل', duties: 'مساعدة الناس على الشراء في محل', exEn: 'The shop assistant says hello and helps the people.', exAr: 'البائع يقول مرحباً ويساعد الناس.' }
+      ];
+
+      /* B1 keeps the simple jobs and adds the everyday professional roles; the specialist titles
+         (surveying, MEP, BIM, surgery) stay for B2 and above. */
+      const MID_JOBS_KEYS = /English Teacher|Physician|Registered Nurse|Customer Service|Executive Assistant|Travel Agent|Tour Guide|Graphic Designer|Automotive Mechanic|Banker/;
+
+      function examJobsForLevel(lv) {
+        const band = String(lv || '').toUpperCase();
+        if (band === 'A1' || band === 'A2') return BASIC_JOBS_DATA;
+        if (band === 'B1') return BASIC_JOBS_DATA.concat(ALL_JOBS_DATA.filter(j => MID_JOBS_KEYS.test(j.en)));
+        return ALL_JOBS_DATA.filter(j => !/مساح|مساحة|جيوماتكس|هيدروغراف|جيوديسي|طبوغراف|GIS|Civil 3D|Survey|Geomatics|Photogrammetr|ArcGIS/i.test([j.en, j.ar, j.duties, j.exEn, j.exAr].join(' ')));
+      }
+
       const result = {};
 
       levels.forEach((lv, lvIdx) => {
@@ -20867,6 +20880,9 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         for (let eIdx = 0; eIdx < 15; eIdx++) {
           const examNum = eIdx + 1;
           const questions = [];
+          /* One pool per level band: simple jobs at A1/A2, the everyday roles at B1, the specialist
+             titles from B2 up. */
+          const examJobs = examJobsForLevel(lv);
 
           for (let qIdx = 0; qIdx < 15; qIdx++) {
             const globalSeed = (lvIdx * 225) + (eIdx * 15) + qIdx;
@@ -31321,7 +31337,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           itemBtn.innerHTML = `
             <span class="text-xs font-extrabold truncate">${st.icon} ${st.title}</span>
             <span class="text-[11px] font-extrabold shrink-0 px-2 py-0.5 rounded ${stDone ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400 text-slate-950'}">
-              ⁦${stStat.done} / ${stStat.total}⁩ ${stDone ? '✓' : 'أكمل'}
+              ⁦${stageFractionText(stStat.done, stStat.total)}⁩ ${stDone ? '✓' : 'أكمل'}
             </span>
           `;
           itemBtn.addEventListener('click', () => switchTab(st.tab));
@@ -33959,7 +33975,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
                     المرحلة ${st.idx} من ${CORE_TEN_STAGES.length} • مستوى ${lv}
                   </span>
                   <span class="text-xs font-extrabold ${isDone ? 'text-emerald-700' : 'text-indigo-700'}">
-                    ${isDone ? '✅ مكتملة' : `${stat.pct}% (⁦${stat.done} / ${stat.total}⁩)`}
+                    ${isDone ? '✅ مكتملة' : (stat.total ? `${stat.pct}% (⁦${stat.done} / ${stat.total}⁩)` : '🔒 للمشتركين')}
                   </span>
                 </div>
                 <h4 class="text-sm sm:text-base font-black text-slate-900">${st.icon} ${st.titleAr}</h4>
@@ -34235,7 +34251,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       dialogues:     { one: 'محادثة واحدة', two: 'محادثتان', few: 'محادثات', many: 'محادثة' },
       stories:       { one: 'قصة واحدة', two: 'قصتان', few: 'قصص', many: 'قصة' },
       books:         { one: 'كتاب واحد', two: 'كتابان', few: 'كتب', many: 'كتاباً' },
-      videos:        { one: 'درس فيديو واحد', two: 'درسان', few: 'دروس فيديو', many: 'درس فيديو' },
+      videos:        { one: 'درس تفاعلي واحد', two: 'درسان تفاعليان', few: 'دروس تفاعلية', many: 'درساً تفاعلياً' },
       exams:         { one: 'امتحان واحد', two: 'امتحانان', few: 'امتحانات', many: 'امتحاناً' },
       quiz:          { one: 'سؤال واحد', two: 'سؤالان', few: 'أسئلة', many: 'سؤالاً' }
     };
@@ -34352,6 +34368,24 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       return list.slice().sort(function (a, b) { return (Number(a.num) || 0) - (Number(b.num) || 0); });
     }
 
+    /* The listening studio's lessons are the stage's own, not a shelf: when a course has no shelf
+       of its own, its stage lessons are listed here rather than denied under a 3-lesson count. */
+    function meCoursesStageLessons(code, stageTab) {
+      if (stageTab !== 'videos') return [];
+      try {
+        if (typeof VIDEO_LESSONS_DATA === 'undefined') return [];
+        return VIDEO_LESSONS_DATA.filter(function (v) { return v.level === code; })
+          .map(function (v, i) {
+            return {
+              num: i + 1,
+              titleAr: v.title || ('درس ' + (i + 1)),
+              minutesAr: String(v.duration || '').replace(/\s+/g, ''),
+              openStage: stageTab
+            };
+          });
+      } catch (e) { return []; }
+    }
+
     function meCoursesTotalLessons() {
       var n = 0;
       if (!COURSE_LESSONS) return 0;
@@ -34399,6 +34433,10 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         return '<div class="mc-video"><iframe loading="lazy" src="https://www.youtube.com/embed/' + meCoursesEsc(yt) +
           '?rel=0" title="' + meCoursesEsc(lesson.titleAr || 'درس') + '" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
       }
+      if (lesson.openStage) {
+        return '<div class="mc-slot">▶️ الدرس التفاعلي ده بيتشغل جوه المرحلة نفسها — <button type="button" data-mc="course" data-mc-level="' +
+          meCoursesEsc(lesson.level || '') + '" data-mc-tab="' + meCoursesEsc(lesson.openStage) + '" class="mc-inline-open">افتح المرحلة</button></div>';
+      }
       return '<div class="mc-slot">🎬 فيديو الدرس لسه ما اتنزلش. أول ما ينزل هيظهر هنا في مكانه.</div>';
     }
 
@@ -34439,6 +34477,11 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var courseCount = 0;
       levels.forEach(function (code) { courseCount += meCoursesStages(code).length; });
       courseCount += STANDALONE_COURSES.length;
+      /* Every lesson the academy actually holds: the level studios, the accent track and the
+         accent course shelf. The old number was the shelf alone, which read as "four lessons". */
+      var lessonCount = meCoursesTotalLessons();
+      try { if (typeof VIDEO_LESSONS_DATA !== 'undefined') lessonCount += VIDEO_LESSONS_DATA.length; } catch (e) {}
+      try { if (typeof AMERICAN_ACCENT_LESSONS !== 'undefined') lessonCount += AMERICAN_ACCENT_LESSONS.length; } catch (e) {}
       return '' +
         '<div class="mc-hero">' +
           '<span class="mc-hero-badge">🎓 قائمة الكورسات</span>' +
@@ -34447,7 +34490,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           '<div class="mc-stats">' +
             '<div class="mc-stat"><b>' + levels.length + '</b><span>مستويات</span></div>' +
             '<div class="mc-stat"><b>' + courseCount + '</b><span>كورساً</span></div>' +
-            '<div class="mc-stat"><b>' + meCoursesTotalLessons() + '</b><span>دروس</span></div>' +
+            '<div class="mc-stat"><b>' + lessonCount + '</b><span>درساً</span></div>' +
           '</div>' +
         '</div>';
     }
@@ -34574,6 +34617,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var stats = meCoursesStats(code, stageTab);
       var pct = Math.max(0, Math.min(100, Number(stats.pct) || 0));
       var lessons = meCoursesLessonsFor(code + ':' + stageTab);
+      if (!lessons.length) {
+        lessons = meCoursesStageLessons(code, stageTab).map(function (l) { l.level = code; return l; });
+      }
       var totalStages = meCoursesStages(code).length;
 
       var chips = '';
