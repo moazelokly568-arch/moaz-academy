@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-25T14:55">
+  <meta name="me-build" content="2026-12-25T15:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34190,9 +34190,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         lessonsKey: 'AA:american-accent',
         icon: '🇺🇸',
         titleAr: 'American Accent',
-        kickerAr: 'كورس مستقل',
-        descAr: 'كورس النطق الأمريكي جوه الكورسات، ومستقل عن دروس النطق الأمريكي اللي جوه المستويات. كل درس بياخد مشكلة نطق واحدة بتقابل اللي بيتعلم إنجليزي وهو عربي، ويحلها من أول مرة.',
-        noteAr: 'دروس النطق الأمريكي اللي جوه المستويات زي ما هي في مكانها. الكورس ده حاجة تانية، بدروسه هو.'
+        kickerAr: '',
+        descAr: 'كورس النطق الأمريكي جوه الكورسات. كل درس بياخد مشكلة نطق واحدة بتقابل اللي بيتعلم إنجليزي وهو عربي، ويحلها من أول مرة.',
+        noteAr: ''
       }
     ];
 
@@ -34372,11 +34372,11 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         '<div class="mc-hero">' +
           '<span class="mc-hero-badge">🎓 قائمة الكورسات</span>' +
           '<h2>الكورسات</h2>' +
-          '<p>كل مستوى له قائمة كورساته بترتيبها، من أول مرحلة لحد الاختبار النهائي والشهادة، وكورسات مستقلة لوحدها. جوه كل كورس مكان دروسه ومكان فيديو كل درس.</p>' +
+          '<p>كل مستوى له قائمة كورساته بترتيبها، من أول مرحلة لحد الاختبار النهائي والشهادة. جوه كل كورس مكان دروسه ومكان فيديو كل درس.</p>' +
           '<div class="mc-stats">' +
             '<div class="mc-stat"><b>' + levels.length + '</b><span>مستويات</span></div>' +
             '<div class="mc-stat"><b>' + courseCount + '</b><span>كورساً</span></div>' +
-            '<div class="mc-stat"><b>' + STANDALONE_COURSES.length + '</b><span>كورس مستقل</span></div>' +
+            '<div class="mc-stat"><b>' + meCoursesTotalLessons() + '</b><span>دروس</span></div>' +
           '</div>' +
         '</div>';
     }
@@ -34411,8 +34411,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     function meCoursesStandaloneCardHtml(course) {
       var lessons = meCoursesLessonsFor(course.lessonsKey);
       var ready = lessons.filter(function (l) { return String(l.videoUrl || '').trim() || String(l.youtubeId || '').trim(); }).length;
-      var chips = '<span class="mc-chip is-accent">' + meCoursesEsc(course.kickerAr || 'كورس مستقل') + '</span>';
-      chips += '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(lessons.length, LESSON_UNITS)) + '</span>';
+      var chips = '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(lessons.length, LESSON_UNITS)) + '</span>';
       chips += ready
         ? '<span class="mc-chip is-ok">' + ready + ' جاهز</span>'
         : '<span class="mc-chip is-lock">الفيديوهات لسه بتتجهّز</span>';
@@ -34431,12 +34430,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 
     function meCoursesHubHtml() {
       var levels = (typeof CEFR_LEVELS !== 'undefined') ? CEFR_LEVELS : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-      var html = meCoursesHeroHtml();
-      html += '<div class="mc-sect"><span>المستويات الستة</span><i></i><em>كل مستوى بكورساته</em></div>';
-      html += '<div class="mc-wrap">' + levels.map(meCoursesLevelCardHtml).join('') + '</div>';
-      html += '<div class="mc-sect"><span>كورسات مستقلة</span><i></i><em>مش جوه مستويات</em></div>';
-      html += '<div class="mc-wrap">' + STANDALONE_COURSES.map(meCoursesStandaloneCardHtml).join('') + '</div>';
-      return html;
+      /* One list: the six levels, then American Accent as a course in it. */
+      var cards = levels.map(meCoursesLevelCardHtml).join('') + STANDALONE_COURSES.map(meCoursesStandaloneCardHtml).join('');
+      return meCoursesHeroHtml() + '<div class="mc-wrap">' + cards + '</div>';
     }
 
     function meCoursesCourseCardHtml(code, stage) {
@@ -34582,7 +34578,6 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var lessons = meCoursesLessonsFor(course.lessonsKey);
       var ready = lessons.filter(function (l) { return String(l.videoUrl || '').trim() || String(l.youtubeId || '').trim(); }).length;
       var chips = '';
-      chips += '<span class="mc-chip is-accent">' + meCoursesEsc(course.kickerAr || 'كورس مستقل') + '</span>';
       chips += '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(lessons.length, LESSON_UNITS)) + '</span>';
       chips += ready ? '<span class="mc-chip is-ok">' + ready + ' جاهز' : '<span class="mc-chip is-lock">الفيديوهات لسه بتتجهّز';
       chips += '</span>';
@@ -34617,7 +34612,6 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           '</div>' +
           '<p>' + meCoursesEsc(course.descAr || '') + '</p>' +
         '</div>' +
-        '<div class="mc-note">' + meCoursesEsc(course.noteAr || '') + '</div>' +
         '<div class="mc-sect"><span>دروس الكورس</span><i></i><em>بالترتيب</em></div>' +
         lessonsHtml;
     }
