@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-25T18:10">
+  <meta name="me-build" content="2026-12-25T18:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -5259,44 +5259,6 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
         <!-- Admin Controls Dashboard -->
         <div id="admin-dashboard-controls" class="hidden space-y-6">
-        <div id="admin-content-packs-card" class="hidden p-4 sm:p-5 rounded-3xl bg-indigo-50 border-2 border-indigo-200 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-sm sm:text-base font-extrabold text-indigo-950">📦 رفع محتوى الأكاديمية إلى السيرفر</h4>
-            <span class="text-[11px] font-bold text-indigo-700">ضغطة واحدة — والصفحة بترفع وتتحقق بنفسها</span>
-          </div>
-          <div id="admin-content-packs-rows" class="space-y-2">
-          <div data-pack-row="exams" class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-white border border-indigo-200">
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-900">بنك الامتحانات (90 امتحاناً × 15 سؤالاً)</div>
-              <div class="text-[11px] font-bold text-slate-500" data-pack-status="exams">…</div>
-            </div>
-            <button type="button" id="btn-pack-seed-exams" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm">⬆️ ارفع بنك الامتحانات</button>
-          </div>
-          <div data-pack-row="grammar-lessons" class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-white border border-indigo-200">
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-900">دروس القواعد المشروحة (المرحلة 3)</div>
-              <div class="text-[11px] font-bold text-slate-500" data-pack-status="grammar-lessons">…</div>
-            </div>
-            <button type="button" id="btn-pack-seed-grammar-lessons" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm">⬆️ ارفع دروس القواعد</button>
-          </div>
-          <div data-pack-row="grammar-encyclopedia" class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-white border border-indigo-200">
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-900">موسوعة القواعد (60 قاعدة)</div>
-              <div class="text-[11px] font-bold text-slate-500" data-pack-status="grammar-encyclopedia">…</div>
-            </div>
-            <button type="button" id="btn-pack-seed-grammar-encyclopedia" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm">⬆️ ارفع الموسوعة</button>
-          </div>
-          <div data-pack-row="level-quiz" class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-white border border-indigo-200">
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-900">بنك أسئلة الاختبار النهائي</div>
-              <div class="text-[11px] font-bold text-slate-500" data-pack-status="level-quiz">…</div>
-            </div>
-            <button type="button" id="btn-pack-seed-level-quiz" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm">⬆️ ارفع بنك الاختبار</button>
-          </div>
-          </div>
-          <p id="admin-content-packs-gate" class="hidden"></p>
-          <p class="text-[11px] font-bold text-indigo-700 leading-relaxed">الرفع بيقرأ المحتوى من الصفحة دي ويكتبه على Firestore، وبعدها بيقرأه تاني ويتأكد إنه زي ما رفع. لو الرفع وقف، السبب بيظهر هنا في نفس السطر.</p>
-        </div>
           <!-- Dedicated Official Admin Account & Multi-Phone Sync Identity Card -->
           <div class="p-4 rounded-2xl bg-gradient-to-l from-indigo-950 via-slate-900 to-emerald-950 text-white border-2 border-amber-400/70 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex items-start sm:items-center gap-3">
@@ -36539,10 +36501,6 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 
   function applyAdminGate() {
     const ok = ADMIN_GATE.state === 'ok';
-    /* The card itself only exists for a session the database has confirmed as an admin. A student
-       never sees it, and a panel opened from the saved device flag alone does not show it either. */
-    const card = document.getElementById('admin-content-packs-card');
-    if (card) card.classList.toggle('hidden', !ok);
     const box = document.getElementById('admin-content-packs-rows');
     if (box) {
       const btns = box.querySelectorAll('button[id^="btn-pack-seed-"]');
@@ -36659,18 +36617,10 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     const spans = box.querySelectorAll('[data-pack-status]');
     for (let i = 0; i < spans.length; i++) {
       const id = spans[i].getAttribute('data-pack-status');
-      /* A line that is reporting the result of an upload it just made is not overwritten by the
-         generic status under it. */
-      if (spans[i].getAttribute('data-pack-done') === '1') continue;
       spans[i].textContent = statusText(id);
     }
-    /* A pack that is already on the server and readable has nothing left to upload: the row goes. */
-    const rows = box.querySelectorAll('[data-pack-row]');
-    for (let r = 0; r < rows.length; r++) {
-      const id = rows[r].getAttribute('data-pack-row');
-      rows[r].classList.toggle('hidden', !!memory[id] && !locked[id]);
-    }
   }
+
 
   function wireAdmin() {
     Object.keys(PACKS).forEach((packId) => {
@@ -36683,22 +36633,11 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         const label = btn.textContent;
         btn.disabled = true;
         btn.textContent = '⏳ جاري الرفع...';
-        const line = document.querySelector('[data-pack-status="' + packId + '"]');
         try {
           const r = await seed(packId);
-          if (line) {
-            line.setAttribute('data-pack-done', '1');
-            line.className = 'text-[11px] font-extrabold text-emerald-700';
-            line.textContent = '✅ تم الرفع والتحقق: ' + r.items + ' عنصر · ' + r.parts + ' جزء · ' + r.chars.toLocaleString('en-US') + ' حرف';
-          }
-          if (typeof showToast === 'function') showToast('✅ تم رفع «' + PACKS[packId].labelAr + '» والتحقق منه.', 'success');
+          if (typeof showToast === 'function') showToast('✅ تم رفع ' + r.items + ' عنصر إلى Firestore وتم التحقق منهم.', 'success');
         } catch (e) {
           const msg = (e && e.ar) || (e && e.message) || String(e);
-          if (line) {
-            line.setAttribute('data-pack-done', '1');
-            line.className = 'text-[11px] font-extrabold text-rose-700';
-            line.textContent = '⚠️ الرفع مكملش: ' + msg;
-          }
           if (typeof showToast === 'function') showToast('⚠️ الرفع مكملش: ' + msg, 'error');
         } finally {
           btn.disabled = ADMIN_GATE.state !== 'ok';
