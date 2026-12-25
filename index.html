@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-25T19:05">
+  <meta name="me-build" content="2026-12-25T19:15">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -4132,7 +4132,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
             </div>
             <div class="flex items-center gap-2">
               <button type="button" id="btn-exam-finish" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition shadow-lg">
-                <span>✅</span> اعتماد نتيجة الامتحان وعرض التقرير (15/15)
+                <span>✅</span> اعتماد نتيجة الامتحان وعرض التقرير (0/15)
               </button>
               <button type="button" id="btn-exam-next-15" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-black transition">
                 الانتقال للامتحان التالي <span>⏭️</span>
@@ -21074,6 +21074,11 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       }
       const scoreLiveEl = document.getElementById("active-exam-score-live");
       if (scoreLiveEl) scoreLiveEl.textContent = `${currentScore} / 15`;
+      /* The finish button says how many are right so far. It is set here, on every render,
+         because this panel's markup can be rebuilt from a stash and the static text would
+         otherwise come back claiming a full score. */
+      const finishBtnLabel = document.getElementById("btn-exam-finish");
+      if (finishBtnLabel) finishBtnLabel.innerHTML = `<span>✅</span> اعتماد نتيجة الامتحان وعرض التقرير (${currentScore}/15)`;
       const qProgressEl = document.getElementById("active-exam-q-progress");
       if (qProgressEl) qProgressEl.textContent = `${qIdx + 1} / 15`;
 
@@ -22316,6 +22321,55 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           return;
         }
 
+        /* Exam controls live inside a container the pack lock can replace, so they are handled
+           here, on document, instead of on the node: restoreContainers puts the panel back with
+           innerHTML, and a listener bound to the old node dies with it. */
+        const examPrevQBtn = e.target.closest("#btn-exam-prev-q");
+        if (examPrevQBtn) {
+          if (newModulesState.examQuestionIndex > 0) {
+            newModulesState.examQuestionIndex--;
+            renderExamsModule();
+          }
+          return;
+        }
+
+        const examNextQBtn = e.target.closest("#btn-exam-next-q");
+        if (examNextQBtn) {
+          if (newModulesState.examQuestionIndex < 14) {
+            newModulesState.examQuestionIndex++;
+            renderExamsModule();
+          }
+          return;
+        }
+
+        const examSpeakQBtn = e.target.closest("#btn-exam-speak-q");
+        if (examSpeakQBtn) {
+          try {
+            const __allEx = buildAllLevelExams();
+            const __lvS = newModulesState.examLevel;
+            const __exS = (__allEx[__lvS] || __allEx.A1)[newModulesState.examIndex];
+            const __qS = __exS && __exS.questions ? __exS.questions[newModulesState.examQuestionIndex] : null;
+            if (__qS && typeof speakEnglish === "function") speakEnglish(__qS.audioText || __qS.q);
+          } catch (e) {}
+          return;
+        }
+
+        const examFinishBtnEl = e.target.closest("#btn-exam-finish");
+        if (examFinishBtnEl) {
+          finishCurrentExamReport();
+          return;
+        }
+
+        const examNext15Btn = e.target.closest("#btn-exam-next-15");
+        if (examNext15Btn) {
+          newModulesState.examIndex = (newModulesState.examIndex + 1) % 15;
+          newModulesState.examQuestionIndex = 0;
+          const __sumBox = document.getElementById("exam-final-summary-box");
+          if (__sumBox) __sumBox.classList.add("hidden");
+          renderExamsModule();
+          return;
+        }
+
         // 2. GRAMMAR MODULE CLICKS
         const gramLvBtn = e.target.closest("[data-grammar-lv]");
         if (gramLvBtn) {
@@ -22485,47 +22539,11 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         }
       });
 
-      // Exam controls
-      const btnPrevQ = document.getElementById("btn-exam-prev-q");
-      if (btnPrevQ) btnPrevQ.addEventListener("click", () => {
-        if (newModulesState.examQuestionIndex > 0) {
-          newModulesState.examQuestionIndex--;
-          renderExamsModule();
-        }
-      });
-
-      const btnNextQ = document.getElementById("btn-exam-next-q");
-      if (btnNextQ) btnNextQ.addEventListener("click", () => {
-        if (newModulesState.examQuestionIndex < 14) {
-          newModulesState.examQuestionIndex++;
-          renderExamsModule();
-        }
-      });
-
-      const btnSpeakExamQ = document.getElementById("btn-exam-speak-q");
-      if (btnSpeakExamQ) btnSpeakExamQ.addEventListener("click", () => {
-        const allExams = buildAllLevelExams();
-        const lv = newModulesState.examLevel;
-        const ex = (allExams[lv] || allExams.A1)[newModulesState.examIndex];
-        const qObj = ex.questions[newModulesState.examQuestionIndex];
-        if (qObj && typeof speakEnglish === "function") speakEnglish(qObj.audioText || qObj.q);
-      });
 
       /* The button used to claim (15/15) whatever the student had actually answered. */
-      const btnFinishExam = document.getElementById("btn-exam-finish");
-      if (btnFinishExam) {
-        try {
-          const __lv = newModulesState.examLevel;
-          const __exIdx = newModulesState.examIndex;
-          const __ex = (buildAllLevelExams()[__lv] || buildAllLevelExams().A1)[__exIdx];
-          let __done = 0;
-          __ex.questions.forEach((qObj, i) => {
-            if (newModulesState.examUserAnswers[`${__lv}-${__exIdx}-${i}`] === qObj.ans) __done++;
-          });
-          btnFinishExam.innerHTML = `<span>✅</span> اعتماد نتيجة الامتحان وعرض التقرير (${__done}/${__ex.questions.length})`;
-        } catch (e) {}
-      }
-      if (btnFinishExam) btnFinishExam.addEventListener("click", () => {
+      /* Called from the delegated click listener on document, so that replacing this panel's
+         markup cannot orphan the button. */
+      function finishCurrentExamReport() {
         const allExams = buildAllLevelExams();
         const lv = newModulesState.examLevel;
         const exIdx = newModulesState.examIndex;
@@ -22561,16 +22579,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
             `;
           }).join("");
         }
-      });
+      }
 
-      const btnNextExam15 = document.getElementById("btn-exam-next-15");
-      if (btnNextExam15) btnNextExam15.addEventListener("click", () => {
-        newModulesState.examIndex = (newModulesState.examIndex + 1) % 15;
-        newModulesState.examQuestionIndex = 0;
-        const summaryBox = document.getElementById("exam-final-summary-box");
-        if (summaryBox) summaryBox.classList.add("hidden");
-        renderExamsModule();
-      });
 
       // Grammar Search + Dropdown Selector
       const gramSearch = document.getElementById("grammar-search-input");
