@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-25T16:20">
+  <meta name="me-build" content="2026-12-25T16:35">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1713,6 +1713,13 @@ html[data-theme="dark"] .mc-acc-grp span { color: #93c5fd; }
   #auth-form-view > div:last-child { margin-top: 7px !important; padding-top: 5px !important; }
 }
 </style>
+<style id="me-wall-boundary">
+/* The wall is a boundary, not an overlay. While it is up the page behind it does not scroll, and
+   because this is CSS it holds with scripting off too. The rule stops matching the moment the app
+   dismisses the wall for a confirmed signed-in user. */
+html:has(#student-auth-modal:not(.hidden)),
+body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
+</style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
@@ -2338,7 +2345,7 @@ html[data-theme="dark"] .mc-acc-grp span { color: #93c5fd; }
   </div>
 
   <!-- Mandatory Student Registration & Login Gate Modal (Name + Gmail Required Before Entering) -->
-  <div id="student-auth-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 no-print overflow-y-auto">
+  <div id="student-auth-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 no-print overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border-2 border-indigo-500/40 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
         <div class="flex items-center gap-3 min-w-0">
