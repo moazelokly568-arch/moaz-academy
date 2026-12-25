@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-25T19:15">
+  <meta name="me-build" content="2026-12-25T19:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -22284,6 +22284,12 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         }
 
         // 1. EXAMS MODULE CLICKS
+        /* The grid used to carry its own listener, which died with the markup the pack lock
+           replaces. Same behaviour, from here: a click on any card also opens the solve tab. */
+        if (e.target.closest("#exams-15-grid") && e.target.closest("button")) {
+          const solveTab = document.querySelector('#subnav-exams [data-sub-target="solve"]');
+          if (solveTab) solveTab.click();
+        }
         const examLvBtn = e.target.closest("[data-exam-lv]");
         if (examLvBtn) {
           newModulesState.examLevel = examLvBtn.getAttribute("data-exam-lv");
@@ -22367,6 +22373,24 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           const __sumBox = document.getElementById("exam-final-summary-box");
           if (__sumBox) __sumBox.classList.add("hidden");
           renderExamsModule();
+          return;
+        }
+
+        /* The quiz panel is replaced by the pack lock the same way the exam panel is. */
+        const quizSpeakBtn = e.target.closest("#btn-quiz-speak-prompt");
+        if (quizSpeakBtn) {
+          try {
+            const __qs = getFilteredQuizQuestions();
+            const __q = __qs[state.quizIndex];
+            if (__q) speakEnglish(__q.speakText);
+          } catch (err) {}
+          return;
+        }
+
+        const quizNextBtn = e.target.closest("#btn-quiz-next");
+        if (quizNextBtn) {
+          state.quizIndex += 1;
+          renderQuiz();
           return;
         }
 
@@ -27312,21 +27336,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         }
       });
 
-      // Quiz Buttons
-      /* Guarded: if the quiz panel is not in the DOM at this point the rest of startup must still wire. */
-      const __el_quiz_speak = document.getElementById('btn-quiz-speak-prompt');
-      if (__el_quiz_speak) __el_quiz_speak.addEventListener('click', () => {
-        const questions = getFilteredQuizQuestions();
-        const q = questions[state.quizIndex];
-        if (q) speakEnglish(q.speakText);
-      });
-
-      /* btn-quiz-next is not in the page; guarding it keeps the rest of the startup wiring alive. */
-      const __el_btn_quiz_next = document.getElementById('btn-quiz-next');
-      if (__el_btn_quiz_next) __el_btn_quiz_next.addEventListener('click', () => {
-        state.quizIndex += 1;
-        renderQuiz();
-      });
+      // Quiz buttons are handled by the delegated listener above, for the same reason as the
+      // exam controls: the quiz panel's markup can be replaced by the pack lock.
 
       document.getElementById('btn-quiz-restart').addEventListener('click', () => {
         state.quizIndex = 0;
@@ -31529,14 +31540,6 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         );
         tabExams.insertBefore(bar, tabExams.firstChild);
         if (activeExamBox) activeExamBox.classList.add('hidden');
-        if (exams15Grid) {
-          exams15Grid.addEventListener('click', (ev) => {
-            if (ev.target.closest('button')) {
-              const solveBtn = bar.querySelector('[data-sub-target="solve"]');
-              if (solveBtn) solveBtn.click();
-            }
-          });
-        }
       }
 
       // 8. Organize #tab-stories (قصص المستويات)
