@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-25T15:55">
+  <meta name="me-build" content="2026-12-25T16:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1684,6 +1684,35 @@ html[data-theme="dark"] .mc-acc-grp span { color: #93c5fd; }
   .mc-title { font-size: 14.5px; }
 }
   </style>
+<style id="me-wall-fit">
+/* The registration wall on a phone: the card and its submit button fit a 390x844 screen without
+   scrolling. Only vertical rhythm changes - the fields, their order and their text stay as they are. */
+@media (max-width: 480px) {
+  #student-auth-modal { padding: 8px !important; }
+  #student-auth-modal > div { padding: 12px 12px 10px !important; border-radius: 20px !important; }
+  #student-auth-modal > div > * + * { margin-top: 8px !important; }
+  #student-auth-modal > div > div:first-child { padding-bottom: 7px !important; }
+  #student-auth-modal > div > div:first-child > div:first-child > div:first-child {
+    width: 34px !important; height: 34px !important; font-size: 13px !important; border-radius: 12px !important;
+  }
+  #auth-modal-heading { font-size: 13px !important; line-height: 1.35 !important; margin-top: 3px !important; }
+  #student-auth-modal > div > div:first-child span { padding-top: 0 !important; padding-bottom: 0 !important; }
+  #auth-form-view > * + * { margin-top: 8px !important; }
+  #auth-register-fields > * + * { margin-top: 7px !important; }
+  #auth-register-fields > div { gap: 7px !important; }
+  #auth-top-welcome-banner { padding: 7px 10px !important; line-height: 1.4 !important; }
+  #student-auth-modal #auth-form-view > .space-y-3 > * + * { margin-top: 7px !important; }
+  #student-auth-modal #auth-form-view > .space-y-3 > div > * + * { margin-top: 3px !important; }
+  #student-auth-modal #auth-form-view .grid.grid-cols-3 { padding: 2px !important; }
+  #btn-auth-tab-register, #btn-auth-tab-login { padding-top: 6px !important; padding-bottom: 6px !important; }
+  #auth-id-mode button { padding-top: 7px !important; padding-bottom: 7px !important; }
+  #student-auth-modal input, #student-auth-modal select { padding-top: 6px !important; padding-bottom: 6px !important; }
+  #student-auth-modal label { margin-bottom: 2px !important; }
+  #auth-id-mode-hint, #auth-email-field > span { margin-top: 2px !important; line-height: 1.35 !important; }
+  #btn-auth-submit { margin-top: 8px !important; padding-top: 10px !important; padding-bottom: 10px !important; }
+  #auth-form-view > div:last-child { margin-top: 7px !important; padding-top: 5px !important; }
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
