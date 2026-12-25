@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-18T15:10">
+  <meta name="me-build" content="2026-12-25T14:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1439,6 +1439,246 @@
     }
   </style>
   <link rel="stylesheet" href="./tailwind.css" />
+  <style id="me-courses-style">
+/* ==================== الكورسات: قائمة كورسات كل مستوى + American Accent ====================
+   Scoped styles for #tab-courses only (every rule starts with .mc- or #mc-), so nothing here can
+   touch the rest of the academy. Colours are explicit so the section reads the same in day and
+   night mode, and the night rules at the end remap the light surfaces. */
+#mc-root { display: block; }
+
+.mc-wrap { display: flex; flex-direction: column; gap: 12px; }
+.mc-wrap > * { min-width: 0; }
+
+/* ---- hero ---- */
+.mc-hero {
+  position: relative;
+  border-radius: 22px;
+  padding: 18px 16px 16px;
+  color: #fff;
+  background: radial-gradient(120% 120% at 100% 0%, #4338ca 0%, #312e81 45%, #0f172a 100%);
+  border: 1px solid rgba(129, 140, 248, .35);
+  box-shadow: 0 18px 40px -28px rgba(15, 23, 42, .95);
+  overflow: hidden;
+}
+.mc-hero::after {
+  content: ''; position: absolute; inset-inline-start: -40px; top: -60px;
+  width: 180px; height: 180px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(52, 211, 153, .28), transparent 70%);
+  pointer-events: none;
+}
+.mc-hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(129, 140, 248, .22);
+  border: 1px solid rgba(165, 180, 252, .35);
+  color: #c7d2fe; font-size: 11px; font-weight: 800;
+}
+.mc-hero h2 { font-size: 22px; font-weight: 900; margin: 10px 0 6px; line-height: 1.3; letter-spacing: 0; }
+.mc-hero p { font-size: 12.5px; line-height: 1.85; color: #cbd5e1; font-weight: 600; margin: 0; }
+.mc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.mc-stat {
+  background: rgba(15, 23, 42, .55);
+  border: 1px solid rgba(148, 163, 184, .22);
+  border-radius: 14px; padding: 9px 4px; text-align: center;
+}
+.mc-stat b { display: block; font-size: 17px; font-weight: 900; color: #a7f3d0; line-height: 1.2; }
+.mc-stat span { display: block; font-size: 10.5px; font-weight: 700; color: #94a3b8; margin-top: 2px; }
+
+/* ---- section heading ---- */
+.mc-sect { display: flex; align-items: center; gap: 8px; margin: 8px 2px 0; }
+.mc-sect span { font-size: 13px; font-weight: 900; color: #3730a3; white-space: nowrap; }
+.mc-sect i { flex: 1; height: 1px; background: linear-gradient(90deg, #c7d2fe, rgba(199, 210, 254, 0)); }
+.mc-sect em { font-size: 10.5px; font-weight: 800; color: #64748b; font-style: normal; white-space: nowrap; }
+
+/* ---- cards ---- */
+.mc-card {
+  display: block; width: 100%; text-align: right;
+  background: #fff; border: 1.5px solid #e2e8f0; border-radius: 18px;
+  padding: 12px; margin: 0; cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+  transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.mc-card:hover { border-color: #c7d2fe; box-shadow: 0 6px 18px -12px rgba(49, 46, 129, .55); }
+.mc-card:active { transform: scale(.985); }
+.mc-card.is-flat { cursor: default; }
+.mc-card.is-flat:hover { border-color: #e2e8f0; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+
+.mc-row { display: flex; align-items: center; gap: 10px; }
+.mc-main { flex: 1 1 auto; min-width: 0; display: block; }
+.mc-ico {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+  background: #eef2ff; border: 1px solid #e0e7ff;
+}
+.mc-num {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: #eef2ff; color: #3730a3; font-size: 12px; font-weight: 900;
+  border: 1px solid #e0e7ff;
+}
+.mc-title { display: block; font-size: 13.5px; font-weight: 900; color: #0f172a; line-height: 1.55; }
+.mc-sub { display: block; font-size: 11.5px; font-weight: 700; color: #64748b; line-height: 1.6; margin-top: 3px; }
+.mc-chev { flex: 0 0 auto; font-size: 20px; font-weight: 900; color: #94a3b8; line-height: 1; padding-inline-start: 2px; }
+.mc-pct { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 3px 7px; }
+.mc-pct.is-done { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+
+.mc-bar { display: block; height: 6px; border-radius: 999px; background: #eef2f7; overflow: hidden; margin-top: 8px; }
+.mc-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34d399, #059669); }
+.mc-bar.is-low i { background: linear-gradient(90deg, #a5b4fc, #6366f1); }
+
+.mc-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.mc-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+  background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; line-height: 1.5;
+}
+.mc-chip.is-lock { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.mc-chip.is-ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.mc-chip.is-accent { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+
+/* ---- back ---- */
+.mc-back {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  font-size: 12px; font-weight: 900; color: #4338ca;
+  background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 999px;
+  padding: 7px 13px; cursor: pointer;
+}
+.mc-back:active { transform: scale(.97); }
+
+/* ---- detail header ---- */
+.mc-head {
+  background: #fff; border: 1.5px solid #e2e8f0; border-radius: 20px; padding: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+.mc-head-top { display: flex; align-items: flex-start; gap: 10px; }
+.mc-head h3 { font-size: 16px; font-weight: 900; color: #0f172a; line-height: 1.55; margin: 0; }
+.mc-head p { font-size: 12px; font-weight: 700; color: #475569; line-height: 1.85; margin: 7px 0 0; }
+
+/* ---- buttons ---- */
+.mc-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%;
+  padding: 12px 14px; border-radius: 16px; border: 0; cursor: pointer;
+  background: #4f46e5; color: #fff; font-size: 13px; font-weight: 900;
+  box-shadow: 0 10px 22px -16px rgba(79, 70, 229, .95);
+}
+.mc-btn:active { transform: scale(.99); }
+.mc-btn.is-ghost { background: #eef2ff; color: #3730a3; border: 1.5px solid #c7d2fe; box-shadow: none; }
+.mc-btn-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
+
+/* ---- empty state / lock ---- */
+.mc-empty {
+  border: 1.5px dashed #c7d2fe; background: #f8faff; border-radius: 18px;
+  padding: 18px 14px; text-align: center;
+}
+.mc-empty b { display: block; font-size: 13px; font-weight: 900; color: #1e293b; }
+.mc-empty span { display: block; font-size: 11.5px; font-weight: 700; color: #64748b; line-height: 1.9; margin-top: 7px; }
+.mc-empty .mc-empty-ico { font-size: 24px; display: block; margin-bottom: 6px; }
+
+.mc-lock {
+  border: 1.5px solid #c7d2fe; background: #eef2ff; border-radius: 18px;
+  padding: 16px 14px; text-align: center;
+}
+.mc-lock .mc-lock-ico {
+  width: 46px; height: 46px; margin: 0 auto 8px; border-radius: 14px;
+  background: #fff; border: 1.5px solid #c7d2fe;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.mc-lock b { display: block; font-size: 13.5px; font-weight: 900; color: #1e293b; }
+.mc-lock span { display: block; font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.9; margin-top: 6px; }
+
+/* ---- lessons ---- */
+.mc-lessons { display: flex; flex-direction: column; gap: 8px; }
+.mc-lesson {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff; border: 1.5px solid #e2e8f0; border-radius: 15px; padding: 10px;
+}
+.mc-lesson-body { flex: 1 1 auto; min-width: 0; }
+.mc-lesson-title { display: block; font-size: 12.5px; font-weight: 800; color: #0f172a; line-height: 1.6; }
+.mc-lesson-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.mc-slot {
+  margin-top: 8px; border: 1px dashed #cbd5e1; border-radius: 12px;
+  background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 800;
+  padding: 10px; text-align: center;
+}
+.mc-video { border-radius: 14px; overflow: hidden; background: #0f172a; margin-top: 8px; }
+.mc-video iframe, .mc-video video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+
+/* ---- accent ---- */
+.mc-acc-head {
+  border-radius: 20px; padding: 15px;
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 100%);
+  border: 1px solid rgba(147, 197, 253, .35); color: #fff;
+}
+.mc-acc-head h3 { font-size: 17px; font-weight: 900; margin: 6px 0 4px; }
+.mc-acc-head p { font-size: 12px; font-weight: 600; color: #cbd5e1; line-height: 1.85; margin: 0; }
+.mc-acc-grp { display: flex; align-items: center; gap: 8px; margin: 10px 2px 0; }
+.mc-acc-grp span { font-size: 12px; font-weight: 900; color: #1d4ed8; }
+.mc-acc-grp i { flex: 1; height: 1px; background: linear-gradient(90deg, #bfdbfe, rgba(191, 219, 254, 0)); }
+
+
+/* ---- note strip (how a standalone course differs from the in-level track) ---- */
+.mc-note {
+  border-radius: 16px; border: 1.5px solid #fde68a; background: #fffbeb;
+  color: #92400e; font-size: 11.5px; font-weight: 800; line-height: 1.95; padding: 11px 13px;
+}
+html[data-theme="dark"] .mc-note { background: #2a2312; border-color: #6b5a1f; color: #fcd34d; }
+
+/* ---- the accent lesson's own video, or its honest slot ---- */
+.aa-lesson-video { border-radius: 16px; overflow: hidden; background: #0f172a; }
+.aa-lesson-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+.aa-lesson-video-empty {
+  border: 1.5px dashed #c7d2fe; background: #f8faff; border-radius: 16px;
+  padding: 16px 14px; text-align: center;
+}
+.aa-lesson-video-empty b { display: block; font-size: 13px; font-weight: 900; color: #1e293b; }
+.aa-lesson-video-empty span { display: block; font-size: 11.5px; font-weight: 700; color: #64748b; line-height: 1.9; margin-top: 6px; }
+.aa-lesson-video-load {
+  margin-top: 10px; padding: 9px 16px; border-radius: 12px; border: 0; cursor: pointer;
+  background: #dc2626; color: #fff; font-size: 12px; font-weight: 900;
+}
+html[data-theme="dark"] .aa-lesson-video-empty { background: #0f1a2f; border-color: #333a63; }
+html[data-theme="dark"] .aa-lesson-video-empty b { color: #e8eefb; }
+html[data-theme="dark"] .aa-lesson-video-empty span { color: #9fb0c9; }
+
+/* ---- night mode ---- */
+html[data-theme="dark"] .mc-card,
+html[data-theme="dark"] .mc-head,
+html[data-theme="dark"] .mc-lesson { background: #111c33; border-color: #23304a; }
+html[data-theme="dark"] .mc-title,
+html[data-theme="dark"] .mc-head h3,
+html[data-theme="dark"] .mc-lesson-title { color: #e8eefb; }
+html[data-theme="dark"] .mc-sub,
+html[data-theme="dark"] .mc-head p { color: #9fb0c9; }
+html[data-theme="dark"] .mc-ico,
+html[data-theme="dark"] .mc-num { background: #1a1f3d; border-color: #333a63; color: #c7d2fe; }
+html[data-theme="dark"] .mc-bar { background: #1c2740; }
+html[data-theme="dark"] .mc-chip { background: #16233c; border-color: #23304a; color: #cbd5e1; }
+html[data-theme="dark"] .mc-chip.is-lock { background: #2a1418; border-color: #5b2b2f; color: #fda4af; }
+html[data-theme="dark"] .mc-chip.is-ok { background: #12251f; border-color: #1f4a3a; color: #6ee7b7; }
+html[data-theme="dark"] .mc-chip.is-accent { background: #0f2333; border-color: #1f4a63; color: #93c5fd; }
+html[data-theme="dark"] .mc-pct { background: #16233c; border-color: #23304a; color: #cbd5e1; }
+html[data-theme="dark"] .mc-sect span { color: #a5b4fc; }
+html[data-theme="dark"] .mc-sect i { background: linear-gradient(90deg, #333a63, transparent); }
+html[data-theme="dark"] .mc-sect em { color: #94a3b8; }
+html[data-theme="dark"] .mc-back { background: #1a1f3d; border-color: #333a63; color: #c7d2fe; }
+html[data-theme="dark"] .mc-empty { background: #0f1a2f; border-color: #333a63; }
+html[data-theme="dark"] .mc-empty b { color: #e8eefb; }
+html[data-theme="dark"] .mc-empty span { color: #9fb0c9; }
+html[data-theme="dark"] .mc-lock { background: #1a1f3d; border-color: #333a63; }
+html[data-theme="dark"] .mc-lock b { color: #e8eefb; }
+html[data-theme="dark"] .mc-lock span { color: #9fb0c9; }
+html[data-theme="dark"] .mc-lock .mc-lock-ico { background: #111c33; border-color: #333a63; }
+html[data-theme="dark"] .mc-slot { background: #0f1a2f; border-color: #23304a; color: #9fb0c9; }
+html[data-theme="dark"] .mc-btn.is-ghost { background: #1a1f3d; border-color: #333a63; color: #c7d2fe; }
+html[data-theme="dark"] .mc-acc-grp span { color: #93c5fd; }
+
+@media (min-width: 640px) {
+  .mc-btn-row { grid-template-columns: 1fr 1fr; }
+  .mc-hero h2 { font-size: 26px; }
+  .mc-title { font-size: 14.5px; }
+}
+  </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
@@ -1617,6 +1857,10 @@
         <!-- Row B: Categorized All-Sections Navigation Grid (#main-nav preserved with all buttons) -->
         <nav aria-label="قائمة أقسام الأكاديمية المنظمة">
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2" id="main-nav">
+            <button type="button" data-tab="courses" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-600 hover:bg-slate-200/70">
+              <span>🎓</span>
+              <span>الكورسات</span>
+            </button>
             <button type="button" data-tab="roadmap" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm">
               <span>🗺️</span>
               <span>المستويات الـ 6 ومراحلها</span>
@@ -2726,7 +2970,7 @@
           <div class="space-y-0.5">
             <span class="inline-block px-2.5 py-0.5 rounded-md bg-white/15 text-amber-300 text-[11px] font-extrabold">🇺🇸 قسم خاص ومتكامل للنطق الأمريكي الأصلي</span>
             <h3 class="text-sm sm:text-base font-extrabold text-white">هل تريد احتراف الـ American Accent 🇺🇸 بجميع قواعده وتدريباته وكورس اليوتيوب الكامل؟</h3>
-            <p class="text-xs text-blue-100">يتضمن 20 درساً تفصيلياً (Flap T, Stop T, Glottal T, Schwa, American R, Linking, Reductions, Intonation) + 4 أنماط تدريبات تفاعلية + كورس يوتيوب كامل.</p>
+            <p class="text-xs text-blue-100">يتضمن <span data-aa-lesson-count>24</span> درساً تفصيلياً (Flap T, Stop T, Glottal T, Schwa, American R, Linking, Reductions, Intonation) + 4 أنماط تدريبات تفاعلية + كورس يوتيوب كامل.</p>
           </div>
           <button type="button" id="btn-jump-american-accent-from-stage1" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shrink-0 transition shadow">
             🇺🇸 افتح قائمة American Accent الآن
@@ -4387,7 +4631,7 @@
           <div class="space-y-1">
             <div class="inline-flex flex-wrap items-center gap-1.5">
               <span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-black">🇺🇸 قسم American Accent المنظم</span>
-              <span id="aa-mastery-progress-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-extrabold">تم إتقان: 0 / 20 درساً</span>
+              <span id="aa-mastery-progress-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-extrabold">تم إتقان: 0 / <span data-aa-lesson-count>24</span> درساً</span>
             </div>
             <h2 class="text-lg sm:text-2xl font-black text-white leading-snug">
               قائمة <span class="text-amber-300 font-en">American Accent 🇺🇸</span> — اختر القسم الذي تريد فتحه الآن
@@ -4412,7 +4656,7 @@
           <button type="button" data-aa-view="lessons" class="aa-view-btn p-3 sm:p-4 rounded-2xl text-right transition flex flex-col justify-between gap-2 bg-amber-400 text-slate-950 shadow-lg ring-2 ring-amber-200">
             <div class="flex items-center justify-between w-full">
               <span class="text-xl sm:text-2xl">📚</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-950/15 text-[10px] font-black">20 درساً</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-950/15 text-[10px] font-black"><span data-aa-lesson-count>24</span> درساً</span>
             </div>
             <div>
               <div class="text-xs sm:text-sm font-black leading-tight">1. دروس النطق الأمريكي</div>
@@ -4460,7 +4704,7 @@
             <input id="aa-global-search-input" type="text" placeholder="🔍 ابحث داخل دروس وكلمات American Accent (مثل: Flap T, Wanna, Water)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-blue-400/40 text-xs text-white placeholder-slate-400 focus:border-amber-300 focus:outline-none">
           </div>
           <button type="button" id="btn-aa-toggle-all-cards-grid" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-extrabold text-amber-300 border border-amber-400/30 shrink-0 transition">
-            🗂️ عرض/إخفاء فهرس الـ 20 درساً كبطاقات
+            🗂️ عرض/إخفاء فهرس الـ <span data-aa-lesson-count>24</span> درساً كبطاقات
           </button>
         </div>
       </div>
@@ -4613,7 +4857,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
             <span class="inline-block px-3 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 text-xs font-extrabold">📚 القسم الأول: المنهج الكامل لدروس الـ American Accent 🇺🇸</span>
-            <h3 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">جميع دروس وقواعد وأسرار اللهجة الأمريكية (20 درساً من الصفر حتى الاحتراف)</h3>
+            <h3 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">جميع دروس وقواعد وأسرار اللهجة الأمريكية (<span data-aa-lesson-count>24</span> درساً من الصفر حتى الاحتراف)</h3>
             <p class="text-xs sm:text-sm text-slate-600">اختر المسار الصوتي أو ابحث عن أي قاعدة، ثم اضغط على الدرس لعرض شرحه الكامل، طريقة وضع اللسان والفم، جدول المقارنة بين الكتابة والنطق الأمريكي، والجمل المنطوقة بالسرعة العادية والبطيئة.</p>
           </div>
           <!-- Category Filter Pills -->
@@ -4625,7 +4869,7 @@
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <label for="aa-lesson-select-dropdown" class="block text-xs sm:text-sm font-black text-amber-300">📌 اختر الدرس مباشرة من القائمة أو من البطاقات بالأسفل:</label>
-              <p id="aa-lessons-filtered-count" class="text-xs text-slate-300 mt-0.5">عرض 20 درساً شاملاً في اللهجة الأمريكية</p>
+              <p id="aa-lessons-filtered-count" class="text-xs text-slate-300 mt-0.5">عرض <span data-aa-lesson-count>24</span> درساً شاملاً في اللهجة الأمريكية</p>
             </div>
             <div class="w-full md:w-96">
               <select id="aa-lesson-select-dropdown" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border-2 border-blue-400 text-white text-xs sm:text-sm font-extrabold focus:outline-none"></select>
@@ -4902,6 +5146,11 @@
 
       <!-- Placement Test Active Question / Result Workspace -->
       <div id="placement-test-workspace" class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-indigo-100 shadow-sm space-y-6"></div>
+    </section>
+
+    <!-- ==================== TAB: الكورسات (قائمة كورسات كل مستوى + American Accent) ==================== -->
+    <section id="tab-courses" class="tab-panel hidden space-y-6">
+      <div id="mc-root"></div>
     </section>
 
     <!-- ==================== TAB: ADMIN PORTAL (ME LEARNING DIRECTOR DASHBOARD) ==================== -->
@@ -5406,6 +5655,14 @@
             <h3 class="text-base font-black text-slate-900">جميع أقسام أكاديمية ME Learning</h3>
           </div>
           <button type="button" id="btn-close-mobile-drawer" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 text-xs font-extrabold">✕ إغلاق</button>
+        </div>
+
+        <div class="space-y-2">
+          <span class="text-xs font-black text-amber-700 block">🎓 الكورسات:</span>
+          <button type="button" data-mobile-tab="courses" class="w-full p-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black text-right flex items-center justify-between gap-2 shadow-sm">
+            <span>🎓 كل الكورسات: المستويات الستة + American Accent</span>
+            <span class="text-base leading-none">‹</span>
+          </button>
         </div>
 
         <div class="space-y-2">
@@ -8695,6 +8952,9 @@
         case 'certificate':
           renderCertificateUI();
           break;
+        case 'courses':
+          if (typeof renderCoursesModule === 'function') renderCoursesModule();
+          break;
         case 'appdownload':
           if (typeof renderAppDownloadModule === 'function') renderAppDownloadModule(true);
           if (typeof pullAllStudentsFromCloudRegistry === 'function') pullAllStudentsFromCloudRegistry(false);
@@ -8748,6 +9008,18 @@
        Rules kept on purpose: back at the home tab still leaves the app; a screen that has nothing
        behind it falls back to the tab it came from; the browser's own back keeps working. */
     const ME_SUB_SCREENS = {
+      courses: {
+        get: () => (typeof coursesState !== 'undefined' && coursesState)
+          ? (coursesState.view + '|' + coursesState.level + '|' + (coursesState.courseId || ''))
+          : '',
+        set: (v) => {
+          if (typeof coursesState === 'undefined' || !coursesState) return;
+          const parts = String(v || '').split('|');
+          coursesState.view = (parts[0] === 'level' || parts[0] === 'course' || parts[0] === 'scourse') ? parts[0] : 'hub';
+          if (parts[1] && CEFR_LEVELS.indexOf(parts[1]) >= 0) coursesState.level = parts[1];
+          coursesState.courseId = parts[2] || '';
+        }
+      },
       grammar: {
         get: () => state.activeGrammarId,
         set: (v) => { state.activeGrammarId = v || ''; }
@@ -22529,7 +22801,7 @@
         id: 'aa_l1', num: 1, cat: 'T_RULES', badge: 'أسرار حرف T • 1', ipa: '/ɾ/ (Flap T)',
         titleAr: '1. قاعدة الـ Flap T (نطق الـ T كأنها D سريعة أو ر خفيفة)',
         titleEn: 'The American Flap T (Water, Better, City, A lot of)',
-        ytVideoId: 'xchrENW31vU',
+        ytVideoId: '9b-UIkuwOdU',
         mouthTipAr: 'اضرب طرف لسانك ضربة واحدة خاطفة وخفيفة جداً في سقف الحلق الأمامي (خلف الأسنان العلوية مباشرة) دون حبس الهواء، تماماً مثل صوت (د سريعة) أو (ر عربية مفردة خفيفة).',
         goldenRuleAr: 'إذا وقع حرف T (أو TT) بين صوتين متحركين (Vowel + T + Vowel) وكان في مقطع غير مشدد — سواء داخل كلمة واحدة أو عند ربط كلمتين — فإنه يتحول فوراً في اللهجة الأمريكية إلى Flap T (/ɾ/).',
         wordsTable: [
@@ -22555,7 +22827,7 @@
         id: 'aa_l2', num: 2, cat: 'T_RULES', badge: 'أسرار حرف T • 2', ipa: '/t̚/ (Stop T)',
         titleAr: '2. قاعدة الـ Stop T (حبس صوت الـ T في أواخر الكلمات)',
         titleEn: 'The Unreleased Stop T (Hot, Wait, Right now, Not yet)',
-        ytVideoId: '5yqkwLUJlT8',
+        ytVideoId: '',
         mouthTipAr: 'ارفع طرف لسانك إلى موضع حرف T خلف الأسنان العلوية وأغلق مجرى الهواء في الحنجرة (اقطع النفس لحظياً)، لكن لا تطلق نفخة هواء (No puff of air)!',
         goldenRuleAr: 'عندما يأتي حرف T في نهاية الكلمة (مثل Hot, Cat, Wait) أو يتبعه حرف ساكن في الكلمة التالية (مثل Right now, Sit down, Not good)، يحبس الأمريكيون الهواء عند مخرج الـ T دون نطق همس الـ T.',
         wordsTable: [
@@ -22581,7 +22853,7 @@
         id: 'aa_l3', num: 3, cat: 'T_RULES', badge: 'أسرار حرف T • 3', ipa: '/ʔn̩/ (Glottal T)',
         titleAr: '3. قاعدة الـ Glottal T (الوقفة الحنجرية قبل حرف N)',
         titleEn: 'The Glottal Stop before N (Mountain, Button, Cotton, Forgotten)',
-        ytVideoId: 'xchrENW31vU',
+        ytVideoId: '',
         mouthTipAr: 'أغلق الأحبال الصوتية في الحنجرة لحظياً (تشبه صوت الهمزة المقطوعة في العامية عند قول "لأْ") ثم أخرج صوت الـ N مباشرة من الأنف ("ـئْن") دون فتح الفم.',
         goldenRuleAr: 'إذا جاء حرف T وبعده حرف متحرك غير مشدد ثم حرف N في نهاية الكلمة — مثل النهايات (-tten, -tain, -ton, -tant) — تتحول الـ T إلى وقفة حنجرية (Glottal Stop /ʔ/) يتبعها صوت N أنفي مباشر.',
         wordsTable: [
@@ -22607,7 +22879,7 @@
         id: 'aa_l4', num: 4, cat: 'T_RULES', badge: 'أسرار حرف T • 4', ipa: '/n/ (Dropped T)',
         titleAr: '4. قاعدة حذف الـ T بعد حرف N (Silent / Dropped T after N)',
         titleEn: 'Dropping the T after N (Internet, Twenty, Center, Interview)',
-        ytVideoId: 'bI_NJIBq5uI',
+        ytVideoId: '',
         mouthTipAr: 'عند نطق N يكون اللسان في نفس موضع T تماماً، لذلك في الكلام السريع يكتفي الأمريكيون بصوت الـ N الأنفي ويحذفون الـ T التي تليه توفيراً للمجهود.',
         goldenRuleAr: 'عندما يأتي التتابع (N + T) قبل مقطع غير مشدد في وسط الكلمة (مثل Internet, Twenty, Center, International, Advantage, Wanted)، يسقط حرف الـ T في النطق الأمريكي اليومي.',
         wordsTable: [
@@ -22633,7 +22905,7 @@
         id: 'aa_l5', num: 5, cat: 'T_RULES', badge: 'أسرار حرف T • 5', ipa: '/tʰ/ & /tʃɹ/',
         titleAr: '5. الـ True T المنفوخة وتحول TR إلى (CHR) و DR إلى (JR)',
         titleEn: 'Aspirated True T & TR / DR Affrication (Time, Tree, Drive)',
-        ytVideoId: 'ZD8lvpRKGCY',
+        ytVideoId: '',
         mouthTipAr: 'في بداية المقطع المشدد أخرج نفخة هواء واضحة مع الـ T (/tʰ/). أما إذا جاء بعدها R مباشرة (TR) أو (DR)، ضم شفتيك قليلاً للـ R فتخرج TR مثل (تشـر) و DR مثل (دجـر).',
         goldenRuleAr: '1) تُنطق T حقيقية مع نفخة هواء (Aspirated /tʰ/) في أول الكلمة أو أول المقطع المشدد (Time, Together, Attack). 2) تندمج TR لتنطق /tʃɹ/ (Tree → Chree) وتندمج DR لتنطق /dʒɹ/ (Drive → Jrive).',
         wordsTable: [
@@ -22659,7 +22931,7 @@
         id: 'aa_l6', num: 6, cat: 'VOWELS_R', badge: 'الأصوات والشوا • 6', ipa: '/ə/ (Schwa)',
         titleAr: '6. صوت الشوا السحري (The Schwa Sound /ə/) — سر الإيقاع الأمريكي',
         titleEn: 'Mastering the Schwa /ə/ in Unstressed Syllables',
-        ytVideoId: 'FOlWXED0vVU',
+        ytVideoId: 'KwDJnXt3ZVQ',
         mouthTipAr: 'أرخِ الفك واللسان والشفتين تماماً ولا تفتح فمك ولا تضمه، ثم أخرج صوتاً قصيراً جداً وخافتاً ("أَهْ" خاطفة لا تستغرق جزءاً من الثانية).',
         goldenRuleAr: 'أي حرف متحرك (A, E, I, O, U) يقع في مقطع غير مشدد (Unstressed Syllable) داخل الكلمة أو في الكلمات الوظيفية، يتحول في اللهجة الأمريكية إلى صوت الشوا الخفيف (/ə/) مما يمنح الكلام سرعته الطبيعية.',
         wordsTable: [
@@ -22685,7 +22957,7 @@
         id: 'aa_l7', num: 7, cat: 'VOWELS_R', badge: 'الأصوات والشوا • 7', ipa: '/ɹ/ & /ɚ/ (American R)',
         titleAr: '7. سر حرف الـ R الأمريكي القوي والأصوات الملونة بالـ R (R-Colored Vowels)',
         titleEn: 'The American Retroflex/Bunched R (Car, Work, Girl, Water)',
-        ytVideoId: 'zk1XuJHS5LY',
+        ytVideoId: '',
         mouthTipAr: 'اسحب جسم لسانك للخلف وارفعه نحو منتصف سقف الحلق بحيث تلمس جوانب اللسان الأضراس العلوية الخلفية، مع ضم خفيف للشفتين، واحذر أن يلمس طرف اللسان سقف الفم أبداً!',
         goldenRuleAr: 'اللهجة الأمريكية لهجة رائية (Rhotic Accent): أي أن حرف الـ R يُنطق دائماً بوضوح وقوة أينما وقع في الكلمة (في أولها، وسطها، أو آخرها مثل Car, Teacher, Work, World) على عكس اللهجة البريطانية التي تحذفه في النهاية.',
         wordsTable: [
@@ -22737,7 +23009,7 @@
         id: 'aa_l9', num: 9, cat: 'VOWELS_R', badge: 'الأصوات والشوا • 9', ipa: '/æ/ (American Short A)',
         titleAr: '9. صوت الـ A الأمريكية الممالة والمشدودة (Short A /æ/ & Nasal A)',
         titleEn: 'The American /æ/ Sound (Cat, Fast, Ask, Man, Can)',
-        ytVideoId: 'FOlWXED0vVU',
+        ytVideoId: 'mynucZiy-Ug',
         mouthTipAr: 'افتح فمك مع سحب زوايا الشفتين للجانبين (شبه ابتسامة عريضة) وادفع طرف اللسان خلف الأسنان السفلية. وإذا جاء بعدها M أو N (مثل Man, Can, Hand) يرتفع وسط اللسان قليلاً ("إيـَـان").',
         goldenRuleAr: 'تتميز اللهجة الأمريكية بنطق حرف A القصير بإمالة واضحة (/æ/) حتى في الكلمات التي يفخمها البريطانيون مثل (Ask, Fast, Last, Pass, Class, Chance, Dance, Answer, After, Laugh).',
         wordsTable: [
@@ -22763,7 +23035,7 @@
         id: 'aa_l10', num: 10, cat: 'VOWELS_R', badge: 'الأصوات والشوا • 10', ipa: '/ɪ/ vs /iː/ & /ʊ/ vs /uː/',
         titleAr: '10. التمييز الدقيق بين الحروف المتحركة المتشابهة (Minimal Vowel Contrasts)',
         titleEn: 'Minimal Pairs: Sit vs Seat, Full vs Fool, Bed vs Bad, Luck vs Lock',
-        ytVideoId: 'FOlWXED0vVU',
+        ytVideoId: '',
         mouthTipAr: 'الأصوات القصيرة المرتخية (/ɪ/, /ʊ/, /ɛ/, /ʌ/) تحتاج فكاً وشفتين في وضع استرخاء تام، بينما الأصوات المشدودة (/iː/, /uː/) تحتاج شد الشفتين.',
         goldenRuleAr: 'تغيير درجة شد الفم في الحرف المتحرك يغير معنى الكلمة بالكامل في اللهجة الأمريكية: فلا تخلط بين /ɪ/ المكسورة بارتخاء (Sit/Live) و /iː/ الممدودة (Seat/Leave)، ولا بين /ʊ/ (Pull/Full) و /uː/ (Pool/Fool).',
         wordsTable: [
@@ -22789,7 +23061,7 @@
         id: 'aa_l11', num: 11, cat: 'LINKING', badge: 'الدمج والربط • 11', ipa: 'C + V Linking',
         titleAr: '11. دمج الكلمات النوع الأول: ربط الحرف الساكن بالمتحرك (Consonant to Vowel Linking)',
         titleEn: 'Consonant-to-Vowel Linking (Hold on, Pick it up, An apple)',
-        ytVideoId: 'sxffT-tYxsA',
+        ytVideoId: 'kabNBEPDwCg',
         mouthTipAr: 'لا تتوقف عند نهاية الكلمة الأولى! خذ الحرف الساكن الأخير من الكلمة الأولى واجعله الحرف الأول في نطق الكلمة الثانية التي تبدأ بحرف متحرك.',
         goldenRuleAr: 'عندما تنتهي كلمة بصوت ساكن (Consonant) وتبدأ الكلمة التي تليها بصوت متحرك (Vowel)، ينتقل الصوت الساكن ليلتصق ببداية الكلمة الثانية كأنهما كلمة واحدة متصلة بلا أي فاصل.',
         wordsTable: [
@@ -22815,7 +23087,7 @@
         id: 'aa_l12', num: 12, cat: 'LINKING', badge: 'الدمج والربط • 12', ipa: 'C + C Blending',
         titleAr: '12. دمج الكلمات النوع الثاني: ربط الساكن بالساكن المتشابه أو المتقارب (Consonant to Consonant)',
         titleEn: 'Consonant-to-Consonant Linking (Black coffee, Good day, Bus stop)',
-        ytVideoId: 'kabNBEPDwCg',
+        ytVideoId: '5yqkwLUJlT8',
         mouthTipAr: 'عند التقاء حرفين ساكنين متشابهين (مثل K+K أو S+S أو D+D)، لا تنطق الحرف مرتين منفصلتين! ادخل في مخرج الحرف مرة واحدة وامتد به قليلاً ثم افتح على الكلمة الثانية.',
         goldenRuleAr: 'إذا انتهت الكلمة الأولى بنفس الصوت الساكن الذي تبدأ به الكلمة الثانية (أو بصوت قريب جداً في المخرج مثل T/D أو P/B أو K/G أو S/Z)، يندمج الصوتان في صوت واحد متصل بدون أخذ نفس بينهما.',
         wordsTable: [
@@ -22893,7 +23165,7 @@
         id: 'aa_l15', num: 15, cat: 'REDUCTIONS', badge: 'الاختصارات السريعة • 15', ipa: 'Wanna / Gonna / Gotta',
         titleAr: '15. اختصارات الأفعال الأشهر في المحادثة الأمريكية (Wanna, Gonna, Gotta, Hafta, Tryna)',
         titleEn: 'Core Verb Reductions: Wanna, Gonna, Gotta, Hafta, Oughta, Tryna',
-        ytVideoId: 'o2TsbsP-Cn0',
+        ytVideoId: '',
         mouthTipAr: 'تُستخدم هذه التقليصات في التحدث اليومي والمحادثات الطبيعية (ولا تُكتب في الرسائل الرسمية أو الأكاديمية)، حيث تتحول (to) إلى شوا (/ə/) وتندمج مع الفعل الذي قبلها.',
         goldenRuleAr: 'Want to → Wanna | Going to (للمستقبل) → Gonna (أو I’mna مع I am) | Got to → Gotta | Have to → Hafta | Has to → Hasta | Trying to → Tryna | Ought to → Oughta | Supposed to → Supposta.',
         wordsTable: [
@@ -22919,7 +23191,7 @@
         id: 'aa_l16', num: 16, cat: 'REDUCTIONS', badge: 'الاختصارات السريعة • 16', ipa: 'Shoulda / Coulda / Woulda',
         titleAr: '16. اختصارات الأفعال الناقصة في الماضي (Shoulda, Coulda, Woulda, Musta, Mighta)',
         titleEn: 'Past Modal Reductions (Should have → Shoulda, Could have → Coulda)',
-        ytVideoId: 'iGjnD89rKOI',
+        ytVideoId: '',
         mouthTipAr: 'في الأفعال الناقصة متبوعة بـ have + P.P، تختفي "have" تماماً في الكلام السريع وتتحول إلى صوت شوا خفيف (/ə/) ملتصق بالفعل الناقص!',
         goldenRuleAr: 'Should have → Shoulda (/ˈʃʊdə/) | Could have → Coulda (/ˈkʊdə/) | Would have → Woulda (/ˈwʊdə/) | Must have → Musta (/ˈmʌstə/) | Might have → Mighta (/ˈmaɪɾə/) | Shouldn’t have → Shouldna.',
         wordsTable: [
@@ -22945,7 +23217,7 @@
         id: 'aa_l17', num: 17, cat: 'REDUCTIONS', badge: 'الاختصارات السريعة • 17', ipa: 'Lemme / Gimme / Kinda / Outta',
         titleAr: '17. اختصارات المحادثة اليومية السريعة (Lemme, Gimme, Whatcha, Kinda, Outta, Lotsa, Dunno)',
         titleEn: 'Conversational Phrases: Lemme, Gimme, Kinda, Sorta, Outta, Dunno',
-        ytVideoId: 'iuW0VasDoZo',
+        ytVideoId: '',
         mouthTipAr: 'لاحظ أن حرف الجر (of) قبل حرف ساكن يتحول دائماً إلى شوا (/ə/): Kind of → Kinda، Out of → Outta، A lot of → A ladda، Cup of → Cuppa.',
         goldenRuleAr: 'Let me → Lemme | Give me → Gimme | Tell them → Tell ’em | I don’t know → I dunno (/aɪ dəˈnoʊ/) | Kind of → Kinda | Sort of → Sorta | Out of → Outta | What are you → Whatcha.',
         wordsTable: [
@@ -22971,7 +23243,7 @@
         id: 'aa_l18', num: 18, cat: 'REDUCTIONS', badge: 'الاختصارات السريعة • 18', ipa: 'H-Drop & TH-Drop (’im, ’er, ’em)',
         titleAr: '18. حذف الـ H والـ TH في الضمائر وسط الجملة (Tell ’im, Ask ’er, Call ’em)',
         titleEn: 'Pronoun Reductions in Connected Speech (he, him, his, her, them, you)',
-        ytVideoId: 'WS3i_VVkMiU',
+        ytVideoId: '',
         mouthTipAr: 'الضمائر (he, him, his, her, them, you, your) هي كلمات وظيفية غير مشددة في الجملة؛ لذلك يحذف الأمريكيون حرف H (أو TH في them) ويربطون الضمير مباشرة بآخر الفعل قبله!',
         goldenRuleAr: 'في وسط الجملة (وليس في أولها): him → ’im (/ɪm/) | her → ’er (/ɚ/) | he → ’ee (/i/) | his → ’iz (/ɪz/) | them → ’em (/əm/) | you → ya (/jə/) | your → yer (/jɚ/).',
         wordsTable: [
@@ -23023,7 +23295,7 @@
         id: 'aa_l20', num: 20, cat: 'INTONATION', badge: 'الإيقاع والتشديد • 20', ipa: 'Content vs Function Words',
         titleAr: '20. تشديد الكلمات المهمة وتخفيف الكلمات الوظيفية (Sentence Stress & Rhythm)',
         titleEn: 'Stressing Content Words & Reducing Function Words (to, for, and, of)',
-        ytVideoId: 'fZk8kt-sriE',
+        ytVideoId: '',
         mouthTipAr: 'أعطِ الوقت والوضوح للكلمات التي تحمل المعنى (الأسماء، الأفعال الأساسية، الصفات، الظروف)، واختفِ بسرعة على الكلمات الوظيفية الصغيرة (حروف الجر، الأدوات، الأفعال المساعدة).',
         goldenRuleAr: 'اللهجة الأمريكية لغة محكومة بالتشديد (Stress-Timed Language): المسافة الزمنية بين الكلمات المشددة متساوية، ولذلك تُضغط الكلمات الوظيفية بينها لتُنطق بالشوا (/ə/): (for → fər, to → tə, and → ’n, of → ə, as → əz, can → kən).',
         wordsTable: [
@@ -23075,7 +23347,7 @@
         id: 'aa_l22', num: 22, cat: 'INTONATION', badge: 'الإيقاع والتشديد • 22', ipa: 'REcord vs reCORD',
         titleAr: '22. انتقال الـ Stress بين الأسماء والأفعال والأسماء المركبة (Word Stress Shift)',
         titleEn: 'Two-Syllable Nouns vs Verbs & Compound Nouns vs Phrasal Verbs',
-        ytVideoId: 'rC66Y60P8cQ',
+        ytVideoId: '',
         mouthTipAr: 'في الكلمات المكونة من مقطعين التي تصلح اسماً وفعلاً (مثل Record, Present, Object, Increase, Project): شدّد المقطع الأول إذا كانت اسماً (RE-cord)، وشدّد المقطع الثاني إذا كانت فعلاً (re-CORD)!',
         goldenRuleAr: '1) الاسم/الصفة من مقطعين = Stress على المقطع الأول (PREsent, REcord, PROject, CONtract).\n2) الفعل من مقطعين = Stress على المقطع الثاني مع تحويل الأول لشوا (preSENT /prɪˈzɛnt/, reCORD, proJECT).\n3) الأسماء المركبة = Stress على الكلمة الأولى (BLACKboard, HOTdog, WORKout).',
         wordsTable: [
@@ -23101,7 +23373,7 @@
         id: 'aa_l23', num: 23, cat: 'US_VS_UK', badge: 'مخارج دقيقة • 23', ipa: '/ɫ/ (Dark L) & /θ/ /ð/',
         titleAr: '23. الـ Dark L المظلمة في اللهجة الأمريكية + إتقان صوتي الـ TH والـ P/B و F/V',
         titleEn: 'American Dark L (/ɫ/), Voiced & Voiceless TH, and P/B & F/V Precision',
-        ytVideoId: 'zk1XuJHS5LY',
+        ytVideoId: '',
         mouthTipAr: 'في الـ Dark L (التي تأتي بعد حرف متحرك مثل Feel, Call, Milk, People): ارفع مؤخرة لسانك نحو الحلق الخلفي (كأنك تنطق ضمة خفيفة عميقة "أُوْل") قبل أو أثناء لمس طرف اللسان لسقف الفم.',
         goldenRuleAr: '1) Light L في أول الكلمة (Light, Love) مرققة، أما Dark L في آخر الكلمة أو قبل ساكن (All, Call, Help, World, Little) فمفخمة حلقية (/ɫ/).\n2) TH المهموسة /θ/ (Think, Three) والـ TH المجهورة /ð/ (This, That, Smooth) تخرجان بوضع طرف اللسان برفق بين الأسنان.',
         wordsTable: [
@@ -23152,7 +23424,19 @@
     ];
 
     // 30 Comprehensive Multiple-Choice Questions for Mode 1 of American Accent Exercises
-    const AMERICAN_ACCENT_QUIZ_BANK = [
+        /* The category strip carried a hard-coded lesson count that drifted away from the array (it
+       said 20 while the array holds 24). Read it from the array so it can never drift again. */
+    try {
+      if (AMERICAN_ACCENT_CATEGORIES[0]) {
+        AMERICAN_ACCENT_CATEGORIES[0].label = '\u{1F1FA}\u{1F1F8} كل الدروس (' + AMERICAN_ACCENT_LESSONS.length + ' درساً)';
+      }
+      var __aaCountNodes = document.querySelectorAll('[data-aa-lesson-count]');
+      for (var __i = 0; __i < __aaCountNodes.length; __i++) {
+        __aaCountNodes[__i].textContent = String(AMERICAN_ACCENT_LESSONS.length);
+      }
+    } catch (e) {}
+
+const AMERICAN_ACCENT_QUIZ_BANK = [
       { id: 'aaq_1', cat: 'T_RULES', q: 'كيف يُنطق حرف الـ T في كلمة "Water" و "Better" في اللهجة الأمريكية؟', audio: 'Please bring me a bottle of water and some butter.', opts: ['يُنطق Flap T (/ɾ/) سريعة تشبه الدال الخفيفة أو الراء المفردة (Wader / Beder)', 'يُنطق تاء مهموسة شديدة الانفجار', 'يُنطق وقفة حنجرية كاملة (Glottal Stop)', 'يُنطق مثل حرف الثاء'], ans: 0, exp: 'لوقوع حرف T بين صوتين متحركين في مقطع غير مشدد، يتحول إلى Flap T (/ɾ/).' },
       { id: 'aaq_2', cat: 'T_RULES', q: 'ما القاعدة المطبقة على حرف T في كلمات مثل "Mountain", "Button", "Cotton", "Forgotten"؟', audio: 'I left my cotton shirt on the mountain.', opts: ['الـ Glottal T (/ʔn̩/): حبس الهواء في الحنجرة عند T وإخراج صوت N من الأنف مباشرة', 'الـ Flap T السريعة', 'الـ True T المنفوخة', 'تحويل الـ T إلى CH'], ans: 0, exp: 'التتابع (T + vowel + N) في نهاية الكلمة غير المشددة يتحول في اللهجة الأمريكية إلى وقفة حنجرية يتبعها N أنفية: Moun-ʔn / Buh-ʔn.' },
       { id: 'aaq_3', cat: 'T_RULES', q: 'كيف ينطق الأمريكيون كلمات مثل "Internet", "Twenty", "Center", "Interview" في الحديث الطبيعي السريع؟', audio: 'I have twenty minutes before my online interview.', opts: ['تسقط الـ T بعد حرف N (Dropped T) فتُنطق: Innernet, Twenny, Cenner, Innerview', 'تُنطق الـ T كأنها K', 'تُحذف الـ N وتبقى الـ T', 'تُنطق الـ T مثل الجيم'], ans: 0, exp: 'عندما تأتي NT قبل مقطع غير مشدد، تندمج الـ T في الـ N وتسقط في الكلام السريع.' },
@@ -23282,6 +23566,31 @@
         ].join(' ').toLowerCase();
         return hay.includes(q);
       });
+    }
+
+    /* The lesson's own video, or an honest slot when the lesson has none.
+       Only a lesson whose subject a video really teaches carries that video's id; every other
+       lesson says so instead of opening a video about something else. */
+    function meAccentLessonVideoHtml(lesson) {
+      var id = String((lesson && lesson.ytVideoId) || '').trim();
+      if (!id) {
+        return '<div class="aa-lesson-video-empty">' +
+          '<b>🎬 فيديو الدرس لسه ما اتنزلش</b>' +
+          '<span>الشرح المكتوب والتدريبات تحت جاهزين. الفيديو بيتجهّز، وأول ما ينزل هيظهر هنا في مكانه.</span>' +
+          '</div>';
+      }
+      var lowBw = false;
+      try { lowBw = !!(typeof state !== 'undefined' && state && state.lowBandwidthMode); } catch (e) {}
+      if (lowBw) {
+        return '<div class="aa-lesson-video-empty">' +
+          '<b>🎬 فيديو الدرس</b>' +
+          '<span>وضع توفير الباقة شغال، فالفيديو مش بيتحمّل لوحده.</span>' +
+          '<button type="button" class="aa-lesson-video-load" data-aa-load-lesson-video="' + id + '">▶️ شغّل الفيديو</button>' +
+          '</div>';
+      }
+      return '<div class="aa-lesson-video"><iframe loading="lazy" src="https://www.youtube.com/embed/' + id +
+        '?rel=0" title="' + String((lesson && lesson.titleAr) || 'درس') +
+        '" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
     }
 
     function renderAmericanAccentModule() {
@@ -23486,14 +23795,17 @@
             <button type="button" data-aa-speak="${activeLesson.sentences.map(s => s.en).join('. ').replace(/"/g, '&quot;')}" data-aa-rate="0.96" class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition">
               🔊 استمع لجميع جمل الدرس
             </button>
-            <button type="button" data-aa-watch-lesson-vid="${activeLesson.ytVideoId}" class="px-3.5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-sm transition">
-              ▶️ شاهد شرح الفيديو لهذا الدرس
-            </button>
+            ${String(activeLesson.ytVideoId || '').trim()
+              ? `<button type="button" data-aa-scroll-lesson-video="1" class="px-3.5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-sm transition">▶️ فيديو الدرس</button>`
+              : `<span class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-500 border border-slate-300 text-xs font-extrabold">🎬 فيديو الدرس لسه ما اتنزلش</span>`}
             <button type="button" data-aa-mark-lesson="${activeLesson.id}" class="px-4 py-2.5 rounded-xl ${isLessonDone ? 'bg-emerald-700 text-white' : 'bg-emerald-600 hover:bg-emerald-500 text-white'} text-xs font-black shadow transition">
               ${isLessonDone ? '✅ تم إتقان الدرس' : '✅ سجّل إتقان هذا الدرس (+25 XP)'}
             </button>
           </div>
         </div>
+
+        <!-- The lesson's own video (or the honest slot that says it is not there yet) -->
+        <div id="aa-lesson-video-panel">${meAccentLessonVideoHtml(activeLesson)}</div>
 
         <!-- Golden Rule & Mouth Position Boxes -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -24099,18 +24411,20 @@
             return;
           }
 
-          const watchVidBtn = e.target.closest('[data-aa-watch-lesson-vid]');
-          if (watchVidBtn) {
-            const vId = watchVidBtn.getAttribute('data-aa-watch-lesson-vid');
-            const courseObj = YOUTUBE_FULL_COURSES.find(c => c.courseId === 'course_american_accent');
-            if (courseObj) {
-              const matchedEp = courseObj.episodes.find(ep => ep.videoId === vId) || courseObj.episodes[0];
-              americanAccentState.activeYtEpisodeId = matchedEp.id;
+          const scrollVidBtn = e.target.closest('[data-aa-scroll-lesson-video]');
+          if (scrollVidBtn) {
+            const panel = document.getElementById('aa-lesson-video-panel');
+            if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+
+          const loadVidBtn = e.target.closest('[data-aa-load-lesson-video]');
+          if (loadVidBtn) {
+            const vId = loadVidBtn.getAttribute('data-aa-load-lesson-video');
+            const panel = document.getElementById('aa-lesson-video-panel');
+            if (panel && vId) {
+              panel.innerHTML = '<div class="aa-lesson-video"><iframe loading="lazy" src="https://www.youtube.com/embed/' + vId + '?rel=0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
             }
-            americanAccentState.viewMode = 'videos';
-            renderAmericanAccentModule();
-            const vidSec = document.getElementById('aa-section-videos');
-            if (vidSec) vidSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
             return;
           }
 
@@ -24316,6 +24630,7 @@
     // UPGRADE MODULE 1: STUDENT DASHBOARD, LAST LESSON TRACKER & TEST HISTORY
     // ============================================================================
     const TAB_TITLES_AR = {
+      courses: 'الكورسات: كورسات كل مستوى + مسار American Accent',
       roadmap: 'خارطة المستويات الـ 6 ومراحلها',
       studentdashboard: 'لوحة تحكم الطالب الشاملة',
       placement: 'اختبار تحديد المستوى التدرجي',
@@ -33776,6 +34091,572 @@
     } else {
       setTimeout(bindPersistentMasterNavigatorEvents, 80);
     }
+
+    /* ==================== الكورسات: قائمة كورسات كل مستوى + كورس American Accent ====================
+       The academy already teaches a fixed curriculum per level: the ten stages the roadmap lists and
+       the certificate is gated on. This section is the menu over it. Every level lists its own ten
+       courses in the roadmap's own order, each course opens the real stage it belongs to, and each
+       course carries a lessons shelf for the video lessons that will land there.
+
+       Two kinds of course live here, and they are kept visibly apart:
+       - a level course, which is one of a level's ten stages and opens it;
+       - a standalone course (American Accent), which is its own thing with its own lessons and does
+         not open, and is not the same material as the accent lessons inside the levels.
+
+       Two rules this block keeps:
+       1. Nothing here is invented. A course name is the stage's own title, a count is read from the
+          same data the stage renders, and a progress figure comes from getStageStatsForLevel, which
+          is what the certificate reads too. A lesson with no video shows an honest slot, never a
+          player pretending to hold something.
+       2. Adding lesson 1 to a course is a data change. Push it into COURSE_LESSONS under its key (or
+          call window.ME_COURSES.addLesson) and it renders; no renderer edit.
+       The paid content stays behind the subscription exactly as before: a gated course shows the
+       lock and never reads the pack's data. */
+
+    var coursesState = { view: 'hub', level: 'A1', courseId: '' };
+
+    /* What one unit of each course is called, in the four Arabic counts that matter. */
+    var COURSE_UNITS = {
+      alphabet:      { one: 'قاعدة نطق واحدة', two: 'قاعدتا نطق', few: 'قواعد نطق', many: 'قاعدة نطق' },
+      vocab:         { one: 'كلمة واحدة', two: 'كلمتان', few: 'كلمات', many: 'كلمة' },
+      grammar:       { one: 'درس قواعد واحد', two: 'درسان', few: 'دروس قواعد', many: 'درس قواعد' },
+      sentences5000: { one: 'جملة واحدة', two: 'جملتان', few: 'جمل', many: 'جملة' },
+      dialogues:     { one: 'محادثة واحدة', two: 'محادثتان', few: 'محادثات', many: 'محادثة' },
+      stories:       { one: 'قصة واحدة', two: 'قصتان', few: 'قصص', many: 'قصة' },
+      books:         { one: 'كتاب واحد', two: 'كتابان', few: 'كتب', many: 'كتاباً' },
+      videos:        { one: 'درس فيديو واحد', two: 'درسان', few: 'دروس فيديو', many: 'درس فيديو' },
+      exams:         { one: 'امتحان واحد', two: 'امتحانان', few: 'امتحانات', many: 'امتحاناً' },
+      quiz:          { one: 'سؤال واحد', two: 'سؤالان', few: 'أسئلة', many: 'سؤالاً' }
+    };
+
+    var LESSON_UNITS = { one: 'درس واحد', two: 'درسان', few: 'دروس', many: 'درساً' };
+
+    /* Courses that are not a stage of any level. Each one carries its own lessons. */
+    var STANDALONE_COURSES = [
+      {
+        id: 'american-accent',
+        lessonsKey: 'AA:american-accent',
+        icon: '🇺🇸',
+        titleAr: 'American Accent',
+        kickerAr: 'كورس مستقل',
+        descAr: 'كورس النطق الأمريكي جوه الكورسات، ومستقل عن دروس النطق الأمريكي اللي جوه المستويات. كل درس بياخد مشكلة نطق واحدة بتقابل اللي بيتعلم إنجليزي وهو عربي، ويحلها من أول مرة.',
+        noteAr: 'دروس النطق الأمريكي اللي جوه المستويات زي ما هي في مكانها. الكورس ده حاجة تانية، بدروسه هو.'
+      }
+    ];
+
+    /* ==================== THE LESSONS SHELF ====================
+       One array per course, keyed '<level>:<stage>' for a level course (A1:alphabet, B2:grammar) or
+       by the standalone course's lessonsKey (AA:american-accent). This is the whole of the change a
+       new lesson needs. Shape of a lesson:
+
+         {
+           id: 'a1-alphabet-01',            // stable, unique inside the course
+           num: 1,                          // its place in the course
+           titleAr: 'الفرق بين P و B',
+           minutesAr: '9',                  // run time as it will show on the card, or ''
+           summaryAr: 'جملة واحدة عن الدرس',
+           videoUrl: '',                    // a direct mp4/webm the page can play, or ''
+           youtubeId: '',                   // a YouTube id, used when videoUrl is empty, or ''
+           status: ''                       // 'coming' while the lesson has no video yet
+         }
+
+       Leave videoUrl and youtubeId empty and the lesson renders with an honest «الفيديو لسه ما اتنزلش»
+       slot instead of a broken player. Fill either one in and the slot becomes the player. */
+    var COURSE_LESSONS = {
+      'AA:american-accent': [
+        {
+          id: 'aa_course_01', num: 1, titleAr: 'Short A للأذن المصرية',
+          summaryAr: 'صوت Short A (/æ/) وطريقة نطقه صح من أول مرة.', minutesAr: '',
+          videoUrl: '', youtubeId: '', status: 'coming'
+        },
+        {
+          id: 'aa_course_02', num: 2, titleAr: 'P و V بالطريقة الصح',
+          summaryAr: 'الفرق بين P و B و V: الهوا والاهتزاز ومخرج الصوت.', minutesAr: '',
+          videoUrl: '', youtubeId: '', status: 'coming'
+        },
+        {
+          id: 'aa_course_03', num: 3, titleAr: 'الساكن في آخر الكلمة والمجموعات',
+          summaryAr: 'نطق آخر الكلمة، ومجموعة الحروف الساكنة اللي بتيجي ورا بعض.', minutesAr: '',
+          videoUrl: '', youtubeId: '', status: 'coming'
+        },
+        {
+          id: 'aa_course_04', num: 4, titleAr: 'نهايات -ed و -s',
+          summaryAr: 'قواعد نطق نهاية -ed ونهاية الجمع -s و -es.', minutesAr: '',
+          videoUrl: '', youtubeId: '', status: 'coming'
+        }
+      ]
+      /* 'A1:alphabet': [ ... ] */
+    };
+
+    function meCoursesEsc(s) {
+      return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    }
+
+    function meCoursesCountAr(n, unit) {
+      var u = unit || { one: 'عنصر واحد', two: 'عنصران', few: 'عناصر', many: 'عنصراً' };
+      n = Number(n) || 0;
+      if (n === 1) return u.one;
+      if (n === 2) return u.two;
+      if (n >= 3 && n <= 10) return n + ' ' + u.few;
+      return n + ' ' + u.many;
+    }
+
+    /* The ten stages of a level, in the roadmap's order. */
+    function meCoursesStages(code) {
+      var meta = (typeof CEFR_LEVELS_META !== 'undefined') ? CEFR_LEVELS_META[code] : null;
+      return (meta && Array.isArray(meta.stages)) ? meta.stages : [];
+    }
+
+    /* «المرحلة 1 (A1): الحروف الأبجدية…» -> «الحروف الأبجدية…»: the stage's own name, nothing new. */
+    function meCoursesStageName(title) {
+      return String(title || '').replace(/^المرحلة\s*\d+\s*\([^)]*\)\s*:\s*/, '').trim();
+    }
+
+    /* The pack a stage's content lives in, when it is paid content. */
+    function meCoursesPackFor(stageTab) {
+      if (stageTab === 'grammar') return 'grammar-lessons';
+      if (stageTab === 'quiz') return 'level-quiz';
+      return '';
+    }
+
+    function meCoursesIsGated(stageTab) {
+      var pack = meCoursesPackFor(stageTab);
+      if (!pack) return false;
+      try {
+        return !!(window.ME_PACKS && typeof window.ME_PACKS.gate === 'function' && window.ME_PACKS.gate(pack));
+      } catch (e) { return false; }
+    }
+
+    function meCoursesStats(code, stageTab) {
+      try {
+        if (typeof getStageStatsForLevel === 'function') return getStageStatsForLevel(code, stageTab);
+      } catch (e) {}
+      return { done: 0, total: 0, pct: 0 };
+    }
+
+    function meCoursesLessonsFor(key) {
+      var list = (COURSE_LESSONS && Array.isArray(COURSE_LESSONS[key])) ? COURSE_LESSONS[key] : [];
+      return list.slice().sort(function (a, b) { return (Number(a.num) || 0) - (Number(b.num) || 0); });
+    }
+
+    function meCoursesTotalLessons() {
+      var n = 0;
+      if (!COURSE_LESSONS) return 0;
+      Object.keys(COURSE_LESSONS).forEach(function (k) {
+        if (Array.isArray(COURSE_LESSONS[k])) n += COURSE_LESSONS[k].length;
+      });
+      return n;
+    }
+
+    function meCoursesReadyLessons() {
+      var n = 0;
+      if (!COURSE_LESSONS) return 0;
+      Object.keys(COURSE_LESSONS).forEach(function (k) {
+        if (!Array.isArray(COURSE_LESSONS[k])) return;
+        COURSE_LESSONS[k].forEach(function (l) {
+          if (String(l.videoUrl || '').trim() || String(l.youtubeId || '').trim()) n++;
+        });
+      });
+      return n;
+    }
+
+    function meCoursesFindCourse(code, stageTab) {
+      var stages = meCoursesStages(code);
+      for (var i = 0; i < stages.length; i++) {
+        if (stages[i].tab === stageTab) return stages[i];
+      }
+      return null;
+    }
+
+    function meCoursesFindStandalone(id) {
+      for (var i = 0; i < STANDALONE_COURSES.length; i++) {
+        if (STANDALONE_COURSES[i].id === id) return STANDALONE_COURSES[i];
+      }
+      return null;
+    }
+
+    /* ---------- the video slot a lesson carries ---------- */
+    function meCoursesVideoSlot(lesson) {
+      var yt = String(lesson.youtubeId || '').trim();
+      var url = String(lesson.videoUrl || '').trim();
+      if (url) {
+        return '<div class="mc-video"><video controls preload="metadata" playsinline src="' + meCoursesEsc(url) + '"></video></div>';
+      }
+      if (yt) {
+        return '<div class="mc-video"><iframe loading="lazy" src="https://www.youtube.com/embed/' + meCoursesEsc(yt) +
+          '?rel=0" title="' + meCoursesEsc(lesson.titleAr || 'درس') + '" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
+      }
+      return '<div class="mc-slot">🎬 فيديو الدرس لسه ما اتنزلش. أول ما ينزل هيظهر هنا في مكانه.</div>';
+    }
+
+    /* What a course holds, said in the units it really holds. A1's phonetics course carries the 26
+       letters on top of its ten rules, and getStageStatsForLevel counts both, so both are named. */
+    function meCoursesCountChips(code, stageTab, stats) {
+      var chips = '';
+      if (stageTab === 'alphabet') {
+        var rules = 0;
+        try { rules = LEVEL_PHONETICS_DATA.filter(function (r) { return r.level === code; }).length; } catch (e) {}
+        if (rules) chips += '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(rules, COURSE_UNITS.alphabet)) + '</span>';
+        if (code === 'A1') {
+          var letters = 0;
+          try { letters = ALPHABET_DATA.length; } catch (e) {}
+          if (letters) chips += '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(letters, { one: 'حرف واحد', two: 'حرفان', few: 'حروف', many: 'حرفاً' })) + '</span>';
+        }
+        if (!chips) chips = '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(stats.total, COURSE_UNITS[stageTab])) + '</span>';
+        return chips;
+      }
+      return '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(stats.total, COURSE_UNITS[stageTab])) + '</span>';
+    }
+
+    /* ---------- views ---------- */
+    function meCoursesHeroHtml() {
+      var levels = (typeof CEFR_LEVELS !== 'undefined') ? CEFR_LEVELS : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+      var courseCount = 0;
+      levels.forEach(function (code) { courseCount += meCoursesStages(code).length; });
+      courseCount += STANDALONE_COURSES.length;
+      return '' +
+        '<div class="mc-hero">' +
+          '<span class="mc-hero-badge">🎓 قائمة الكورسات</span>' +
+          '<h2>الكورسات</h2>' +
+          '<p>كل مستوى له قائمة كورساته بترتيبها، من أول مرحلة لحد الاختبار النهائي والشهادة، وكورسات مستقلة لوحدها. جوه كل كورس مكان دروسه ومكان فيديو كل درس.</p>' +
+          '<div class="mc-stats">' +
+            '<div class="mc-stat"><b>' + levels.length + '</b><span>مستويات</span></div>' +
+            '<div class="mc-stat"><b>' + courseCount + '</b><span>كورساً</span></div>' +
+            '<div class="mc-stat"><b>' + STANDALONE_COURSES.length + '</b><span>كورس مستقل</span></div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function meCoursesLevelCardHtml(code) {
+      var meta = CEFR_LEVELS_META[code];
+      if (!meta) return '';
+      var stages = meCoursesStages(code);
+      var prog = { pct: 0, completedStages: 0, totalStagesCount: stages.length };
+      try { if (typeof getLevelOverallProgress === 'function') prog = getLevelOverallProgress(code); } catch (e) {}
+      var isCurrent = false;
+      try { isCurrent = (typeof state !== 'undefined' && state && String(state.studentLevel || '') === code); } catch (e) {}
+      var done = prog.completedStages || 0;
+      var total = prog.totalStagesCount || stages.length;
+      var pct = Math.max(0, Math.min(100, Number(prog.pct) || 0));
+      return '' +
+        '<button type="button" class="mc-card lv-' + code.toLowerCase() + '" data-mc="level" data-mc-level="' + code + '">' +
+          '<div class="mc-row">' +
+            '<span class="mc-ico">' + meCoursesEsc(meta.icon || '📘') + '</span>' +
+            '<span class="mc-main">' +
+              '<span class="mc-title">' + meCoursesEsc(meta.shortAr || code) + '</span>' +
+              '<span class="mc-sub">' + meCoursesCountAr(stages.length, { one: 'كورس واحد', two: 'كورسان', few: 'كورسات', many: 'كورساً' }) +
+                ' • ' + done + ' من ' + total + ' مكتملة' + (isCurrent ? ' • مستواك الحالي' : '') + '</span>' +
+              '<span class="mc-bar' + (pct < 34 ? ' is-low' : '') + '"><i style="width:' + pct + '%"></i></span>' +
+            '</span>' +
+            '<span class="mc-pct' + (pct >= 100 ? ' is-done' : '') + '">' + pct + '%</span>' +
+            '<span class="mc-chev">‹</span>' +
+          '</div>' +
+        '</button>';
+    }
+
+    function meCoursesStandaloneCardHtml(course) {
+      var lessons = meCoursesLessonsFor(course.lessonsKey);
+      var ready = lessons.filter(function (l) { return String(l.videoUrl || '').trim() || String(l.youtubeId || '').trim(); }).length;
+      var chips = '<span class="mc-chip is-accent">' + meCoursesEsc(course.kickerAr || 'كورس مستقل') + '</span>';
+      chips += '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(lessons.length, LESSON_UNITS)) + '</span>';
+      chips += ready
+        ? '<span class="mc-chip is-ok">' + ready + ' جاهز</span>'
+        : '<span class="mc-chip is-lock">الفيديوهات لسه بتتجهّز</span>';
+      return '' +
+        '<button type="button" class="mc-card lv-aa" data-mc="scourse" data-mc-id="' + meCoursesEsc(course.id) + '">' +
+          '<div class="mc-row">' +
+            '<span class="mc-ico">' + meCoursesEsc(course.icon || '🎬') + '</span>' +
+            '<span class="mc-main">' +
+              '<span class="mc-title">' + meCoursesEsc(course.titleAr) + '</span>' +
+              '<span class="mc-chips">' + chips + '</span>' +
+            '</span>' +
+            '<span class="mc-chev">‹</span>' +
+          '</div>' +
+        '</button>';
+    }
+
+    function meCoursesHubHtml() {
+      var levels = (typeof CEFR_LEVELS !== 'undefined') ? CEFR_LEVELS : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+      var html = meCoursesHeroHtml();
+      html += '<div class="mc-sect"><span>المستويات الستة</span><i></i><em>كل مستوى بكورساته</em></div>';
+      html += '<div class="mc-wrap">' + levels.map(meCoursesLevelCardHtml).join('') + '</div>';
+      html += '<div class="mc-sect"><span>كورسات مستقلة</span><i></i><em>مش جوه مستويات</em></div>';
+      html += '<div class="mc-wrap">' + STANDALONE_COURSES.map(meCoursesStandaloneCardHtml).join('') + '</div>';
+      return html;
+    }
+
+    function meCoursesCourseCardHtml(code, stage) {
+      var gated = meCoursesIsGated(stage.tab);
+      var stats = meCoursesStats(code, stage.tab);
+      var pct = Math.max(0, Math.min(100, Number(stats.pct) || 0));
+      var chips = '';
+      if (gated) {
+        chips += '<span class="mc-chip is-lock">🔒 للمشتركين</span>';
+      } else {
+        chips += meCoursesCountChips(code, stage.tab, stats);
+        if (stats.done >= stats.total && stats.total > 0) chips += '<span class="mc-chip is-ok">✅ مكتمل</span>';
+      }
+      var lessonN = meCoursesLessonsFor(code + ':' + stage.tab).length;
+      if (lessonN) chips += '<span class="mc-chip is-accent">🎬 ' + meCoursesEsc(meCoursesCountAr(lessonN, COURSE_UNITS.videos)) + '</span>';
+      var right = gated
+        ? ''
+        : '<span class="mc-pct' + (pct >= 100 ? ' is-done' : '') + '">' + stats.done + '/' + stats.total + '</span>';
+      return '' +
+        '<button type="button" class="mc-card" data-mc="course" data-mc-level="' + code + '" data-mc-tab="' + meCoursesEsc(stage.tab) + '">' +
+          '<div class="mc-row">' +
+            '<span class="mc-num">' + (Number(stage.num) || 0) + '</span>' +
+            '<span class="mc-main">' +
+              '<span class="mc-title">' + meCoursesEsc(meCoursesStageName(stage.title)) + '</span>' +
+              '<span class="mc-chips">' + chips + '</span>' +
+              '<span class="mc-bar' + (pct < 34 ? ' is-low' : '') + '"><i style="width:' + pct + '%"></i></span>' +
+            '</span>' +
+            right +
+            '<span class="mc-chev">‹</span>' +
+          '</div>' +
+        '</button>';
+    }
+
+    function meCoursesLevelHtml(code) {
+      var meta = CEFR_LEVELS_META[code];
+      var stages = meCoursesStages(code);
+      if (!meta || !stages.length) return meCoursesHubHtml();
+      var prog = { pct: 0, completedStages: 0, totalStagesCount: stages.length };
+      try { if (typeof getLevelOverallProgress === 'function') prog = getLevelOverallProgress(code); } catch (e) {}
+      var pct = Math.max(0, Math.min(100, Number(prog.pct) || 0));
+      return '' +
+        '<button type="button" class="mc-back" data-mc="hub">‹ رجوع للكورسات</button>' +
+        '<div class="mc-head">' +
+          '<div class="mc-head-top">' +
+            '<span class="mc-ico">' + meCoursesEsc(meta.icon || '📘') + '</span>' +
+            '<div class="mc-main">' +
+              '<h3>' + meCoursesEsc(meta.titleAr || meta.shortAr || code) + '</h3>' +
+              '<div class="mc-chips">' +
+                '<span class="mc-chip">' + meCoursesCountAr(stages.length, { one: 'كورس واحد', two: 'كورسان', few: 'كورسات', many: 'كورساً' }) + '</span>' +
+                '<span class="mc-chip is-ok">' + (prog.completedStages || 0) + ' من ' + (prog.totalStagesCount || stages.length) + ' مكتملة</span>' +
+                '<span class="mc-chip">إنجاز المستوى ' + pct + '%</span>' +
+              '</div>' +
+              '<span class="mc-bar' + (pct < 34 ? ' is-low' : '') + '"><i style="width:' + pct + '%"></i></span>' +
+            '</div>' +
+          '</div>' +
+          '<p>' + meCoursesEsc('كورسات المستوى ' + stages.length + ' بالترتيب، من أول مرحلة لحد الاختبار النهائي والشهادة.') + '</p>' +
+        '</div>' +
+        '<div class="mc-note">الشهادة بتتفتح لما تخلص كورسات المستوى كلها. تقدمك في كل كورس بيتحسب من نفس الدروس اللي جوه المرحلة.</div>' +
+        '<div class="mc-sect"><span>كورسات المستوى بالترتيب</span><i></i><em>من 1 لـ ' + stages.length + '</em></div>' +
+        '<div class="mc-wrap">' + stages.map(function (s) { return meCoursesCourseCardHtml(code, s); }).join('') + '</div>';
+    }
+
+    function meCoursesCourseHtml(code, stageTab) {
+      var stage = meCoursesFindCourse(code, stageTab);
+      var meta = CEFR_LEVELS_META[code];
+      if (!stage || !meta) return meCoursesLevelHtml(code);
+      var gated = meCoursesIsGated(stageTab);
+      var stats = meCoursesStats(code, stageTab);
+      var pct = Math.max(0, Math.min(100, Number(stats.pct) || 0));
+      var lessons = meCoursesLessonsFor(code + ':' + stageTab);
+      var totalStages = meCoursesStages(code).length;
+
+      var chips = '';
+      chips += '<span class="mc-chip">' + meCoursesEsc(meta.icon || '📘') + ' ' + meCoursesEsc(code) + '</span>';
+      chips += '<span class="mc-chip">المرحلة ' + (Number(stage.num) || 0) + ' من ' + totalStages + '</span>';
+      if (gated) chips += '<span class="mc-chip is-lock">🔒 للمشتركين</span>';
+      else chips += meCoursesCountChips(code, stageTab, stats);
+
+      var progressHtml = '';
+      if (!gated) {
+        progressHtml = '' +
+          '<div class="mc-chips"><span class="mc-chip ' + (pct >= 100 ? 'is-ok' : '') + '">أتقنت ' + stats.done + ' من ' + stats.total + ' (' + pct + '%)</span></div>' +
+          '<span class="mc-bar' + (pct < 34 ? ' is-low' : '') + '"><i style="width:' + pct + '%"></i></span>';
+      }
+
+      var lessonsHtml;
+      if (gated) {
+        lessonsHtml = '' +
+          '<div class="mc-lock">' +
+            '<div class="mc-lock-ico">🔐</div>' +
+            '<b>دروس الكورس ده بتتفتح بحساب مفعّل</b>' +
+            '<span>محتوى الكورس بيتحمّل من سيرفر الأكاديمية بعد تفعيل الاشتراك، ونفس القفل بيظهر جوه المرحلة نفسها.</span>' +
+          '</div>';
+      } else if (lessons.length) {
+        lessonsHtml = '<div class="mc-lessons">' + lessons.map(function (l, i) {
+          return '' +
+            '<div class="mc-lesson">' +
+              '<span class="mc-num">' + meCoursesEsc(String(l.num || (i + 1))) + '</span>' +
+              '<div class="mc-lesson-body">' +
+                '<span class="mc-lesson-title">' + meCoursesEsc(l.titleAr || 'درس') + '</span>' +
+                '<div class="mc-lesson-meta">' +
+                  (l.minutesAr ? '<span class="mc-chip">⏱️ ' + meCoursesEsc(l.minutesAr) + ' دقيقة</span>' : '') +
+                  (l.summaryAr ? '<span class="mc-chip">' + meCoursesEsc(l.summaryAr) + '</span>' : '') +
+                  (l.status === 'coming' ? '<span class="mc-chip is-lock">قريباً</span>' : '') +
+                '</div>' +
+                meCoursesVideoSlot(l) +
+              '</div>' +
+            '</div>';
+        }).join('') + '</div>';
+      } else {
+        lessonsHtml = '' +
+          '<div class="mc-empty">' +
+            '<span class="mc-empty-ico">🎬</span>' +
+            '<b>لسه مفيش دروس فيديو على الكورس ده</b>' +
+            '<span>محتوى الكورس المكتوب والتدريبات موجودين في المرحلة نفسها. أول درس فيديو لما ينزل هيتحط هنا في مكانه، والفيديو هيشتغل جوه الكورس على طول.</span>' +
+          '</div>';
+      }
+
+      return '' +
+        '<button type="button" class="mc-back" data-mc="level" data-mc-level="' + code + '">‹ رجوع لكورسات ' + meCoursesEsc(code) + '</button>' +
+        '<div class="mc-head">' +
+          '<div class="mc-head-top">' +
+            '<span class="mc-num">' + (Number(stage.num) || 0) + '</span>' +
+            '<div class="mc-main">' +
+              '<h3>' + meCoursesEsc(meCoursesStageName(stage.title)) + '</h3>' +
+              '<div class="mc-chips">' + chips + '</div>' +
+              progressHtml +
+            '</div>' +
+          '</div>' +
+          '<p>' + meCoursesEsc(stage.desc || '') + '</p>' +
+        '</div>' +
+        '<div class="mc-btn-row">' +
+          '<button type="button" class="mc-btn" data-mc="open-stage" data-mc-level="' + code + '" data-mc-tab="' + meCoursesEsc(stageTab) + '">▶️ افتح الكورس في المنصة</button>' +
+          '<button type="button" class="mc-btn is-ghost" data-mc="level" data-mc-level="' + code + '">📋 كل كورسات المستوى</button>' +
+        '</div>' +
+        '<div class="mc-sect"><span>دروس الفيديو في الكورس</span><i></i><em>' + (gated ? 'للمشتركين' : (lessons.length ? meCoursesCountAr(lessons.length, COURSE_UNITS.videos) : 'لسه فاضية')) + '</em></div>' +
+        lessonsHtml;
+    }
+
+    function meCoursesStandaloneHtml(id) {
+      var course = meCoursesFindStandalone(id);
+      if (!course) return meCoursesHubHtml();
+      var lessons = meCoursesLessonsFor(course.lessonsKey);
+      var ready = lessons.filter(function (l) { return String(l.videoUrl || '').trim() || String(l.youtubeId || '').trim(); }).length;
+      var chips = '';
+      chips += '<span class="mc-chip is-accent">' + meCoursesEsc(course.kickerAr || 'كورس مستقل') + '</span>';
+      chips += '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(lessons.length, LESSON_UNITS)) + '</span>';
+      chips += ready ? '<span class="mc-chip is-ok">' + ready + ' جاهز' : '<span class="mc-chip is-lock">الفيديوهات لسه بتتجهّز';
+      chips += '</span>';
+
+      var lessonsHtml = lessons.length
+        ? '<div class="mc-lessons">' + lessons.map(function (l, i) {
+            return '' +
+              '<div class="mc-lesson">' +
+                '<span class="mc-num">' + meCoursesEsc(String(l.num || (i + 1))) + '</span>' +
+                '<div class="mc-lesson-body">' +
+                  '<span class="mc-lesson-title">' + meCoursesEsc(l.titleAr || 'درس') + '</span>' +
+                  '<div class="mc-lesson-meta">' +
+                    (l.minutesAr ? '<span class="mc-chip">⏱️ ' + meCoursesEsc(l.minutesAr) + ' دقيقة</span>' : '') +
+                    (l.summaryAr ? '<span class="mc-chip">' + meCoursesEsc(l.summaryAr) + '</span>' : '') +
+                    (l.status === 'coming' ? '<span class="mc-chip is-lock">قريباً</span>' : '') +
+                  '</div>' +
+                  meCoursesVideoSlot(l) +
+                '</div>' +
+              '</div>';
+          }).join('') + '</div>'
+        : '<div class="mc-empty"><span class="mc-empty-ico">🎬</span><b>الكورس لسه فاضي</b><span>دروسه هتتحط هنا أول ما تتجهّز.</span></div>';
+
+      return '' +
+        '<button type="button" class="mc-back" data-mc="hub">‹ رجوع للكورسات</button>' +
+        '<div class="mc-head">' +
+          '<div class="mc-head-top">' +
+            '<span class="mc-ico">' + meCoursesEsc(course.icon || '🎬') + '</span>' +
+            '<div class="mc-main">' +
+              '<h3>' + meCoursesEsc(course.titleAr) + '</h3>' +
+              '<div class="mc-chips">' + chips + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<p>' + meCoursesEsc(course.descAr || '') + '</p>' +
+        '</div>' +
+        '<div class="mc-note">' + meCoursesEsc(course.noteAr || '') + '</div>' +
+        '<div class="mc-sect"><span>دروس الكورس</span><i></i><em>بالترتيب</em></div>' +
+        lessonsHtml;
+    }
+
+    function renderCoursesModule() {
+      var root = document.getElementById('mc-root');
+      if (!root) return;
+      var code = (coursesState && CEFR_LEVELS_META[coursesState.level]) ? coursesState.level : 'A1';
+      var html;
+      if (coursesState && coursesState.view === 'level') html = meCoursesLevelHtml(code);
+      else if (coursesState && coursesState.view === 'course') html = meCoursesCourseHtml(code, coursesState.courseId);
+      else if (coursesState && coursesState.view === 'scourse') html = meCoursesStandaloneHtml(coursesState.courseId);
+      else html = meCoursesHubHtml();
+      root.innerHTML = '<div class="mc-wrap">' + html + '</div>';
+    }
+
+    /* ---------- navigation ---------- */
+    function meCoursesShow(view, level, courseId) {
+      coursesState.view = view;
+      if (level && CEFR_LEVELS_META[level]) coursesState.level = level;
+      coursesState.courseId = courseId || '';
+      renderCoursesModule();
+    }
+
+    function meCoursesOpenStage(level, stageTab) {
+      try {
+        if (level && CEFR_LEVELS_META[level] && typeof selectStudentLevel === 'function') {
+          selectStudentLevel(level, 'stay');
+        }
+      } catch (e) {}
+      switchTab(stageTab);
+    }
+
+    /* ---------- events ---------- */
+    (function meCoursesBind() {
+      document.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest ? e.target.closest('[data-mc]') : null;
+        if (!el) return;
+        var panel = document.getElementById('tab-courses');
+        if (!panel || !panel.contains(el)) return;
+        var action = el.getAttribute('data-mc');
+        var level = el.getAttribute('data-mc-level') || '';
+        var tab = el.getAttribute('data-mc-tab') || '';
+        if (action === 'hub') { meCoursesShow('hub'); return; }
+        if (action === 'level') { meCoursesShow('level', level); return; }
+        if (action === 'course') { meCoursesShow('course', level, tab); return; }
+        if (action === 'scourse') { meCoursesShow('scourse', '', el.getAttribute('data-mc-id') || ''); return; }
+        if (action === 'open-stage') { meCoursesOpenStage(level, tab); return; }
+      }, false);
+    })();
+
+    /* The data door for the lesson videos: adding a lesson never touches the renderer. */
+    window.ME_COURSES = {
+      lessons: COURSE_LESSONS,
+      addLesson: function (courseKey, lesson) {
+        if (!courseKey || !lesson || !lesson.id) return false;
+        if (!Array.isArray(COURSE_LESSONS[courseKey])) COURSE_LESSONS[courseKey] = [];
+        var exists = COURSE_LESSONS[courseKey].some(function (l) { return l.id === lesson.id; });
+        if (exists) return false;
+        COURSE_LESSONS[courseKey].push(lesson);
+        COURSE_LESSONS[courseKey].sort(function (a, b) { return (Number(a.num) || 0) - (Number(b.num) || 0); });
+        renderCoursesModule();
+        return true;
+      },
+      setVideo: function (courseKey, lessonId, video) {
+        var list = COURSE_LESSONS[courseKey];
+        if (!Array.isArray(list)) return false;
+        var found = false;
+        list.forEach(function (l) {
+          if (l.id !== lessonId) return;
+          l.videoUrl = (video && video.videoUrl) || '';
+          l.youtubeId = (video && video.youtubeId) || '';
+          l.minutesAr = (video && video.minutesAr) || l.minutesAr || '';
+          l.status = (l.videoUrl || l.youtubeId) ? '' : 'coming';
+          found = true;
+        });
+        if (found) renderCoursesModule();
+        return found;
+      },
+      removeLesson: function (courseKey, lessonId) {
+        var list = COURSE_LESSONS[courseKey];
+        if (!Array.isArray(list)) return false;
+        var before = list.length;
+        COURSE_LESSONS[courseKey] = list.filter(function (l) { return l.id !== lessonId; });
+        renderCoursesModule();
+        return COURSE_LESSONS[courseKey].length !== before;
+      },
+      count: meCoursesTotalLessons,
+      ready: meCoursesReadyLessons,
+      open: meCoursesShow
+    };
 
   </script>
 <script id="me-firebase-layer">
