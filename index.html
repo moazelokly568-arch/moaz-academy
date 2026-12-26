@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T17:41">
+  <meta name="me-build" content="2026-12-26T17:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1491,6 +1491,39 @@
 .mc-sect span { font-size: 13px; font-weight: 900; color: #3730a3; white-space: nowrap; }
 .mc-sect i { flex: 1; height: 1px; background: linear-gradient(90deg, #c7d2fe, rgba(199, 210, 254, 0)); }
 .mc-sect em { font-size: 10.5px; font-weight: 800; color: #64748b; font-style: normal; white-space: nowrap; }
+
+/* ---- Stage 8: the listening curriculum ---------------------------------- */
+.lis-wrap { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.lis-intro { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 16px;
+  background: linear-gradient(135deg, #eef2ff, #ecfdf5); border: 1px solid #c7d2fe; }
+.lis-intro b { font-size: 13px; font-weight: 900; color: #312e81; }
+.lis-intro span { font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.7; }
+.lis-intro .lis-count { font-weight: 900; color: #047857; }
+.lis-lesson { border: 1px solid #e2e8f0; border-radius: 18px; background: #fff; overflow: hidden; }
+.lis-lesson[open] { border-color: #a5b4fc; box-shadow: 0 6px 18px rgba(49,46,129,.07); }
+.lis-sum { display: flex; align-items: center; gap: 10px; padding: 11px 12px; cursor: pointer; list-style: none; }
+.lis-sum::-webkit-details-marker { display: none; }
+.lis-sum-body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.lis-sum-title { font-size: 12.5px; font-weight: 900; color: #0f172a; }
+.lis-sum-en { font-size: 10.5px; font-weight: 700; color: #64748b; direction: ltr; text-align: right; }
+.lis-sum-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.lis-chev { font-size: 16px; font-weight: 900; color: #94a3b8; transform: rotate(-90deg); transition: transform .15s; }
+.lis-lesson[open] .lis-chev { transform: rotate(90deg); }
+.lis-steps { list-style: none; margin: 0; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+.lis-step { display: flex; align-items: flex-start; gap: 9px; padding: 9px 10px; border-radius: 13px;
+  background: #f8fafc; border: 1px solid #e2e8f0; }
+.lis-step.is-ready { background: #ecfdf5; border-color: #a7f3d0; }
+.lis-step-ico { font-size: 15px; line-height: 1.4; }
+.lis-step-body { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.lis-step-body b { font-size: 12px; font-weight: 900; color: #1e293b; }
+.lis-step-body span { font-size: 10.5px; font-weight: 700; color: #64748b; line-height: 1.6; }
+.lis-step-state { font-size: 9.5px; font-weight: 900; padding: 3px 7px; border-radius: 8px;
+  background: #fef3c7; color: #92400e; white-space: nowrap; }
+.lis-step.is-ready .lis-step-state { background: #d1fae5; color: #065f46; }
+html[data-theme="dark"] .lis-lesson { background: #0f172a; border-color: #1e293b; }
+html[data-theme="dark"] .lis-sum-title { color: #e2e8f0; }
+html[data-theme="dark"] .lis-step { background: #111827; border-color: #1f2937; }
+html[data-theme="dark"] .lis-step-body b { color: #e5e7eb; }
 
 /* ---- cards ---- */
 .mc-card {
@@ -34643,6 +34676,27 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 
     function meCoursesCourseCardHtml(code, stage) {
       var gated = meCoursesIsGated(stage.tab);
+      /* Stage 8 on A1 opens the listening curriculum: the card counts that, not the old shelf. */
+      if (code === 'A1' && stage.tab === 'videos' && !gated) {
+        var lis = meListeningLessons(code);
+        var lisDone = meListeningDone(code);
+        return '' +
+          '<button type="button" class="mc-card" data-mc="course" data-mc-level="' + code + '" data-mc-tab="videos">' +
+            '<div class="mc-row">' +
+              '<span class="mc-num">' + (Number(stage.num) || 0) + '</span>' +
+              '<span class="mc-main">' +
+                '<span class="mc-title">' + meCoursesEsc(meCoursesStageName(stage.title)) + '</span>' +
+                '<span class="mc-chips">' +
+                  '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(lis.length, LESSON_UNITS)) + ' استماع</span>' +
+                  '<span class="mc-chip is-accent">🎬 7 خطوات في كل درس</span>' +
+                '</span>' +
+                '<span class="mc-bar' + (lisDone < 1 ? ' is-low' : '') + '"><i style="width:' + (lis.length ? Math.round(lisDone / lis.length * 100) : 0) + '%"></i></span>' +
+              '</span>' +
+              '<span class="mc-pct">' + lisDone + '/' + lis.length + '</span>' +
+              '<span class="mc-chev">‹</span>' +
+            '</div>' +
+          '</button>';
+      }
       /* A card that opens a page owning a shelf must count what that page lists, or the card and the
          page disagree about the same course. No shelf: the stage's own stats, as before. */
       var shelf = meCoursesLessonsFor(code + ':' + stage.tab);
@@ -34712,6 +34766,114 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         '<div class="mc-wrap">' + stages.map(function (s) { return meCoursesCourseCardHtml(code, s); }).join('') + '</div>';
     }
 
+
+    /* ---- Stage 8 is a listening curriculum, not a shelf of clips -------------------------------
+       One lesson is one dialogue heard seven ways: the video, its transcript, comprehension
+       questions, its words, shadowing, dictation, minimal pairs. The slots below are real and
+       empty until the dialogue is recorded; the shape comes first so it can be corrected before
+       eighteen videos are made against it. */
+    var LISTENING_STEPS = [
+      { key: 'video',      ico: '🎬', ar: 'فيديو الحوار',      hint: 'حوار متحرك بترجمة إنجليزية وتحتها العربية — نفس شكل أفلام A1' },
+      { key: 'transcript', ico: '📝', ar: 'النص المكتوب',      hint: 'نص الحوار كامل تحت الفيديو، يقرأه بعد ما يسمع' },
+      { key: 'questions',  ico: '❓', ar: '5 أسئلة فهم',       hint: 'أسئلة من اللي اتقال في الحوار، وبتتصحح زي أسئلة الامتحانات' },
+      { key: 'words',      ico: '🔤', ar: 'الكلمات الجديدة',   hint: '5 كلمات بمعانيها، وبتنزل في قاموسك تلقائياً' },
+      { key: 'shadowing',  ico: '🎙️', ar: 'التكرار بصوتك',    hint: 'يسمع سطر ويعيده بصوته، وبيتقاس على السطر الأصلي' },
+      { key: 'dictation',  ico: '✍️', ar: 'الإملاء',           hint: 'يسمع سطر قصير ويكتبه، وبيتصحح على السطر الأصلي' },
+      { key: 'pairs',      ico: '👂', ar: 'أزواج متشابهة',     hint: 'كلمتين قريبين في النطق ويختار اللي سمعه' }
+    ];
+
+    var A1_LISTENING_LESSONS = [
+      {
+        num: 1, id: 'a1_lis_1', level: 'A1',
+        titleAr: 'التعريف بالنفس في أول يوم',
+        titleEn: 'Introducing yourself on your first day',
+        minutesAr: '2:30', paceAr: 'أبطأ وأقصر: 8 جمل بسرعة هادية',
+        videoUrl: '', transcript: [], questions: [], words: [], shadowLines: [], dictationLines: [], minimalPairs: []
+      },
+      {
+        num: 2, id: 'a1_lis_2', level: 'A1',
+        titleAr: 'السؤال عن الطريق والاتجاهات',
+        titleEn: 'Asking for directions',
+        minutesAr: '3:00', paceAr: 'متوسط: 10 جمل، وبيتكلم أسرع شوية',
+        videoUrl: '', transcript: [], questions: [], words: [], shadowLines: [], dictationLines: [], minimalPairs: []
+      },
+      {
+        num: 3, id: 'a1_lis_3', level: 'A1',
+        titleAr: 'في الكافيتريا: الطلب والدفع',
+        titleEn: 'At the cafeteria: ordering and paying',
+        minutesAr: '3:30', paceAr: 'أسرع وأطول: 12 جملة، وسرعة أقرب للطبيعي',
+        videoUrl: '', transcript: [], questions: [], words: [], shadowLines: [], dictationLines: [], minimalPairs: []
+      }
+    ];
+
+    function meListeningLessons(code) {
+      return (code === 'A1') ? A1_LISTENING_LESSONS : [];
+    }
+
+    function meListeningDone(code) {
+      var n = 0;
+      try { meListeningLessons(code).forEach(function (l) { if (state.mastered['lis_' + l.id]) n++; }); } catch (e) {}
+      return n;
+    }
+
+    function meListeningStepHtml(step, lesson) {
+      var ready = false;
+      if (step.key === 'video') ready = !!String(lesson.videoUrl || '').trim();
+      if (step.key === 'transcript') ready = !!(lesson.transcript && lesson.transcript.length);
+      if (step.key === 'questions') ready = !!(lesson.questions && lesson.questions.length);
+      if (step.key === 'words') ready = !!(lesson.words && lesson.words.length);
+      if (step.key === 'shadowing') ready = !!(lesson.shadowLines && lesson.shadowLines.length);
+      if (step.key === 'dictation') ready = !!(lesson.dictationLines && lesson.dictationLines.length);
+      if (step.key === 'pairs') ready = !!(lesson.minimalPairs && lesson.minimalPairs.length);
+      return '' +
+        '<li class="lis-step' + (ready ? ' is-ready' : '') + '">' +
+          '<span class="lis-step-ico">' + step.ico + '</span>' +
+          '<div class="lis-step-body">' +
+            '<b>' + meCoursesEsc(step.ar) + '</b>' +
+            '<span>' + meCoursesEsc(step.hint) + '</span>' +
+          '</div>' +
+          '<span class="lis-step-state">' + (ready ? 'جاهز' : 'لسه بيتجهّز') + '</span>' +
+        '</li>';
+    }
+
+    function meListeningLessonHtml(lesson, openIt) {
+      var steps = LISTENING_STEPS.map(function (st) { return meListeningStepHtml(st, lesson); }).join('');
+      var done = false;
+      try { done = !!state.mastered['lis_' + lesson.id]; } catch (e) {}
+      return '' +
+        '<details class="lis-lesson"' + (openIt ? ' open' : '') + '>' +
+          '<summary class="lis-sum">' +
+            '<span class="mc-num">' + lesson.num + '</span>' +
+            '<span class="lis-sum-body">' +
+              '<span class="lis-sum-title">' + meCoursesEsc(lesson.titleAr) + '</span>' +
+              '<span class="lis-sum-en">' + meCoursesEsc(lesson.titleEn) + '</span>' +
+              '<span class="lis-sum-meta">' +
+                '<span class="mc-chip">⏱️ ' + meCoursesEsc(lesson.minutesAr) + '</span>' +
+                '<span class="mc-chip">' + meCoursesEsc(lesson.paceAr) + '</span>' +
+                '<span class="mc-chip is-lock">7 خطوات</span>' +
+                (done ? '<span class="mc-chip is-ok">✅ خلصته</span>' : '') +
+              '</span>' +
+            '</span>' +
+            '<span class="lis-chev">‹</span>' +
+          '</summary>' +
+          '<ol class="lis-steps">' + steps + '</ol>' +
+        '</details>';
+    }
+
+    function meListeningCurriculumHtml(code) {
+      var lessons = meListeningLessons(code);
+      var done = meListeningDone(code);
+      return '' +
+        '<div class="lis-wrap">' +
+          '<div class="lis-intro">' +
+            '<b>منهج استماع ' + meCoursesEsc(code) + ': ' + lessons.length + ' دروس، وكل درس 7 خطوات</b>' +
+            '<span>الدرس بيتدرّج: الأول أبطأ وأقصر، والتالت أسرع وأطول. الخطوات بترتيبها: فيديو الحوار، النص، 5 أسئلة فهم، الكلمات الجديدة، التكرار بصوتك، الإملاء، الأزواج المتشابهة.</span>' +
+            '<span class="lis-count">أتقنت ' + done + ' من ' + lessons.length + '</span>' +
+          '</div>' +
+          lessons.map(function (l, i) { return meListeningLessonHtml(l, i === 0); }).join('') +
+        '</div>';
+    }
+
     function meCoursesCourseHtml(code, stageTab) {
       var stage = meCoursesFindCourse(code, stageTab);
       var meta = CEFR_LEVELS_META[code];
@@ -34740,6 +34902,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           '<span id="mc-stage-bar" class="mc-bar' + (pct < 34 ? ' is-low' : '') + '"><i style="width:' + pct + '%"></i></span>';
       }
 
+      var isListening = (code === 'A1' && stageTab === 'videos');
       var lessonsHtml;
       if (gated) {
         lessonsHtml = '' +
@@ -34748,6 +34911,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             '<b>دروس الكورس ده بتتفتح بحساب مفعّل</b>' +
             '<span>محتوى الكورس بيتحمّل من سيرفر الأكاديمية بعد تفعيل الاشتراك، ونفس القفل بيظهر جوه المرحلة نفسها.</span>' +
           '</div>';
+      } else if (isListening) {
+        lessonsHtml = meListeningCurriculumHtml(code);
       } else if (lessons.length) {
         lessonsHtml = '<div class="mc-lessons">' + lessons.map(function (l, i) {
           return '' +
@@ -34790,7 +34955,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           '<button type="button" class="mc-btn" data-mc="open-stage" data-mc-level="' + code + '" data-mc-tab="' + meCoursesEsc(stageTab) + '">▶️ افتح الكورس في المنصة</button>' +
           '<button type="button" class="mc-btn is-ghost" data-mc="level" data-mc-level="' + code + '">📋 كل كورسات المستوى</button>' +
         '</div>' +
-        '<div class="mc-sect"><span>دروس الفيديو في الكورس</span><i></i><em>' + (gated ? 'للمشتركين' : (lessons.length ? meCoursesCountAr(lessons.length, COURSE_UNITS.videos) : 'لسه فاضية')) + '</em></div>' +
+        '<div class="mc-sect"><span>' + (isListening ? 'منهج الاستماع — 3 دروس × 7 خطوات' : 'دروس الفيديو في الكورس') + '</span><i></i><em>' + (gated ? 'للمشتركين' : (isListening ? meListeningLessons(code).length + ' دروس' : (lessons.length ? meCoursesCountAr(lessons.length, COURSE_UNITS.videos) : 'لسه فاضية'))) + '</em></div>' +
         lessonsHtml;
     }
 
