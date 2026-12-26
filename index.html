@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T17:21">
+  <meta name="me-build" content="2026-12-26T17:24">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2661,7 +2661,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       </div>
 
       <!-- Line 3: Single Compact Row of Quick Pills + Collapsible "📚 المزيد" Button (Replaces wide <select>!) -->
-      <div class="flex gap-1 overflow-x-auto pt-0.5">
+      <div class="flex gap-1 pt-0.5">
+        <div class="flex gap-1 overflow-x-auto flex-1" style="min-width:0">
         <button type="button" data-quick-nav-tab="roadmap" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-indigo-600 text-white transition text-center truncate">🏠 الرئيسية</button>
         <button type="button" data-quick-nav-tab="studentdashboard" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 transition text-center truncate">📊 لوحتي</button>
         <button type="button" data-quick-nav-tab="courses" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-amber-100 text-amber-950 border border-amber-300 transition text-center truncate">🎓 الكورسات</button>
@@ -2669,6 +2670,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         <button type="button" data-quick-nav-tab="ytcourses" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-red-50 text-red-700 border border-red-200 transition text-center truncate">▶️ يوتيوب</button>
         <button type="button" data-quick-nav-tab="aacourse" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 transition text-center truncate">🇺🇸 كورس الامريكان اكسنت</button>
         <button type="button" data-quick-nav-tab="certificate" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-amber-100 text-amber-950 border border-amber-300 transition text-center truncate">🎓 الشهادة</button>
+        </div>
         <button type="button" id="btn-toggle-extra-libraries-grid" class="py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-black bg-slate-900 text-amber-300 transition text-center truncate">📚 المزيد ▾</button>
       </div>
 
