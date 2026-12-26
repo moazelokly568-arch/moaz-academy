@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T19:02">
+  <meta name="me-build" content="2026-12-26T19:08">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -18940,7 +18940,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
       if (countEl) {
         const watched = eps.filter(e => state.mastered['yt_' + e.id]).length;
-        countEl.textContent = `${eps.length} حلقة كاملة • تمت مشاهدة: ⁦${watched} / ${eps.length}⁩`;
+        countEl.textContent = `${eps.length} حلقة كاملة`;
       }
       const activeOwn = aaOwnForSlot(idx + 1);
       const filmEl = document.getElementById('aa-course-film');
@@ -18998,7 +18998,9 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       const ownCountEl = document.getElementById('aa-own-count');
       if (ownCountEl) {
         const ownDone = AA_OWN_LESSONS.filter(aaOwnWatched).length;
-        ownCountEl.textContent = 'أتقنت ' + ownDone + ' من ' + AA_OWN_LESSONS.length;
+        /* The denominator is the course, which is 24 and stays 24. The number counts only our
+           films, because that is what mastery means here. */
+        ownCountEl.textContent = 'أتقنت ' + ownDone + ' من ' + eps.length;
       }
 
       if (!listEl.dataset.bound) {
@@ -34657,7 +34659,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
        The accent track's own films, in our voice, at the top of the accent page. The third-party
        episodes below stay where they are; these are the ones that replace them one at a time. */
     var AA_OWN_LESSONS = [
-      {
+{
         num: 1,
         id: 'aa_own_1',
         titleAr: 'اللهجة الأمريكية واللهجة البريطانية — خمس فروق',
@@ -34665,7 +34667,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         minutesAr: '4:42',
         videoUrl: './media/accent-01.mp4?v=2026-12-26T18:55'
       },
-      {
+{
         num: 2,
         id: 'aa_own_2',
         titleAr: 'الراء الأمريكية: من أول الكلمة لآخرها',
@@ -34673,7 +34675,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         minutesAr: '5:21',
         videoUrl: './media/accent-02.mp4?v=2026-12-26T18:55'
       },
-      {
+{
         num: 3,
         id: 'aa_own_3',
         titleAr: 'حرف T: تلات طرق للنطق',
@@ -34681,7 +34683,15 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         minutesAr: '4:45',
         videoUrl: './media/accent-03.mp4?v=2026-12-26T18:55'
       },
-      {
+{
+        num: 4,
+        id: 'aa_own_4',
+        titleAr: 'أسئلة متكررة ومفاهيم مغلوطة عن اللهجة الأمريكية والأصوات المتحركة الـ 11 — الدرس 4',
+        titleEn: '',
+        minutesAr: '4:36',
+        videoUrl: './media/accent-04.mp4?v=2026-12-26T19:08'
+      },
+{
         num: 5,
         id: 'aa_own_5',
         titleAr: 'الضغط: المقطع القوي',
@@ -34689,7 +34699,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         minutesAr: '4:27',
         videoUrl: './media/accent-05.mp4?v=2026-12-26T18:55'
       },
-      {
+{
         num: 6,
         id: 'aa_own_6',
         titleAr: 'الوصل بين الكلمات',
