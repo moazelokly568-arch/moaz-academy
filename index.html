@@ -34249,7 +34249,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         try {
           if (typeof AMERICAN_ACCENT_LESSONS !== 'undefined') {
             return AMERICAN_ACCENT_LESSONS.map(function (l, i) {
-              return { num: i + 1, titleAr: String(l.titleAr || ('درس ' + (i + 1))).replace(/^\s*\d+\.\s*/, ''), minutesAr: '', youtubeId: String(l.youtubeId || ''), openStage: 'americanaccent' };
+              return { num: i + 1, titleAr: String(l.titleAr || ('درس ' + (i + 1))).replace(/^\s*\d+\.\s*/, ''), minutesAr: '', youtubeId: String(l.ytVideoId || ''), openStage: 'americanaccent' };
             });
           }
         } catch (e) {}
