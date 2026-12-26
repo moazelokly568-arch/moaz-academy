@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T17:33">
+  <meta name="me-build" content="2026-12-26T17:41">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34292,6 +34292,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     };
 
     var LESSON_UNITS = { one: 'درس واحد', two: 'درسان', few: 'دروس', many: 'درساً' };
+    /* A film is not a lesson count: the card says a film is inside it, in plain words. */
+    var FILM_UNITS = { one: 'فيه فيلم جاهز', two: 'فيه فيلمان جاهزان', few: 'أفلام جاهزة', many: 'فيلماً جاهزاً' };
 
     /* Courses that are not a stage of any level. Each one carries its own lessons. */
     var STANDALONE_COURSES = [
@@ -34641,17 +34643,28 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 
     function meCoursesCourseCardHtml(code, stage) {
       var gated = meCoursesIsGated(stage.tab);
-      var stats = meCoursesStats(code, stage.tab);
+      /* A card that opens a page owning a shelf must count what that page lists, or the card and the
+         page disagree about the same course. No shelf: the stage's own stats, as before. */
+      var shelf = meCoursesLessonsFor(code + ':' + stage.tab);
+      var pageLessons = shelf.length ? meCoursesCourseLessons(code, stage.tab) : [];
+      var stats = shelf.length ? meCoursesShelfStats(code, stage.tab, pageLessons) : meCoursesStats(code, stage.tab);
       var pct = Math.max(0, Math.min(100, Number(stats.pct) || 0));
       var chips = '';
       if (gated) {
         chips += '<span class="mc-chip is-lock">🔒 للمشتركين</span>';
       } else {
-        chips += meCoursesCountChips(code, stage.tab, stats);
+        chips += shelf.length
+          ? '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(pageLessons.length, COURSE_UNITS[stage.tab])) + '</span>'
+          : meCoursesCountChips(code, stage.tab, stats);
         if (stats.done >= stats.total && stats.total > 0) chips += '<span class="mc-chip is-ok">✅ مكتمل</span>';
       }
-      var lessonN = meCoursesLessonsFor(code + ':' + stage.tab).length;
-      if (lessonN) chips += '<span class="mc-chip is-accent">🎬 ' + meCoursesEsc(meCoursesCountAr(lessonN, COURSE_UNITS.videos)) + '</span>';
+      /* Say a film is in here in plain words: a student cannot tell that «درس تفاعلي واحد» is a film. */
+      var films = shelf.filter(function (l) { return String(l.videoUrl || '').trim(); }).length;
+      if (films) {
+        chips += '<span class="mc-chip is-accent">🎬 ' + meCoursesEsc(meCoursesCountAr(films, FILM_UNITS)) + '</span>';
+      } else if (shelf.length) {
+        chips += '<span class="mc-chip is-accent">🎬 ' + meCoursesEsc(meCoursesCountAr(shelf.length, COURSE_UNITS.videos)) + '</span>';
+      }
       var right = gated
         ? ''
         : '<span class="mc-pct' + (pct >= 100 ? ' is-done' : '') + '">' + stats.done + '/' + stats.total + '</span>';
