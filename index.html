@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T18:20">
+  <meta name="me-build" content="2026-12-26T18:22">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34666,6 +34666,19 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var countEl = document.getElementById('aa-own-count');
       if (countEl) countEl.textContent = 'أتقنت ' + done + ' من ' + AA_OWN_LESSONS.length;
     }
+
+    /* The accent page must be complete however it is reached: the pill, the drawer, the quick nav,
+       or a restore straight onto that tab. Render ours on load and on every route into it. */
+    function aaOwnBoot() {
+      try { aaRenderOwnLessons(); } catch (e) {}
+    }
+    document.addEventListener('click', function (ev) {
+      var t0 = ev.target;
+      var route = (t0 && t0.closest) ? t0.closest('[data-mobile-tab="americanaccent"],[data-quick-nav-tab="aacourse"],[data-mobile-tab="aacourse"]') : null;
+      if (route) setTimeout(aaOwnBoot, 0);
+    }, true);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aaOwnBoot);
+    else setTimeout(aaOwnBoot, 0);
 
     document.addEventListener('click', function (ev) {
       var t = ev.target;
