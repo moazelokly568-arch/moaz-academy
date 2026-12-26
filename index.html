@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T18:35">
+  <meta name="me-build" content="2026-12-26T18:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1659,7 +1659,10 @@ html[data-theme="dark"] .lis-step-body b { color: #e5e7eb; }
 .aa-own-en { font-size: 10.5px; font-weight: 700; color: #64748b; direction: ltr; text-align: right; }
 .aa-own-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
 .aa-own-play { font-size: 12px; font-weight: 900; color: #047857; padding-top: 3px; }
-.aa-own-card .mc-video { margin: 0 10px 10px; }
+.aa-slot { border: 1px solid #e2e8f0; border-radius: 14px; padding: 6px; background: #f8fafc; display: flex; flex-direction: column; gap: 6px; }
+.aa-own-card { background: #fff; border: 1px solid #a7f3d0; border-radius: 12px; overflow: hidden; }
+.aa-own-tag { font-size: 10px; font-weight: 900; color: #047857; background: #ecfdf5; padding: 5px 10px; border-bottom: 1px solid #d1fae5; }
+.aa-own-card .mc-video { margin: 0 8px 8px; }
 /* One rule per prefix: a single unknown pseudo-class in a grouped selector throws the whole
    rule away, which is exactly how a fullscreen style silently does nothing. */
 .mc-video:fullscreen { width: 100vw; height: 100vh; border-radius: 0; background: #000;
@@ -3839,16 +3842,6 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           <p class="text-xs sm:text-sm text-slate-600">حلقات من قنوات أمريكية متخصصة في النطق (ZAmericanEnglish • Sounds American • BBC Learning English)، مرتبة من أول حلقة لآخرها. نفس الحلقات موجودة كمان في مكتبة كورسات اليوتيوب، فالتقدم فيها واحد في المكانين.</p>
         </div>
 
-        <!-- Our own accent lessons. These are the ones ME Learning makes; the episodes below are other
-             channels' work. Ours come first so the pill is never a page of somebody else's videos. -->
-        <div id="aa-own-block" class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 p-3.5 sm:p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs sm:text-sm font-extrabold text-emerald-900">🎬 دروسنا — إنتاج ME Learning</span>
-            <span id="aa-own-count" class="text-[11px] font-extrabold text-emerald-800"></span>
-          </div>
-          <div id="aa-own-list" class="space-y-2"></div>
-        </div>
-
         <div id="aa-course-player-wrap" class="rounded-2xl overflow-hidden border border-slate-200 bg-black">
           <div class="relative w-full bg-black" style="padding-top: 56.25%;">
             <iframe id="aa-course-iframe" class="absolute inset-0 w-full h-full" src="about:blank" title="American Accent player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
@@ -3862,7 +3855,11 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           <a id="aa-course-open" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-white/10 text-xs font-bold text-indigo-700 transition">🔗 فتح الفيديو في يوتيوب ↗</a>
         </div>
 
-        <div id="aa-course-lessons" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">📚 الدروس الاربعة والعشرون بالترتيب</h3>
+          <span id="aa-own-count" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold"></span>
+        </div>
+        <div id="aa-course-lessons" class="grid grid-cols-1 gap-2"></div>
       </div>
     </section>
 
@@ -18921,9 +18918,6 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
     }
 
     function renderAaCourseModule() {
-      /* Our own lessons render first and independently: if the third-party episode list is empty
-         the page must still show something real. */
-      try { if (typeof aaRenderOwnLessons === 'function') aaRenderOwnLessons(); } catch (e) {}
       const listEl = document.getElementById('aa-course-lessons');
       const iframe = document.getElementById('aa-course-iframe');
       const nowEl = document.getElementById('aa-course-now');
@@ -18958,18 +18952,35 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         const done = !!state.mastered['yt_' + e.id];
         const active = i === idx;
         const title = String(e.title || '').replace(/^الحلقة\s*\d+:\s*/, '');
-        return '<button type="button" data-aa-course-idx="' + i + '" class="w-full text-right px-3 py-2 rounded-xl border ' +
+        const own = aaOwnForSlot(i + 1);
+        return '<div class="aa-slot">' +
+          (own ? aaOwnSlotHtml(own, i + 1) : '') +
+          '<button type="button" data-aa-course-idx="' + i + '" class="w-full text-right px-3 py-2 rounded-xl border ' +
           (active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-800 border-slate-200') +
           ' text-xs font-extrabold transition flex items-center gap-2">' +
           '<span class="shrink-0">' + (done ? '✅' : '▶️') + '</span>' +
           '<span class="flex-1 truncate">' + meCoursesEsc(String(i + 1) + '. ' + title) + '</span>' +
           (e.duration ? '<span class="shrink-0 text-[10px] opacity-70">' + meCoursesEsc(e.duration) + '</span>' : '') +
-          '</button>';
+          '</button>' +
+          '</div>';
       }).join('');
+
+      const ownCountEl = document.getElementById('aa-own-count');
+      if (ownCountEl) {
+        const ownDone = AA_OWN_LESSONS.filter(aaOwnWatched).length;
+        ownCountEl.textContent = 'أتقنت ' + ownDone + ' من ' + AA_OWN_LESSONS.length;
+      }
 
       if (!listEl.dataset.bound) {
         listEl.dataset.bound = '1';
         listEl.addEventListener('click', (ev) => {
+          const ownBtn = ev.target.closest('[data-aa-own-slot]');
+          if (ownBtn) {
+            const n = String(ownBtn.getAttribute('data-aa-own-slot'));
+            state.aaOpenOwnSlot = (String(state.aaOpenOwnSlot || '') === n) ? '' : n;
+            renderAaCourseModule();
+            return;
+          }
           const btn = ev.target.closest('[data-aa-course-idx]');
           if (!btn) return;
           state.activeAaCourseIdx = Number(btn.getAttribute('data-aa-course-idx')) || 0;
@@ -18984,6 +18995,14 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         });
       }
     }
+
+    /* Every route into the accent page renders its list: the pill, the drawer, the quick nav, or a
+       restore straight onto that tab. */
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var route = (t && t.closest) ? t.closest('[data-quick-nav-tab="aacourse"],[data-mobile-tab="aacourse"]') : null;
+      if (route) setTimeout(function () { try { renderAaCourseModule(); } catch (e) {} }, 0);
+    }, true);
 
     function renderYoutubeCoursesModule() {
       const playlistEl = document.getElementById('yt-courses-playlist');
@@ -34641,71 +34660,50 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       }
     ];
 
+    /* Our film for a numbered slot, or null while that slot has none yet. The slot is the unit:
+       our lesson sits above the channel episode that has always been there, and a new lesson is
+       one more entry in AA_OWN_LESSONS and one more file in media/. */
+    function aaOwnForSlot(num) {
+      for (var i = 0; i < AA_OWN_LESSONS.length; i++) {
+        if (Number(AA_OWN_LESSONS[i].num) === Number(num)) return AA_OWN_LESSONS[i];
+      }
+      return null;
+    }
+
+    function aaOwnWatched(l) {
+      try { return !!state.mastered['vid_' + l.id]; } catch (e) { return false; }
+    }
+
     function aaOwnDone(id) {
       try { markItemMastered('vid_' + id, 20, 'أكملت درس النطق الأمريكي'); } catch (e) {}
-      try { aaRenderOwnLessons(); } catch (e) {}
+      try { renderAaCourseModule(); } catch (e) {}
       try { renderLevelSelectorUI(); } catch (e) {}
     }
 
-    function aaRenderOwnLessons() {
-      var listEl = document.getElementById('aa-own-list');
-      if (!listEl) return;
-      var openId = listEl.getAttribute('data-open') || (AA_OWN_LESSONS[0] && AA_OWN_LESSONS[0].id) || '';
-      var done = 0;
-      var html = AA_OWN_LESSONS.map(function (l) {
-        var watched = false;
-        try { watched = !!state.mastered['vid_' + l.id]; } catch (e) {}
-        if (watched) done++;
-        var open = l.id === openId;
-        var slot = open
-          ? '<div class="mc-video" data-mc-film><video controls preload="metadata" playsinline onended="aaOwnDone(&quot;' + meCoursesEsc(l.id) + '&quot;)" src="' + meCoursesEsc(l.videoUrl) + '"></video>' +
-            '<button type="button" class="mc-fs-btn" data-mc-fs aria-label="تكبير الشاشة">⛶</button></div>'
-          : '';
-        return '' +
-          '<div class="aa-own-card">' +
-            '<button type="button" class="aa-own-head" data-aa-own="' + meCoursesEsc(l.id) + '">' +
-              '<span class="aa-own-num">' + l.num + '</span>' +
-              '<span class="aa-own-body">' +
-                '<span class="aa-own-title">' + meCoursesEsc(l.titleAr) + '</span>' +
-                (l.titleEn ? '<span class="aa-own-en">' + meCoursesEsc(l.titleEn) + '</span>' : '') +
-                '<span class="aa-own-meta">' +
-                  '<span class="mc-chip">⏱️ ' + meCoursesEsc(l.minutesAr) + '</span>' +
-                  (watched ? '<span class="mc-chip is-ok">✅ شاهدته</span>' : '<span class="mc-chip">▶️ لسه ما اتفرجتش عليه</span>') +
-                '</span>' +
+    function aaOwnSlotHtml(l, slotNum) {
+      var watched = aaOwnWatched(l);
+      var open = (String(state.aaOpenOwnSlot || '') === String(slotNum));
+      var slot = open
+        ? '<div class="mc-video" data-mc-film><video controls preload="metadata" playsinline onended="aaOwnDone(&quot;' + meCoursesEsc(l.id) + '&quot;)" src="' + meCoursesEsc(l.videoUrl) + '"></video>' +
+          '<button type="button" class="mc-fs-btn" data-mc-fs aria-label="تكبير الشاشة">⛶</button></div>'
+        : '';
+      return '' +
+        '<div class="aa-own-card">' +
+          '<div class="aa-own-tag">🎬 درسنا • إنتاج ME Learning</div>' +
+          '<button type="button" class="aa-own-head" data-aa-own-slot="' + slotNum + '">' +
+            '<span class="aa-own-body">' +
+              '<span class="aa-own-title">' + meCoursesEsc(l.titleAr) + '</span>' +
+              (l.titleEn ? '<span class="aa-own-en">' + meCoursesEsc(l.titleEn) + '</span>' : '') +
+              '<span class="aa-own-meta">' +
+                '<span class="mc-chip">⏱️ ' + meCoursesEsc(l.minutesAr) + '</span>' +
+                (watched ? '<span class="mc-chip is-ok">✅ شاهدته</span>' : '<span class="mc-chip">▶️ لسه ما اتفرجتش عليه</span>') +
               '</span>' +
-              '<span class="aa-own-play">' + (open ? '▲' : '▶') + '</span>' +
-            '</button>' +
-            slot +
-          '</div>';
-      }).join('');
-      listEl.innerHTML = html;
-      var countEl = document.getElementById('aa-own-count');
-      if (countEl) countEl.textContent = 'أتقنت ' + done + ' من ' + AA_OWN_LESSONS.length;
+            '</span>' +
+            '<span class="aa-own-play">' + (open ? '▲' : '▶') + '</span>' +
+          '</button>' +
+          slot +
+        '</div>';
     }
-
-    /* The accent page must be complete however it is reached: the pill, the drawer, the quick nav,
-       or a restore straight onto that tab. Render ours on load and on every route into it. */
-    function aaOwnBoot() {
-      try { aaRenderOwnLessons(); } catch (e) {}
-    }
-    document.addEventListener('click', function (ev) {
-      var t0 = ev.target;
-      var route = (t0 && t0.closest) ? t0.closest('[data-mobile-tab="americanaccent"],[data-quick-nav-tab="aacourse"],[data-mobile-tab="aacourse"]') : null;
-      if (route) setTimeout(aaOwnBoot, 0);
-    }, true);
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aaOwnBoot);
-    else setTimeout(aaOwnBoot, 0);
-
-    document.addEventListener('click', function (ev) {
-      var t = ev.target;
-      var head = (t && t.closest) ? t.closest('[data-aa-own]') : null;
-      if (!head) return;
-      var listEl = document.getElementById('aa-own-list');
-      if (!listEl) return;
-      var id = head.getAttribute('data-aa-own');
-      listEl.setAttribute('data-open', (listEl.getAttribute('data-open') === id) ? '' : id);
-      aaRenderOwnLessons();
-    }, true);
 
     /* ---- Fullscreen for every film player -----------------------------------------------
        The browser's own fullscreen button is the one that goes missing inside the Android
