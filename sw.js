@@ -13,7 +13,7 @@
 
 /* Bump BUILD with every publish. It names the cache, so a new deploy can never be answered from the
    previous build's cache, and the old cache is deleted on activate. */
-const BUILD = '2026-12-26T15:55';
+const BUILD = '2026-12-26T17:10';
 const CACHE_PREFIX = 'me-learning-';
 let CACHE = CACHE_PREFIX + BUILD.replace(/[^0-9A-Za-z]/g, '');
 const SHELL = [
@@ -139,6 +139,17 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
       const fresh = await networkPromise;
       return fresh || (await caches.match('./')) || lastResortPage();
+    })());
+    return;
+  }
+
+  /* Media is streamed, never stored. A film cached whole on first play answers later range requests
+     from the cached body, which is where seeking breaks, and it quietly fills the phone's storage
+     with a file the student already watched. Any media extension goes straight to the network. */
+  if (/\.(mp4|m4v|webm|mov|m4a|mp3|ogg|wav)$/i.test(url.pathname)) {
+    event.respondWith((async () => {
+      try { return await fetch(req); }
+      catch (e) { return (await caches.match(req)) || Response.error(); }
     })());
     return;
   }

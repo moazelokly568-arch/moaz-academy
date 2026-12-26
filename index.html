@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T15:55">
+  <meta name="me-build" content="2026-12-26T17:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34193,6 +34193,15 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     var COURSE_LESSONS = {
       /* The accent course has no shelf of its own: its lessons are the 24-lesson accent track
          (AMERICAN_ACCENT_LESSONS), so one American Accent is one product with one count. */
+      /* A1's own films. An ordinary lesson that carries videoUrl: the slot already plays that, so a
+         new film is one entry here, never a renderer change. The stage's listening-studio scripts
+         are appended from their own data by the course page, so a film never hides what works. */
+      'A1:videos': [
+        { num: 1, id: 'a1_video_1', titleAr: 'سر فعل الكينونة والضمائر (am / is / are)', minutesAr: '1:10', videoUrl: './media/a1-lesson-01.mp4' }
+      ],
+      'A1:stories': [
+        { num: 1, id: 'a1_story_1', titleAr: 'الكتاب الجديد', minutesAr: '2:47', videoUrl: './media/a1-story-01.mp4' }
+      ]
     };
 
     function meCoursesEsc(s) {
@@ -34268,6 +34277,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           .map(function (v, i) {
             return {
               num: i + 1,
+              id: v.id,
               level: code,
               titleAr: v.title || ('درس ' + (i + 1)),
               minutesAr: String(v.duration || '').replace(/\s+/g, ''),
@@ -34276,6 +34286,45 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           });
       } catch (e) { return []; }
     }
+
+    /* The lessons a course page lists: its own shelf first, then the stage's studio scripts, numbered
+       after the shelf. One builder, so the page, its count and its mastery line read the same list. */
+    function meCoursesCourseLessons(code, stageTab) {
+      var lessons = meCoursesLessonsFor(code + ':' + stageTab).slice();
+      var studio = meCoursesStageLessons(code, stageTab).map(function (l) { l.level = code; return l; });
+      var base = lessons.length;
+      studio.forEach(function (l, i) { l.num = base + i + 1; lessons.push(l); });
+      lessons.forEach(function (l) { l.code = code; l.stageTab = stageTab; });
+      return lessons;
+    }
+
+    /* What the videos page counts: the lessons it actually lists, marked by the same vid_ key the
+       studio uses, so finishing a film moves the mastery line and the chip together. */
+    function meCoursesVideosStats(code, stageTab, lessons) {
+      var list = lessons || meCoursesCourseLessons(code, stageTab);
+      var done = 0;
+      list.forEach(function (l) {
+        try { if (l && l.id && state.mastered['vid_' + l.id]) done++; } catch (e) {}
+      });
+      var total = list.length;
+      return { done: done, total: total, pct: total ? Math.min(100, Math.round((done / total) * 100)) : 0 };
+    }
+
+    /* A film that reached its end is a finished lesson, through the same path the studio uses. */
+    function meCoursesMarkVideoDone(code, stageTab, lessonId) {
+      try { markItemMastered('vid_' + lessonId, 20, 'أكملت مشاهدة الدرس المرئي (' + code + ')'); } catch (e) {}
+      var s2 = meCoursesVideosStats(code, stageTab);
+      var chip = document.getElementById('mc-stage-progress');
+      if (chip) {
+        chip.textContent = 'أتقنت ' + s2.done + ' من ' + s2.total + ' (' + s2.pct + '%)';
+        chip.className = 'mc-chip' + (s2.pct >= 100 ? ' is-ok' : '');
+        var bar = document.getElementById('mc-stage-bar');
+        if (bar) { var fill = bar.querySelector('i'); if (fill) fill.style.width = s2.pct + '%'; }
+      } else {
+        try { meCoursesShow('course', code, stageTab); } catch (e) {}
+      }
+    }
+    try { window.meCoursesMarkVideoDone = meCoursesMarkVideoDone; } catch (e) {}
 
     function meCoursesTotalLessons() {
       var n = 0;
@@ -34318,7 +34367,13 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var yt = String(lesson.youtubeId || '').trim();
       var url = String(lesson.videoUrl || '').trim();
       if (url) {
-        return '<div class="mc-video"><video controls preload="metadata" playsinline src="' + meCoursesEsc(url) + '"></video></div>';
+        /* A film that reaches its end marks itself done, through the studio's own mastery path. */
+        var onEnd = '';
+        if (lesson.id && lesson.code && lesson.stageTab) {
+          onEnd = ' onended="meCoursesMarkVideoDone(\'' + meCoursesEsc(lesson.code) + '\',\'' +
+            meCoursesEsc(lesson.stageTab) + '\',\'' + meCoursesEsc(lesson.id) + '\')"';
+        }
+        return '<div class="mc-video"><video controls preload="metadata" playsinline' + onEnd + ' src="' + meCoursesEsc(url) + '"></video></div>';
       }
       if (yt) {
         return '<div class="mc-video"><iframe loading="lazy" src="https://www.youtube.com/embed/' + meCoursesEsc(yt) +
@@ -34352,6 +34407,27 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     }
 
     /* ---------- views ---------- */
+    /* One definition of "this lesson actually plays something", so no count can drift from the
+       shelf that holds it. A film is a videoUrl; an accent lesson is a YouTube id. */
+    function meCoursesHasVideo(l) {
+      if (!l) return false;
+      return !!(String(l.videoUrl || '').trim() || String(l.youtubeId || '').trim() || String(l.ytVideoId || '').trim());
+    }
+
+    /* What actually plays, counted from the lessons themselves: the accent track, the level studios
+       and every course shelf. Not two array lengths that happen to look like a total today. */
+    function meCoursesPlayableVideos() {
+      var n = 0;
+      try { if (typeof AMERICAN_ACCENT_LESSONS !== 'undefined') n += AMERICAN_ACCENT_LESSONS.filter(meCoursesHasVideo).length; } catch (e) {}
+      try { if (typeof VIDEO_LESSONS_DATA !== 'undefined') n += VIDEO_LESSONS_DATA.filter(meCoursesHasVideo).length; } catch (e) {}
+      try {
+        Object.keys(COURSE_LESSONS || {}).forEach(function (k) {
+          if (Array.isArray(COURSE_LESSONS[k])) n += COURSE_LESSONS[k].filter(meCoursesHasVideo).length;
+        });
+      } catch (e) {}
+      return n;
+    }
+
     function meCoursesHeroHtml() {
       var levels = (typeof CEFR_LEVELS !== 'undefined') ? CEFR_LEVELS : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
       var courseCount = 0;
@@ -34359,10 +34435,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       courseCount += STANDALONE_COURSES.length;
       /* Every lesson the academy actually holds: the level studios, the accent track and the
          accent course shelf. The old number was the shelf alone, which read as "four lessons". */
-      /* Only lessons a student can open: the level studios and the one accent track. */
-      var lessonCount = 0;
-      try { if (typeof VIDEO_LESSONS_DATA !== 'undefined') lessonCount += VIDEO_LESSONS_DATA.length; } catch (e) {}
-      try { if (typeof AMERICAN_ACCENT_LESSONS !== 'undefined') lessonCount += AMERICAN_ACCENT_LESSONS.length; } catch (e) {}
+      /* The number is what plays, derived from the lessons, so it cannot lie when a track is added
+         or a video is missing. */
+      var lessonCount = meCoursesPlayableVideos();
       return '' +
         '<div class="mc-hero">' +
           '<span class="mc-hero-badge">🎓 قائمة الكورسات</span>' +
@@ -34495,12 +34570,11 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var meta = CEFR_LEVELS_META[code];
       if (!stage || !meta) return meCoursesLevelHtml(code);
       var gated = meCoursesIsGated(stageTab);
-      var stats = meCoursesStats(code, stageTab);
+      var lessons = meCoursesCourseLessons(code, stageTab);
+      /* On the videos page the count and the mastery line read the same list, so a film that gets
+         marked complete moves both. Every other stage keeps its own stats untouched. */
+      var stats = (stageTab === 'videos') ? meCoursesVideosStats(code, stageTab, lessons) : meCoursesStats(code, stageTab);
       var pct = Math.max(0, Math.min(100, Number(stats.pct) || 0));
-      var lessons = meCoursesLessonsFor(code + ':' + stageTab);
-      if (!lessons.length) {
-        lessons = meCoursesStageLessons(code, stageTab).map(function (l) { l.level = code; return l; });
-      }
       var totalStages = meCoursesStages(code).length;
 
       var chips = '';
@@ -34512,8 +34586,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var progressHtml = '';
       if (!gated) {
         progressHtml = '' +
-          '<div class="mc-chips"><span class="mc-chip ' + (pct >= 100 ? 'is-ok' : '') + '">أتقنت ' + stats.done + ' من ' + stats.total + ' (' + pct + '%)</span></div>' +
-          '<span class="mc-bar' + (pct < 34 ? ' is-low' : '') + '"><i style="width:' + pct + '%"></i></span>';
+          '<div class="mc-chips"><span id="mc-stage-progress" class="mc-chip ' + (pct >= 100 ? 'is-ok' : '') + '">أتقنت ' + stats.done + ' من ' + stats.total + ' (' + pct + '%)</span></div>' +
+          '<span id="mc-stage-bar" class="mc-bar' + (pct < 34 ? ' is-low' : '') + '"><i style="width:' + pct + '%"></i></span>';
       }
 
       var lessonsHtml;
