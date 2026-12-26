@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T18:12">
+  <meta name="me-build" content="2026-12-26T18:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1649,6 +1649,17 @@ html[data-theme="dark"] .lis-step-body b { color: #e5e7eb; }
   background: rgba(15, 23, 42, .72); color: #fff; font-size: 15px; font-weight: 900; cursor: pointer;
   -webkit-tap-highlight-color: transparent; }
 .mc-fs-btn:hover { background: rgba(15, 23, 42, .92); }
+/* Our own accent lessons */
+.aa-own-card { background: #fff; border: 1px solid #a7f3d0; border-radius: 14px; overflow: hidden; }
+.aa-own-head { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 10px 11px; text-align: right; background: none; border: 0; cursor: pointer; }
+.aa-own-num { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 9px; background: #047857; color: #fff;
+  font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.aa-own-body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.aa-own-title { font-size: 12.5px; font-weight: 900; color: #0f172a; }
+.aa-own-en { font-size: 10.5px; font-weight: 700; color: #64748b; direction: ltr; text-align: right; }
+.aa-own-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.aa-own-play { font-size: 12px; font-weight: 900; color: #047857; padding-top: 3px; }
+.aa-own-card .mc-video { margin: 0 10px 10px; }
 /* One rule per prefix: a single unknown pseudo-class in a grouped selector throws the whole
    rule away, which is exactly how a fullscreen style silently does nothing. */
 .mc-video:fullscreen { width: 100vw; height: 100vh; border-radius: 0; background: #000;
@@ -3826,6 +3837,16 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           </div>
           <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">🇺🇸 كورس الامريكان اكسنت</h2>
           <p class="text-xs sm:text-sm text-slate-600">حلقات من قنوات أمريكية متخصصة في النطق (ZAmericanEnglish • Sounds American • BBC Learning English)، مرتبة من أول حلقة لآخرها. نفس الحلقات موجودة كمان في مكتبة كورسات اليوتيوب، فالتقدم فيها واحد في المكانين.</p>
+        </div>
+
+        <!-- Our own accent lessons. These are the ones ME Learning makes; the episodes below are other
+             channels' work. Ours come first so the pill is never a page of somebody else's videos. -->
+        <div id="aa-own-block" class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 p-3.5 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-extrabold text-emerald-900">🎬 دروسنا — إنتاج ME Learning</span>
+            <span id="aa-own-count" class="text-[11px] font-extrabold text-emerald-800"></span>
+          </div>
+          <div id="aa-own-list" class="space-y-2"></div>
         </div>
 
         <div id="aa-course-player-wrap" class="rounded-2xl overflow-hidden border border-slate-200 bg-black">
@@ -18900,6 +18921,9 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
     }
 
     function renderAaCourseModule() {
+      /* Our own lessons render first and independently: if the third-party episode list is empty
+         the page must still show something real. */
+      try { if (typeof aaRenderOwnLessons === 'function') aaRenderOwnLessons(); } catch (e) {}
       const listEl = document.getElementById('aa-course-lessons');
       const iframe = document.getElementById('aa-course-iframe');
       const nowEl = document.getElementById('aa-course-now');
@@ -34586,6 +34610,73 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       return '<div class="mc-slot">🎬 فيديو الدرس لسه ما اتنزلش. أول ما ينزل هيظهر هنا في مكانه.</div>';
     }
 
+
+    /* ---- Our own accent lessons -------------------------------------------------------
+       The accent track's own films, in our voice, at the top of the accent page. The third-party
+       episodes below stay where they are; these are the ones that replace them one at a time. */
+    var AA_OWN_LESSONS = [
+      {
+        num: 1,
+        id: 'aa_own_1',
+        titleAr: 'اللهجة الأمريكية واللهجة البريطانية — خمس فروق',
+        titleEn: 'American vs British: five differences',
+        minutesAr: '4:42',
+        videoUrl: './media/accent-01.mp4'
+      }
+    ];
+
+    function aaOwnDone(id) {
+      try { markItemMastered('vid_' + id, 20, 'أكملت درس النطق الأمريكي'); } catch (e) {}
+      try { aaRenderOwnLessons(); } catch (e) {}
+      try { renderLevelSelectorUI(); } catch (e) {}
+    }
+
+    function aaRenderOwnLessons() {
+      var listEl = document.getElementById('aa-own-list');
+      if (!listEl) return;
+      var openId = listEl.getAttribute('data-open') || (AA_OWN_LESSONS[0] && AA_OWN_LESSONS[0].id) || '';
+      var done = 0;
+      var html = AA_OWN_LESSONS.map(function (l) {
+        var watched = false;
+        try { watched = !!state.mastered['vid_' + l.id]; } catch (e) {}
+        if (watched) done++;
+        var open = l.id === openId;
+        var slot = open
+          ? '<div class="mc-video" data-mc-film><video controls preload="metadata" playsinline onended="aaOwnDone(&quot;' + meCoursesEsc(l.id) + '&quot;)" src="' + meCoursesEsc(l.videoUrl) + '"></video>' +
+            '<button type="button" class="mc-fs-btn" data-mc-fs aria-label="تكبير الشاشة">⛶</button></div>'
+          : '';
+        return '' +
+          '<div class="aa-own-card">' +
+            '<button type="button" class="aa-own-head" data-aa-own="' + meCoursesEsc(l.id) + '">' +
+              '<span class="aa-own-num">' + l.num + '</span>' +
+              '<span class="aa-own-body">' +
+                '<span class="aa-own-title">' + meCoursesEsc(l.titleAr) + '</span>' +
+                (l.titleEn ? '<span class="aa-own-en">' + meCoursesEsc(l.titleEn) + '</span>' : '') +
+                '<span class="aa-own-meta">' +
+                  '<span class="mc-chip">⏱️ ' + meCoursesEsc(l.minutesAr) + '</span>' +
+                  (watched ? '<span class="mc-chip is-ok">✅ شاهدته</span>' : '<span class="mc-chip">▶️ لسه ما اتفرجتش عليه</span>') +
+                '</span>' +
+              '</span>' +
+              '<span class="aa-own-play">' + (open ? '▲' : '▶') + '</span>' +
+            '</button>' +
+            slot +
+          '</div>';
+      }).join('');
+      listEl.innerHTML = html;
+      var countEl = document.getElementById('aa-own-count');
+      if (countEl) countEl.textContent = 'أتقنت ' + done + ' من ' + AA_OWN_LESSONS.length;
+    }
+
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var head = (t && t.closest) ? t.closest('[data-aa-own]') : null;
+      if (!head) return;
+      var listEl = document.getElementById('aa-own-list');
+      if (!listEl) return;
+      var id = head.getAttribute('data-aa-own');
+      listEl.setAttribute('data-open', (listEl.getAttribute('data-open') === id) ? '' : id);
+      aaRenderOwnLessons();
+    }, true);
 
     /* ---- Fullscreen for every film player -----------------------------------------------
        The browser's own fullscreen button is the one that goes missing inside the Android
