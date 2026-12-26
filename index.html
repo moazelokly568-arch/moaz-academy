@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T17:45">
+  <meta name="me-build" content="2026-12-26T17:48">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34886,6 +34886,13 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
          stats, so the level progress bars read exactly as they did before. */
       var hasShelf = !!(COURSE_LESSONS && Array.isArray(COURSE_LESSONS[code + ':' + stageTab]));
       var stats = hasShelf ? meCoursesShelfStats(code, stageTab, lessons) : meCoursesStats(code, stageTab);
+      /* Stage 8 counts its curriculum: the header and the lesson list must not disagree. */
+      var isListening = (code === 'A1' && stageTab === 'videos');
+      if (isListening) {
+        var lisAll = meListeningLessons(code);
+        var lisD = meListeningDone(code);
+        stats = { done: lisD, total: lisAll.length, pct: lisAll.length ? Math.round(lisD / lisAll.length * 100) : 0 };
+      }
       var pct = Math.max(0, Math.min(100, Number(stats.pct) || 0));
       var totalStages = meCoursesStages(code).length;
 
@@ -34893,6 +34900,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       chips += '<span class="mc-chip">' + meCoursesEsc(meta.icon || '📘') + ' ' + meCoursesEsc(code) + '</span>';
       chips += '<span class="mc-chip">المرحلة ' + (Number(stage.num) || 0) + ' من ' + totalStages + '</span>';
       if (gated) chips += '<span class="mc-chip is-lock">🔒 للمشتركين</span>';
+      else if (isListening) chips += '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(stats.total, LESSON_UNITS)) + ' استماع</span>';
       else chips += meCoursesCountChips(code, stageTab, stats);
 
       var progressHtml = '';
@@ -34902,7 +34910,6 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           '<span id="mc-stage-bar" class="mc-bar' + (pct < 34 ? ' is-low' : '') + '"><i style="width:' + pct + '%"></i></span>';
       }
 
-      var isListening = (code === 'A1' && stageTab === 'videos');
       var lessonsHtml;
       if (gated) {
         lessonsHtml = '' +
