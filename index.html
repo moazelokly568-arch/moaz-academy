@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T18:06">
+  <meta name="me-build" content="2026-12-26T18:12">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34598,6 +34598,23 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       return document.fullscreenElement || document.webkitFullscreenElement ||
              document.mozFullScreenElement || document.msFullscreenElement || null;
     }
+    /* Landscape on a phone, so a 16:9 film is not a band in the middle of a portrait screen.
+       The lock is only allowed inside fullscreen; where it does not exist (iOS WebKit, older
+       shells) we do nothing and leave the film letterboxed in portrait rather than fake it. */
+    function meFilmLockLandscape() {
+      try {
+        var so = screen.orientation || screen.mozOrientation || screen.msOrientation;
+        if (so && typeof so.lock === 'function') {
+          var p = so.lock('landscape');
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        }
+      } catch (e) {}
+    }
+    function meFilmUnlockOrientation() {
+      try {
+        if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock();
+      } catch (e) {}
+    }
     function meFilmIosFullscreen(video) {
       try { if (video && typeof video.webkitEnterFullscreen === 'function') video.webkitEnterFullscreen(); } catch (e) {}
     }
@@ -34619,11 +34636,17 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       if (!req) { meFilmIosFullscreen(video); return; }
       try {
         var p = req.call(box);
-        if (p && typeof p.catch === 'function') p.catch(function () { meFilmIosFullscreen(video); });
+        if (p && typeof p.then === 'function') {
+          p.then(function () { meFilmLockLandscape(); },
+                 function () { meFilmIosFullscreen(video); });
+        } else {
+          meFilmLockLandscape();
+        }
       } catch (e) { meFilmIosFullscreen(video); }
     }
     function meFilmSyncButtons() {
       var on = !!meFilmFullscreenEl();
+      if (on) meFilmLockLandscape(); else meFilmUnlockOrientation();
       var boxes = document.querySelectorAll('.mc-video[data-mc-film]');
       for (var b = 0; b < boxes.length; b++) {
         if (on && boxes[b] === meFilmFullscreenEl()) boxes[b].classList.add('is-fs');
