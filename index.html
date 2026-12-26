@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T17:48">
+  <meta name="me-build" content="2026-12-26T17:56">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34365,6 +34365,12 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       /* A1's own films. An ordinary lesson that carries videoUrl: the slot already plays that, so a
          new film is one entry here, never a renderer change. The stage's listening-studio scripts
          are appended from their own data by the course page, so a film never hides what works. */
+      /* A1 course 1's own films: the 26 letters, then the ten pronunciation rules, in that order.
+         They are the course's video section, so the page stops reading «لسه فاضية». */
+      'A1:alphabet': [
+        { num: 1, id: 'a1_c1_letters', titleAr: 'الحروف الأبجدية', minutesAr: '4:55', videoUrl: './media/a1-c1-alphabet.mp4' },
+        { num: 2, id: 'a1_c1_rules', titleAr: 'قواعد النطق العشر', minutesAr: '4:29', videoUrl: './media/a1-c1-rules.mp4' }
+      ],
       'A1:videos': [
         { num: 1, id: 'a1_video_1', titleAr: 'سر فعل الكينونة والضمائر (am / is / are)', minutesAr: '1:10', videoUrl: './media/a1-lesson-01.mp4' }
       ],
@@ -34707,9 +34713,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       if (gated) {
         chips += '<span class="mc-chip is-lock">🔒 للمشتركين</span>';
       } else {
-        chips += shelf.length
-          ? '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(pageLessons.length, COURSE_UNITS[stage.tab])) + '</span>'
-          : meCoursesCountChips(code, stage.tab, stats);
+        chips += meCoursesCountChips(code, stage.tab, stats);
         if (stats.done >= stats.total && stats.total > 0) chips += '<span class="mc-chip is-ok">✅ مكتمل</span>';
       }
       /* Say a film is in here in plain words: a student cannot tell that «درس تفاعلي واحد» is a film. */
