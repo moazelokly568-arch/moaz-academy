@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T19:18">
+  <meta name="me-build" content="2026-12-26T19:24">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -18975,7 +18975,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         const done = own ? aaOwnWatched(own) : !!state.mastered['yt_' + e.id];
         const active = i === idx;
         const title = own ? own.titleAr : String(e.title || '').replace(/^الحلقة\s*\d+:\s*/, '');
-        const dur = own ? own.minutesAr : (e.duration || '');
+        const dur = own ? own.minutesAr : aaFmtDur(e.duration || '');
         const sub = own ? (own.titleEn || '') : '';
         return '<div class="aa-row' + (active ? ' is-active' : '') + '">' +
           '<button type="button" data-aa-course-idx="' + i + '" class="aa-row-btn">' +
@@ -34687,7 +34687,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         num: 4,
         id: 'aa_own_4',
         titleAr: 'أسئلة متكررة ومفاهيم مغلوطة عن اللهجة الأمريكية والأصوات المتحركة الـ 11 — الدرس 4',
-        titleEn: '',
+        titleEn: 'Common questions and myths about the American accent',
         minutesAr: '4:36',
         videoUrl: './media/accent-04.mp4?v=2026-12-26T19:08'
       },
@@ -34725,6 +34725,13 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         if (Number(AA_OWN_LESSONS[i].num) === Number(num)) return AA_OWN_LESSONS[i];
       }
       return null;
+    }
+
+    /* The channel episodes store their length as 06:00; ours print as 5:17. On one list the two
+       spellings read as two different products, so the channel length is printed the same way. */
+    function aaFmtDur(s) {
+      var m = String(s || '').match(/^0(\d:\d\d)$/);
+      return m ? m[1] : String(s || '');
     }
 
     function aaOwnWatched(l) {
