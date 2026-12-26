@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T17:56">
+  <meta name="me-build" content="2026-12-26T18:02">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1642,6 +1642,20 @@ html[data-theme="dark"] .lis-step-body b { color: #e5e7eb; }
 }
 .mc-video { border-radius: 14px; overflow: hidden; background: #0f172a; margin-top: 8px; }
 .mc-video iframe, .mc-video video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+/* Our own fullscreen control: in the Android shell the native one is missing or dead. */
+.mc-video { position: relative; }
+.mc-fs-btn { position: absolute; top: 8px; left: 8px; z-index: 3; width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center; border: 0; border-radius: 10px;
+  background: rgba(15, 23, 42, .72); color: #fff; font-size: 15px; font-weight: 900; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.mc-fs-btn:hover { background: rgba(15, 23, 42, .92); }
+.mc-video:fullscreen, .mc-video:-webkit-full-screen, .mc-video:-moz-full-screen {
+  width: 100vw; height: 100vh; border-radius: 0; background: #000;
+  display: flex; align-items: center; justify-content: center; }
+.mc-video:fullscreen video, .mc-video:-webkit-full-screen video, .mc-video:-moz-full-screen video {
+  width: 100%; height: 100%; max-width: 100%; max-height: 100%; aspect-ratio: auto;
+  object-fit: contain; background: #000; }
+.mc-video:fullscreen .mc-fs-btn, .mc-video:-webkit-full-screen .mc-fs-btn { top: 12px; left: 12px; width: 40px; height: 40px; }
 
 /* ---- accent ---- */
 .mc-acc-head {
@@ -34548,7 +34562,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           onEnd = ' onended="meCoursesMarkVideoDone(\'' + meCoursesEsc(lesson.code) + '\',\'' +
             meCoursesEsc(lesson.stageTab) + '\',\'' + meCoursesEsc(lesson.id) + '\')"';
         }
-        return '<div class="mc-video"><video controls preload="metadata" playsinline' + onEnd + ' src="' + meCoursesEsc(url) + '"></video></div>';
+        return '<div class="mc-video" data-mc-film><video controls preload="metadata" playsinline' + onEnd + ' src="' + meCoursesEsc(url) + '"></video>' +
+          '<button type="button" class="mc-fs-btn" data-mc-fs aria-label="تكبير الشاشة">⛶</button></div>';
       }
       if (yt) {
         return '<div class="mc-video"><iframe loading="lazy" src="https://www.youtube.com/embed/' + meCoursesEsc(yt) +
@@ -34560,6 +34575,70 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       }
       return '<div class="mc-slot">🎬 فيديو الدرس لسه ما اتنزلش. أول ما ينزل هيظهر هنا في مكانه.</div>';
     }
+
+
+    /* ---- Fullscreen for every film player -----------------------------------------------
+       The browser's own fullscreen button is the one that goes missing inside the Android
+       shell, so the player carries ours. It goes fullscreen on the container, not the bare
+       video, so our chrome stays usable and the film fills the screen on black. */
+    function meFilmBox(el) {
+      return (el && el.closest) ? el.closest('.mc-video') : null;
+    }
+    function meFilmFullscreenEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement ||
+             document.mozFullScreenElement || document.msFullscreenElement || null;
+    }
+    function meFilmIosFullscreen(video) {
+      try { if (video && typeof video.webkitEnterFullscreen === 'function') video.webkitEnterFullscreen(); } catch (e) {}
+    }
+    function meFilmExitFullscreen() {
+      try {
+        if (document.exitFullscreen) { document.exitFullscreen(); return; }
+        if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); return; }
+        if (document.mozCancelFullScreen) { document.mozCancelFullScreen(); return; }
+        if (document.msExitFullscreen) { document.msExitFullscreen(); }
+      } catch (e) {}
+    }
+    function meFilmToggleFullscreen(btn) {
+      var box = meFilmBox(btn);
+      var video = box ? box.querySelector('video') : null;
+      if (!box || !video) return;
+      if (meFilmFullscreenEl()) { meFilmExitFullscreen(); return; }
+      var req = box.requestFullscreen || box.webkitRequestFullscreen ||
+                box.webkitRequestFullScreen || box.mozRequestFullScreen || box.msRequestFullscreen;
+      if (!req) { meFilmIosFullscreen(video); return; }
+      try {
+        var p = req.call(box);
+        if (p && typeof p.catch === 'function') p.catch(function () { meFilmIosFullscreen(video); });
+      } catch (e) { meFilmIosFullscreen(video); }
+    }
+    function meFilmSyncButtons() {
+      var on = !!meFilmFullscreenEl();
+      var btns = document.querySelectorAll('[data-mc-fs]');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].textContent = on ? '✕' : '⛶';
+        btns[i].setAttribute('aria-label', on ? 'خروج من ملء الشاشة' : 'تكبير الشاشة');
+      }
+    }
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var btn = (t && t.closest) ? t.closest('[data-mc-fs]') : null;
+      if (!btn) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      meFilmToggleFullscreen(btn);
+    }, true);
+    ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(function (name) {
+      document.addEventListener(name, meFilmSyncButtons);
+    });
+    /* Android's back gesture leaves fullscreen on its own; keep the button honest when it does. */
+    window.addEventListener('popstate', function () { setTimeout(meFilmSyncButtons, 60); });
+    document.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Escape' || ev.key === 'Esc') && meFilmFullscreenEl()) {
+        meFilmExitFullscreen();
+        setTimeout(meFilmSyncButtons, 60);
+      }
+    });
 
     /* What a course holds, said in the units it really holds. A1's phonetics course carries the 26
        letters on top of its ten rules, and getStageStatsForLevel counts both, so both are named. */
