@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T17:10">
+  <meta name="me-build" content="2026-12-26T17:16">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34298,9 +34298,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       return lessons;
     }
 
-    /* What the videos page counts: the lessons it actually lists, marked by the same vid_ key the
-       studio uses, so finishing a film moves the mastery line and the chip together. */
-    function meCoursesVideosStats(code, stageTab, lessons) {
+    /* What a page that owns a shelf counts: the lessons it actually lists, marked by the same vid_
+       key the studio uses, so finishing a film moves the mastery line and the chip together. */
+    function meCoursesShelfStats(code, stageTab, lessons) {
       var list = lessons || meCoursesCourseLessons(code, stageTab);
       var done = 0;
       list.forEach(function (l) {
@@ -34313,7 +34313,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     /* A film that reached its end is a finished lesson, through the same path the studio uses. */
     function meCoursesMarkVideoDone(code, stageTab, lessonId) {
       try { markItemMastered('vid_' + lessonId, 20, 'أكملت مشاهدة الدرس المرئي (' + code + ')'); } catch (e) {}
-      var s2 = meCoursesVideosStats(code, stageTab);
+      var s2 = meCoursesShelfStats(code, stageTab);
       var chip = document.getElementById('mc-stage-progress');
       if (chip) {
         chip.textContent = 'أتقنت ' + s2.done + ' من ' + s2.total + ' (' + s2.pct + '%)';
@@ -34573,7 +34573,10 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var lessons = meCoursesCourseLessons(code, stageTab);
       /* On the videos page the count and the mastery line read the same list, so a film that gets
          marked complete moves both. Every other stage keeps its own stats untouched. */
-      var stats = (stageTab === 'videos') ? meCoursesVideosStats(code, stageTab, lessons) : meCoursesStats(code, stageTab);
+      /* A stage that owns a shelf counts what the shelf lists; every other stage keeps its own
+         stats, so the level progress bars read exactly as they did before. */
+      var hasShelf = !!(COURSE_LESSONS && Array.isArray(COURSE_LESSONS[code + ':' + stageTab]));
+      var stats = hasShelf ? meCoursesShelfStats(code, stageTab, lessons) : meCoursesStats(code, stageTab);
       var pct = Math.max(0, Math.min(100, Number(stats.pct) || 0));
       var totalStages = meCoursesStages(code).length;
 
