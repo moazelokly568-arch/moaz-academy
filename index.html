@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T17:16">
+  <meta name="me-build" content="2026-12-26T17:21">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1006,6 +1006,8 @@
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    /* The quick pills are one sideways strip: a new pill scrolls the row instead of wrapping it. */
+    .qnav-pill { flex: 0 0 auto; }
     body {
       font-family: 'Cairo', 'Inter', sans-serif;
       background-color: #f8fafc;
@@ -2659,12 +2661,13 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       </div>
 
       <!-- Line 3: Single Compact Row of Quick Pills + Collapsible "📚 المزيد" Button (Replaces wide <select>!) -->
-      <div class="grid grid-cols-7 gap-1 pt-0.5">
+      <div class="flex gap-1 overflow-x-auto pt-0.5">
         <button type="button" data-quick-nav-tab="roadmap" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-indigo-600 text-white transition text-center truncate">🏠 الرئيسية</button>
         <button type="button" data-quick-nav-tab="studentdashboard" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 transition text-center truncate">📊 لوحتي</button>
         <button type="button" data-quick-nav-tab="courses" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-amber-100 text-amber-950 border border-amber-300 transition text-center truncate">🎓 الكورسات</button>
         <button type="button" data-quick-nav-tab="americanaccent" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-blue-50 text-blue-800 border border-blue-200 transition text-center truncate">🇺🇸 النطق</button>
         <button type="button" data-quick-nav-tab="ytcourses" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-red-50 text-red-700 border border-red-200 transition text-center truncate">▶️ يوتيوب</button>
+        <button type="button" data-quick-nav-tab="aacourse" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 transition text-center truncate">🇺🇸 كورس الامريكان اكسنت</button>
         <button type="button" data-quick-nav-tab="certificate" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-amber-100 text-amber-950 border border-amber-300 transition text-center truncate">🎓 الشهادة</button>
         <button type="button" id="btn-toggle-extra-libraries-grid" class="py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-black bg-slate-900 text-amber-300 transition text-center truncate">📚 المزيد ▾</button>
       </div>
@@ -3751,6 +3754,35 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         <div id="s5000-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           <!-- Rendered by JS -->
         </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: AMERICAN ACCENT YOUTUBE COURSE (ONE SET OF IDS, TWO WAYS IN) ==================== -->
+    <section id="tab-aacourse" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="space-y-1">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-extrabold">▶️ كورس الامريكان اكسنت • ME Learning</span>
+            <span id="aa-course-count-pill" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">24 حلقة كاملة</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">🇺🇸 كورس الامريكان اكسنت</h2>
+          <p class="text-xs sm:text-sm text-slate-600">حلقات من قنوات أمريكية متخصصة في النطق (ZAmericanEnglish • Sounds American • BBC Learning English)، مرتبة من أول حلقة لآخرها. نفس الحلقات موجودة كمان في مكتبة كورسات اليوتيوب، فالتقدم فيها واحد في المكانين.</p>
+        </div>
+
+        <div id="aa-course-player-wrap" class="rounded-2xl overflow-hidden border border-slate-200 bg-black">
+          <div class="relative w-full bg-black" style="padding-top: 56.25%;">
+            <iframe id="aa-course-iframe" class="absolute inset-0 w-full h-full" src="about:blank" title="American Accent player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="aa-course-prev" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-extrabold transition">◀️ السابق</button>
+          <span id="aa-course-now" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-slate-700">الحلقة 1</span>
+          <button type="button" id="aa-course-next" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold transition">التالي ▶️</button>
+          <a id="aa-course-open" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-white/10 text-xs font-bold text-indigo-700 transition">🔗 فتح الفيديو في يوتيوب ↗</a>
+        </div>
+
+        <div id="aa-course-lessons" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
     </section>
 
@@ -8981,6 +9013,9 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           break;
         case 'dialogues5000':
           renderDialogues5000Module();
+          break;
+        case 'aacourse':
+          if (typeof renderAaCourseModule === 'function') renderAaCourseModule();
           break;
         case 'ytcourses':
           renderYoutubeCoursesModule();
@@ -16094,7 +16129,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       {
         courseId: 'course_american_accent',
         track: 'american_accent_full',
-        shortTab: '🇺🇸 كورس American Accent الكامل (20 حلقة)',
+        shortTab: '🇺🇸 كورس American Accent الكامل (24 حلقة)',
         titleAr: 'كورس إتقان اللهجة الأمريكية الشامل (American Accent 🇺🇸) — جميع الفيديوهات والحلقات كاملة بالترتيب',
         instructor: 'أ. إبراهيم عادل (ZAmericanEnglish) + تدريبات النطق الأمريكي',
         levelRange: 'A1 → C2',
@@ -16280,6 +16315,32 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               { en: 'Did you tell him what you want to do next year?', ar: 'هل أخبرته بما تريد فعله العام القادم؟ (Didja tell-im whatcha wanna do).' },
               { en: 'Would you mind if I meet you at the station?', ar: 'هل تمانع إذا قابلتك في المحطة؟ (Wouldja / meechu).' }
             ]
+          },
+          /* The four accent videos that only the paid course carried. The union of the two sets is 24,
+             which is the number he asked for, so the course holds all 24 in one place. */
+          {
+            id: 'aa_yt_21', epNum: 21, level: 'A1', duration: '', videoId: '9b-UIkuwOdU',
+            title: 'الحلقة 21: قاعدة الـ Flap T (نطق الـ T كأنها D سريعة أو ر خفيفة)',
+            desc: 'قلب الـ T إلى صوت خفيف بين حركتين، وهو الفرق الأول الذي يسمعه العربي في كلام الأمريكيين.',
+            phrases: []
+          },
+          {
+            id: 'aa_yt_22', epNum: 22, level: 'A1', duration: '', videoId: 'KwDJnXt3ZVQ',
+            title: 'الحلقة 22: صوت الشوا السحري (The Schwa /ə/) — سر الإيقاع الأمريكي',
+            desc: 'الصوت الأكثر تكراراً في الإنجليزية، وسبب اختفاء الحركات القصيرة في الكلام السريع.',
+            phrases: []
+          },
+          {
+            id: 'aa_yt_23', epNum: 23, level: 'A1', duration: '', videoId: 'mynucZiy-Ug',
+            title: 'الحلقة 23: صوت الـ A الأمريكية الممالة والمشدودة (Short A /æ/ & Nasal A)',
+            desc: 'الفتح المميز في cat و man، والفرق بينه وبين صوت A البريطاني.',
+            phrases: []
+          },
+          {
+            id: 'aa_yt_24', epNum: 24, level: 'C1', duration: '', videoId: 'joIVkQvz6ug',
+            title: 'الحلقة 24: المقارنة الشاملة بين اللهجة الأمريكية واللهجة البريطانية (النطق + المفردات)',
+            desc: 'مقابلة صوتية مباشرة بين اللهجتين في النطق والمفردات والإيقاع.',
+            phrases: []
           }
         ]
       },
@@ -18769,6 +18830,77 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         badge: `${course.shortTab.split('(')[0].trim()} • حلقة ${ep.epNum}`
       }))
     );
+
+    /* The American Accent page reads the same course object the YouTube hub shows, so a video added
+       there appears here without a second copy and the watched state is shared. */
+    function meAaCourseEpisodes() {
+      try {
+        const c = YOUTUBE_FULL_COURSES.find(x => x.courseId === 'course_american_accent');
+        return (c && Array.isArray(c.episodes)) ? c.episodes.filter(ep => ep.videoId) : [];
+      } catch (e) { return []; }
+    }
+
+    function renderAaCourseModule() {
+      const listEl = document.getElementById('aa-course-lessons');
+      const iframe = document.getElementById('aa-course-iframe');
+      const nowEl = document.getElementById('aa-course-now');
+      const openEl = document.getElementById('aa-course-open');
+      const countEl = document.getElementById('aa-course-count-pill');
+      const prevBtn = document.getElementById('aa-course-prev');
+      const nextBtn = document.getElementById('aa-course-next');
+      const eps = meAaCourseEpisodes();
+      if (!listEl || !eps.length) return;
+
+      if (typeof state.activeAaCourseIdx !== 'number' || state.activeAaCourseIdx < 0 || state.activeAaCourseIdx >= eps.length) {
+        state.activeAaCourseIdx = 0;
+      }
+      const idx = state.activeAaCourseIdx;
+      const ep = eps[idx];
+
+      if (countEl) {
+        const watched = eps.filter(e => state.mastered['yt_' + e.id]).length;
+        countEl.textContent = `${eps.length} حلقة كاملة • تمت مشاهدة: ⁦${watched} / ${eps.length}⁩`;
+      }
+      const src = 'https://www.youtube.com/embed/' + ep.videoId + '?rel=0';
+      if (iframe && iframe.getAttribute('data-src') !== src) {
+        iframe.setAttribute('data-src', src);
+        iframe.src = src;
+      }
+      if (nowEl) nowEl.textContent = `الحلقة ${idx + 1} من ${eps.length}`;
+      if (openEl) openEl.href = 'https://www.youtube.com/watch?v=' + ep.videoId;
+      if (prevBtn) prevBtn.classList.toggle('opacity-50', idx <= 0);
+      if (nextBtn) nextBtn.classList.toggle('opacity-50', idx >= eps.length - 1);
+
+      listEl.innerHTML = eps.map((e, i) => {
+        const done = !!state.mastered['yt_' + e.id];
+        const active = i === idx;
+        const title = String(e.title || '').replace(/^الحلقة\s*\d+:\s*/, '');
+        return '<button type="button" data-aa-course-idx="' + i + '" class="w-full text-right px-3 py-2 rounded-xl border ' +
+          (active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-800 border-slate-200') +
+          ' text-xs font-extrabold transition flex items-center gap-2">' +
+          '<span class="shrink-0">' + (done ? '✅' : '▶️') + '</span>' +
+          '<span class="flex-1 truncate">' + meCoursesEsc(String(i + 1) + '. ' + title) + '</span>' +
+          (e.duration ? '<span class="shrink-0 text-[10px] opacity-70">' + meCoursesEsc(e.duration) + '</span>' : '') +
+          '</button>';
+      }).join('');
+
+      if (!listEl.dataset.bound) {
+        listEl.dataset.bound = '1';
+        listEl.addEventListener('click', (ev) => {
+          const btn = ev.target.closest('[data-aa-course-idx]');
+          if (!btn) return;
+          state.activeAaCourseIdx = Number(btn.getAttribute('data-aa-course-idx')) || 0;
+          renderAaCourseModule();
+          try { document.getElementById('aa-course-player-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+        });
+        if (prevBtn) prevBtn.addEventListener('click', () => {
+          if (state.activeAaCourseIdx > 0) { state.activeAaCourseIdx -= 1; renderAaCourseModule(); }
+        });
+        if (nextBtn) nextBtn.addEventListener('click', () => {
+          if (state.activeAaCourseIdx < eps.length - 1) { state.activeAaCourseIdx += 1; renderAaCourseModule(); }
+        });
+      }
+    }
 
     function renderYoutubeCoursesModule() {
       const playlistEl = document.getElementById('yt-courses-playlist');
