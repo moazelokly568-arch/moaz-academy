@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T21:05">
+  <meta name="me-build" content="2026-12-27T21:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -7440,6 +7440,10 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           const inc = layerObj[k];
           if (!inc || typeof inc !== 'object') return;
           const ck = String(inc.gmail || k).trim().toLowerCase().replace(/\s+/g, '');
+          /* Rows an older build wrote for its own checks are not students: they carry a stale:: key and
+             there can be thousands of them, which is what made the admin table paint 3337 rows for
+             nine real accounts and stop answering. They never enter the roster. */
+          if (ck.indexOf('stale::') === 0 || ck.indexOf('stale:') === 0) return;
           const recTs = Math.max(Number(inc.adminUpdatedAt) || 0, Number(inc.updatedAt) || 0);
           if (!ck || isExcludedOrDeletedStudentEmail(ck, recTs)) return;
           const incRev = Number(inc.adminRev) || 0;
@@ -31136,7 +31140,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           </tr>
         `;
       } else {
-        tbody.innerHTML = filteredKeys.map((uKey, idx) => {
+        const __adminRowsTotal = filteredKeys.length;
+      if (filteredKeys.length > ADMIN_ROW_CAP) filteredKeys = filteredKeys.slice(0, ADMIN_ROW_CAP);
+      tbody.innerHTML = filteredKeys.map((uKey, idx) => {
           const st = db[uKey] || {};
           const gmailAddr = st.gmail || uKey;
           const stMastered = st.mastered ? Object.keys(st.mastered).filter(k => st.mastered[k]).length : 0;
@@ -33966,6 +33972,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         return;
       }
 
+      /* A render never paints thousands of rows: the table shows the first 200 and says how many are
+         left, so one bad local record can never freeze the panel again. */
+      const ADMIN_ROW_CAP = 200;
       const q = (adminStudentSearchQuery || '').trim().toLowerCase();
       let filteredKeys = allKeys.filter(uKey => {
         const st = db[uKey] || {};
