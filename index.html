@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T19:00">
+  <meta name="me-build" content="2026-12-27T19:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34384,6 +34384,18 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 
     function drawUnifiedOfficialCertificateOnCanvas(targetCanvas) {
       if (!targetCanvas) return;
+      /* A certificate is not drawn at all before the level is finished. The old lock was an overlay
+         on top of a fully drawn certificate, which a screenshot or the browser's own print still took
+         away. Only the admin's own unlock bypasses this. */
+      let __certDrawOk = false;
+      try {
+        __certDrawOk = (typeof certificateOfferable === 'function' && certificateOfferable() === true)
+          || (typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked === true);
+      } catch (e) { __certDrawOk = false; }
+      if (!__certDrawOk) {
+        try { targetCanvas.getContext('2d').clearRect(0, 0, targetCanvas.width, targetCanvas.height); } catch (e) {}
+        return;
+      }
       const bgImg = document.getElementById('official-cert-template-img');
       if (!bgImg) return;
 
@@ -36828,17 +36840,21 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       if (!mail) { try { showToast('✍️ اكتب بريد حساب الإدارة الأول، وبعد كده كلمة السر.', 'error'); } catch (e) {} return false; }
       const cred = await auth.signInWithEmailAndPassword(mail, pw);
       const u = cred.user;
-      /* The rules are the authority here; this only mirrors them so the UI does not open a panel
-         that the database would refuse anyway. Admin = verified address on the admin list, or a
-         document in /admins for this uid. */
-      if (u.emailVerified !== true) {
-        try { await u.sendEmailVerification(); } catch (e) {}
-        await auth.signOut();
-        try { showToast('📧 أرسلنا رابط تحقق إلى بريد الإدارة. افتح الرابط من بريدك ثم سجّل الدخول مرة أخرى.', 'error'); } catch (e) {}
-        return false;
-      }
+      /* The admins document is the authority, not the mail-verification flag. The owner's own account
+         was never verified, and that locked him out of his own academy while the database rules were
+         already letting the same uid in on the strength of the document. A document in /admins with a
+         role is enough; an account without one still has to be a verified address on the admin list.
+         Students never come through this function, so nothing is loosened for them. */
       const a = await fs.collection('admins').doc(u.uid).get();
-      if (!a.exists) {
+      const __admData = a.exists ? (a.data() || {}) : null;
+      const adminDocOk = !!(__admData && (__admData.role || __admData.email));
+      if (!adminDocOk) {
+        if (u.emailVerified !== true) {
+          try { await u.sendEmailVerification(); } catch (e) {}
+          await auth.signOut();
+          try { showToast('📧 أرسلنا رابط تحقق إلى بريد الإدارة. افتح الرابط من بريدك ثم سجّل الدخول مرة أخرى.', 'error'); } catch (e) {}
+          return false;
+        }
         /* Not an admin. Ask the database for the real reason so the refusal comes from the rules
            rather than from a message this page made up. */
         let why = 'permission-denied';
