@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T13:00">
+  <meta name="me-build" content="2026-12-27T14:55">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
-  const ME_TRIAL_DAYS = 7;
+  const ME_TRIAL_DAYS = 3;
+  /* نفس الرقم بالملي ثانية، عشان أي حساب جديد ياخد 3 أيام بالظبط */
+  const ME_TRIAL_MS = ME_TRIAL_DAYS * 86400000;
   const ME_FIREBASE_CONFIG = {
     apiKey: "AIzaSyCKHBHZhPyORGOZFmGCNxKaCKhQRz8qIiA",
     authDomain: "me-learning-51e56.firebaseapp.com",
@@ -7473,7 +7475,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         } catch (e) {}
 
         if (activeUser && activeUser.includes('@') && !isExcludedOrDeletedStudentEmail(activeUser) && !findExistingStudentKeyByGmail(db, activeUser)) {
-          const trialExp = Date.now() + 7 * 24 * 60 * 60 * 1000;
+          const trialExp = Date.now() + ME_TRIAL_MS;
           db[activeUser] = {
             gmail: activeUser,
             nameAr: state.studentNameAr || (prog && prog.studentNameAr) || activeUser.split('@')[0],
@@ -7489,7 +7491,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
             accountStatus: 'active',
             subscriptionType: 'trial',
             accessExpiresAt: trialExp,
-            accessDurationLabel: '🎁 فترة تجريبية مجانية (7 أيام)',
+            accessDurationLabel: '🎁 فترة تجريبية مجانية (3 أيام)',
             suspensionReason: '',
             gmailConfirmationSent: false,
             updatedAt: Date.now(),
@@ -7648,8 +7650,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           ? (incomingSt.accessExpiresAt !== undefined ? incomingSt.accessExpiresAt : null)
           : (existing.accessExpiresAt !== undefined ? existing.accessExpiresAt : null),
         accessDurationLabel: useIncAdmin
-          ? (incomingSt.accessDurationLabel || '🎁 فترة تجريبية مجانية (7 أيام)')
-          : (existing.accessDurationLabel || '🎁 فترة تجريبية مجانية (7 أيام)'),
+          ? (incomingSt.accessDurationLabel || '🎁 فترة تجريبية مجانية (3 أيام)')
+          : (existing.accessDurationLabel || '🎁 فترة تجريبية مجانية (3 أيام)'),
         suspensionReason: useIncAdmin
           ? (incomingSt.suspensionReason !== undefined ? incomingSt.suspensionReason : '')
           : (existing.suspensionReason !== undefined ? existing.suspensionReason : ''),
@@ -28865,9 +28867,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             loginCount: 1,
             accountStatus: defCfg.accountStatus || 'active',
             subscriptionType: defCfg.subscriptionType || 'trial',
-            accessExpiresAt: defCfg.accessExpiresAt !== undefined ? defCfg.accessExpiresAt : (Date.now() + 7 * 24 * 60 * 60 * 1000),
-            accessDurationLabel: defCfg.accessDurationLabel || '🎁 فترة تجريبية مجانية (7 أيام)',
-            suspensionReason: 'انتهت الفترة التجريبية المجانية (7 أيام) — يرجى الاشتراك للمتابعة',
+            accessExpiresAt: defCfg.accessExpiresAt !== undefined ? defCfg.accessExpiresAt : (Date.now() + ME_TRIAL_MS),
+            accessDurationLabel: defCfg.accessDurationLabel || '🎁 فترة تجريبية مجانية (3 أيام)',
+            suspensionReason: 'انتهت الفترة التجريبية المجانية (3 أيام) — يرجى الاشتراك للمتابعة',
             gmailConfirmationSent: false,
             updatedAt: Date.now(),
             adminUpdatedAt: 0,
@@ -28880,7 +28882,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           };
 
           if (window.ME_FB_ON) {
-            const td = (typeof ME_TRIAL_DAYS === 'number') ? ME_TRIAL_DAYS : 7;
+            const td = (typeof ME_TRIAL_DAYS === 'number') ? ME_TRIAL_DAYS : 3;
             newStudentRecord.accountStatus = 'active';
             newStudentRecord.subscriptionType = 'trial';
             newStudentRecord.accessExpiresAt = Date.now() + td * 86400000;
@@ -30114,7 +30116,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             isAllowed: false,
             code: 'expired',
             isTrial: isTrial,
-            shortText: isTrial ? '⏰ انتهت الفترة التجريبية (7 أيام) — يلزم الاشتراك' : '⏰ انتهى الاشتراك — يلزم التجديد',
+            shortText: isTrial ? '⏰ انتهت الفترة التجريبية (3 أيام) — يلزم الاشتراك' : '⏰ انتهى الاشتراك — يلزم التجديد',
             badgeHtml: `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 border border-rose-300 text-[11px] font-extrabold">${isTrial ? '🔒 انتهت الـ 7 أيام التجريبية — يلزم الاشتراك' : '⏰ انتهى الاشتراك — يلزم التجديد'}</span>`
           };
         }
@@ -30245,7 +30247,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 
           if (badgeEl) {
             badgeEl.textContent = accessInfo.isTrial
-              ? '🔒 انتهت الفترة التجريبية المجانية (7 أيام) — يجب الاشتراك الآن'
+              ? '🔒 انتهت الفترة التجريبية المجانية (3 أيام) — يجب الاشتراك الآن'
               : accessInfo.code === 'expired'
               ? '⏰ انتهى اشتراكك في الأكاديمية — يجب تجديد الاشتراك'
               : '🔒 الحساب مغلق — يجب الاشتراك في الأكاديمية للمتابعة';
@@ -30255,14 +30257,14 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             titleEl.textContent = __isSuspended
               ? 'تم إيقاف حسابك في أكاديمية ME Learning من الإدارة — تواصل مع أ. معاذ العكلي'
               : accessInfo.isTrial
-              ? 'انتهت فترتك التجريبية (7 أيام) في أكاديمية ME Learning — اشترك الآن للمتابعة'
+              ? 'انتهت فترتك التجريبية (3 أيام) في أكاديمية ME Learning — اشترك الآن للمتابعة'
               : 'انتهى اشتراكك في أكاديمية ME Learning — يرجى الاشتراك للمتابعة';
           }
           if (descEl) {
             descEl.textContent = __isSuspended
               ? 'تم إيقاف حسابك في الأكاديمية بقرار من الإدارة، والدروس مغلقة حتى يتم تفعيل حسابك من جديد. للاستفسار والتواصل اضغط على زر «اشتراك / تجديد الاشتراك الآن عبر واتساب» بالأسفل للتحدث مع أ. معاذ العكلي.'
               : accessInfo.isTrial
-              ? 'لقد انتهت الفترة التجريبية المجانية الخاصة بك (7 أيام)، وتم إغلاق الأكاديمية تلقائياً. لفتح حسابك ومتابعة الدراسة في جميع المستويات، اضغط على زر «اشتراك / تجديد الاشتراك الآن عبر واتساب» بالأسفل للتواصل مع أ. معاذ العكلي وتفعيل اشتراكك فوراً.'
+              ? 'لقد انتهت الفترة التجريبية المجانية الخاصة بك (3 أيام)، وتم إغلاق الأكاديمية تلقائياً. لفتح حسابك ومتابعة الدراسة في جميع المستويات، اضغط على زر «اشتراك / تجديد الاشتراك الآن عبر واتساب» بالأسفل للتواصل مع أ. معاذ العكلي وتفعيل اشتراكك فوراً.'
               : `لقد انتهت مدة تفعيل حسابك (${st.accessDurationLabel || 'مدة محددة'}). للاستمرار في الدراسة، اضغط على زر «اشتراك / تجديد الاشتراك الآن عبر واتساب» بالأسفل للتواصل مع أ. معاذ العكلي وتفعيل اشتراكك فوراً.`;
           }
           if (nameEl) nameEl.textContent = `${st.nameAr || state.studentNameAr || '-'} (${st.nameEn || state.studentNameEn || '-'})`;
@@ -32534,7 +32536,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         st: st.accountStatus || 'active',
         sub: st.subscriptionType || 'trial',
         ex: st.accessExpiresAt !== undefined ? st.accessExpiresAt : null,
-        dl: String(st.accessDurationLabel || '🎁 فترة تجريبية مجانية (7 أيام)').slice(0, 55),
+        dl: String(st.accessDurationLabel || '🎁 فترة تجريبية مجانية (3 أيام)').slice(0, 55),
         sr: st.accountStatus === 'suspended' ? String(st.suspensionReason || '').slice(0, 50) : '',
         u: Number(st.updatedAt) || Date.now(),
         au: Number(st.adminUpdatedAt) || 0,
@@ -32683,7 +32685,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         accountStatus: c.st || 'active',
         subscriptionType: c.sub || (c.dl && c.dl.includes('تجريب') ? 'trial' : 'paid'),
         accessExpiresAt: c.ex !== undefined ? c.ex : null,
-        accessDurationLabel: c.dl || '🎁 فترة تجريبية مجانية (7 أيام)',
+        accessDurationLabel: c.dl || '🎁 فترة تجريبية مجانية (3 أيام)',
         suspensionReason: c.sr || '',
         updatedAt: Number(c.u) || Date.now(),
         adminUpdatedAt: Number(c.au) || 0,
@@ -32911,7 +32913,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         setTimeout(() => {
           if (state.currentStudentUser) {
             appendAdminAuditLog(
-              state.authMode === 'register' ? 'تسجيل طالب جديد (فترة تجريبية 7 أيام)' : 'تسجيل دخول طالب',
+              state.authMode === 'register' ? 'تسجيل طالب جديد (فترة تجريبية 3 أيام)' : 'تسجيل دخول طالب',
               state.currentStudentUser,
               state.studentNameAr,
               `المستوى: ${state.studentLevel} • XP: ${state.xp}`
@@ -32987,7 +32989,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
               <strong data-kpi="total" class="font-en text-base font-black text-slate-900">0</strong>
             </div>
             <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
-              <span class="text-xs font-extrabold text-amber-900">🎁 فترة تجريبية (7 أيام):</span>
+              <span class="text-xs font-extrabold text-amber-900">🎁 فترة تجريبية (3 أيام):</span>
               <strong data-kpi="trial" class="font-en text-base font-black text-amber-800">0</strong>
             </div>
             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
@@ -33453,7 +33455,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         tbody.innerHTML = `
           <tr>
             <td colspan="8" class="p-6 text-center text-slate-500 font-bold">
-              لا توجد حسابات طلاب مسجلة حالياً. أي طالب جديد يسجل بحساب Gmail حقيقي سيحصل تلقائياً على فترة تجريبية 7 أيام ويظهر هنا فوراً.
+              لا توجد حسابات طلاب مسجلة حالياً. أي طالب جديد يسجل بحساب Gmail حقيقي سيحصل تلقائياً على فترة تجريبية 3 أيام ويظهر هنا فوراً.
             </td>
           </tr>
         `;
@@ -33553,7 +33555,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             </td>
             <td class="p-3 min-w-[210px]" data-label="حالة الأكاديمية">
               <div>${acc.badgeHtml}</div>
-              <div class="text-[11px] text-slate-700 font-extrabold mt-1">الباقة: ${st.accessDurationLabel || '🎁 فترة تجريبية (7 أيام)'}</div>
+              <div class="text-[11px] text-slate-700 font-extrabold mt-1">الباقة: ${st.accessDurationLabel || '🎁 فترة تجريبية (3 أيام)'}</div>
               ${st.accessExpiresAt ? `<div class="text-[10px] font-en font-extrabold ${Date.now() >= st.accessExpiresAt ? 'text-rose-600' : 'text-indigo-700'} mt-0.5">📅 ينتهي: ${new Date(st.accessExpiresAt).toLocaleString('sv-SE').slice(0, 16)}</div>` : '<div class="text-[10px] text-emerald-700 font-bold mt-0.5">♾️ بدون تاريخ انتهاء</div>'}
             </td>
             <td class="p-3" data-label="XP">
@@ -35678,7 +35680,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 (function () {
   'use strict';
   const CFG = (typeof ME_FIREBASE_CONFIG !== 'undefined') ? ME_FIREBASE_CONFIG : {};
-  const TRIAL_DAYS = (typeof ME_TRIAL_DAYS === 'number') ? ME_TRIAL_DAYS : 7;
+  const TRIAL_DAYS = (typeof ME_TRIAL_DAYS === 'number') ? ME_TRIAL_DAYS : 3;
   const ON = !!(CFG.apiKey && CFG.projectId && !/PASTE/i.test(CFG.apiKey + CFG.projectId));
   window.ME_FB_ON = ON;
   const DAY = 86400000;
