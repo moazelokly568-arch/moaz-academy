@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T09:04">
+  <meta name="me-build" content="2026-12-27T11:26">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -34529,13 +34529,34 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       return { done: 0, total: 0, pct: 0 };
     }
 
+    /* How many slots of a course actually play something. `plays` is set by a shelf whose lessons
+       live inside a stage; the rest answer from their own video fields. */
+    function meCoursesReadyCount(lessons) {
+      return (lessons || []).filter(function (l) {
+        return !!(l && (l.plays || String(l.videoUrl || '').trim() || String(l.youtubeId || '').trim()));
+      }).length;
+    }
+
+    /* The chip a course carries about readiness: nothing when every slot plays, a count while some
+       do, and the honest warning only while none does. */
+    function meCoursesReadyChip(ready, total) {
+      if (!total || ready >= total) return '';
+      if (!ready) return '<span class="mc-chip is-lock">الفيديوهات لسه بتتجهّز</span>';
+      return '<span class="mc-chip is-ok">' + ready + ' جاهز</span>';
+    }
+
     function meCoursesLessonsFor(key) {
       /* One American Accent: its lessons are the accent track's own 24, not a second shelf. */
       if (key === 'AA:american-accent') {
         try {
           if (typeof AMERICAN_ACCENT_LESSONS !== 'undefined') {
             return AMERICAN_ACCENT_LESSONS.map(function (l, i) {
-              return { num: i + 1, titleAr: String(l.titleAr || ('درس ' + (i + 1))).replace(/^\s*\d+\.\s*/, ''), minutesAr: '', youtubeId: String(l.ytVideoId || ''), openStage: 'americanaccent' };
+              /* Every slot of this course plays something: our own film where we have one, the
+                 channel episode where we do not, both inside the accent stage. `plays` is what the
+                 readiness chip counts, so the card cannot claim the course is still being prepared
+                 while all 24 slots play. */
+              var own = (typeof aaOwnForSlot === 'function') ? aaOwnForSlot(i + 1) : null;
+              return { num: i + 1, id: l.id, titleAr: String(l.titleAr || ('درس ' + (i + 1))).replace(/^\s*\d+\.\s*/, ''), minutesAr: own ? own.minutesAr : '', plays: !!(own || String(l.ytVideoId || '').trim()), youtubeId: String(l.ytVideoId || ''), openStage: 'americanaccent' };
             });
           }
         } catch (e) {}
@@ -35108,11 +35129,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 
     function meCoursesStandaloneCardHtml(course) {
       var lessons = meCoursesLessonsFor(course.lessonsKey);
-      var ready = lessons.filter(function (l) { return String(l.videoUrl || '').trim() || String(l.youtubeId || '').trim(); }).length;
       var chips = '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(lessons.length, LESSON_UNITS)) + '</span>';
-      chips += ready
-        ? '<span class="mc-chip is-ok">' + ready + ' جاهز</span>'
-        : '<span class="mc-chip is-lock">الفيديوهات لسه بتتجهّز</span>';
+      chips += meCoursesReadyChip(meCoursesReadyCount(lessons), lessons.length);
       return '' +
         '<button type="button" class="mc-card lv-aa" data-mc="scourse" data-mc-id="' + meCoursesEsc(course.id) + '">' +
           '<div class="mc-row">' +
@@ -35427,11 +35445,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var course = meCoursesFindStandalone(id);
       if (!course) return meCoursesHubHtml();
       var lessons = meCoursesLessonsFor(course.lessonsKey);
-      var ready = lessons.filter(function (l) { return String(l.videoUrl || '').trim() || String(l.youtubeId || '').trim(); }).length;
       var chips = '';
       chips += '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(lessons.length, LESSON_UNITS)) + '</span>';
-      chips += ready ? '<span class="mc-chip is-ok">' + ready + ' جاهز' : '<span class="mc-chip is-lock">الفيديوهات لسه بتتجهّز';
-      chips += '</span>';
+      chips += meCoursesReadyChip(meCoursesReadyCount(lessons), lessons.length);
 
       var lessonsHtml = lessons.length
         ? '<div class="mc-lessons">' + lessons.map(function (l, i) {
