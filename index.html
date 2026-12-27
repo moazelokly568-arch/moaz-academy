@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T12:41">
+  <meta name="me-build" content="2026-12-27T12:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -8841,8 +8841,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       const vidStage = meta.stages.find(s => s.tab === 'videos') || meta.stages[7];
       const s5Badge = document.getElementById('stage5-level-badge');
       const s5Head = document.getElementById('stage5-heading');
-      if (s5Badge && vidStage) s5Badge.textContent = `🎬 المرحلة ${vidStage.num} في مستوى ${lv} (${meta.shortAr})`;
-      if (s5Head && vidStage) s5Head.textContent = `${vidStage.icon} ${vidStage.title}`;
+      if (s5Badge && vidStage) s5Badge.textContent = `🎧 المرحلة ${vidStage.num} في مستوى ${lv} (${meta.shortAr})`;
+      if (s5Head && vidStage) s5Head.textContent = `🎧🗣️ ${vidStage.title}`;
 
       const quizStage = meta.stages.find(s => s.tab === 'quiz') || meta.stages[9];
       const s6Badge = document.getElementById('stage6-level-badge');
@@ -10408,8 +10408,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         b.addEventListener('click', () => {
           if (oIdx === activeVid.quizAns) {
             qFbEl.className = 'p-2.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 block';
-            qFbEl.textContent = '🎉 إجابة صحيحة! أتقنت استماع هذا الفيديو بنجاح.';
-            markItemMastered('vid_' + activeVid.id, 20, `أتقنت فيديو الاستماع (${activeVid.level})`);
+            qFbEl.textContent = '🎉 إجابة صحيحة! أتقنت استماع هذا الدرس بنجاح.';
+            markItemMastered('vid_' + activeVid.id, 20, `أتقنت استماع الدرس (${activeVid.level})`);
             renderVideoModule();
             renderLevelSelectorUI();
           } else {
@@ -27570,7 +27570,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             speakEnglish(curVid.scenes[state.activeSceneIdx].en);
           } else {
             stopVideoAutoPlay();
-            markItemMastered('vid_' + curVid.id, 20, `أكملت مشاهدة الدرس المرئي (${curVid.level})`);
+            markItemMastered('vid_' + curVid.id, 20, meVidHasFilm(curVid) ? `أكملت مشاهدة الفيديو (${curVid.level})` : `أكملت درس الاستماع (${curVid.level})`);
             renderVideoModule();
             renderLevelSelectorUI();
           }
