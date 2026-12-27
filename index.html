@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T16:15">
+  <meta name="me-build" content="2026-12-27T16:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -14439,10 +14439,21 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
             </span>
             <span class="w-full text-[10.5px] font-extrabold text-slate-800 leading-snug text-center line-clamp-3 min-h-[44px]">${shortTitle}</span>
           </button>
+          <span class="grid grid-cols-2 gap-1 w-full">
+            <button type="button" class="me-book-tile-read py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[9.5px] font-black transition">📖 اقرأ</button>
+            <button type="button" class="me-book-tile-dl py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[9.5px] font-black transition">📥 تنزيل</button>
+          </span>
         `;
         tile.querySelector('.me-book-tile-open').addEventListener('click', () => {
           openBookInAcademyReader(book.id, 0, false);
           showToast(`📖 تم فتح الكتاب: ${book.titleAr}`, 'success');
+        });
+        /* الخيارين جنب بعض تحت كل كتاب: اقرا جوه المنصة، أو نزّل الملف. */
+        tile.querySelector('.me-book-tile-read').addEventListener('click', () => {
+          openBookPdfReaderModal(book.id);
+        });
+        tile.querySelector('.me-book-tile-dl').addEventListener('click', () => {
+          downloadBookAsPdfFile(book.id);
         });
         return tile;
       }
