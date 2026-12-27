@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T16:20">
+  <meta name="me-build" content="2026-12-27T16:25">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -13091,6 +13091,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       // ==================== GLOBAL ACCREDITED ENGLISH BOOKS (CAMBRIDGE, OXFORD, LONGMAN) ====================
       {
         id: 'book_murphy_essential',
+        shortAr: 'القواعد الأشهر للمبتدئين',
         cat: 'global_grammar',
         catLabel: 'كتب القواعد العالمية (Cambridge)',
         author: 'Raymond Murphy (Cambridge University Press)',
@@ -13160,6 +13161,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       },
       {
         id: 'book_murphy_blue',
+        shortAr: 'المرجع الذهبي للقواعد',
         cat: 'global_grammar',
         catLabel: 'كتب القواعد العالمية (Cambridge)',
         author: 'Raymond Murphy (Cambridge University Press)',
@@ -13229,6 +13231,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       },
       {
         id: 'book_hewings_green',
+        shortAr: 'القواعد المتقدمة',
         cat: 'global_grammar',
         catLabel: 'كتب القواعد العالمية (Cambridge)',
         author: 'Martin Hewings (Cambridge University Press)',
@@ -13292,6 +13295,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       },
       {
         id: 'book_oxford_word_skills_basic',
+        shortAr: 'أكسفورد لمهارات الكلمات',
         cat: 'global_vocab',
         catLabel: 'كتب المفردات العالمية (Oxford)',
         author: 'Ruth Gairns & Stuart Redman (Oxford)',
@@ -13355,6 +13359,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       },
       {
         id: 'book_vocab_in_use_inter',
+        shortAr: 'المفردات في السياق',
         cat: 'global_vocab',
         catLabel: 'كتب المفردات العالمية (Cambridge)',
         author: 'Michael McCarthy & Felicity O’Dell',
@@ -13414,6 +13419,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       },
       {
         id: 'book_collocations_in_use',
+        shortAr: 'المتلازمات اللفظية',
         cat: 'global_vocab',
         catLabel: 'كتب المتلازمات اللفظية (Cambridge)',
         author: 'Michael McCarthy & Felicity O’Dell',
@@ -13472,6 +13478,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       },
       {
         id: 'book_american_accent_cook',
+        shortAr: 'اللهجة الأمريكية',
         cat: 'global_skills',
         catLabel: 'كتب الصوتيات والنطق الأمريكي',
         author: 'Ann Cook (Barron’s Educational Series)',
@@ -13531,6 +13538,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       },
       {
         id: 'book_interchange_intro_3',
+        shortAr: 'كامبريدج Interchange',
         cat: 'global_skills',
         catLabel: 'مناهج المحادثة والجامعات (Cambridge)',
         author: 'Jack C. Richards (Cambridge University Press)',
@@ -13589,6 +13597,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       },
       {
         id: 'book_oxford_bookworms',
+        shortAr: 'روايات أكسفورد المتدرجة',
         cat: 'global_skills',
         catLabel: 'سلاسل القصص المتدرجة للمستويات (Oxford)',
         author: 'Oxford University Press (Stages 1 to 6)',
@@ -13646,6 +13655,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       },
       {
         id: 'book_longman_preparation_toefl_ielts',
+        shortAr: 'تحضير TOEFL و IELTS',
         cat: 'global_skills',
         catLabel: 'كتب الاختبارات الدولية والأكاديمية',
         author: 'Deborah Phillips / Cambridge IELTS Official',
@@ -14422,10 +14432,10 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         for (let i = 0; i < (book.chapters || []).length; i++) {
           if (state.mastered[`bookpage_${book.id}_${i}`]) bReadPages++;
         }
-        let shortTitle = String(book.titleAr || '').replace(/^كتاب\s+/, '');
+        let shortTitle = String(book.shortAr || book.titleAr || '').replace(/^كتاب\s+/, '');
         const colon = shortTitle.indexOf(':');
         if (colon > 0) shortTitle = shortTitle.slice(0, colon);
-        if (shortTitle.length > 74) shortTitle = shortTitle.slice(0, 72) + '…';
+        if (shortTitle.length > 30) shortTitle = shortTitle.slice(0, 29) + '…';
 
         const tile = document.createElement('div');
         tile.className = `h-full flex flex-col p-1.5 rounded-2xl transition ${isSel ? 'bg-teal-50 ring-2 ring-teal-500/40' : ''}`;
