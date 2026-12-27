@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T11:32">
+  <meta name="me-build" content="2026-12-27T12:41">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -3483,9 +3483,9 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
-            <span id="stage5-level-badge" class="text-xs font-extrabold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200">🎬 المرحلة 5 في مستوى A1</span>
-            <h2 id="stage5-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">🎧🗣️ المرحلة 5: فيديوهات الاستماع والتحدث (Hearing & Speaking)</h2>
-            <p class="text-xs sm:text-sm text-slate-600">شاهد المشاهد التفاعلية لمستواك الحالي بالصوت والترجمة الفورية، ثم تدرّب على نطق الجمل بصوتك وأجب عن سؤال الاستماع.</p>
+            <span id="stage5-level-badge" class="text-xs font-extrabold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200">🎧 المرحلة 5 في مستوى A1</span>
+            <h2 id="stage5-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">🎧🗣️ المرحلة 5: استوديو الاستماع والتحدث (Hearing & Speaking)</h2>
+            <p class="text-xs sm:text-sm text-slate-600">استمع للمشاهد التفاعلية لمستواك الحالي بالصوت والترجمة الفورية، ثم تدرّب على نطق الجمل بصوتك وأجب عن سؤال الاستماع. فيديوهات المرحلة دي لسه ما اتنزلتش، فالاستوديو بيشتغل دلوقتي بالصوت والنص.</p>
           </div>
           <!-- Level Filter Buttons for Videos (Strictly 6 CEFR Levels A1 -> C2 + All) -->
           <div class="flex flex-wrap gap-1.5" id="video-level-filters">
@@ -3495,7 +3495,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
             <button type="button" data-vid-level="B2" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">💼 B2</button>
             <button type="button" data-vid-level="C1" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🎓 C1</button>
             <button type="button" data-vid-level="C2" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">👑 C2</button>
-            <button type="button" data-vid-level="all" class="vid-level-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200">كل المستويات (18 فيديو)</button>
+            <button type="button" data-vid-level="all" class="vid-level-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200">كل المستويات (18 درس استماع)</button>
             <button type="button" id="btn-jump-yt-courses-from-stage5" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-red-600 hover:bg-red-700 text-white shadow-sm transition">▶️ كورسات اليوتيوب (الجامعة الأمريكية & Listening)</button>
           </div>
         </div>
@@ -3514,7 +3514,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               <div class="px-5 py-3 bg-slate-900/90 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span id="vid-stage-level-badge" class="px-2.5 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-extrabold font-en">A1</span>
-                  <h3 id="vid-stage-title" class="text-sm sm:text-base font-extrabold text-white">الدرس المرئي 1</h3>
+                  <h3 id="vid-stage-title" class="text-sm sm:text-base font-extrabold text-white">درس الاستماع 1</h3>
                 </div>
                 <span id="vid-scene-counter" class="text-xs font-bold text-emerald-300 bg-white/10 px-3 py-1 rounded-full">المشهد 1 من 4</span>
               </div>
@@ -3547,7 +3547,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" id="btn-vid-play-all" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow transition flex items-center gap-1.5">
                     <span id="vid-play-icon">▶️</span>
-                    <span id="vid-play-label">تشغيل الفيديو كاملاً بالصوت</span>
+                    <span id="vid-play-label">تشغيل الدرس كاملاً بالصوت (استماع)</span>
                   </button>
                   <button type="button" id="btn-vid-listen-scene" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
                     🔊 سماع المشهد الحالي
@@ -3675,7 +3675,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               <button type="button" id="btn-quiz-restart" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition">
                 🔄 إعادة اختبار المستوى
               </button>
-              <button type="button" id="btn-quiz-go-certificate" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-sm transition">
+              <button type="button" id="btn-quiz-go-certificate" class="cert-cta px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-sm transition">
                 🎓 استلام شهادة المستوى المعتمدة
               </button>
               <button type="button" id="btn-quiz-go-roadmap" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
@@ -10283,8 +10283,21 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       const labelEl = document.getElementById('vid-play-label');
       const avatarEl = document.getElementById('vid-avatar-box');
       if (iconEl) iconEl.textContent = '▶️';
-      if (labelEl) labelEl.textContent = 'تشغيل الفيديو كاملاً بالصوت';
+      if (labelEl) {
+        var curVid = null;
+        try { curVid = VIDEO_LESSONS_DATA.find(function (v) { return v.id === state.activeVideoId; }) || null; } catch (e) {}
+        labelEl.textContent = meVidPlayLabel(curVid);
+      }
       if (avatarEl) avatarEl.classList.remove('speaking-pulse');
+    }
+
+    /* A lesson is a film only when it carries a film. The listening studio's lessons carry no film
+       yet, so it says audio and prints no running time; when the films land both come back. */
+    function meVidHasFilm(v) {
+      return !!(v && (String(v.videoUrl || '').trim() || String(v.youtubeId || '').trim()));
+    }
+    function meVidPlayLabel(v) {
+      return meVidHasFilm(v) ? 'تشغيل الفيديو كاملاً بالصوت' : 'تشغيل الدرس كاملاً بالصوت (استماع)';
     }
 
     function getFilteredVideos() {
@@ -10327,7 +10340,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               <div>
                 <div class="flex items-center gap-1.5">
                   <span class="font-en text-[10px] font-extrabold px-2 py-0.5 rounded ${isSelected ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-800'}">${v.level}</span>
-                  <span class="font-en text-[11px] ${isSelected ? 'text-indigo-200' : 'text-slate-400'}">⏱️ ${v.duration}</span>
+                  <span class="font-en text-[11px] ${isSelected ? 'text-indigo-200' : 'text-slate-400'}">${meVidHasFilm(v) ? '⏱️ ' + v.duration : '🎧 استماع'}</span>
                 </div>
                 <h4 class="text-xs sm:text-sm font-extrabold mt-1 leading-snug">${v.title}</h4>
               </div>
@@ -10353,6 +10366,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
       document.getElementById('vid-stage-level-badge').textContent = `المستوى ${activeVid.level}`;
       document.getElementById('vid-stage-title').textContent = activeVid.title;
+      document.getElementById('vid-play-label').textContent = meVidPlayLabel(activeVid);
       document.getElementById('vid-scene-counter').textContent = `المشهد ${safeSceneIdx + 1} من ${activeVid.scenes.length}`;
       document.getElementById('vid-avatar-box').textContent = scene.avatar;
       document.getElementById('vid-speaker-role').textContent = scene.role;
@@ -19477,6 +19491,14 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       const prog = getLevelOverallProgress(lv);
       /* Ten of ten, so the certificate's own text is true. Flip the number to 7 to go back. */
       return prog.completedStages >= 10 || prog.pct >= 100;
+    }
+
+    /* The certificate is offered only when it can actually be handed over: the same reason the
+       certificate page gives for locking it, so the button and the page never disagree. */
+    function certificateOfferable() {
+      try {
+        return (typeof certificateBlockReason === 'function') ? certificateBlockReason() === '' : false;
+      } catch (e) { return false; }
     }
 
     /* A certificate's number comes from the student and the level, not from the clock: the same
@@ -34044,7 +34066,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           const nextSt = CORE_TEN_STAGES[currentStageIdx + 1];
           nextBtn.textContent = `⏭️ التالية: مرحلة ${nextSt.idx} (${nextSt.shortAr})`;
         } else if (currentStageIdx === CORE_TEN_STAGES.length - 1) {
-          nextBtn.textContent = `🎓 استلام شهادة ${lv}`;
+          nextBtn.textContent = certificateOfferable() ? `🎓 استلام شهادة ${lv}` : `📊 مراحل ${lv}`;
         } else {
           nextBtn.textContent = `🚀 ابدأ مرحلة 1 (الصوتيات)`;
         }
@@ -34063,6 +34085,10 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           btn.classList.remove('ring-2', 'ring-indigo-500', 'font-black');
         }
       });
+
+      /* the certificate is offered only while it can be issued, so no CTA leads to a locked page */
+      const certOkNow = certificateOfferable();
+      document.querySelectorAll('.cert-cta').forEach(el => el.classList.toggle('hidden', !certOkNow));
 
       const extraSel = document.getElementById('quick-extra-libraries-select');
       if (extraSel) {
@@ -34102,7 +34128,10 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
                 ⏭️ انتقل للمرحلة التالية (${nextSt.idx}: ${nextSt.shortAr}) ⬅️
               </button>
             ` : `
-              <button type="button" data-stepper-goto="certificate" class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition">
+              <button type="button" data-stepper-goto="roadmap" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold border border-white/15 transition">
+                🏠 العودة للخريطة الرئيسية
+              </button>
+              <button type="button" data-stepper-goto="certificate" class="cert-cta ${certificateOfferable() ? '' : 'hidden'} px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition">
                 🎓 استلام شهادة إتمام المستوى المعتمدة ⬅️
               </button>
             `}
@@ -34251,6 +34280,21 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           const curIdx = stageTabsOrder.indexOf(state.activeTab);
           if (curIdx > 0) {
             switchTab(stageTabsOrder[curIdx - 1]);
+          } else {
+            switchTab('roadmap');
+          }
+        });
+      }
+
+      /* the bar's next button had no handler: at the last stage it named the certificate and did
+         nothing. It now moves on, and only offers the certificate when it can be issued. */
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          const curIdx = stageTabsOrder.indexOf(state.activeTab);
+          if (curIdx >= 0 && curIdx < stageTabsOrder.length - 1) {
+            switchTab(stageTabsOrder[curIdx + 1]);
+          } else if (curIdx === stageTabsOrder.length - 1 && certificateOfferable()) {
+            switchTab('certificate');
           } else {
             switchTab('roadmap');
           }
@@ -35066,13 +35110,30 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     /* What actually plays, counted from the lessons themselves: the accent track, the level studios
        and every course shelf. Not two array lengths that happen to look like a total today. */
     function meCoursesPlayableVideos() {
+      /* One film counted once. The lists a student can play from: the accent track's own films
+         (AA_OWN_LESSONS), the third-party accent episodes, the listening studio and every course
+         shelf. Keyed by the media itself minus its cache-busting query, so a film that appears in
+         two lists is still one film. */
+      var seen = {};
       var n = 0;
-      try { if (typeof AMERICAN_ACCENT_LESSONS !== 'undefined') n += AMERICAN_ACCENT_LESSONS.filter(meCoursesHasVideo).length; } catch (e) {}
-      try { if (typeof VIDEO_LESSONS_DATA !== 'undefined') n += VIDEO_LESSONS_DATA.filter(meCoursesHasVideo).length; } catch (e) {}
-      try {
-        Object.keys(COURSE_LESSONS || {}).forEach(function (k) {
-          if (Array.isArray(COURSE_LESSONS[k])) n += COURSE_LESSONS[k].filter(meCoursesHasVideo).length;
+      function add(src) {
+        var key = String(src || '').trim().split('?')[0];
+        if (!key || seen[key]) return;
+        seen[key] = 1;
+        n += 1;
+      }
+      function addList(list) {
+        if (!Array.isArray(list)) return;
+        list.forEach(function (l) {
+          if (!l) return;
+          add(l.videoUrl || l.youtubeId || l.ytVideoId);
         });
+      }
+      try { addList(typeof AA_OWN_LESSONS !== 'undefined' ? AA_OWN_LESSONS : null); } catch (e) {}
+      try { addList(typeof AMERICAN_ACCENT_LESSONS !== 'undefined' ? AMERICAN_ACCENT_LESSONS : null); } catch (e) {}
+      try { addList(typeof VIDEO_LESSONS_DATA !== 'undefined' ? VIDEO_LESSONS_DATA : null); } catch (e) {}
+      try {
+        Object.keys(COURSE_LESSONS || {}).forEach(function (k) { addList(COURSE_LESSONS[k]); });
       } catch (e) {}
       return n;
     }
@@ -35080,8 +35141,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     function meCoursesHeroHtml() {
       var levels = (typeof CEFR_LEVELS !== 'undefined') ? CEFR_LEVELS : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
       var courseCount = 0;
+      /* The list is the six levels and nothing else, so the count is their stages. The accent
+         course has its own page and no card here; counting it printed 61 over 60 cards. */
       levels.forEach(function (code) { courseCount += meCoursesStages(code).length; });
-      courseCount += STANDALONE_COURSES.length;
       /* Every lesson the academy actually holds: the level studios, the accent track and the
          accent course shelf. The old number was the shelf alone, which read as "four lessons". */
       /* The number is what plays, derived from the lessons, so it cannot lie when a track is added
@@ -37791,6 +37853,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     /* nothing in the header may be pushed off screen */
     'header{overflow-x:hidden;}',
     'header .max-w-7xl > div{flex-wrap:nowrap;}',
+    /* the tools popover lives inside the header too: its rows must wrap, or the nowrap rule
+       pushed «تصفح سريع» and «الأذكار» off the left edge of a 360px phone */
+    'header #header-tools-popover .max-w-7xl > div{flex-wrap:wrap !important;}',
     /* bottom navigation labels must not collide */
     'nav.fixed, [class*="fixed bottom-0"]{padding-bottom:env(safe-area-inset-bottom,0px);}',
     'nav.fixed span, [class*="fixed bottom-0"] span{font-size:9.5px;line-height:1.12;white-space:normal;overflow:visible;text-overflow:clip;max-width:66px;display:inline-block;text-align:center;}',
@@ -37963,7 +38028,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     '.bar-level-btn{width:100% !important;min-width:0 !important;min-height:30px !important;line-height:1.1 !important;}}',
     '.qnav-pill{white-space:normal !important;text-overflow:clip !important;overflow:visible !important;height:auto !important;min-height:34px !important;line-height:1.2 !important;padding:6px 3px !important;word-break:normal !important;}',
     '#btn-bar-next-stage{max-width:none !important;white-space:normal !important;text-overflow:clip !important;overflow:visible !important;line-height:1.25 !important;padding:4px 8px !important;}',
-    '@media (max-width:520px){header button[class*="bg-indigo-950"]{display:none !important;}header .flex.items-center.justify-between > div:first-child > div:nth-child(2){white-space:nowrap !important;}}',
+    '@media (max-width:520px){header button[class*="bg-indigo-950"]:not(#btn-academy-theme-toggle){display:none !important;}header .flex.items-center.justify-between > div:first-child > div:nth-child(2){white-space:nowrap !important;}}',
     'html[data-theme="dark"] .qnav-pill{background:#16233c !important;border-color:#2a3854 !important;color:#e8eefb !important;}',
     '#me-theme-fab{width:52px !important;height:52px !important;font-size:0 !important;background:#fbbf24 !important;border:2px solid #ffffff !important;border-radius:999px !important;box-shadow:0 6px 18px rgba(0,0,0,.45) !important;display:flex !important;align-items:center !important;justify-content:center !important;}',
     '#me-theme-fab::after{content:"\\263E";font-size:28px;line-height:1;font-weight:900;color:#0f172a !important;display:block;text-align:center;}',
