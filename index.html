@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T19:30">
+  <meta name="me-build" content="2026-12-27T20:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -8117,7 +8117,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           try {
             const parsedAdm = savedAdminRaw === 'true' ? { unlocked: true } : JSON.parse(savedAdminRaw);
             if (parsedAdm && parsedAdm.unlocked) {
-              if (typeof isAdminUnlocked !== 'undefined') isAdminUnlocked = true;
+              /* Storage no longer grants the certificate: the bypass is the live admin session only. */
+              window.__meAdminSignedIn = false;
               window.__ME_ADMIN_SESSION_RESTORED__ = true;
               state.isAdminAccount = !!(window.ME_ADMIN && window.ME_ADMIN.state === 'ok');
               if (state.isAdminAccount) state.currentStudentUser = adminIdentity();
@@ -31942,7 +31943,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       if (inEn && document.activeElement !== inEn) inEn.value = state.studentNameEn || '';
 
       const lvProg = getLevelOverallProgress(lv);
-      const isUnlocked = isLevelCourseCompleted(lv) || isAdminUnlocked;
+      const isUnlocked = isLevelCourseCompleted(lv) || window.__meAdminSignedIn === true;
 
       const progEl = document.getElementById('cert-stat-progress');
       if (progEl) progEl.textContent = `${isUnlocked ? 100 : lvProg.pct}% (Level ${lv})`;
@@ -32037,7 +32038,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 
     function exportOfficialCertificatePNG() {
       const lv = normalizeLevel(state.studentLevel);
-      const isUnlocked = isLevelCourseCompleted(lv) || isAdminUnlocked;
+      const isUnlocked = isLevelCourseCompleted(lv) || window.__meAdminSignedIn === true;
       if (!isUnlocked) {
         const prog = getLevelOverallProgress(lv);
         playChime('error');
@@ -34390,7 +34391,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       let __certDrawOk = false;
       try {
         __certDrawOk = (typeof certificateOfferable === 'function' && certificateOfferable() === true)
-          || (typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked === true);
+          || (window.__meAdminSignedIn === true);
       } catch (e) { __certDrawOk = false; }
       if (!__certDrawOk) {
         try { targetCanvas.getContext('2d').clearRect(0, 0, targetCanvas.width, targetCanvas.height); } catch (e) {}
@@ -34490,7 +34491,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     // Override exportOfficialCertificatePNG to use the exact same unified canvas drawing
     exportOfficialCertificatePNG = function() {
       const lv = normalizeLevel(state.studentLevel);
-      const isUnlocked = isLevelCourseCompleted(lv) || isAdminUnlocked;
+      const isUnlocked = isLevelCourseCompleted(lv) || window.__meAdminSignedIn === true;
       if (!isUnlocked) {
         const prog = getLevelOverallProgress(lv);
         playChime('error');
@@ -36594,6 +36595,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
     isAdmin = false;
     if (!u) {
+      window.__meAdminSignedIn = false;
       try { if (typeof isAdminUnlocked !== 'undefined') isAdminUnlocked = false; } catch (e) {}
       try { if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(false); } catch (e) {}
       try {
@@ -36613,6 +36615,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         && u.emailVerified === true;
       isAdmin = a.exists || byEmail;
     } catch (e) { isAdmin = false; }
+    /* The certificate bypass follows the live admin session, never a stored flag: sign out and it is
+       gone, and a device that was once an admin device cannot resurrect it from localStorage. */
+    window.__meAdminSignedIn = isAdmin === true;
     /* The «الإدارة» control is only built for the lock owner; a student never gets the node. */
     try {
       adminLockOwner().then(function (owner) {
