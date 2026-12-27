@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T18:00">
+  <meta name="me-build" content="2026-12-27T18:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -29932,7 +29932,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         head.textContent = 'صفحة ' + i + ' من ' + total;
         d.appendChild(head);
         var body = document.createElement('div');
-        body.style.cssText = 'direction:ltr;text-align:left;font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.95;color:#111827;white-space:pre-wrap;overflow-wrap:break-word';
+        body.style.cssText = 'direction:ltr;text-align:left;font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.62;color:#111827;overflow-wrap:break-word';
         body.textContent = '…';
         d.appendChild(body);
         wrap.appendChild(d);
@@ -29946,17 +29946,46 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         busy[i] = true;
         pdf.getPage(i).then(function (page) {
           return page.getTextContent().then(function (tc) {
-            var out = [];
+            /* سطور الصفحة الأول، وبعدين نلزق السطور في فقرات: السطر اللي مش منتهي بجملة
+               بيكمّل اللي بعده، والفراغ الكبير بين السطور يبدأ فقرة جديدة. */
+            var lines = [];
+            var curLine = '';
             var lastY = null;
             (tc.items || []).forEach(function (it) {
               if (!it.str) return;
               var y = it.transform ? Math.round(it.transform[5]) : null;
-              if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) out.push('\n');
-              else if (out.length && out[out.length - 1] !== '\n') out.push(' ');
-              out.push(it.str);
+              if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) {
+                if (curLine.trim()) lines.push({ t: curLine.trim(), y: lastY });
+                curLine = '';
+              } else if (curLine) {
+                curLine += ' ';
+              }
+              curLine += it.str;
               lastY = y;
             });
-            var text = out.join('').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+            if (curLine.trim()) lines.push({ t: curLine.trim(), y: lastY });
+
+            var deltas = [];
+            for (var ld = 1; ld < lines.length; ld++) {
+              var dd = Math.abs((lines[ld].y || 0) - (lines[ld - 1].y || 0));
+              if (dd > 1) deltas.push(dd);
+            }
+            deltas.sort(function (a, b) { return a - b; });
+            var lineStep = deltas.length ? deltas[Math.floor(deltas.length / 2)] : 12;
+
+            var paras = [];
+            var para = '';
+            for (var lj = 0; lj < lines.length; lj++) {
+              var lt = lines[lj].t;
+              var gap = lj > 0 ? Math.abs((lines[lj].y || 0) - (lines[lj - 1].y || 0)) : 0;
+              var prevEndsSentence = /[.!?…:;"”’)]\s*$/.test(para);
+              if (para && (gap > lineStep * 1.55 || prevEndsSentence)) { paras.push(para); para = ''; }
+              if (!para) para = lt;
+              else if (/-$/.test(para)) para = para.replace(/-$/, '') + lt;
+              else para += ' ' + lt;
+            }
+            if (para) paras.push(para);
+            var text = paras.join('\n\n').replace(/[ \t]{2,}/g, ' ').trim();
             var slot = slots[i - 1];
             if (text.replace(/\s/g, '').length < 40) {
               slot.body.style.fontFamily = 'Cairo,system-ui,sans-serif';
@@ -29983,18 +30012,22 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
               });
             }
             slot.body.innerHTML = '';
-            var frag = document.createDocumentFragment();
-            text.split(/(\s+)/).forEach(function (tok) {
-              if (!tok) return;
-              if (/^\s+$/.test(tok)) { frag.appendChild(document.createTextNode(tok)); return; }
-              var sp = document.createElement('span');
-              sp.className = 'me-w';
-              sp.setAttribute('data-w', tok);
-              sp.style.cursor = 'pointer';
-              sp.textContent = tok;
-              frag.appendChild(sp);
+            text.split(/\n{2,}/).forEach(function (paraText) {
+              if (!paraText.trim()) return;
+              var pEl = document.createElement('p');
+              pEl.style.cssText = 'margin:0 0 9px;text-indent:0';
+              paraText.split(/(\s+)/).forEach(function (tok) {
+                if (!tok) return;
+                if (/^\s+$/.test(tok)) { pEl.appendChild(document.createTextNode(tok)); return; }
+                var sp = document.createElement('span');
+                sp.className = 'me-w';
+                sp.setAttribute('data-w', tok);
+                sp.style.cursor = 'pointer';
+                sp.textContent = tok;
+                pEl.appendChild(sp);
+              });
+              slot.body.appendChild(pEl);
             });
-            slot.body.appendChild(frag);
             done[i] = true;
             busy[i] = false;
             if (i === 1 && subEl && ctx.baseSub) subEl.textContent = ctx.baseSub;
