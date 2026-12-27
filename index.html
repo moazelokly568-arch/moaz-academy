@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T12:45">
+  <meta name="me-build" content="2026-12-27T13:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -8319,6 +8319,36 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
     }
 
     // ==================== PER-LEVEL & PER-STAGE PROGRESS CALCULATOR (10 MASTERY STAGES PER LEVEL) ====================
+    /* ---- Stage 10: the level's final comprehensive exam ------------------------------------
+       The final-quiz bank lives on the server (QUIZ_QUESTIONS ships empty and is filled from the
+       pack), so a device that has not loaded it read this stage as 0 / 0: a fraction that can
+       never move, which left every finished student at 9 of 10 stages while the level read 100%.
+       The final exam is real work and it is stored on the device, so the stage counts that when
+       the bank is not there. It never completes on its own. */
+    function meFinalExamQuestionCount(code) {
+      try {
+        var bank = (typeof ME_EXAMS_BANK !== 'undefined') ? ME_EXAMS_BANK : null;
+        var list = bank ? bank[code] : null;
+        if (Array.isArray(list) && list.length) {
+          var last = list[list.length - 1];
+          if (last && Array.isArray(last.questions) && last.questions.length) return last.questions.length;
+        }
+      } catch (e) {}
+      /* Every exam in the bank is 15 questions, and the stage's own exam sheet shows 15. */
+      return 15;
+    }
+    function meFinalExamSubmitted(code) {
+      try {
+        var bank = (typeof ME_EXAMS_BANK !== 'undefined') ? ME_EXAMS_BANK : null;
+        var list = bank ? bank[code] : null;
+        var idx = (Array.isArray(list) && list.length) ? list.length - 1 : 14;
+        if (state.mastered && state.mastered['exam_' + code + '_' + idx]) return true;
+        var m = (typeof newModulesState !== 'undefined' && newModulesState.examCompletedMap) ? newModulesState.examCompletedMap : null;
+        if (m && m[code + '-' + idx] !== undefined) return true;
+      } catch (e) {}
+      return false;
+    }
+
     function getStageStatsForLevel(lv, stageTab) {
       const code = normalizeLevel(lv);
       if (stageTab === 'alphabet') {
@@ -8430,9 +8460,17 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       }
       if (stageTab === 'quiz') {
         const qs = QUIZ_QUESTIONS.filter(q => q.level === code);
-        const done = qs.filter(q => state.mastered['quiz_' + q.id]).length;
-        const total = qs.length;
-        return { done, total, pct: total ? Math.min(100, Math.round((done / total) * 100)) : 0 };
+        const tookFinal = meFinalExamSubmitted(code);
+        if (qs.length) {
+          let done = qs.filter(q => state.mastered['quiz_' + q.id]).length;
+          /* The bank and the level's final exam are the same test in two places; either finishes it. */
+          if (done < qs.length && tookFinal) done = qs.length;
+          return { done, total: qs.length, pct: Math.min(100, Math.round((done / qs.length) * 100)) };
+        }
+        /* No bank on this device: the stage is the level's final exam, 15 questions, taken or not. */
+        const finalQs = meFinalExamQuestionCount(code);
+        const doneFinal = tookFinal ? finalQs : 0;
+        return { done: doneFinal, total: finalQs, pct: tookFinal ? 100 : 0 };
       }
       return { done: 0, total: 1, pct: 0 };
     }
