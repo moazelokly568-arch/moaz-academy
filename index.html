@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T22:50">
+  <meta name="me-build" content="2026-12-27T23:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -13121,6 +13121,9 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         pdf: 'books/ME-Learning-A1-Student-Book-97ce18e9.pdf',
         pdfPages: 110,
         pdfBytes: 4647004,
+        /* نص هذا الملف في الـ PDF متكسّر (لام-ألف وحروف لاتينية متباعدة)، فالقارئ بيفتح على صورة
+           الصفحة والنص مش معروض. الكتاب ده مش بيستخدم وضع «نص». */
+        noTextMode: true,
         licence: '© ME Learning Academy — كتاب من تأليف الأكاديمية، الطبعة الأولى ديسمبر 2026. كل الحقوق محفوظة للأكاديمية.',
         sourceUrl: 'https://moazelokly568-arch.github.io/moaz-academy/books/ME-Learning-A1-Student-Book-97ce18e9.pdf',
         summaryAr: 'الكتاب الرسمي للمستوى الأول في أكاديمية ME Learning: تأسيس كامل من الصفر يشمل الأصوات والنطق والقواعد الأساسية والقراءة والمفردات، جاهز للقراءة داخل المنصة أو التنزيل كملف PDF.',
@@ -29684,6 +29687,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       mePdfApplyZoom();
     }
     function mePdfSetMode(mode) {
+      /* كتاب نصّه في الـ PDF متكسّر بيفضل على وضع الصفحة، والملاحظة في الشريط بتقول له ليه. */
+      if (mode === 'text' && mePdfCtx && mePdfCtx.book && mePdfCtx.book.noTextMode) return;
       mePdfMode = (mode === 'text') ? 'text' : 'page';
       var bp = document.getElementById('btn-pdf-mode-page');
       var bt = document.getElementById('btn-pdf-mode-text');
@@ -29809,6 +29814,27 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       /* القارئ له وضعين: «صفحة» (صفحة الكتاب زي ما هي) و«نص» (نص الصفحة في عمود مريح).
          الوضع الافتراضي صفحة بملاءمة العرض، يعني الصفحة كاملة باينة من غير سحب أفقي. */
       mePdfCtx = { book: book, container: container, subEl: subEl, pdf: null, total: 0, baseSub: subEl ? subEl.textContent : '' };
+      /* A book whose PDF text layer is broken opens on the page image, and the mode switch carries one
+         honest line saying the page view is the readable one. Other books keep both modes. */
+      try {
+        var __tBtn = document.getElementById('btn-pdf-mode-text');
+        var __note = document.getElementById('me-pdf-text-note');
+        if (book && book.noTextMode) {
+          mePdfMode = 'page';
+          if (__tBtn) { __tBtn.disabled = true; __tBtn.style.opacity = '0.4'; __tBtn.title = 'النص غير متاح لهذا الكتاب'; }
+          if (!__note && __tBtn && __tBtn.parentElement && __tBtn.parentElement.parentElement) {
+            __note = document.createElement('div');
+            __note.id = 'me-pdf-text-note';
+            __note.style.cssText = 'flex:1 1 100%;text-align:center;font:800 10.5px Cairo,system-ui,sans-serif;color:#0f766e;padding:3px 6px 0';
+            __note.textContent = '📖 وضع الصفحة هو وضع القراءة لهذا الكتاب — نصّه في ملف PDF غير صالح للعرض كنص.';
+            __tBtn.parentElement.parentElement.appendChild(__note);
+          }
+          if (__note) __note.style.display = '';
+        } else {
+          if (__tBtn) { __tBtn.disabled = false; __tBtn.style.opacity = ''; __tBtn.title = ''; }
+          if (__note) __note.style.display = 'none';
+        }
+      } catch (e) {}
       meLoadPdfJs().then(function (lib) {
         return lib.getDocument({ url: meBookPdfAbsUrl(book), withCredentials: false }).promise;
       }).then(function (pdf) {
