@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T17:30">
+  <meta name="me-build" content="2026-12-27T17:50">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2404,6 +2404,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         <span id="pdf-modal-level" class="px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black shrink-0 font-en">PDF</span>
         <h3 id="pdf-modal-book-title" style="flex:1 1 120px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" class="text-[12.5px] sm:text-lg font-extrabold text-white leading-tight m-0">قارئ كتاب الـ PDF</h3>
         <div style="flex:0 0 auto;display:flex;align-items:center;gap:4px" class="items-center">
+          <button type="button" id="btn-pdf-mode-page" style="flex:0 0 auto" class="px-2 h-8 rounded-xl bg-teal-600 text-white text-[11px] font-black" title="عرض صفحة الكتاب زي ما هي">📄 صفحة</button>
+          <button type="button" id="btn-pdf-mode-text" style="flex:0 0 auto" class="px-2 h-8 rounded-xl bg-slate-800 text-teal-300 text-[11px] font-black" title="قراءة نص الكتاب بحجم مريح">📝 نص</button>
           <button type="button" id="btn-pdf-zoom-out" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-base font-black leading-none" title="تصغير الصفحة">−</button>
           <button type="button" id="btn-pdf-zoom-fit" class="px-2 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 text-[11px] font-black" title="ملاءمة عرض الشاشة">ملاءمة</button>
           <button type="button" id="btn-pdf-zoom-in" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-base font-black leading-none" title="تكبير الصفحة">+</button>
@@ -29641,6 +29643,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
        على موبايل 360 عرض صفحة A4 كامل بيخلي الكلام صغير ومش مقروء، فالطالب يقدر يكبّر
        الصفحة أو يرجع لملاءمة العرض. التكبير بيوسّع الصفحة نفسها وبيفتح سكرول أفقي. */
     var mePdfZoom = 1;
+    var mePdfMode = 'page';
+    var mePdfCtx = null;
     function mePdfApplyZoom() {
       var c = document.getElementById('pdf-modal-pages-container');
       if (!c) return;
@@ -29662,7 +29666,30 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       mePdfZoom = Math.min(3, Math.max(1, Math.round((mePdfZoom * factor) * 100) / 100));
       mePdfApplyZoom();
     }
+    function mePdfSetMode(mode) {
+      mePdfMode = (mode === 'text') ? 'text' : 'page';
+      var bp = document.getElementById('btn-pdf-mode-page');
+      var bt = document.getElementById('btn-pdf-mode-text');
+      if (bp) bp.className = mePdfMode === 'page'
+        ? 'px-2 h-8 rounded-xl bg-teal-600 text-white text-[11px] font-black'
+        : 'px-2 h-8 rounded-xl bg-slate-800 text-teal-300 text-[11px] font-black';
+      if (bt) bt.className = mePdfMode === 'text'
+        ? 'px-2 h-8 rounded-xl bg-teal-600 text-white text-[11px] font-black'
+        : 'px-2 h-8 rounded-xl bg-slate-800 text-teal-300 text-[11px] font-black';
+      ['btn-pdf-zoom-out', 'btn-pdf-zoom-fit', 'btn-pdf-zoom-in'].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.style.display = mePdfMode === 'text' ? 'none' : '';
+      });
+      if (mePdfCtx && mePdfCtx.pdf) mePdfRenderCurrentMode();
+    }
     function mePdfInitZoomControls() {
+      var bPage = document.getElementById('btn-pdf-mode-page');
+      var bText = document.getElementById('btn-pdf-mode-text');
+      if (bPage && !bPage.dataset.meModeWired) {
+        bPage.dataset.meModeWired = '1';
+        bPage.addEventListener('click', function () { mePdfSetMode('page'); });
+        if (bText) bText.addEventListener('click', function () { mePdfSetMode('text'); });
+      }
       var out = document.getElementById('btn-pdf-zoom-out');
       var inn = document.getElementById('btn-pdf-zoom-in');
       var fit = document.getElementById('btn-pdf-zoom-fit');
@@ -29674,95 +29701,209 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       }
     }
     function meRenderRealBookPages(book, container, subEl) {
-      /* صفحات بتتحضّر وقت الحاجة: بنحط مكان لكل صفحة، ونرسم بس اللي في الشاشة واللي جنبه.
-         كده الكتاب الكبير (٥٢٥ صفحة) بيفتح على أول صفحة على طول بدل ما يستنى دقيقة،
-         والذاكرة مبتتشبعش بمئات الكانفسات. */
-      var baseSub = subEl ? subEl.textContent : '';
+      /* القارئ له وضعين: «صفحة» (صفحة الكتاب زي ما هي) و«نص» (نص الصفحة في عمود مريح).
+         الوضع الافتراضي صفحة بملاءمة العرض، يعني الصفحة كاملة باينة من غير سحب أفقي. */
+      mePdfCtx = { book: book, container: container, subEl: subEl, pdf: null, total: 0, baseSub: subEl ? subEl.textContent : '' };
       meLoadPdfJs().then(function (lib) {
         return lib.getDocument({ url: meBookPdfAbsUrl(book), withCredentials: false }).promise;
       }).then(function (pdf) {
         var total = pdf.numPages;
-        try {
-          var sz = meBookPdfSizeText(book);
-          baseSub = `${book.titleEn} • ${total} صفحة A4${sz ? ' • ' + sz : ''} — نفس الملف اللي بيتحمّل`;
-          if (subEl) subEl.textContent = 'جاري تحضير الصفحة 1 من ' + total + '…';
-        } catch (e) {}
-        container.innerHTML = '';
-        var slots = [];
-        var rendered = {};
-        var pending = {};
-        var io = null;
-
-        function makeSlot(i) {
-          var wrap = document.createElement('div');
-          wrap.className = 'w-full max-w-none sm:max-w-3xl shrink-0 bg-white rounded-none sm:rounded-2xl shadow-none sm:shadow-2xl border-0 sm:border-2 sm:border-slate-300 overflow-hidden mt-2 sm:mt-0';
-          wrap.setAttribute('data-me-page', String(i));
-          var bar = document.createElement('div');
-          bar.className = 'px-4 py-2 bg-slate-900 text-white text-xs font-extrabold flex items-center justify-between gap-2';
-          bar.innerHTML = '<span>صفحة ' + i + ' من ' + total + '</span><span class="text-teal-300 font-en">' + book.level + ' • ME Learning PDF</span>';
-          wrap.appendChild(bar);
-          var holder = document.createElement('div');
-          holder.className = 'w-full bg-white flex items-center justify-center text-[11px] font-bold text-slate-400';
-          holder.style.aspectRatio = '0.7727';
-          holder.style.padding = '8px 0';
-          holder.textContent = 'صفحة ' + i;
-          wrap.appendChild(holder);
-          if (mePdfZoom > 1.001) { wrap.style.width = (mePdfZoom * 100) + '%'; wrap.style.maxWidth = 'none'; }
-          container.appendChild(wrap);
-          return { wrap: wrap, holder: holder };
-        }
-
-        for (var i = 1; i <= total; i++) slots.push(makeSlot(i));
-
-        function renderPage(i) {
-          if (!i || i < 1 || i > total) return;
-          if (rendered[i] || pending[i]) return;
-          pending[i] = true;
-          pdf.getPage(i).then(function (page) {
-            var vp = page.getViewport({ scale: 1.6 });
-            var cnv = document.createElement('canvas');
-            cnv.width = Math.round(vp.width);
-            cnv.height = Math.round(vp.height);
-            cnv.className = 'w-full h-auto block';
-            var holder = slots[i - 1].holder;
-            return page.render({ canvasContext: cnv.getContext('2d'), viewport: vp }).promise.then(function () {
-              holder.innerHTML = '';
-              holder.style.aspectRatio = '';
-              holder.style.padding = '';
-              holder.appendChild(cnv);
-              rendered[i] = true;
-              pending[i] = false;
-              if (i === 1 && subEl && baseSub) subEl.textContent = baseSub;
-            });
-          }).catch(function () { pending[i] = false; });
-        }
-
-        function ensure(i) {
-          renderPage(i);
-          renderPage(i - 1);
-          renderPage(i + 1);
-        }
-
-        /* أول صفحة على طول، والتانية وراها عشان تقليب الصفحة يبان سريع */
-        renderPage(1);
-        if (total > 1) renderPage(2);
-
-        if ('IntersectionObserver' in window) {
-          io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (en) {
-              if (en.isIntersecting) {
-                var idx = Number(en.target.getAttribute('data-me-page'));
-                if (idx) ensure(idx);
-              }
-            });
-          }, { root: container, rootMargin: '1200px 0px' });
-          slots.forEach(function (sl) { io.observe(sl.wrap); });
-        } else {
-          for (var j = 1; j <= total; j++) renderPage(j);
-        }
+        var sz = meBookPdfSizeText(book);
+        mePdfCtx.pdf = pdf;
+        mePdfCtx.total = total;
+        mePdfCtx.baseSub = `${book.titleEn} • ${total} صفحة A4${sz ? ' • ' + sz : ''} — نفس الملف اللي بيتحمّل`;
+        if (subEl) subEl.textContent = (mePdfMode === 'text' ? 'جاري تحضير نص الصفحة 1 من ' : 'جاري تحضير الصفحة 1 من ') + total + '…';
+        mePdfRenderCurrentMode();
       }).catch(function () {
         meBookReaderFallback(book, container, subEl);
       });
+    }
+
+    function mePdfRenderCurrentMode() {
+      if (!mePdfCtx || !mePdfCtx.pdf) return;
+      if (mePdfMode === 'text') mePdfRenderTextMode(); else mePdfRenderPageMode();
+    }
+
+    /* ==================== وضع الصفحة ==================== */
+    function mePdfRenderPageMode() {
+      var ctx = mePdfCtx, pdf = ctx.pdf, total = ctx.total, container = ctx.container, subEl = ctx.subEl;
+      container.innerHTML = '';
+      container.style.overflowX = 'hidden';
+      mePdfApplyZoom();
+      var slots = [];
+      var rendered = {};
+      var pending = {};
+
+      function makeSlot(i) {
+        var wrap = document.createElement('div');
+        wrap.className = 'w-full max-w-none sm:max-w-3xl shrink-0 bg-white rounded-none sm:rounded-2xl shadow-none sm:shadow-2xl border-0 sm:border-2 sm:border-slate-300 overflow-hidden mt-2 sm:mt-0';
+        wrap.setAttribute('data-me-page', String(i));
+        var bar = document.createElement('div');
+        bar.className = 'px-4 py-2 bg-slate-900 text-white text-xs font-extrabold flex items-center justify-between gap-2';
+        bar.innerHTML = '<span>صفحة ' + i + ' من ' + total + '</span><span class="text-teal-300 font-en">' + ctx.book.level + ' • ME Learning PDF</span>';
+        wrap.appendChild(bar);
+        var holder = document.createElement('div');
+        holder.className = 'w-full bg-white flex items-center justify-center text-[11px] font-bold text-slate-400';
+        holder.style.aspectRatio = '0.7727';
+        holder.style.padding = '8px 0';
+        holder.textContent = 'صفحة ' + i;
+        wrap.appendChild(holder);
+        if (mePdfZoom > 1.001) { wrap.style.width = (mePdfZoom * 100) + '%'; wrap.style.maxWidth = 'none'; }
+        container.appendChild(wrap);
+        return { wrap: wrap, holder: holder };
+      }
+
+      for (var i = 1; i <= total; i++) slots.push(makeSlot(i));
+
+      function renderPage(i) {
+        if (!i || i < 1 || i > total || rendered[i] || pending[i]) return;
+        pending[i] = true;
+        pdf.getPage(i).then(function (page) {
+          var vp = page.getViewport({ scale: 1.6 });
+          var cnv = document.createElement('canvas');
+          cnv.width = Math.round(vp.width);
+          cnv.height = Math.round(vp.height);
+          cnv.className = 'w-full h-auto block';
+          var holder = slots[i - 1].holder;
+          return page.render({ canvasContext: cnv.getContext('2d'), viewport: vp }).promise.then(function () {
+            holder.innerHTML = '';
+            holder.style.aspectRatio = '';
+            holder.style.padding = '';
+            holder.appendChild(cnv);
+            rendered[i] = true;
+            pending[i] = false;
+            if (i === 1 && subEl && ctx.baseSub) subEl.textContent = ctx.baseSub;
+          });
+        }).catch(function () { pending[i] = false; });
+      }
+
+      function ensure(i) { renderPage(i); renderPage(i - 1); renderPage(i + 1); }
+
+      renderPage(1);
+      if (total > 1) renderPage(2);
+
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) {
+              var idx = Number(en.target.getAttribute('data-me-page'));
+              if (idx) ensure(idx);
+            }
+          });
+        }, { root: container, rootMargin: '1200px 0px' });
+        slots.forEach(function (sl) { io.observe(sl.wrap); });
+      } else {
+        for (var j = 1; j <= total; j++) renderPage(j);
+      }
+    }
+
+    /* ==================== وضع النص ====================
+       بنستخرج طبقة النص من الملف ونعرضها في عمود بعرض الشاشة، بخط وحجم مريحين،
+       والقراءة بتبقى بالسحب لتحت بس. الصفحات اللي مالهاش نص بنقولها ونعرض صورتها. */
+    function mePdfRenderTextMode() {
+      var ctx = mePdfCtx, pdf = ctx.pdf, total = ctx.total, container = ctx.container, subEl = ctx.subEl;
+      container.innerHTML = '';
+      container.style.overflowX = 'hidden';
+      container.style.alignItems = 'stretch';
+
+      var wrap = document.createElement('div');
+      wrap.className = 'w-full max-w-2xl mx-auto bg-white text-slate-900 rounded-none sm:rounded-2xl';
+      wrap.style.padding = '10px 16px 24px';
+      container.appendChild(wrap);
+
+      var slots = [];
+      var done = {};
+      var busy = {};
+
+      function makeSlot(i) {
+        var d = document.createElement('div');
+        d.setAttribute('data-me-tpage', String(i));
+        d.style.cssText = 'padding:10px 0 14px;border-bottom:1px solid #e5e7eb';
+        var head = document.createElement('div');
+        head.style.cssText = 'font:800 10.5px Cairo,system-ui,sans-serif;color:#0f766e;margin-bottom:6px;letter-spacing:.02em';
+        head.textContent = 'صفحة ' + i + ' من ' + total;
+        d.appendChild(head);
+        var body = document.createElement('div');
+        body.style.cssText = 'direction:ltr;text-align:left;font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.95;color:#111827;white-space:pre-wrap;overflow-wrap:break-word';
+        body.textContent = '…';
+        d.appendChild(body);
+        wrap.appendChild(d);
+        return { d: d, body: body };
+      }
+
+      for (var i = 1; i <= total; i++) slots.push(makeSlot(i));
+
+      function renderText(i) {
+        if (!i || i < 1 || i > total || done[i] || busy[i]) return;
+        busy[i] = true;
+        pdf.getPage(i).then(function (page) {
+          return page.getTextContent().then(function (tc) {
+            var out = [];
+            var lastY = null;
+            (tc.items || []).forEach(function (it) {
+              if (!it.str) return;
+              var y = it.transform ? Math.round(it.transform[5]) : null;
+              if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) out.push('\n');
+              else if (out.length && out[out.length - 1] !== '\n') out.push(' ');
+              out.push(it.str);
+              lastY = y;
+            });
+            var text = out.join('').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+            var slot = slots[i - 1];
+            if (text.replace(/\s/g, '').length < 40) {
+              slot.body.style.fontFamily = 'Cairo,system-ui,sans-serif';
+              slot.body.style.fontSize = '12.5px';
+              slot.body.style.lineHeight = '1.7';
+              slot.body.style.direction = 'rtl';
+              slot.body.style.textAlign = 'right';
+              slot.body.style.color = '#6b7280';
+              slot.body.textContent = 'الصفحة دي صورة بدون نص، فبنعرضها لك كصورة زي ما هي.';
+              return page.render({ canvasContext: (function () {
+                var vp = page.getViewport({ scale: 1.6 });
+                var c = document.createElement('canvas');
+                c.width = Math.round(vp.width);
+                c.height = Math.round(vp.height);
+                c.className = 'w-full h-auto block';
+                c.style.marginTop = '8px';
+                c.style.border = '1px solid #e5e7eb';
+                slot.d.appendChild(c);
+                return c.getContext('2d');
+              })(), viewport: page.getViewport({ scale: 1.6 }) }).promise.then(function () {
+                done[i] = true;
+                busy[i] = false;
+                if (i === 1 && subEl && ctx.baseSub) subEl.textContent = ctx.baseSub;
+              });
+            }
+            slot.body.textContent = text;
+            done[i] = true;
+            busy[i] = false;
+            if (i === 1 && subEl && ctx.baseSub) subEl.textContent = ctx.baseSub;
+          });
+        }).catch(function () {
+          busy[i] = false;
+          slots[i - 1].body.textContent = 'تعذّر استخراج نص الصفحة دي.';
+        });
+      }
+
+      function ensure(i) { renderText(i); renderText(i + 1); renderText(i + 2); }
+
+      renderText(1);
+      renderText(2);
+      renderText(3);
+
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) {
+              var idx = Number(en.target.getAttribute('data-me-tpage'));
+              if (idx) ensure(idx);
+            }
+          });
+        }, { root: container, rootMargin: '1500px 0px' });
+        slots.forEach(function (sl) { io.observe(sl.d); });
+      } else {
+        for (var k = 1; k <= total; k++) renderText(k);
+      }
     }
 
     function openBookPdfReaderModal(bookId) {
@@ -29780,8 +29921,10 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       if (!modal || !pagesContainer) return;
 
       mePdfZoom = 1;
+      mePdfMode = 'page';
+      mePdfCtx = null;
       mePdfInitZoomControls();
-      mePdfApplyZoom();
+      mePdfSetMode('page');
       /* عنوان قصير في سطر واحد بدل خمس سطور فوق الصفحة، والمستوى بيظهر مرة واحدة في الشارة */
       const __lvBadge = document.getElementById('pdf-modal-level');
       if (__lvBadge) __lvBadge.textContent = book.level;
