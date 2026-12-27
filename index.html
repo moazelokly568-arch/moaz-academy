@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T08:53">
+  <meta name="me-build" content="2026-12-27T09:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1684,6 +1684,13 @@ html[data-theme="dark"] .lis-step-body b { color: #e5e7eb; }
 .mc-video:fullscreen .mc-fs-btn { top: 12px; left: 12px; width: 40px; height: 40px; }
 .mc-video:-webkit-full-screen .mc-fs-btn { top: 12px; left: 12px; width: 40px; height: 40px; }
 .mc-video.is-fs .mc-fs-btn { top: 12px; left: 12px; width: 40px; height: 40px; }
+/* The Android shell can refuse to rotate, and then the film is a band across a tall screen. Laying
+   the film on its side makes it fill the screen, and it stands up the moment the phone is turned:
+   as soon as the viewport itself is landscape this rule stops applying. */
+@media (orientation: portrait) {
+  .mc-video.is-fs video { transform: rotate(90deg); width: 100vh; height: 100vw;
+    max-width: 100vh; max-height: 100vw; }
+}
 
 /* ---- accent ---- */
 .mc-acc-head {
