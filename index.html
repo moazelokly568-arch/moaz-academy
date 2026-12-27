@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T16:25">
+  <meta name="me-build" content="2026-12-27T16:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -38106,7 +38106,11 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.addEventListener('controllerchange', swReloadOnceForNewWorker);
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        /* ?v=<build> على ملف الـ service worker: بيخلي المتصفح يسأل عن النسخة الجديدة من غير ما
+           يقع في كاش الـ HTTP (GitHub Pages بيحفظ الملف عشر دقايق)، فالجهاز ياخد البيلد الجديد
+           من أول فتحة. */
+        var __swBuild = ((document.querySelector('meta[name="me-build"]') || {}).content || '').replace(/[^0-9A-Za-z]/g, '');
+        navigator.serviceWorker.register('./sw.js' + (__swBuild ? ('?v=' + __swBuild) : '')).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });

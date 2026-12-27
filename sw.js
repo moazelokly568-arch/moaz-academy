@@ -13,7 +13,7 @@
 
 /* Bump BUILD with every publish. It names the cache, so a new deploy can never be answered from the
    previous build's cache, and the old cache is deleted on activate. */
-const BUILD = '2026-12-27T16:25';
+const BUILD = '2026-12-27T16:30';
 const CACHE_PREFIX = 'me-learning-';
 let CACHE = CACHE_PREFIX + BUILD.replace(/[^0-9A-Za-z]/g, '');
 const SHELL = [
@@ -119,25 +119,31 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (isShell) {
-    /* Cache first, revalidate behind the paint. The shell is already on the device, so there is
-       nothing to wait for: hand it over now and refresh the copy in the background for the next
-       open. Nothing goes stale, because a publish changes this file too: the new worker installs,
-       claims the page, and the app reloads once on controllerchange into the build it just cached.
-       A device with no cached shell yet still waits for the network. */
-    const networkPromise = (async () => {
-      const res = await fetch(req, { cache: 'no-store' });
-      if (res && res.ok) {
-        const cache = await caches.open(CACHE);
-        cache.put('./index.html', res.clone()).catch(() => undefined);
-        cache.put('./', res.clone()).catch(() => undefined);
-      }
-      return res;
-    })().catch(() => null);
-    event.waitUntil(networkPromise);
+    /* Network first, cache as the fallback. Cache-first meant a phone could open the previous build
+       again and again after a publish (the worker update check itself can sit behind the browser's
+       HTTP cache for ten minutes), which is what «التحديث مش واصل» looks like from the student's
+       side. A launch now asks the network for four seconds; if it answers, that document is the one
+       painted and the copy on the device is replaced. Offline still paints the last cached shell. */
     event.respondWith((async () => {
-      const cached = await caches.match('./index.html');
+      const cached = (await caches.match('./index.html')) || (await caches.match('./'));
+      const net = (async () => {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.ok) {
+          try {
+            const cache = await caches.open(CACHE);
+            cache.put('./index.html', res.clone()).catch(() => undefined);
+            cache.put('./', res.clone()).catch(() => undefined);
+          } catch (e) {}
+        }
+        return res;
+      })().catch(() => null);
+      const winner = await Promise.race([
+        net,
+        new Promise((res) => setTimeout(() => res('__slow__'), 4000))
+      ]);
+      if (winner && winner !== '__slow__' && winner.ok) return winner;
       if (cached) return cached;
-      const fresh = await networkPromise;
+      const fresh = await net;
       return fresh || (await caches.match('./')) || lastResortPage();
     })());
     return;
