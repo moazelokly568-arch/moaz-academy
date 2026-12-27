@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T15:40">
+  <meta name="me-build" content="2026-12-27T15:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -29814,6 +29814,80 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       return new Blob(chunks, { type: 'application/pdf' });
     }
 
+    /* ---- عرض ملف الكتاب الحقيقي جوه القارئ ----
+       ملفات الكتب PDF على الموقع، والقارئ كان بيرسم صفحات من بيانات الكتاب (٦ صفحات) بينما
+       التنزيل بيدي الملف الحقيقي (١٨ صفحة). دلوقتي القارئ بيقرا نفس الملف ويحوّل صفحاته صور
+       بالـ pdf.js، فعدد الصفحات اللي الطالب بيشوفها هو عدد صفحات الملف اللي بينزّله. */
+    var mePdfJsLoading = null;
+    function meLoadPdfJs() {
+      if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+      if (mePdfJsLoading) return mePdfJsLoading;
+      mePdfJsLoading = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        s.async = true;
+        s.onload = function () {
+          try {
+            if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
+            resolve(window.pdfjsLib);
+          } catch (e) { reject(e); }
+        };
+        s.onerror = function () { mePdfJsLoading = null; reject(new Error('pdfjs-unavailable')); };
+        document.head.appendChild(s);
+      });
+      return mePdfJsLoading;
+    }
+    function meBookReaderFallback(book, container, subEl) {
+      try {
+        if (subEl) subEl.textContent = `${book.titleEn} • ${book.pdfPages ? book.pdfPages + ' صفحة A4' : 'ملف PDF كامل'} — نفس الملف اللي بيتحمّل`;
+        container.innerHTML =
+          '<div class="w-full max-w-3xl shrink-0 p-5 rounded-2xl bg-white text-center space-y-2">' +
+            '<p class="text-xs font-extrabold text-slate-800">عارض الصفحات مش شغال على المتصفح ده.</p>' +
+            '<p class="text-[11px] font-bold text-slate-600">نزّل الكتاب واقرأه من ملف PDF على تليفونك — نفس الملف بالظبط.</p>' +
+            '<button type="button" id="me-pdf-fallback-dl" class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">تنزيل الكتاب PDF</button>' +
+          '</div>';
+        var b = document.getElementById('me-pdf-fallback-dl');
+        if (b) b.addEventListener('click', function () { downloadBookAsPdfFile(book.id); });
+      } catch (e) {}
+    }
+    function meRenderRealBookPages(book, container, subEl) {
+      meLoadPdfJs().then(function (lib) {
+        return lib.getDocument({ url: meBookPdfAbsUrl(book), withCredentials: false }).promise;
+      }).then(function (pdf) {
+        var total = pdf.numPages;
+        try {
+          var sz = meBookPdfSizeText(book);
+          if (subEl) subEl.textContent = `${book.titleEn} • ${total} صفحة A4${sz ? ' • ' + sz : ''} — نفس الملف اللي بيتحمّل`;
+        } catch (e) {}
+        container.innerHTML = '';
+        var seq = 0;
+        function nextPage() {
+          seq += 1;
+          if (seq > total) return;
+          return pdf.getPage(seq).then(function (page) {
+            var vp = page.getViewport({ scale: 1.6 });
+            var cnv = document.createElement('canvas');
+            cnv.width = Math.round(vp.width);
+            cnv.height = Math.round(vp.height);
+            cnv.className = 'w-full h-auto block';
+            var wrap = document.createElement('div');
+            wrap.className = 'w-full max-w-3xl shrink-0 bg-white rounded-2xl shadow-2xl border-2 border-slate-300 overflow-hidden';
+            var bar = document.createElement('div');
+            bar.className = 'px-4 py-2 bg-slate-900 text-white text-xs font-extrabold flex items-center justify-between gap-2';
+            bar.innerHTML = '<span>صفحة ' + seq + ' من ' + total + '</span><span class="text-teal-300 font-en">' + book.level + ' • ME Learning PDF</span>';
+            wrap.appendChild(bar);
+            wrap.appendChild(cnv);
+            container.appendChild(wrap);
+            return page.render({ canvasContext: cnv.getContext('2d'), viewport: vp }).promise.then(nextPage);
+          });
+        }
+        return nextPage();
+      }).catch(function () {
+        meBookReaderFallback(book, container, subEl);
+      });
+    }
     function openBookPdfReaderModal(bookId) {
       const book = ENGLISH_BOOKS_LIBRARY.find(b => b.id === bookId) || ENGLISH_BOOKS_LIBRARY[0];
       if (!book) return;
@@ -29843,14 +29917,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         embedContainer.classList.add('hidden');
         modal.classList.remove('hidden');
         pagesContainer.innerHTML =
-          '<div class="w-full max-w-3xl shrink-0 bg-white rounded-2xl shadow-2xl border-2 border-slate-300 overflow-hidden">' +
-            '<div class="px-4 py-2 bg-slate-900 text-white text-xs font-extrabold flex items-center justify-between gap-2">' +
-              '<span>ملف الكتاب كامل' + (book.pdfPages ? ': ' + book.pdfPages + ' صفحة' : '') + '</span>' +
-              '<span class="text-teal-300 font-en">' + book.level + ' • ME Learning PDF</span>' +
-            '</div>' +
-            '<iframe src="' + meBookPdfAbsUrl(book) + '#view=FitH" class="w-full block border-0" style="height:72vh" title="PDF"></iframe>' +
-          '</div>' +
-          '<p class="w-full max-w-3xl shrink-0 text-center text-[11px] font-bold text-teal-200">ده نفس ملف الكتاب اللي بيتحمّل. لو الصفحات مش ظاهرة هنا (بيحصل جوه تيليجرام)، اضغط زر «تنزيل الكتاب PDF الآن» فوق.</p>';
+          '<div class="w-full max-w-3xl shrink-0 p-6 rounded-2xl bg-white text-center text-xs font-extrabold text-slate-700">جاري تحضير صفحات الكتاب...</div>';
+        meRenderRealBookPages(book, pagesContainer, subEl);
         return;
       }
 
