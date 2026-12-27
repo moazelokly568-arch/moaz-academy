@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T16:55">
+  <meta name="me-build" content="2026-12-27T17:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2398,30 +2398,21 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
   <!-- Dedicated In-App PDF Book Preview & Reader Modal -->
   <div id="pdf-book-preview-modal" class="fixed inset-0 z-[65] hidden bg-slate-950 flex flex-col p-0 sm:p-5 no-print">
     <div class="bg-slate-900 text-white rounded-none sm:rounded-3xl max-w-none sm:max-w-6xl w-full mx-auto flex-1 flex flex-col overflow-hidden shadow-2xl border-0 sm:border-2 sm:border-teal-400/50">
-      <!-- Modal Top Bar (compact: back + one-line title + zoom + download + close) -->
-      <div class="px-2 sm:px-6 py-2 bg-slate-950 border-b border-slate-800 flex items-center gap-2">
-        <button type="button" id="btn-pdf-modal-back" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black shrink-0">→ <span class="hidden sm:inline">رجوع للمكتبة</span><span class="sm:hidden">رجوع</span></button>
-        <div class="min-w-0 flex-1">
-          <h3 id="pdf-modal-book-title" class="text-[12.5px] sm:text-lg font-extrabold text-white truncate leading-tight">قارئ كتاب الـ PDF</h3>
-          <p id="pdf-modal-book-sub" class="hidden sm:block text-[11px] text-teal-300 font-bold truncate">نسخة PDF كاملة قابلة للقراءة المباشرة والتنزيل</p>
-        </div>
+      <!-- Modal Top Bar (one-line title, level once, controls keep their width) -->
+      <div class="px-2 sm:px-6 py-1.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center gap-1.5">
+        <button type="button" id="btn-pdf-modal-back" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black shrink-0">→ <span class="hidden sm:inline">رجوع للمكتبة</span><span class="sm:hidden">رجوع</span></button>
+        <span id="pdf-modal-level" class="px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black shrink-0 font-en">PDF</span>
+        <h3 id="pdf-modal-book-title" class="flex-1 min-w-0 truncate text-[12.5px] sm:text-lg font-extrabold text-white leading-tight m-0">قارئ كتاب الـ PDF</h3>
         <div class="flex items-center gap-1 shrink-0">
-          <button type="button" id="btn-pdf-zoom-out" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-base font-black leading-none" title="تصغير الصفحة">−</button>
-          <button type="button" id="btn-pdf-zoom-fit" class="px-2 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 text-[11px] font-black" title="ملاءمة عرض الشاشة">ملاءمة</button>
-          <button type="button" id="btn-pdf-zoom-in" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-base font-black leading-none" title="تكبير الصفحة">+</button>
-          <button type="button" id="btn-pdf-modal-view-pages" class="hidden px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold transition">
-            📄 عرض صفحات الـ PDF المصورة (A4)
-          </button>
-          <button type="button" id="btn-pdf-modal-view-embed" class="hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
-            🖥️ عارض ملف PDF المدمج
-          </button>
-          <button type="button" id="btn-pdf-modal-download" class="px-3 h-9 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-md transition flex items-center gap-1.5">
-            <span>📥</span><span class="hidden sm:inline">تنزيل الكتاب PDF الآن</span><span class="sm:hidden">تنزيل</span>
-          </button>
-          <button type="button" id="btn-close-pdf-modal" class="w-9 h-9 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 text-sm font-extrabold leading-none">
-            ✕
-          </button>
+          <button type="button" id="btn-pdf-zoom-out" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-base font-black leading-none" title="تصغير الصفحة">−</button>
+          <button type="button" id="btn-pdf-zoom-fit" class="px-2 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 text-[11px] font-black" title="ملاءمة عرض الشاشة">ملاءمة</button>
+          <button type="button" id="btn-pdf-zoom-in" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-base font-black leading-none" title="تكبير الصفحة">+</button>
+          <button type="button" id="btn-pdf-modal-view-pages" class="hidden px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold transition">📄 صفحات الـ PDF</button>
+          <button type="button" id="btn-pdf-modal-view-embed" class="hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">🖥️ عارض مدمج</button>
+          <button type="button" id="btn-pdf-modal-download" class="px-2.5 h-8 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-md transition flex items-center gap-1"><span>📥</span><span class="hidden sm:inline">تنزيل الكتاب PDF الآن</span></button>
+          <button type="button" id="btn-close-pdf-modal" class="w-8 h-8 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 text-sm font-extrabold leading-none">✕</button>
         </div>
+        <p id="pdf-modal-book-sub" class="hidden sm:block w-full text-[11px] text-teal-300 font-bold truncate m-0">نسخة PDF كاملة قابلة للقراءة المباشرة والتنزيل</p>
       </div>
 
       <!-- Modal Body: Rendered High-Res A4 PDF Pages Scroll View + Embedded PDF Object -->
@@ -29683,42 +29674,97 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       }
     }
     function meRenderRealBookPages(book, container, subEl) {
+      /* صفحات بتتحضّر وقت الحاجة: بنحط مكان لكل صفحة، ونرسم بس اللي في الشاشة واللي جنبه.
+         كده الكتاب الكبير (٥٢٥ صفحة) بيفتح على أول صفحة على طول بدل ما يستنى دقيقة،
+         والذاكرة مبتتشبعش بمئات الكانفسات. */
+      var baseSub = subEl ? subEl.textContent : '';
       meLoadPdfJs().then(function (lib) {
         return lib.getDocument({ url: meBookPdfAbsUrl(book), withCredentials: false }).promise;
       }).then(function (pdf) {
         var total = pdf.numPages;
         try {
           var sz = meBookPdfSizeText(book);
-          if (subEl) subEl.textContent = `${book.titleEn} • ${total} صفحة A4${sz ? ' • ' + sz : ''} — نفس الملف اللي بيتحمّل`;
+          baseSub = `${book.titleEn} • ${total} صفحة A4${sz ? ' • ' + sz : ''} — نفس الملف اللي بيتحمّل`;
+          if (subEl) subEl.textContent = 'جاري تحضير الصفحة 1 من ' + total + '…';
         } catch (e) {}
         container.innerHTML = '';
-        var seq = 0;
-        function nextPage() {
-          seq += 1;
-          if (seq > total) return;
-          return pdf.getPage(seq).then(function (page) {
+        var slots = [];
+        var rendered = {};
+        var pending = {};
+        var io = null;
+
+        function makeSlot(i) {
+          var wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-none sm:max-w-3xl shrink-0 bg-white rounded-none sm:rounded-2xl shadow-none sm:shadow-2xl border-0 sm:border-2 sm:border-slate-300 overflow-hidden mt-2 sm:mt-0';
+          wrap.setAttribute('data-me-page', String(i));
+          var bar = document.createElement('div');
+          bar.className = 'px-4 py-2 bg-slate-900 text-white text-xs font-extrabold flex items-center justify-between gap-2';
+          bar.innerHTML = '<span>صفحة ' + i + ' من ' + total + '</span><span class="text-teal-300 font-en">' + book.level + ' • ME Learning PDF</span>';
+          wrap.appendChild(bar);
+          var holder = document.createElement('div');
+          holder.className = 'w-full bg-white flex items-center justify-center text-[11px] font-bold text-slate-400';
+          holder.style.aspectRatio = '0.7727';
+          holder.style.padding = '8px 0';
+          holder.textContent = 'صفحة ' + i;
+          wrap.appendChild(holder);
+          if (mePdfZoom > 1.001) { wrap.style.width = (mePdfZoom * 100) + '%'; wrap.style.maxWidth = 'none'; }
+          container.appendChild(wrap);
+          return { wrap: wrap, holder: holder };
+        }
+
+        for (var i = 1; i <= total; i++) slots.push(makeSlot(i));
+
+        function renderPage(i) {
+          if (!i || i < 1 || i > total) return;
+          if (rendered[i] || pending[i]) return;
+          pending[i] = true;
+          pdf.getPage(i).then(function (page) {
             var vp = page.getViewport({ scale: 1.6 });
             var cnv = document.createElement('canvas');
             cnv.width = Math.round(vp.width);
             cnv.height = Math.round(vp.height);
             cnv.className = 'w-full h-auto block';
-            var wrap = document.createElement('div');
-            wrap.className = 'w-full max-w-none sm:max-w-3xl shrink-0 bg-white rounded-none sm:rounded-2xl shadow-none sm:shadow-2xl border-0 sm:border-2 sm:border-slate-300 overflow-hidden';
-            var bar = document.createElement('div');
-            bar.className = 'px-4 py-2 bg-slate-900 text-white text-xs font-extrabold flex items-center justify-between gap-2';
-            bar.innerHTML = '<span>صفحة ' + seq + ' من ' + total + '</span><span class="text-teal-300 font-en">' + book.level + ' • ME Learning PDF</span>';
-            wrap.appendChild(bar);
-            wrap.appendChild(cnv);
-            if (mePdfZoom > 1.001) { wrap.style.width = (mePdfZoom * 100) + '%'; wrap.style.maxWidth = 'none'; }
-            container.appendChild(wrap);
-            return page.render({ canvasContext: cnv.getContext('2d'), viewport: vp }).promise.then(nextPage);
-          });
+            var holder = slots[i - 1].holder;
+            return page.render({ canvasContext: cnv.getContext('2d'), viewport: vp }).promise.then(function () {
+              holder.innerHTML = '';
+              holder.style.aspectRatio = '';
+              holder.style.padding = '';
+              holder.appendChild(cnv);
+              rendered[i] = true;
+              pending[i] = false;
+              if (i === 1 && subEl && baseSub) subEl.textContent = baseSub;
+            });
+          }).catch(function () { pending[i] = false; });
         }
-        return nextPage();
+
+        function ensure(i) {
+          renderPage(i);
+          renderPage(i - 1);
+          renderPage(i + 1);
+        }
+
+        /* أول صفحة على طول، والتانية وراها عشان تقليب الصفحة يبان سريع */
+        renderPage(1);
+        if (total > 1) renderPage(2);
+
+        if ('IntersectionObserver' in window) {
+          io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting) {
+                var idx = Number(en.target.getAttribute('data-me-page'));
+                if (idx) ensure(idx);
+              }
+            });
+          }, { root: container, rootMargin: '1200px 0px' });
+          slots.forEach(function (sl) { io.observe(sl.wrap); });
+        } else {
+          for (var j = 1; j <= total; j++) renderPage(j);
+        }
       }).catch(function () {
         meBookReaderFallback(book, container, subEl);
       });
     }
+
     function openBookPdfReaderModal(bookId) {
       const book = ENGLISH_BOOKS_LIBRARY.find(b => b.id === bookId) || ENGLISH_BOOKS_LIBRARY[0];
       if (!book) return;
@@ -29736,8 +29782,13 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       mePdfZoom = 1;
       mePdfInitZoomControls();
       mePdfApplyZoom();
-      /* عنوان قصير في سطر واحد بدل خمس سطور فوق الصفحة */
-      titleEl.textContent = `📕 ${book.level} • ${book.shortAr || book.titleAr}`;
+      /* عنوان قصير في سطر واحد بدل خمس سطور فوق الصفحة، والمستوى بيظهر مرة واحدة في الشارة */
+      const __lvBadge = document.getElementById('pdf-modal-level');
+      if (__lvBadge) __lvBadge.textContent = book.level;
+      const __shortTitle = String(book.shortAr || book.titleAr || '')
+        .replace(/^[A-C][12]\s*[•·-]\s*/, '')
+        .replace(/^كتاب\s+/, '');
+      titleEl.textContent = __shortTitle;
 
       /* الكتاب اللي ليه ملف PDF على الموقع: القارئ بيعرض الملف نفسه (نفس صفحات التنزيل)،
          مش صفحات مرسومة من بيانات الكتاب. */
