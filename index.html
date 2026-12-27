@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T15:45">
+  <meta name="me-build" content="2026-12-27T15:50">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -4479,7 +4479,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
             <h3 id="books-grid-heading" class="text-base sm:text-lg font-extrabold text-slate-900">📚 رفوف مكتبة الأكاديمية (16 كتاباً كاملاً — اضغط «ادخل اقرأ الكتاب» على أي كتاب لفتحه في القارئ بالأعلى):</h3>
             <span class="text-xs font-bold text-teal-700">مقسمة حسب المستويات (A1 → C2)</span>
           </div>
-          <div id="books-shelf-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div id="books-shelf-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
             <!-- Rendered dynamically by JS -->
           </div>
         </div>
@@ -14394,71 +14394,34 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         for (let i = 0; i < book.chapters.length; i++) {
           if (state.mastered[`bookpage_${book.id}_${i}`]) bReadPages++;
         }
-        const card = document.createElement('div');
-        card.className = `p-5 rounded-3xl border-2 transition flex flex-col justify-between gap-4 ${
-          isSel
-            ? 'bg-teal-50/70 border-teal-600 shadow-lg ring-2 ring-teal-500/30'
-            : isDone
-            ? 'bg-emerald-50/40 border-emerald-300 hover:border-teal-500'
-            : 'bg-white border-slate-200 hover:border-teal-500 shadow-sm'
-        }`;
-        card.innerHTML = `
-          <div class="space-y-3">
-            <div class="flex items-start gap-3.5">
-              <div class="w-14 h-16 rounded-2xl bg-gradient-to-br ${book.coverGradient} text-white flex flex-col items-center justify-center p-2.5 shrink-0 shadow-md">
-                <span class="text-2xl">${book.coverEmoji}</span>
-                <span class="font-en text-[10px] font-black text-amber-300 mt-0.5">${book.level}</span>
-              </div>
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-900 text-[10px] font-extrabold">${book.levelBadge}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold">📖 ${book.chapters.length} فصول مقروءة</span>
-                  ${isDone ? '<span class="text-[11px] font-extrabold text-emerald-700">✅ مكتمل</span>' : bReadPages > 0 ? `<span class="text-[10px] font-bold text-teal-700">قرأت ⁦${bReadPages} / ${book.chapters.length}⁩</span>` : ''}
-                </div>
-                <h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${book.titleAr}</h4>
-                <p class="font-en text-[11px] font-bold text-indigo-700" dir="ltr">${book.titleEn}</p>
-                <p class="text-[11px] text-slate-500 font-semibold">✍️ ${book.author} • ${book.pagesCount}</p>
-              </div>
-            </div>
-            <p class="text-xs text-slate-600 leading-relaxed line-clamp-3">${book.summaryAr}</p>
-          </div>
-          <div class="space-y-2 pt-3 border-t border-slate-200/80">
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" class="btn-read-book-pdf py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
-                <span>📖</span>
-                <span>قراءة الكتاب PDF</span>
-              </button>
-              <button type="button" class="btn-download-book-pdf py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
-                <span>📥</span>
-                <span>تنزيل الكتاب PDF</span>
-              </button>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <button type="button" class="btn-enter-read-book flex-1 py-2 px-3 rounded-xl ${
-                isSel ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              } text-[11px] font-extrabold transition">
-                ${isSel ? '📖 مفتوح في القارئ التفاعلي بالأعلى ✓' : '📑 فتح فصول الكتاب في القارئ التفاعلي'}
-              </button>
-              <button type="button" class="btn-speak-book-title py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="نطق اسم الكتاب">
-                🔊
-              </button>
-            </div>
-          </div>
+        /* اسم قصير للايقونة: العنوان الكامل مش بيدخل تحت مربع صغير. */
+        let shortTitle = String(book.titleAr || '').replace(/^كتاب\s+/, '');
+        const colon = shortTitle.indexOf(':');
+        if (colon > 0) shortTitle = shortTitle.slice(0, colon);
+        if (shortTitle.length > 46) shortTitle = shortTitle.slice(0, 44) + '…';
+
+        const tile = document.createElement('div');
+        tile.className = `flex flex-col items-center gap-1 p-1.5 rounded-2xl transition ${isSel ? 'bg-teal-50 ring-2 ring-teal-500/40' : ''}`;
+        tile.innerHTML = `
+          <button type="button" class="me-book-tile-open w-full flex flex-col items-center gap-1.5 active:scale-95 transition" title="${book.titleAr}">
+            <span class="relative w-full aspect-square rounded-2xl bg-gradient-to-br ${book.coverGradient} shadow-md flex items-center justify-center overflow-hidden">
+              <span class="text-[26px] leading-none">${book.coverEmoji || '📘'}</span>
+              <span class="absolute top-1 right-1 px-1.5 py-[1px] rounded-md bg-white/95 text-slate-900 text-[9px] font-black font-en">${book.level}</span>
+              ${book.pdf ? '<span class="absolute top-1 left-1 px-1 py-[1px] rounded bg-black/35 text-white text-[8px] font-black font-en">PDF</span>' : ''}
+              ${isDone ? '<span class="absolute bottom-1 right-1 text-[11px]">✅</span>' : bReadPages > 0 ? `<span class="absolute bottom-1 right-1 px-1 py-[1px] rounded bg-black/40 text-white text-[9px] font-bold font-en">${bReadPages}/${book.chapters.length}</span>` : ''}
+            </span>
+            <span class="text-[10.5px] font-extrabold text-slate-800 leading-tight text-center line-clamp-2 min-h-[26px]">${shortTitle}</span>
+          </button>
+          <button type="button" class="me-book-tile-dl w-full py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[9.5px] font-black transition">📥 تنزيل PDF</button>
         `;
-        card.querySelector('.btn-read-book-pdf').addEventListener('click', () => {
-          openBookPdfReaderModal(book.id);
+        tile.querySelector('.me-book-tile-open').addEventListener('click', () => {
+          openBookInAcademyReader(book.id, 0, false);
+          showToast(`📖 تم فتح الكتاب: ${book.titleAr}`, 'success');
         });
-        card.querySelector('.btn-download-book-pdf').addEventListener('click', () => {
+        tile.querySelector('.me-book-tile-dl').addEventListener('click', () => {
           downloadBookAsPdfFile(book.id);
         });
-        card.querySelector('.btn-enter-read-book').addEventListener('click', () => {
-          openBookInAcademyReader(book.id, 0, false);
-          showToast(`📖 تم فتح الكتاب في القارئ التفاعلي: ${book.titleAr}`, 'success');
-        });
-        card.querySelector('.btn-speak-book-title').addEventListener('click', () => {
-          speakEnglish(book.titleEn);
-        });
-        shelfGridEl.appendChild(card);
+        shelfGridEl.appendChild(tile);
       });
     }
 
