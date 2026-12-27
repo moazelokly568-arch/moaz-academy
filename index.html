@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T16:20">
+  <meta name="me-build" content="2026-12-27T16:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2398,35 +2398,34 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
   <!-- Dedicated In-App PDF Book Preview & Reader Modal -->
   <div id="pdf-book-preview-modal" class="fixed inset-0 z-[65] hidden bg-slate-950 flex flex-col p-0 sm:p-5 no-print">
     <div class="bg-slate-900 text-white rounded-none sm:rounded-3xl max-w-none sm:max-w-6xl w-full mx-auto flex-1 flex flex-col overflow-hidden shadow-2xl border-0 sm:border-2 sm:border-teal-400/50">
-      <!-- Modal Top Bar -->
-      <div class="px-2 sm:px-6 py-2.5 sm:py-3.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" id="btn-pdf-modal-back" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black shrink-0">→ رجوع للمكتبة</button>
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-          <span class="px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-extrabold font-en">PDF READER</span>
-          <div>
-            <h3 id="pdf-modal-book-title" class="text-sm sm:text-lg font-extrabold text-white">قارئ كتاب الـ PDF</h3>
-            <p id="pdf-modal-book-sub" class="text-[11px] text-teal-300 font-bold">نسخة PDF كاملة قابلة للقراءة المباشرة والتنزيل</p>
-          </div>
+      <!-- Modal Top Bar (compact: back + one-line title + zoom + download + close) -->
+      <div class="px-2 sm:px-6 py-2 bg-slate-950 border-b border-slate-800 flex items-center gap-2">
+        <button type="button" id="btn-pdf-modal-back" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black shrink-0">→ <span class="hidden sm:inline">رجوع للمكتبة</span><span class="sm:hidden">رجوع</span></button>
+        <div class="min-w-0 flex-1">
+          <h3 id="pdf-modal-book-title" class="text-[12.5px] sm:text-lg font-extrabold text-white truncate leading-tight">قارئ كتاب الـ PDF</h3>
+          <p id="pdf-modal-book-sub" class="hidden sm:block text-[11px] text-teal-300 font-bold truncate">نسخة PDF كاملة قابلة للقراءة المباشرة والتنزيل</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btn-pdf-modal-view-pages" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold transition">
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" id="btn-pdf-zoom-out" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-base font-black leading-none" title="تصغير الصفحة">−</button>
+          <button type="button" id="btn-pdf-zoom-fit" class="px-2 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 text-[11px] font-black" title="ملاءمة عرض الشاشة">ملاءمة</button>
+          <button type="button" id="btn-pdf-zoom-in" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-base font-black leading-none" title="تكبير الصفحة">+</button>
+          <button type="button" id="btn-pdf-modal-view-pages" class="hidden px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold transition">
             📄 عرض صفحات الـ PDF المصورة (A4)
           </button>
-          <button type="button" id="btn-pdf-modal-view-embed" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+          <button type="button" id="btn-pdf-modal-view-embed" class="hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
             🖥️ عارض ملف PDF المدمج
           </button>
-          <button type="button" id="btn-pdf-modal-download" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-md transition flex items-center gap-1.5">
-            <span>📥</span>
-            <span>تنزيل الكتاب PDF الآن</span>
+          <button type="button" id="btn-pdf-modal-download" class="px-3 h-9 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-md transition flex items-center gap-1.5">
+            <span>📥</span><span class="hidden sm:inline">تنزيل الكتاب PDF الآن</span><span class="sm:hidden">تنزيل</span>
           </button>
-          <button type="button" id="btn-close-pdf-modal" class="px-3.5 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 text-xs font-extrabold transition">
-            ✕ إغلاق القارئ
+          <button type="button" id="btn-close-pdf-modal" class="w-9 h-9 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 text-sm font-extrabold leading-none">
+            ✕
           </button>
         </div>
       </div>
 
       <!-- Modal Body: Rendered High-Res A4 PDF Pages Scroll View + Embedded PDF Object -->
-      <div id="pdf-modal-pages-container" class="flex-1 overflow-y-auto p-0 sm:p-6 space-y-0 sm:space-y-6 bg-slate-900 sm:bg-slate-800/90 custom-scrollbar flex flex-col items-stretch sm:items-center">
+      <div id="pdf-modal-pages-container" style="touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;" class="flex-1 overflow-y-auto p-0 sm:p-6 space-y-0 sm:space-y-6 bg-slate-900 sm:bg-slate-800/90 custom-scrollbar flex flex-col items-stretch sm:items-center">
         <!-- Populated dynamically with rendered A4 PDF Canvas/Image pages -->
       </div>
       <div id="pdf-modal-embed-container" class="hidden flex-1 bg-slate-950 relative">
@@ -4418,10 +4417,10 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           <div class="space-y-1">
             <div class="inline-flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold">📕 مكتبة الكتب بصيغة PDF داخل أكاديمية ME Learning</span>
-              <span id="books-mastered-pill" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">تمت قراءة ودراسة: 0 / 16 كتب PDF</span>
+              <span id="books-mastered-pill" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">تمت قراءة ودراسة: 0 / 0 كتب PDF</span>
             </div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">📕 مكتبة كتب الإنجليزية بصيغة PDF (خيار قراءة PDF مباشرة + خيار تنزيل PDF)</h2>
-            <p class="text-xs sm:text-sm text-slate-600">جميع الكتب الـ 16 متوفرة الآن بنسخة <strong>PDF كاملة داخل الأكاديمية</strong>: يمكنك الضغط على <strong>«📖 قراءة الكتاب PDF»</strong> لفتحه وقراءته مباشرة داخل الأكاديمية، أو الضغط على <strong>«📥 تنزيل الكتاب PDF»</strong> لتحميل ملف الـ PDF الكامل على جهازك.</p>
+            <p class="text-xs sm:text-sm text-slate-600">جميع الكتب الـ <span id="books-count-inline">5</span> متوفرة الآن بنسخة <strong>PDF كاملة داخل الأكاديمية</strong>: يمكنك الضغط على <strong>«📖 قراءة الكتاب PDF»</strong> لفتحه وقراءته مباشرة داخل الأكاديمية، أو الضغط على <strong>«📥 تنزيل الكتاب PDF»</strong> لتحميل ملف الـ PDF الكامل على جهازك.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-books-mode-shelf" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition flex items-center gap-1.5">
@@ -9221,6 +9220,11 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
       });
+      /* زرار «العرض» العائم كان بيقعد فوق سطر البحث في تاب الكتب، فبيتنحّى هناك بس. */
+      try {
+        var __fab = document.getElementById('me-fab');
+        if (__fab) __fab.classList.toggle('me-fab-hidden', tabId === 'books');
+      } catch (e) {}
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const isActive = btn.getAttribute('data-tab') === tabId;
         btn.className = isActive
@@ -13422,8 +13426,20 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       if (mPill) mPill.textContent = `تمت قراءة ودراسة: ⁦${shelfMastered} / ${shelfBooks}⁩ كتب لمستوى ${normalizeLevel(state.studentLevel)}`;
 
       // Render Category Pills
+      /* فلاتر المكتبة بتتكوّن من الكتب الموجودة نفسها، فأي كتاب جديد يظهر في فلتره من غير كود،
+         وأي عدد مكتوب هنا بيتحسب من القائمة نفسها مايتكتبش بالأيد. */
+      const __bookCats = [];
+      ENGLISH_BOOKS_LIBRARY.forEach(b => {
+        if (b.cat && !__bookCats.some(c => c.id === b.cat)) __bookCats.push({ id: b.cat, label: b.catLabel || b.cat });
+      });
+      const booksCategoryList = [{ id: 'all', label: `📚 كل الكتب (${ENGLISH_BOOKS_LIBRARY.length} كتاباً كاملاً للقراءة)` }].concat(__bookCats);
+      if (!booksCategoryList.some(c => c.id === state.booksCategory)) state.booksCategory = 'all';
+
+      const countInlineEl = document.getElementById('books-count-inline');
+      if (countInlineEl) countInlineEl.textContent = String(ENGLISH_BOOKS_LIBRARY.length);
+
       catPillsEl.innerHTML = '';
-      BOOKS_CATEGORIES.forEach(c => {
+      booksCategoryList.forEach(c => {
         const isAct = state.booksCategory === c.id;
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -29485,6 +29501,42 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         if (b) b.addEventListener('click', function () { downloadBookAsPdfFile(book.id); });
       } catch (e) {}
     }
+    /* ==================== READER ZOOM (ملاءمة العرض / تكبير) ====================
+       على موبايل 360 عرض صفحة A4 كامل بيخلي الكلام صغير ومش مقروء، فالطالب يقدر يكبّر
+       الصفحة أو يرجع لملاءمة العرض. التكبير بيوسّع الصفحة نفسها وبيفتح سكرول أفقي. */
+    var mePdfZoom = 1;
+    function mePdfApplyZoom() {
+      var c = document.getElementById('pdf-modal-pages-container');
+      if (!c) return;
+      var z = mePdfZoom;
+      if (!(z >= 1)) z = 1;
+      if (z > 3) z = 3;
+      mePdfZoom = z;
+      var lbl = document.getElementById('btn-pdf-zoom-fit');
+      if (lbl) lbl.textContent = z <= 1.001 ? 'ملاءمة' : Math.round(z * 100) + '%';
+      for (var i = 0; i < c.children.length; i++) {
+        var w = c.children[i];
+        w.style.width = (z * 100) + '%';
+        w.style.maxWidth = z > 1.001 ? 'none' : '';
+      }
+      c.style.overflowX = z > 1.001 ? 'auto' : 'hidden';
+      c.style.alignItems = z > 1.001 ? 'flex-start' : '';
+    }
+    function mePdfZoomBy(factor) {
+      mePdfZoom = Math.min(3, Math.max(1, Math.round((mePdfZoom * factor) * 100) / 100));
+      mePdfApplyZoom();
+    }
+    function mePdfInitZoomControls() {
+      var out = document.getElementById('btn-pdf-zoom-out');
+      var inn = document.getElementById('btn-pdf-zoom-in');
+      var fit = document.getElementById('btn-pdf-zoom-fit');
+      if (out && !out.dataset.meZoomWired) {
+        out.dataset.meZoomWired = '1';
+        out.addEventListener('click', function () { mePdfZoomBy(1 / 1.25); });
+        if (inn) inn.addEventListener('click', function () { mePdfZoomBy(1.25); });
+        if (fit) fit.addEventListener('click', function () { mePdfZoom = 1; mePdfApplyZoom(); });
+      }
+    }
     function meRenderRealBookPages(book, container, subEl) {
       meLoadPdfJs().then(function (lib) {
         return lib.getDocument({ url: meBookPdfAbsUrl(book), withCredentials: false }).promise;
@@ -29512,6 +29564,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             bar.innerHTML = '<span>صفحة ' + seq + ' من ' + total + '</span><span class="text-teal-300 font-en">' + book.level + ' • ME Learning PDF</span>';
             wrap.appendChild(bar);
             wrap.appendChild(cnv);
+            if (mePdfZoom > 1.001) { wrap.style.width = (mePdfZoom * 100) + '%'; wrap.style.maxWidth = 'none'; }
             container.appendChild(wrap);
             return page.render({ canvasContext: cnv.getContext('2d'), viewport: vp }).promise.then(nextPage);
           });
@@ -29535,7 +29588,11 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 
       if (!modal || !pagesContainer) return;
 
-      titleEl.textContent = `📕 قارئ PDF: ${book.titleAr} (${book.level})`;
+      mePdfZoom = 1;
+      mePdfInitZoomControls();
+      mePdfApplyZoom();
+      /* عنوان قصير في سطر واحد بدل خمس سطور فوق الصفحة */
+      titleEl.textContent = `📕 ${book.level} • ${book.shortAr || book.titleAr}`;
 
       /* الكتاب اللي ليه ملف PDF على الموقع: القارئ بيعرض الملف نفسه (نفس صفحات التنزيل)،
          مش صفحات مرسومة من بيانات الكتاب. */
@@ -29556,6 +29613,10 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       }
 
       subEl.textContent = `${book.titleEn} • ${book.chapters.length + 1} صفحات A4 جاهزة للقراءة والتنزيل المباشر`;
+      var __tp2 = document.getElementById('btn-pdf-modal-view-pages');
+      var __te2 = document.getElementById('btn-pdf-modal-view-embed');
+      if (__tp2) __tp2.classList.remove('hidden');
+      if (__te2) __te2.classList.remove('hidden');
 
       pagesContainer.classList.remove('hidden');
       embedContainer.classList.add('hidden');
