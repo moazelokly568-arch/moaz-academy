@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T16:35">
+  <meta name="me-build" content="2026-12-27T16:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -4441,6 +4441,16 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           </div>
         </div>
 
+        <div id="books-shelf-container" class="space-y-3 pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="books-grid-heading" class="text-base sm:text-lg font-extrabold text-slate-900">📚 مكتبة الأكاديمية</h3>
+            <span class="text-xs font-bold text-teal-700">مقسمة حسب المستويات (A1 → C2)</span>
+          </div>
+          <div id="books-shelf-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
+            <!-- Rendered dynamically by JS -->
+          </div>
+        </div>
+
         <!-- Book Category / Author Filter Pills, Quick Book Dropdown & Search -->
         <div id="books-filter-bar-box" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
           <div class="lg:col-span-5 flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1" id="books-category-pills">
@@ -4480,16 +4490,6 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           <!-- Rendered dynamically by JS -->
         </div>
 
-        <!-- Books Shelf Grid -->
-        <div id="books-shelf-container" class="space-y-3 pt-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="books-grid-heading" class="text-base sm:text-lg font-extrabold text-slate-900">📚 مكتبة الأكاديمية</h3>
-            <span class="text-xs font-bold text-teal-700">مقسمة حسب المستويات (A1 → C2)</span>
-          </div>
-          <div id="books-shelf-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
-            <!-- Rendered dynamically by JS -->
-          </div>
-        </div>
       </div>
     </section>
 
@@ -13091,624 +13091,193 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
       // ==================== GLOBAL ACCREDITED ENGLISH BOOKS (CAMBRIDGE, OXFORD, LONGMAN) ====================
       {
-        id: 'book_murphy_essential',
-        shortAr: 'القواعد الأشهر للمبتدئين',
-        cat: 'global_grammar',
-        catLabel: 'كتب القواعد العالمية (Cambridge)',
-        author: 'Raymond Murphy (Cambridge University Press)',
+        id: 'book_me_a1_level1',
+        cat: 'me',
+        catLabel: 'كتب ME Learning',
+        group: 'me',
+        shortAr: 'A1 • كتاب المنصة الأول',
+        author: 'ME Learning Academy',
         level: 'A1',
-        levelBadge: 'المستويان A1 - A2 (الكتاب الأحمر الشهير)',
-        coverEmoji: '📕',
-        coverGradient: 'from-red-600 to-rose-900',
-        titleAr: 'كتاب القواعد الأشهر للمبتدئين: Essential Grammar in Use (الكتاب الأحمر - ريموند ميرفي)',
-        titleEn: 'Essential Grammar in Use (Red Book) — Raymond Murphy',
-        pagesCount: '4 وحدات قرائية مشروحة بالكامل (320 صفحة أصلية)',
-        summaryAr: 'الكتاب الأول عالمياً لتأسيس قواعد اللغة الإنجليزية للمبتدئين (A1-A2) من جامعة كامبريدج: يتميز بنظام الصفحة المقسمة (شرح القاعدة بالرسوم على اليسار وتدريبات تطبيقية على اليمين).',
-        studyPlanAr: 'اقرأ الوحدات الأربع التأسيسية من الكتاب الأحمر داخل القارئ وحل تدريبات كل صفحة.',
-        chapters: [
-          {
-            title: 'صفحة 1 (الوحدة 1): المضارع المستمر مقابل المضارع البسيط (I am doing vs. I do)',
-            summary: 'مقارنة بصرية وعملية واضحة بين الحدث الجاري الآن (I am doing) والروتين المعتاد (I do).',
-            keyPoints: [
-              'Use (I am doing - Present Continuous) for something happening right now at or around the time of speaking.',
-              'Use (I do - Present Simple) for things in general, scientific facts, or things that happen repeatedly.',
-              'State verbs (know, like, want, understand, believe, belong) are NOT normally used in the continuous form.'
-            ],
-            examples: [
-              { en: 'The water is boiling right now. Can you turn it off?', pron: 'ذا ووتر إز بويلينج رايت ناو. كان يو تيرن إت أوف؟', ar: 'الماء يغلي الآن. هل يمكنك إطفاؤه؟ (حدث جارٍ لحظة الكلام).' },
-              { en: 'Water boils at 100 degrees Celsius.', pron: 'ووتر بويلز آت وَن هاندرد ديجريز سيلسيوس', ar: 'يغلي الماء عند 100 درجة مئوية (حقيقة علمية ثابتة).' }
-            ]
-          },
-          {
-            title: 'صفحة 2 (الوحدة 2): الماضي البسيط والماضي المستمر (I did vs. I was doing)',
-            summary: 'كيف تصف حدثاً مكتمل النهاية في الماضي مقابل حدث كان في منتصف وقوعه في وقت معين.',
-            keyPoints: [
-              'Past Simple (worked / went / saw) means the action started and finished in the past.',
-              'Past Continuous (was/were doing) means the person was in the middle of doing something at a certain time.',
-              'We often use Past Continuous and Past Simple together: (I was walking home when I met Dan).'
-            ],
-            examples: [
-              { en: 'It was raining when I woke up this morning.', pron: 'إت ووز رينينج وين آي ووك أب ذِس مورنينج', ar: 'كانت السماء تمطر عندما استيقظت هذا الصباح.' },
-              { en: 'I broke a plate while I was washing the dishes.', pron: 'آي بروك أ بليت وايل آي ووز ووشينج ذا ديشز', ar: 'كسرت طبقاً بينما كنت أغسل الأطباق.' }
-            ]
-          },
-          {
-            title: 'صفحة 3 (الوحدة 3): الأفعال المساعدة للمواقف (Can, Could, Must, Should & Have to)',
-            summary: 'استخدام الأفعال الناقصة للتعبير عن الاستطاعة، الطلب المهذب، النصيحة، والواجب.',
-            keyPoints: [
-              'Could you...? is a polite way to ask somebody to do something: (Could you open the door, please?).',
-              'You should do something = it is a good thing to do, or the right thing to do (advice).',
-              'I have to do something = it is necessary for me to do it; I am obliged to do it.'
-            ],
-            examples: [
-              { en: 'You look tired. You should go to bed early tonight.', pron: 'يو لوك تايرد. يو شود جو تو بيد إيرلي تونايت', ar: 'تبدو متعباً. ينبغي أن تذهب للنوم مبكراً الليلة.' },
-              { en: 'Engineers have to wear safety helmets on the construction site.', pron: 'إنجينيرز هاڤ تو وير سيفتي هيلمتس أون ذا كونستركشن سايت', ar: 'يتوجب على المهندسين ارتداء خوذات السلامة في موقع البناء.' }
-            ]
-          },
-          {
-            title: 'صفحة 4 (الوحدة 4): الأسماء المعدودة وغير المعدودة وأدوات الكمية (a/an, some, any, much, many)',
-            summary: 'متى نستخدم some ومتى نستخدم any؟ وكيف نتعامل مع الأسماء غير المعدودة في الإنجليزية؟',
-            keyPoints: [
-              'Uncountable nouns (water, air, rice, money, music, advice, information) have only one form and take a singular verb.',
-              'We use (some) in positive sentences and in offers/requests: (Would you like some coffee?).',
-              'We use (much) and (a little) with uncountable nouns, and (many) and (a few) with plural countable nouns.'
-            ],
-            examples: [
-              { en: 'I need some information about the hotel prices, please.', pron: 'آي نيد سَم إنفورميشن أباوت ذا هوتيل برايسز بليز', ar: 'أحتاج بعض المعلومات عن أسعار الفنادق من فضلك (information اسم غير معدود).' },
-              { en: 'How much money do you have, and how many books did you buy?', pron: 'هاو مَتش مَني دو يو هاڤ، آند هاو ميني بوكس دِد يو باي؟', ar: 'كم من المال معك، وكم كتاباً اشتريت؟' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'book_murphy_blue',
-        shortAr: 'المرجع الذهبي للقواعد',
-        cat: 'global_grammar',
-        catLabel: 'كتب القواعد العالمية (Cambridge)',
-        author: 'Raymond Murphy (Cambridge University Press)',
-        level: 'B1',
-        levelBadge: 'المستويان B1 - B2 (الكتاب الأزرق العالمي)',
+        levelBadge: 'المستوى الأول (A1 — تأسيس من الصفر)',
         coverEmoji: '📘',
-        coverGradient: 'from-blue-600 to-indigo-950',
-        titleAr: 'المرجع الذهبي للقواعد: English Grammar in Use (الكتاب الأزرق - ريموند ميرفي)',
-        titleEn: 'English Grammar in Use (Blue Book) — Intermediate (B1-B2)',
-        pagesCount: '4 وحدات قرائية مشروحة بالكامل (380 صفحة أصلية)',
-        summaryAr: 'أكثر كتب قواعد اللغة الإنجليزية مبيعاً واعتماداً في العالم للمستوى المتوسط وفوق المتوسط (B1-B2): يغطي جميع تفاصيل الأزمنة، الأفعال الناقصة، الشرط، المبني للمجهول، وحروف الجر بدقة فائقة.',
-        studyPlanAr: 'اقرأ الوحدات الأربع المختارة من الكتاب الأزرق داخل القارئ وحل التمارين التطبيقية.',
+        coverGradient: 'from-emerald-600 via-teal-700 to-slate-900',
+        titleAr: 'ME Learning — كتاب المستوى الأول A1 (نسخة PDF كاملة)',
+        titleEn: 'ME Learning A1 Level 1 Book (full PDF)',
+        pagesCount: '18 صفحة A4 • ملف PDF كامل للقراءة والتنزيل',
+        pdf: 'books/ME-Learning-A1-Level1-Book.pdf',
+        pdfPages: 18,
+        pdfBytes: 487080,
+        licence: '© ME Learning — كتاب المنصة نفسه (كل الحقوق محفوظة للأكاديمية)',
+        sourceUrl: 'https://moazelokly568-arch.github.io/moaz-academy/books/ME-Learning-A1-Level1-Book.pdf',
+        summaryAr: 'الكتاب الرسمي للمستوى الأول في أكاديمية ME Learning: تأسيس كامل من الصفر يشمل الأصوات والنطق والقواعد الأساسية والقراءة والمفردات، جاهز للقراءة داخل المنصة أو التنزيل كملف PDF.',
+        studyPlanAr: 'اقرأ الصفحات بالترتيب، واستمع للنطق، وحل تمرين نهاية كل صفحة قبل الانتقال للتالية.',
         chapters: [
           {
-            title: 'صفحة 1 (الوحدة 1): الفروق الدقيقة بين الأزمنة التامة والمستمرة (I have done vs. I have been doing)',
-            summary: 'إزالة اللبس نهائياً بين التركيز على استمرارية النشاط (have been doing) والتركيز على النتيجة المكتملة (have done).',
+            title: 'صفحة 1: الأصوات والحروف (Sounds & Letters)',
+            summary: 'تأسيس صوتي: أسماء الحروف وأصواتها والفرق بين الحروف المتحركة والساكنة.',
             keyPoints: [
-              'Present Perfect Continuous (I have been doing) focuses on the activity itself and how long it has been happening.',
-              'Present Perfect Simple (I have done) focuses on the completed result of the action and "how much / how many".',
-              'We say: (I have been reading for two hours) [duration] vs. (I have read fifty pages so far) [quantity/result].'
+              'كل حرف له اسم (Letter Name) وصوت داخل الكلمة (Letter Sound).',
+              'الحروف المتحركة الخمسة A, E, I, O, U هي التي تصنع الحركات والمدود.'
             ],
             examples: [
-              { en: 'My hands are dirty because I have been repairing the instrument.', pron: 'ماي هاندز آر ديرتي بيكوز آي هاڤ بين ريبيرينج ذي إنسترومنت', ar: 'يداي متسختان لأنني كنت أصلح الجهاز (تركيز على النشاط وأثره).' },
-              { en: 'The instrument is working smoothly now; I have repaired it.', pron: 'ذي إنسترومنت إز ووركينج سموذلي ناو؛ آي هاڤ ريبيرد إت', ar: 'الجهاز يعمل بسلاسة الآن؛ لقد قمت بإصلاحه (النتيجة المكتملة).' }
+              { en: 'Cat, bed, sit, hot, cup.', ar: 'كلمات قصيرة يُنطق فيها الحرف المتحرك بصوته القصير.' },
+              { en: 'Name, time, home.', ar: 'حرف e الصامت في النهاية يمد الحرف المتحرك قبله.' }
             ]
           },
           {
-            title: 'صفحة 2 (الوحدة 2): الحالات الشرطية والتمني (If I do / If I did / If I had done & I wish)',
-            summary: 'مقارنة شاملة بين الحالات الشرطية الثلاث وقاعدة التمني والندم باستخدام (I wish... knew / I wish... had known).',
+            title: 'صفحة 2: الجملة الأولى (My First Sentence)',
+            summary: 'تركيب جملة إنجليزية بسيطة: فاعل + فعل + باقي الجملة.',
             keyPoints: [
-              'If I do (1st Conditional) = real possibility in the future: (If I find your watch, I will tell you).',
-              'If I did (2nd Conditional) = imaginary situation now or in the future: (If I knew his number, I would phone him).',
-              'If I had done (3rd Conditional) + I wish I had done = imaginary situation in the past (regret).'
+              'ترتيب الجملة الإنجليزية ثابت: Subject + Verb + Object.',
+              'الفعل لا يتغير مع الضمير في المضارع البسيط إلا مع he/she/it.'
             ],
             examples: [
-              { en: 'I wish I knew more about satellite geodesy; it is a fascinating field.', pron: 'آي ويش آي نيو مور أباوت ساتيلايت جيوديسي؛ إت إز أ فاسينيتينج فيلد', ar: 'أتمنى لو كنت أعرف المزيد عن جيوديسيا الأقمار الصناعية الآن.' },
-              { en: 'If we had checked the weather forecast, we wouldn’t have scheduled the drone flight.', pron: 'إف وي هاد تشيكد ذا ويذر فوركاست، وي وُدنت هاڤ سكيدجولد ذا درون فلايت', ar: 'لو كنا فحصنا النشرة الجوية، لما جدولنا رحلة طيران الدرون.' }
-            ]
-          },
-          {
-            title: 'صفحة 3 (الوحدة 3): المبني للمجهول المتقدم وصيغة السببية (Passive & Have something done)',
-            summary: 'استخدام (is being done / has been done / is said to be) في التقارير الرسمية.',
-            keyPoints: [
-              'Present Continuous Passive: (The bridge is being repaired right now).',
-              'Present Perfect Passive: (The survey points have already been verified).',
-              'Causative structure: (Lisa had the roof repaired yesterday = she arranged for somebody else to repair it).'
-            ],
-            examples: [
-              { en: 'A new metro line is currently being constructed across the city.', pron: 'أ نيو ميترو لاين إز كَرنتلي بيينج كونستركتد أكروس ذا سيتي', ar: 'يتم حالياً إنشاء خط مترو جديد عبر المدينة.' },
-              { en: 'We have our surveying instruments calibrated every six months.', pron: 'وي هاڤ أور سيرڤيينج إنسترومنتس كاليبريتد إيفري سيكس مَنثس', ar: 'نقوم بمعايرة أجهزتنا المساحية كل ستة أشهر في المركز المختص.' }
-            ]
-          },
-          {
-            title: 'صفحة 4 (الوحدة 4): الأفعال المتبوعة بـ (V-ing) أو (to + Infinitive) وتغير المعنى',
-            summary: 'متى نضع V-ing ومتى نضع to + مصدر؟ وما الفرق بين (remember doing) و(remember to do)؟',
-            keyPoints: [
-              'Verbs followed by V-ing: (enjoy, mind, suggest, avoid, postpone, finish, consider, admit).',
-              'Verbs followed by to + infinitive: (decide, offer, agree, refuse, manage, plan, promise, afford).',
-              'Remember to do = لا تنسَ أن تفعل | Remember doing = يتذكر حدثاً فعله في الماضي.'
-            ],
-            examples: [
-              { en: 'Please remember to lock the instrument case before leaving the site.', pron: 'بليز ريممبر تو لوك ذي إنسترومنت كيس بيفور ليڤينج ذا سايت', ar: 'من فضلك تذكر أن تغلق صندوق الجهاز قبل مغادرة الموقع.' },
-              { en: 'I clearly remember locking the case before we left.', pron: 'آي كليرلي ريممبر لوكينج ذا كيس بيفور وي ليفت', ar: 'أتذكر بوضوح أنني أغلقت الصندوق قبل أن نغادر (تذكر حدث وقع بالماضي).' }
+              { en: 'I drink tea every morning.', ar: 'أشرب الشاي كل صباح.' },
+              { en: 'She works in a hospital.', ar: 'هي تعمل في مستشفى.' }
             ]
           }
         ]
       },
       {
-        id: 'book_hewings_green',
-        shortAr: 'القواعد المتقدمة',
-        cat: 'global_grammar',
-        catLabel: 'كتب القواعد العالمية (Cambridge)',
-        author: 'Martin Hewings (Cambridge University Press)',
-        level: 'C1',
-        levelBadge: 'المستويان C1 - C2 (الكتاب الأخضر المتقدم)',
-        coverEmoji: '📗',
-        coverGradient: 'from-emerald-700 to-teal-950',
-        titleAr: 'كتاب القواعد المتقدمة والأكاديمية: Advanced Grammar in Use (الكتاب الأخضر)',
-        titleEn: 'Advanced Grammar in Use (Green Book) — Martin Hewings (C1-C2)',
-        pagesCount: '4 وحدات قرائية متقدمة (295 صفحة أصلية)',
-        summaryAr: 'الجزء الثالث المتقدم من سلسلة كامبريدج الشهيرة: يركز على القواعد الأكاديمية، التراكيب البلاغية، القلب البلاغي، وأساليب الكتابة الرسمية للجامعات واختبارات IELTS الأكاديمي.',
-        studyPlanAr: 'اقرأ الوحدات الأربع المتقدمة من الكتاب الأخضر داخل القارئ لإتقان تراكيب المستويين C1 و C2.',
+        id: 'book_free_aesop',
+        cat: 'free_public',
+        catLabel: 'كتب مجانية مفتوحة المصدر',
+        group: 'source',
+        shortAr: 'A2 • حكايات إيزوب',
+        author: 'Aesop — illustrations by Milo Winter (1919)',
+        level: 'A2',
+        levelBadge: 'A2 — أساسي (قراءة سهلة بالصور)',
+        coverEmoji: '🦊',
+        coverGradient: 'from-amber-600 via-orange-700 to-slate-900',
+        titleAr: 'The Aesop for Children — حكايات إيزوب للأطفال (بالصور)',
+        titleEn: 'The Aesop for Children, with pictures by Milo Winter',
+        pagesCount: '116 صفحة A4 • ملف PDF كامل للقراءة والتنزيل',
+        pdf: 'books/Free-Aesop-for-Children.pdf',
+        pdfPages: 116,
+        pdfBytes: 8020482,
+        licence: 'Public domain (الملكية العامة) — Project Gutenberg eBook #19994',
+        sourceUrl: 'https://www.gutenberg.org/ebooks/19994',
+        summaryAr: 'مئة حكاية قصيرة بجُمل بسيطة ورسوم ملونة، مناسبة تماماً لأول قراءة حقيقية بالإنجليزية: كل حكاية صفحة أو صفحتان وفي نهايتها العبرة (Moral) بجملة واحدة.',
+        studyPlanAr: 'اقرأ حكاية واحدة كل يوم بصوت عالٍ، واكتب الكلمات الجديدة في دفترك، ثم أعد سرد الحكاية بجملك.',
         chapters: [
           {
-            title: 'صفحة 1 (الوحدة 1): القلب البلاغي والتقديم والتأخير (Inversion & Fronting)',
-            summary: 'قواعد تقديم الفعل على الفاعل في الصياغات الرسمية والأدبية بعد الظروف النافية والمقيدة.',
+            title: 'الحكايات القصيرة والعبرة (Short Fables & Morals)',
+            summary: 'كل حكاية تنتهي بجملة عبرة بسيطة تعلمك كلمات أخلاقية مفيدة.',
             keyPoints: [
-              'Inversion after negative adverbials: Rarely, Seldom, Little, Hardly... when, No sooner... than, Only after.',
-              'When "Only after / Only when / Not until" begins a sentence, the inversion takes place in the MAIN clause, not the first clause!'
+              'الجمل قصيرة ومباشرة، مثالية للمستوى A2.',
+              'كل حكاية تعطيك مفردات جديدة في سياق واضح.'
             ],
             examples: [
-              { en: 'Little did they realize how crucial that benchmark would become.', pron: 'ليتل دِد ذيه ريلايز هاو كروشال ذات بينتش-مارك وُد بيكَم', ar: 'قلّما أدركوا كم سيصبح ذلك الروبير حاسم الأهمية.' },
-              { en: 'Only after the data had been adjusted did the true pattern emerge.', pron: 'أونلي آفتر ذا داتا هاد بين أدجستد دِد ذا ترو باترن إيميرج', ar: 'فقط بعد أن تم ضبط البيانات برز النمط الحقيقي (القلب في الشطر الثاني).' }
-            ]
-          },
-          {
-            title: 'صفحة 2 (الوحدة 2): جمل التوكيد والتركيز البلاغي (Cleft Sentences: It-clefts & Wh-clefts)',
-            summary: 'توجيه انتباه القارئ أو المستمع إلى معلومة محددة في الخطاب العلمي والأكاديمي.',
-            keyPoints: [
-              'It-clefts: (It was the geodetic network that enabled millimeter accuracy).',
-              'Wh-clefts: (What the team did was recalibrate the baseline sensors).',
-              'All-clefts: (All we need now is final approval from the consultant).'
-            ],
-            examples: [
-              { en: 'It was only when we analyzed the satellite imagery that we discovered the fault line.', pron: 'إت ووز أونلي وين وي أنالايزد ذا ساتيلايت إيمجري ذات وي ديسكڤرد ذا فولت لاين', ar: 'لم نكتشف خط الصدع إلا عندما حللنا صور الأقمار الصناعية.' }
-            ]
-          },
-          {
-            title: 'صفحة 3 (الوحدة 3): العبارات الوصلية الرسمية المختزلة وضمائر الوصل مع حروف الجر',
-            summary: 'استخدام (whereby / on which / to whom) في الصياغات القانونية والهندسية.',
-            keyPoints: [
-              'In formal English, prepositions are placed before the relative pronoun: (the system by means of which / the theory on which).',
-              'Use "whereby" in formal contexts to mean "by which way or method": (a new protocol whereby all surveys are automated).'
-            ],
-            examples: [
-              { en: 'The company introduced a digital workflow whereby field observations are synced instantly.', pron: 'ذا كومباني إنتروديوسد أ ديجيتال وورك-فلو وير-باي فيلد أوبزرڤيشنز آر سينكد إنستانتلي', ar: 'قدمت الشركة مسار عمل رقمياً تتم بموجبه مزامنة الأرصاد الميدانية لحظياً.' }
-            ]
-          },
-          {
-            title: 'صفحة 4 (الوحدة 4): التحفظ العلمي والدقة الأكاديمية (Academic Hedging & Modality)',
-            summary: 'كيف يصوغ العلماء والباحثون استنتاجاتهم بموضوعية ورصانة في الأبحاث المحكّمة.',
-            keyPoints: [
-              'Academic writers avoid absolute overgeneralizations by using hedging expressions: (tends to, appears to, is likely to, arguably).',
-              'Impersonal reporting structures: (It is widely acknowledged that... / The findings suggest that...).'
-            ],
-            examples: [
-              { en: 'The discrepancy appears to be attributable to thermal expansion of the steel girders.', pron: 'ذا ديسكريبانسي أبيرز تو بي أتريبيوتابل تو ثيرمال إكسبانشن أوف ذا ستيل جيردرز', ar: 'يبدو أن التفاوت يُعزى إلى التمدد الحراري للكمرات الفولاذية.' }
+              { en: 'Slow and steady wins the race.', ar: 'في التأني السلامة.' },
+              { en: 'Better beans and bacon in peace than cakes and ale in fear.', ar: 'السلامة أولاً.' }
             ]
           }
         ]
       },
       {
-        id: 'book_oxford_word_skills_basic',
-        shortAr: 'أكسفورد لمهارات الكلمات',
-        cat: 'global_vocab',
-        catLabel: 'كتب المفردات العالمية (Oxford)',
-        author: 'Ruth Gairns & Stuart Redman (Oxford)',
-        level: 'A1',
-        levelBadge: 'المستويان A1 - A2 (تأسيس المفردات)',
-        coverEmoji: '📙',
-        coverGradient: 'from-amber-500 to-orange-800',
-        titleAr: 'كتاب أكسفورد لمهارات الكلمات المصورة: Oxford Word Skills (Basic A1-A2)',
-        titleEn: 'Oxford Word Skills — Basic (A1-A2 Vocabulary & Speaking)',
-        pagesCount: '4 وحدات موضوعية كاملة للقراءة (256 صفحة أصلية)',
-        summaryAr: 'من أروع كتب جامعة أكسفورد لتعلم أهم 2000 كلمة وعبارة تأسيسية مقسمة حسب المواضيع اليومية (العائلة، المنزل، الطعام، السفر، الوظائف) مع جمل تطبيقية واضحة.',
-        studyPlanAr: 'اقرأ الوحدات الأربع الموضوعية داخل القارئ وتعلّم المتلازمات اللفظية اليومية بالصوت.',
-        chapters: [
-          {
-            title: 'صفحة 1 (الوحدة 1): مفردات الحياة اليومية والروتين والأفعال المتلازمة (Everyday Routines)',
-            summary: 'أهم الأفعال المتلازمة مع الأسماء (make vs. do / get on vs. get in) في الأنشطة اليومية.',
-            keyPoints: [
-              'نقول (make a mistake / make a decision / make a phone call / make breakfast) ولكن نقول (do homework / do housework / do a job).',
-              'نقول (get on / get off a bus, train, or plane) ونقول (get in / get out of a car or taxi).'
-            ],
-            examples: [
-              { en: 'I usually get on the train at eight and get to work at eight-thirty.', pron: 'آي يوجوالي جيت أون ذا ترين آت إيت آند جيت تو وورك آت إيت-ثيرتي', ar: 'عادةً أركب القطار في الثامنة وأصل للعمل في الثامنة والنصف.' },
-              { en: 'Don’t worry if you make a mistake; just do your best!', pron: 'دونت ووري إف يو ميك أ ميستيك؛ جَست دو يور بيست!', ar: 'لا تقلق إذا ارتكبت خطأً؛ فقط ابذل قصارى جهدك!' }
-            ]
-          },
-          {
-            title: 'صفحة 2 (الوحدة 2): مفردات الطعام والمطاعم والتسوق والأسعار (Food, Restaurants & Shopping)',
-            summary: 'كيف تطلب في المطعم، وتصف الطعم، وتسأل عن الأسعار والخصومات وطرق الدفع.',
-            keyPoints: [
-              'في المطعم: (Starter مقبلات، Main course الطبق الرئيسي، Dessert الحلوى، The bill الفاتورة).',
-              'في التسوق: (Try on يقيس الملابس، Fit يناسب في المقاس، Suit يناسب في الشكل واللون، Pay in cash or by card).'
-            ],
-            examples: [
-              { en: 'Can I try on this jacket in a medium size, please?', pron: 'كان آي تراي أون ذِس جاكيت إن أ ميديوم سايز بليز؟', ar: 'هل يمكنني قياس هذا المعطف بمقاس متوسط من فضلك؟' },
-              { en: 'Could we have the bill, please? I will pay by credit card.', pron: 'كود وي هاڤ ذا بيل بليز؟ آي ويل باي باي كريديت كارد', ar: 'هل يمكننا الحصول على الفاتورة من فضلك؟ سأدفع ببطاقة الائتمان.' }
-            ]
-          },
-          {
-            title: 'صفحة 3 (الوحدة 3): مفردات السفر والمطار والفنادق والاتجاهات (Travel, Airport & Hotels)',
-            summary: 'الكلمات الأساسية من لحظة حجز التذكرة ودخول المطار حتى الإقامة في الفندق.',
-            keyPoints: [
-              'في المطار: (Boarding pass بطاقة الصعود، Departure lounge صالة المغادرة، Baggage claim استلام الحقائب، Customs الجمارك).',
-              'في الفندق: (Single/Double room غرفة فردية/مزدوجة، Check in تسجيل الدخول، Check out تسجيل المغادرة).'
-            ],
-            examples: [
-              { en: 'Please proceed to departure gate twelve; our flight is boarding now.', pron: 'بليز بروسيد تو ديبارتشر جيت تويلڤ؛ أور فلايت إز بوردينج ناو', ar: 'يرجى التوجه إلى بوابة المغادرة رقم 12؛ رحلتنا تبدأ الصعود الآن.' }
-            ]
-          },
-          {
-            title: 'صفحة 4 (الوحدة 4): مفردات الصحة، المشاعر، ووصف الشخصية (Health, Feelings & Character)',
-            summary: 'كيف تصف حالتك الصحية عند الطبيب، وكيف تصف صفات الأشخاص الإيجابية.',
-            keyPoints: [
-              'عند الطبيب: (I have a headache / sore throat / fever / backache — The doctor wrote a prescription).',
-              'صفات الشخصية: (Reliable يعتمد عليه، Generous كريم، Patient صبور، Honest أمين، Hardworking مجتهد).'
-            ],
-            examples: [
-              { en: 'Take this medicine twice a day after meals, and you will feel much better.', pron: 'تيك ذِس ميديسن توايس أ داي آفتر ميلز، آند يو ويل فيل مَتش بيتر', ar: 'تناول هذا الدواء مرتين يومياً بعد الوجبات، وستشعر بتحسن كبير.' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'book_vocab_in_use_inter',
-        shortAr: 'المفردات في السياق',
-        cat: 'global_vocab',
-        catLabel: 'كتب المفردات العالمية (Cambridge)',
-        author: 'Michael McCarthy & Felicity O’Dell',
+        id: 'book_free_alice',
+        cat: 'free_public',
+        catLabel: 'كتب مجانية مفتوحة المصدر',
+        group: 'source',
+        shortAr: 'B1 • أليس في بلاد العجائب',
+        author: 'Lewis Carroll',
         level: 'B1',
-        levelBadge: 'المستويان B1 - B2 (بناء الثروة اللغوية)',
-        coverEmoji: '📘',
-        coverGradient: 'from-cyan-600 to-blue-900',
-        titleAr: 'كتاب كامبريدج للمفردات في السياق: English Vocabulary in Use (Intermediate)',
-        titleEn: 'English Vocabulary in Use — Pre-Intermediate & Intermediate (B1-B2)',
-        pagesCount: '4 وحدات موضوعية كاملة للقراءة (260 صفحة أصلية)',
-        summaryAr: 'يعلمك أكثر من 2500 كلمة وعبارة متوسطة وفوق متوسطة في سياقات العمل، التكنولوجيا، السفر، التعليم، والبيئة مع تدريبات تثبيت المعنى.',
-        studyPlanAr: 'اقرأ الوحدات الأربع وتدرّب على نطق المصطلحات المهنية والأكاديمية.',
+        levelBadge: 'B1 — متوسط (قراءة موسعة)',
+        coverEmoji: '🐇',
+        coverGradient: 'from-rose-600 via-red-700 to-slate-900',
+        titleAr: 'Alice’s Adventures in Wonderland — أليس في بلاد العجائب',
+        titleEn: 'Alice’s Adventures in Wonderland by Lewis Carroll',
+        pagesCount: '51 صفحة A4 • ملف PDF كامل للقراءة والتنزيل',
+        pdf: 'books/Free-Alice-in-Wonderland.pdf',
+        pdfPages: 51,
+        pdfBytes: 704872,
+        licence: 'Public domain (الملكية العامة) — Project Gutenberg eBook #11',
+        sourceUrl: 'https://www.gutenberg.org/ebooks/11',
+        summaryAr: 'رواية كاملة بجُمل متوسطة الطول وحوارات كثيرة، تدرّبك على القراءة الطويلة والفهم من السياق، وفيها كثير من التعبيرات الاصطلاحية الإنجليزية.',
+        studyPlanAr: 'اقرأ فصلاً كل يومين، وعلّم على التعبيرات الجديدة، ثم لخّص الفصل في خمس جمل إنجليزية.',
         chapters: [
           {
-            title: 'صفحة 1 (الوحدة 1): مفردات العمل والمهن والتطور الوظيفي (Work, Career & Promotion)',
-            summary: 'المصطلحات الدقيقة للتعبير عن المهام الوظيفية، الرواتب، الترقيات، والتعاون المؤسسي.',
+            title: 'الفصول 1–3: النزول في جحر الأرنب (Down the Rabbit-Hole)',
+            summary: 'بداية القصة: أليس تتبع أرنباً أبيض وتسقط في عالم غريب.',
             keyPoints: [
-              'الفرق بين (Salary) الراتب الشهري للموظف والمهندس، و(Wage) الأجر اليومي أو الأسبوعي، و(Income) الدخل العام.',
-              'مصطلحات أساسية: (In charge of مسؤول عن)، (Responsible for مسؤول عن)، (Deal with يتعامل مع)، (Get promoted يحصل على ترقية).'
+              'لاحظ استخدام الماضي البسيط في السرد (was, saw, ran).',
+              'الحوارات القصيرة تعلمك علامات الترقيم والاقتباس.'
             ],
             examples: [
-              { en: 'She is in charge of the entire GIS department and deals with international clients.', pron: 'شي إز إن تشارج أوف ذي إنتاير جي آي إس ديبارتمنت آند ديلز وِذ إنترناشونال كلاينتس', ar: 'هي مسؤولة عن قسم نظم المعلومات الجغرافية بالكامل وتتعامل مع العملاء الدوليين.' }
-            ]
-          },
-          {
-            title: 'صفحة 2 (الوحدة 2): البادئات واللواحق وبناء الكلمات (Word Formation: Prefixes & Suffixes)',
-            summary: 'كيف تضاعف حصيلتك اللغوية 4 أضعاف بمعرفة اشتقاق الاسم والفعل والصفة والظرف من جذر واحد!',
-            keyPoints: [
-              'لواحق الأسماء: (-tion / -ment / -ness / -ity) مثل: (Improve ➔ Improvement / Accurate ➔ Accuracy / Reliable ➔ Reliability).',
-              'بادئات النفي والعكس: (un- / in- / im- / il- / ir- / mis-) مثل: (Accurate ➔ Inaccurate / Possible ➔ Impossible / Understand ➔ Misunderstand).'
-            ],
-            examples: [
-              { en: 'Continuous improvement and reliability are the keys to professional success.', pron: 'كونتينيوس إمبروڤمنت آند ريلايابيليتي آر ذا كيز تو بروفيشنال سَكسيس', ar: 'التطوير المستمر والموثوقية هما مفتاحا النجاح المهني.' }
-            ]
-          },
-          {
-            title: 'صفحة 3 (الوحدة 3): التكنولوجيا والإنترنت والابتكار الهندسي (Technology & Innovation)',
-            summary: 'مصطلحات العصر الرقمي، الحوسبة السحابية، قواعد البيانات، والأجهزة الذكية.',
-            keyPoints: [
-              'أفعال تقنية: (Back up files ينسخ احتياطياً، Upgrade software يرقّي البرنامج، Automate a process يؤتمت العملية، Sync data يزامن البيانات).'
-            ],
-            examples: [
-              { en: 'Always back up your CAD and GIS project files to the cloud server.', pron: 'أولويز باك أب يور كاد آند جي آي إس بروجيكت فايلز تو ذا كلاود سيرڤر', ar: 'احتفظ دائماً بنسخة احتياطية من ملفات مشاريع CAD و GIS على الخادم السحابي.' }
-            ]
-          },
-          {
-            title: 'صفحة 4 (الوحدة 4): البيئة، الاستدامة، والمشاريع الخضراء (Environment & Sustainability)',
-            summary: 'المفردات الأكثر تداولاً في المؤتمرات الدولية ومشاريع البنية التحتية الحديثة.',
-            keyPoints: [
-              'مصطلحات الاستدامة: (Renewable energy الطاقة المتجددة، Carbon footprint البصمة الكربونية، Sustainable development التنمية المستدامة).'
-            ],
-            examples: [
-              { en: 'Modern engineering projects prioritize sustainable materials and renewable energy.', pron: 'مودرن إنجينيرينج بروجيكتس برايوريتايز سَستينابل ماتيريالز آند رينيوابل إينرجي', ar: 'تمنح المشاريع الهندسية الحديثة الأولوية للمواد المستدامة والطاقة المتجددة.' }
+              { en: '“Curiouser and curiouser!” cried Alice.', ar: '«أغرب وأغرب!» صاحت أليس.' },
+              { en: 'She fell down a very deep well.', ar: 'سقطت في بئر عميق جداً.' }
             ]
           }
         ]
       },
       {
-        id: 'book_collocations_in_use',
-        shortAr: 'المتلازمات اللفظية',
-        cat: 'global_vocab',
-        catLabel: 'كتب المتلازمات اللفظية (Cambridge)',
-        author: 'Michael McCarthy & Felicity O’Dell',
+        id: 'book_free_time_machine',
+        cat: 'free_public',
+        catLabel: 'كتب مجانية مفتوحة المصدر',
+        group: 'source',
+        shortAr: 'B2 • آلة الزمن',
+        author: 'H. G. Wells',
         level: 'B2',
-        levelBadge: 'المستويان B2 - C1 (سر التحدث الطبيعي)',
-        coverEmoji: '📔',
+        levelBadge: 'B2 — فوق المتوسط (خيال علمي)',
+        coverEmoji: '⏳',
+        coverGradient: 'from-sky-600 via-indigo-700 to-slate-900',
+        titleAr: 'The Time Machine — آلة الزمن',
+        titleEn: 'The Time Machine by H. G. Wells',
+        pagesCount: '52 صفحة A4 • ملف PDF كامل للقراءة والتنزيل',
+        pdf: 'books/Free-The-Time-Machine.pdf',
+        pdfPages: 52,
+        pdfBytes: 762423,
+        licence: 'Public domain (الملكية العامة) — Project Gutenberg eBook #35',
+        sourceUrl: 'https://www.gutenberg.org/ebooks/35',
+        summaryAr: 'رواية خيال علمي قصيرة (نحو 30 ألف كلمة) بلغة واضحة ووصف غني: تدربك على القراءة الطويلة، وصف المشاهد، والأزمنة الماضية والشرطية.',
+        studyPlanAr: 'اقرأ فصلاً كل يومين، واكتب ملخصاً قصيراً لكل فصل، وراجع كل الأفعال الشاذة التي تقابلها.',
+        chapters: [
+          {
+            title: 'الفصول 1–2: الاختراع والرحلة (The Invention and the Journey)',
+            summary: 'المخترع يشرح فكرة البُعد الرابع ثم يسافر إلى المستقبل البعيد.',
+            keyPoints: [
+              'الرواية تخلط السرد والوصف؛ تعلّم أفعال الوصف (seemed, appeared, looked).',
+              'الشرطية الافتراضية تظهر كثيراً في الحوار العلمي.'
+            ],
+            examples: [
+              { en: '“There is no difference between Time and any of the three dimensions of Space.”', ar: '«لا فرق بين الزمن وأي من أبعاد المكان الثلاثة.»' },
+              { en: 'He put the lever over, and the machine started.', ar: 'حرّك الذراع، وبدأت الآلة.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'book_free_sherlock',
+        cat: 'free_public',
+        catLabel: 'كتب مجانية مفتوحة المصدر',
+        group: 'source',
+        shortAr: 'C1 • شيرلوك هولمز',
+        author: 'Arthur Conan Doyle',
+        level: 'C1',
+        levelBadge: 'C1 — متقدم (قصص تحقيق)',
+        coverEmoji: '🔍',
         coverGradient: 'from-violet-600 to-purple-950',
-        titleAr: 'كتاب المتلازمات اللفظية سر الطلاقة: English Collocations in Use',
-        titleEn: 'English Collocations in Use — How Words Work Together (B2-C1)',
-        pagesCount: '4 وحدات قرائية احترافية (190 صفحة أصلية)',
-        summaryAr: 'سر التحدث والكتابة كالمتحدث الأصلي يكمن في معرفة الكلمات التي تأتي معاً طبيعياً (Collocations) مثل (Heavy rain) وليس (Strong rain)، و(Make an effort) وليس (Do an effort).',
-        studyPlanAr: 'اقرأ الوحدات الأربع واحفظ المتلازمات اللفظية ككتلة واحدة داخل جملها.',
+        titleAr: 'The Adventures of Sherlock Holmes — مغامرات شيرلوك هولمز',
+        titleEn: 'The Adventures of Sherlock Holmes by Arthur Conan Doyle',
+        pagesCount: '145 صفحة A4 • ملف PDF كامل للقراءة والتنزيل',
+        pdf: 'books/Free-Sherlock-Holmes.pdf',
+        pdfPages: 145,
+        pdfBytes: 1759001,
+        licence: 'Public domain (الملكية العامة) — Project Gutenberg eBook #1661',
+        sourceUrl: 'https://www.gutenberg.org/ebooks/1661',
+        summaryAr: 'اثنتا عشرة قصة تحقيق كاملة بلغة أدبية راقية وحوارات طويلة: مستوى متقدم يدرّبك على الاستنتاج، التعبيرات الأدبية، والقراءة السريعة مع الفهم الدقيق.',
+        studyPlanAr: 'اقرأ قصة واحدة أسبوعياً، ودوّن 20 كلمة جديدة من كل قصة، وأعد صياغة الاستنتاج النهائي بجملتك.',
         chapters: [
           {
-            title: 'صفحة 1 (الوحدة 1): متلازمات الأعمال والمشاريع والهندسة (Business & Project Collocations)',
-            summary: 'أهم التراكيب اللفظية في التقارير والاجتماعات وإدارة المشاريع.',
+            title: 'قصة 1: فضيحة في بوهيميا (A Scandal in Bohemia)',
+            summary: 'أول قصة: هولمز يواجه امرأة أذكى منه، ويشرح طريقة الاستنتاج.',
             keyPoints: [
-              'Carry out a survey (يجري مسحاً) | Meet a deadline (يلتزم بالموعد النهائي) | Reach a consensus (يتوصل لإجماع).',
-              'Sharp increase (زيادة حادة) | Viable solution (حل قابل للتطبيق) | Crucial role (دور حاسم).'
+              'لغة أدبية متقدمة: تعلّم التعبيرات الاصطلاحية من السياق.',
+              'الحوار الطويل يدرّبك على متابعة الفكرة بين عدة متحدثين.'
             ],
             examples: [
-              { en: 'Our survey team carried out a comprehensive inspection to meet the deadline.', pron: 'أور سيرڤي تيم كاريد أوت أ كومبريهينسيڤ إنسبكشن تو ميت ذا ديدلاين', ar: 'أجرى فريق المساحة لدينا فحصاً شاملاً للالتزام بالموعد النهائي.' }
-            ]
-          },
-          {
-            title: 'صفحة 2 (الوحدة 2): متلازمات الأبحاث والنقاشات الأكاديمية (Academic & Research Collocations)',
-            summary: 'الكلمات المتلازمة في كتابة الأبحاث، عرض الأدلة، وتفنيد الحجج.',
-            keyPoints: [
-              'Conduct research (يجري بحثاً) | Gather evidence (يجمع أدلة) | Draw a conclusion (يستخلص نتيجة) | Pose a challenge (يشكل تحدياً).'
-            ],
-            examples: [
-              { en: 'After gathering substantial evidence, the committee drew a clear conclusion.', pron: 'آفتر جاذرينج سَبستانشال إيڤيدنس، ذا كوميتي درو أ كلير كونكلوجن', ar: 'بعد جمع أدلة جوهرية، استخلصت اللجنة نتيجة واضحة.' }
-            ]
-          },
-          {
-            title: 'صفحة 3 (الوحدة 3): متلازمات النجاح وحل المشكلات واتخاذ القرار (Decision & Problem Solving)',
-            summary: 'كيف تعبر عن اتخاذ القرارات الحاسمة وتجاوز العقبات بلغة طبيعية.',
-            keyPoints: [
-              'Make an informed decision (يتخذ قراراً مدروساً) | Overcome obstacles (يتغلب على العقبات) | Seize an opportunity (يغتنم فرصة).'
-            ],
-            examples: [
-              { en: 'Accurate spatial data enables managers to make informed decisions quickly.', pron: 'أكيوريت سبيشال داتا إنيبلز مانجرز تو ميك إنفورمد ديسيجنز كويكلي', ar: 'تمكّن البيانات المكانية الدقيقة المديرين من اتخاذ قرارات مدروسة بسرعة.' }
-            ]
-          },
-          {
-            title: 'صفحة 4 (الوحدة 4): متلازمات الظروف والصفات القوية (Intensifying Adverbs & Adjectives)',
-            summary: 'بدائل احترافية لكلمة (Very) ترفع مستواك في الكتابة والتحدث فوراً.',
-            keyPoints: [
-              'بدلاً من (very important) قل: (crucially important / of paramount importance) | بدلاً من (very accurate) قل: (highly accurate / meticulously accurate).'
-            ],
-            examples: [
-              { en: 'It is of paramount importance that all safety protocols are strictly observed.', pron: 'إت إز أوف باراماونت إمبورتانس ذات أول سيفتي بروتوكولز آر ستريكتلي أوبزيرڤد', ar: 'من الأهمية القصوى أن تتم مراعاة جميع بروتوكولات السلامة بصرامة.' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'book_american_accent_cook',
-        shortAr: 'اللهجة الأمريكية',
-        cat: 'global_skills',
-        catLabel: 'كتب الصوتيات والنطق الأمريكي',
-        author: 'Ann Cook (Barron’s Educational Series)',
-        level: 'B1',
-        levelBadge: 'المستويات A2 - C1 (إتقان النطق الأمريكي)',
-        coverEmoji: '🎙️',
-        coverGradient: 'from-rose-700 to-indigo-950',
-        titleAr: 'كتاب التدريب على اللهجة والنطق الأمريكي: American Accent Training — Ann Cook',
-        titleEn: 'American Accent Training — Ann Cook (Intonation, Liaison & Pronunciation)',
-        pagesCount: '4 فصول صوتية وتطبيقية كاملة للقراءة (230 صفحة أصلية)',
-        summaryAr: 'المرجع الأشهر عالمياً لإتقان موسيقى الكلام الأمريكي (Intonation)، وربط الكلمات (Liaisons)، ونطق حرف R الأمريكي والـ Flap T وصوت الـ Schwa.',
-        studyPlanAr: 'اقرأ الفصول الأربعة واستمع للجمل وطبق نبرة الصوت الأمريكية بصوتك.',
-        chapters: [
-          {
-            title: 'صفحة 1 (الفصل 1): موسيقى الجملة الأمريكية وتشديد الكلمات الجديدة (American Intonation)',
-            summary: 'لماذا نرفع نبرة الصوت على الأسماء والأفعال الجديدة ونخفف الضمائر وحروف الجر؟',
-            keyPoints: [
-              'نشدد الأسماء والأفعال الرئيسية ونرفع نبرة الصوت قليلاً على الكلمة الجديدة التي تحمل المعلومة الأهم في الجملة.',
-              'نربط آخر حرف ساكن في الكلمة الأولى بأول حرف متحرك في الكلمة الثانية دون توقف (Liaisons).'
-            ],
-            examples: [
-              { en: 'What are you going to do about it right now?', pron: 'وَدر يو جونا دو أباودِت رايت ناو؟', ar: 'ماذا ستفعل حيال هذا الأمر الآن؟ (بالنطق الأمريكي المتصل).' }
-            ]
-          },
-          {
-            title: 'صفحة 2 (الفصل 2): قواعد الوصل الصوتي الأربع (Word Connections / Liaisons)',
-            summary: 'وصل ساكن بمتحرك، ساكن بنفس الساكن، ومتحرك بمتحرك عبر إدخال (w) أو (y) خفيفة.',
-            keyPoints: [
-              'عند التقاء متحرك بمتحرك مثل (Go out / Do it) ندخل صوت (w) خفيفاً: (Go-w-out / Do-w-it).',
-              'وعند التقاء (I / See / Be) بمتحرك ندخل صوت (y) خفيفاً: (I-y-agree / See-y-it).'
-            ],
-            examples: [
-              { en: 'I agree that we should go out and see it for ourselves.', pron: 'آي-يَجري ذات وي شود جو-وَاوت آند سي-يِت فور أور-سيلڤز', ar: 'أتفق على أنه ينبغي لنا الخروج ورؤيتها بأنفسنا.' }
-            ]
-          },
-          {
-            title: 'صفحة 3 (الفصل 3): إتقان صوت حرف R الأمريكي وصوت الـ Schwa الخفيف',
-            summary: 'كيف تنطق حرف R الأمريكي بوضوح دون لمس طرف اللسان لسقف الفم.',
-            keyPoints: [
-              'في اللهجة الأمريكية يُنطق حرف R دائماً أينما وقع في الكلمة (Car, Work, First, Water, Engineer) بتقعير اللسان للخلف قليلاً.'
-            ],
-            examples: [
-              { en: 'The first surveyor worked hard to verify the northern border.', pron: 'ذا فيرست سيرڤيير ووركت هارد تو ڤيريفاي ذا نورذرن بوردر', ar: 'عمل المساح الأول بجد للتحقق من الحدود الشمالية.' }
-            ]
-          },
-          {
-            title: 'صفحة 4 (الفصل 4): التشديد المقطعي في الكلمات المركبة والأسماء والأفعال (Syllable Stress)',
-            summary: 'الفرق النغمي بين الاسم المركب (GREENhouse) والصفة مع الاسم (green HOUSE).',
-            keyPoints: [
-              'في الأسماء المركبة (Compound Nouns مثل Notebook, Airport, Software, Benchmark) يقع التشديد الأقوى على الجزء الأول.'
-            ],
-            examples: [
-              { en: 'Please write the benchmark coordinates in your waterproof notebook.', pron: 'بليز رايت ذا بينتش-مارك كوأوردينيتس إن يور ووتر-بروف نوت-بوك', ar: 'من فضلك اكتب إحداثيات الروبير في دفترك المقاوم للماء.' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'book_interchange_intro_3',
-        shortAr: 'كامبريدج Interchange',
-        cat: 'global_skills',
-        catLabel: 'مناهج المحادثة والجامعات (Cambridge)',
-        author: 'Jack C. Richards (Cambridge University Press)',
-        level: 'A2',
-        levelBadge: 'المستويات A1 إلى B2 (منهج الكورسات المعتمدة)',
-        coverEmoji: '🗣️',
-        coverGradient: 'from-amber-600 to-red-900',
-        titleAr: 'سلسلة كامبريدج الشهيرة للمحادثة والاستماع: Interchange (Intro, Level 1, 2, 3)',
-        titleEn: 'Cambridge Interchange Fourth/Fifth Edition — Jack C. Richards',
-        pagesCount: '4 وحدات محادثة كاملة للقراءة والاستماع',
-        summaryAr: 'السلسلة المعتمدة في أشهر المراكز الثقافية والجامعات حول العالم لتعليم المحادثة التفاعلية والاستماع والقواعد الوظيفية من المستوى التمهيدي حتى فوق المتوسط.',
-        studyPlanAr: 'اقرأ محادثات الوحدات الأربع واستمع إليها وطبق قوالب الطلب والاقتراح.',
-        chapters: [
-          {
-            title: 'صفحة 1 (الوحدة 1): محادثات التعارف، الهوايات، والروتين اليومي (Interchange Intro & Level 1)',
-            summary: 'تطوير الطلاقة التلقائية في بناء العلاقات والتحدث عن الاهتمامات.',
-            keyPoints: [
-              'استخدام الأسئلة المتابعة (Follow-up Questions) لإبقاء المحادثة حية وتفاعلية مثل: (Really? How long have you been doing that?).'
-            ],
-            examples: [
-              { en: 'What do you like doing in your free time? I enjoy reading and learning languages.', pron: 'وَت دو يو لايك دوينج إن يور فري تايم؟ آي إنجوي ريدينج آند ليرنينج لانجويجز', ar: 'ماذا تحب أن تفعل في وقت فراغك؟ أستمتع بالقراءة وتعلم اللغات.' }
-            ]
-          },
-          {
-            title: 'صفحة 2 (الوحدة 2): الطلبات المهذبة والأعذار والاقتراحات (Would you mind...?)',
-            summary: 'قاعدة (Would you mind + V-ing) و(Do you mind if I...?) في الحياة والعمل.',
-            keyPoints: [
-              'انتبه: بعد (Would you mind...?) يأتي الفعل مضافاً له (-ing): مثل (Would you mind opening the window?).',
-              'وعند الموافقة وعدم الممانعة نقول: (Not at all! / No, of course not! = لا أمانع إطلاقاً، تفضل).'
-            ],
-            examples: [
-              { en: 'Would you mind sending me the updated coordinate file by email?', pron: 'وُد يو مايند سيندينج مي ذي أبديتد كوأوردينيت فايل باي إيميل؟', ar: 'هل تمانع في إرسال ملف الإحداثيات المحدث لي عبر البريد الإلكتروني؟' }
-            ]
-          },
-          {
-            title: 'صفحة 3 (الوحدة 3): وصف المدن، السفر، والتجارب الثقافية (Interchange Level 2)',
-            summary: 'استخدام الأسئلة غير المباشرة (Indirect Questions: Could you tell me where... is?).',
-            keyPoints: [
-              'في السؤال غير المباشر المهذب (Could you tell me where the station is?) نضع الفاعل قبل الفعل في الشطر الثاني.'
-            ],
-            examples: [
-              { en: 'Could you tell me what time the museum opens on Saturdays?', pron: 'كود يو تيل مي وَت تايم ذا ميوزيم أوبنز أون ساتردايز؟', ar: 'هل يمكنك إخباري في أي ساعة يفتح المتحف أيام السبت؟' }
-            ]
-          },
-          {
-            title: 'صفحة 4 (الوحدة 4): مناقشة الآراء وحل المشكلات المهنية (Interchange Level 3)',
-            summary: 'صياغة المقترحات وتقديم الحلول باستخدام (One option would be to... / Why don’t we...?).',
-            keyPoints: [
-              'لتقديم اقتراح احترافي في اجتماع: (One effective solution would be to automate the data entry process).'
-            ],
-            examples: [
-              { en: 'One way to improve site safety is to conduct daily five-minute briefings.', pron: 'وَن واي تو إمبروڤ سايت سيفتي إز تو كوندكت دايلي فايڤ-مينيت بريفينجز', ar: 'إحدى طرق تحسين سلامة الموقع هي إجراء اجتماعات توجيهية يومية لمدة خمس دقائق.' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'book_oxford_bookworms',
-        shortAr: 'روايات أكسفورد المتدرجة',
-        cat: 'global_skills',
-        catLabel: 'سلاسل القصص المتدرجة للمستويات (Oxford)',
-        author: 'Oxford University Press (Stages 1 to 6)',
-        level: 'A2',
-        levelBadge: 'متدرجة للمستويات الـ 6 (A1 → C1)',
-        coverEmoji: '📖',
-        coverGradient: 'from-emerald-600 to-cyan-900',
-        titleAr: 'سلسلة روايات وقصص أكسفورد المتدرجة للمستويات: Oxford Bookworms Library (Stages 1-6)',
-        titleEn: 'Oxford Bookworms Library — Graded Readers by Level (Stages 1 to 6)',
-        pagesCount: '4 فصول قصصية متدرجة كاملة للقراءة والاستماع',
-        summaryAr: 'أفضل طريقة لتثبيت الكلمات والقواعد بدون ملل هي قراءة القصص المكتوبة خصيصاً لمستواك: تبدأ المرحلة 1 بـ 400 كلمة أساسية (A1) وتتدرج حتى المرحلة 6 بـ 2500 كلمة (B2-C1).',
-        studyPlanAr: 'اقرأ الفصول القصصية الأربعة المتدرجة من السهل إلى المتقدم واستمع إليها بالصوت.',
-        chapters: [
-          {
-            title: 'صفحة 1 (قصة المرحلة 1 • A1): المفتاح الذهبي في المكتبة القديمة (The Golden Key)',
-            summary: 'قصة قصيرة مكتوبة بمفردات المستوى الأول (400 كلمة أساسية) لتعزيز طلاقة القراءة.',
-            keyPoints: [
-              'Stage 1 (400 headwords - A1): جمل قصيرة ومباشرة في المضارع والماضي البسيط تمنحك متعة القراءة بدون قاموس.'
-            ],
-            examples: [
-              { en: 'Extensive reading of graded stories is the fastest bridge to natural fluency.', pron: 'إكستينسيڤ ريدينج أوف جريدد ستوريز إز ذا فاستست بريدج تو ناتشورال فلوينسي', ar: 'القراءة الموسعة للقصص المتدرجة هي أسرع جسر للوصول إلى الطلاقة الطبيعية.' }
-            ]
-          },
-          {
-            title: 'صفحة 2 (قصة المرحلة 2 • A2): رحلة القطار عبر الجبال الضبابية (Journey Across the Mountains)',
-            summary: 'قصة مشوقة بمفردات المستوى الثاني (700 كلمة) تركز على الوصف والحوار.',
-            keyPoints: [
-              'Stage 2 (700 headwords - A2): تدربك على فهم المعنى من السياق وتثبيت حروف الجر والصفات.'
-            ],
-            examples: [
-              { en: 'From the train window, the passengers watched the morning mist rise above the valley.', pron: 'فروم ذا ترين ويندو، ذا باسينجرز ووتشد ذا مورنينج ميست رايز أباڤ ذا ڤالي', ar: 'من نافذة القطار، شاهد الركاب ضباب الصباح يرتفع فوق الوادي.' }
-            ]
-          },
-          {
-            title: 'صفحة 3 (قصة المرحلة 3 • B1): سر المنارة على الجزيرة البعيدة (The Lighthouse Mystery)',
-            summary: 'قصة للمستوى المتوسط (1000 - 1400 كلمة) غنية بالأزمنة التامة والروابط السببية.',
-            keyPoints: [
-              'Stage 3 & 4 (B1): تنقل القارئ إلى الجمل المركبة وتحليل دوافع الشخصيات.'
-            ],
-            examples: [
-              { en: 'Had the lighthouse keeper not lit the lamp in time, the ship would have hit the rocks.', pron: 'هاد ذا لايت-هاوس كيبر نوت لِت ذا لامب إن تايم، ذا شيب وُد هاڤ هِت ذا روكس', ar: 'لولا أن حارس المنارة أشعل المصباح في الوقت المناسب، لاصطدمت السفينة بالصخور.' }
-            ]
-          },
-          {
-            title: 'صفحة 4 (قصة المرحلة 5 & 6 • B2-C1): مهندس الجسر العظيم (The Master Bridge Builder)',
-            summary: 'فصل قصصي متقدم يروي كفاح فريق هندسي لبناء جسر معلق في ظروف مناخية قاسية.',
-            keyPoints: [
-              'Stage 5 & 6 (B2-C1): لغة أدبية رفيعة تثري حصيلتك من الكلمات الأكاديمية والوصفية.'
-            ],
-            examples: [
-              { en: 'Through perseverance and meticulous calculations, the suspension bridge stood as a monument to human ingenuity.', pron: 'ثرو بيرسيڤيرانس آند ميتيكيولس كالكوليشنز، ذا سَسبينشن بريدج ستود آز أ مونيومنت تو هيومان إنجينيويتي', ar: 'بفضل المثابرة والحسابات الدقيقة، وقف الجسر المعلق نصباً تذكارياً للعبقرية البشرية.' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'book_longman_preparation_toefl_ielts',
-        shortAr: 'تحضير TOEFL و IELTS',
-        cat: 'global_skills',
-        catLabel: 'كتب الاختبارات الدولية والأكاديمية',
-        author: 'Deborah Phillips / Cambridge IELTS Official',
-        level: 'C2',
-        levelBadge: 'المستويان C1 - C2 (الاحتراف الأكاديمي)',
-        coverEmoji: '🎓',
-        coverGradient: 'from-indigo-800 to-slate-950',
-        titleAr: 'المرجع الشامل للاختبارات الدولية والإنجليزية الأكاديمية: Cambridge IELTS & Longman TOEFL',
-        titleEn: 'Official Cambridge Guide to IELTS & Longman Preparation Course for the TOEFL Test',
-        pagesCount: '4 فصول استراتيجية كاملة للقراءة والتدريب (600 صفحة أصلية)',
-        summaryAr: 'الدليل الرسمي الكامل لإتقان المهارات الأربع (Listening, Reading, Writing, Speaking) على المستوى الأكاديمي والدولي (C1-C2) مع استراتيجيات الإجابة النموذجية.',
-        studyPlanAr: 'اقرأ الفصول الأربعة لإتقان المهارات الأربع في اختبارات IELTS و TOEFL.',
-        chapters: [
-          {
-            title: 'صفحة 1 (المهارة 1): استراتيجيات الاستماع الأكاديمي وتوقع الإجابة (IELTS & TOEFL Listening)',
-            summary: 'كيف تلتقط الإجابات من المحاضرات الجامعية والحوارات وتنتبه لمصائد تغيير الرأي (Distractors).',
-            keyPoints: [
-              'انتبه لمصائد التعديل (Self-Correction Distractors): عندما يقول المتحدث رقماً أو موعداً ثم يقول (Oh, wait, let’s make it Wednesday instead).'
-            ],
-            examples: [
-              { en: 'The seminar was originally scheduled for Tuesday, but it has been moved to Thursday morning.', pron: 'ذا سيمينار ووز أوريجينالي سكيدجولد فور تيوزداي، بَت إت هاز بين موڤد تو ثيرزداي مورنينج', ar: 'كانت الندوة مجدولة في الأصل ليوم الثلاثاء، لكن تم نقلها إلى صباح الخميس.' }
-            ]
-          },
-          {
-            title: 'صفحة 2 (المهارة 2): إتقان القراءة الأكاديمية وأسئلة المطابقة والاستنتاج (Academic Reading)',
-            summary: 'التعامل مع أسئلة Matching Headings و True/False/Not Given و Summary Completion.',
-            keyPoints: [
-              'عند حل سؤال (Matching Headings) اقرأ الجملة الأولى والثانية والأخيرة من الفقرة لتحديد الفكرة المهيمنة ولا تنخدع بكلمة فرعية مكررة.'
-            ],
-            examples: [
-              { en: 'While cost is a factor, the primary driver of automation is long-term reliability.', pron: 'وايل كوست إز أ فاكتور، ذا برايمري درايڤر أوف أوتوميشن إز لونج-تيرم ريلايابيليتي', ar: 'بينما تُعد التكلفة عاملاً، فإن المحرك الرئيسي للأتمتة هو الموثوقية طويلة الأمد.' }
-            ]
-          },
-          {
-            title: 'صفحة 3 (المهارة 3): الكتابة الأكاديمية (Writing Task 1 & Task 2 Essay Structure)',
-            summary: 'الهيكل القياسي لمقال الـ 250 كلمة ووصف الرسوم البيانية والخرائط الهندسية.',
-            keyPoints: [
-              'في Writing Task 2 اكتب مقدمة تعيد صياغة السؤال (Paraphrase + Thesis Statement)، فقرتين للعرض، وخاتمة تلخص رأيك بوضوح.',
-              'نوّع في تراكيب الجمل بين البسيطة والمركبة والشرطية والمبنية للمجهول.'
-            ],
-            examples: [
-              { en: 'In conclusion, investing in technological education yields enduring economic benefits.', pron: 'إن كونكلوجن، إنڤيستينج إن تكنولوجيكال إديوكيشن ييلدز إنديورينج إيكونوميك بينيفيتس', ar: 'وختاماً، فإن الاستثمار في التعليم التقني يحقق فوائد اقتصادية راسخة.' }
-            ]
-          },
-          {
-            title: 'صفحة 4 (المهارة 4): التحدث بطلاقة وثقة أمام الممتحن (Speaking Parts 1, 2 & 3)',
-            summary: 'كيف تتحدث لمدة دقيقتين متواصلتين في Part 2 وتناقش القضايا الفكرية في Part 3.',
-            keyPoints: [
-              'لا تجب بنعم أو لا فقط؛ طبّق قاعدة (Answer + Reason + Example) لتوسيع إجابتك بطلاقة طبيعية.'
-            ],
-            examples: [
-              { en: 'From my perspective, practical field training is indispensable for engineering graduates.', pron: 'فروم ماي بيرسبيكتيڤ، براكتيكال فيلد ترينينج إز إنديسبينسابل فور إنجينيرينج جرادويتس', ar: 'من وجهة نظري، يُعد التدريب الميداني العملي أمراً لا غنى عنه لخريجي الهندسة.' }
+              { en: '“You see, but you do not observe.”', ar: '«أنت ترى، لكنك لا تلاحظ.»' },
+              { en: 'It is a capital mistake to theorize before one has data.', ar: 'من أكبر الأخطاء أن تنظّر قبل أن تجمع المعلومات.' }
             ]
           }
         ]
@@ -14414,14 +13983,12 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       }
 
       // Render Books Shelf Grid
-      /* ---- المكتبة مجموعتين ----
-         ١) كتب ME Learning: كتب الأكاديمية نفسها، باسم ME Learning ومستواها، من غير نسبة لحد تاني.
-         ٢) كتب المصادر: كتب منشورة باسمها ومؤلفها، للاستعانة مش منسوبة لنا.
-         الترتيب جوه كل مجموعة من A1 لـ C2، والمجموعتين بالترتيب ده. */
+      /* ---- المكتبة قائمة واحدة ----
+         طلب صاحب المنصة (27 ديسمبر): قائمة كتب واحدة بس، من غير أي مجموعات أو عناوين فرعية،
+         وتبدأ من أول التاب. الحقل group موجود في بيانات الكتب ولو احتاجنا مجموعات تاني
+         نرجع نعرضه، بس مش بنعرضه دلوقتي. الترتيب من A1 لـ C2. */
       const ME_BOOK_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-      const meGroupBooks = filtered.filter(b => b.group === 'me');
-      const srcGroupBooks = filtered.filter(b => b.group !== 'me');
-      const byLevel = list => list.slice().sort((a, b) => {
+      const allShelfBooks = filtered.slice().sort((a, b) => {
         const d = ME_BOOK_LEVELS.indexOf(a.level) - ME_BOOK_LEVELS.indexOf(b.level);
         return d !== 0 ? d : String(a.titleAr).localeCompare(String(b.titleAr), 'ar');
       });
@@ -14459,7 +14026,6 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           openBookInAcademyReader(book.id, 0, false);
           showToast(`📖 تم فتح الكتاب: ${book.titleAr}`, 'success');
         });
-        /* الخيارين جنب بعض تحت كل كتاب: اقرا جوه المنصة، أو نزّل الملف. */
         tile.querySelector('.me-book-tile-read').addEventListener('click', () => {
           openBookPdfReaderModal(book.id);
         });
@@ -14469,34 +14035,12 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         return tile;
       }
 
-      function meBookGroupSection(title, subtitle, list, emptyLine) {
-        const sec = document.createElement('section');
-        sec.className = 'space-y-2.5 pt-1';
-        const head = document.createElement('div');
-        head.className = 'flex flex-wrap items-center justify-between gap-1';
-        head.innerHTML = `<h4 class="text-sm font-black text-slate-900">${title}</h4><span class="text-[10px] font-bold text-slate-500">${subtitle}</span>`;
-        sec.appendChild(head);
-        if (!list.length) {
-          const p = document.createElement('p');
-          p.className = 'p-4 rounded-2xl bg-white border border-dashed border-slate-300 text-[11px] font-bold text-slate-500 text-center';
-          p.textContent = emptyLine;
-          sec.appendChild(p);
-          return sec;
-        }
-        const grid = document.createElement('div');
-        grid.className = 'grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 items-stretch auto-rows-fr';
-        byLevel(list).forEach(book => grid.appendChild(meMakeBookTile(book)));
-        sec.appendChild(grid);
-        return sec;
-      }
-
-      shelfGridEl.className = 'block space-y-5';
+      shelfGridEl.className = 'grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 items-stretch auto-rows-fr';
       shelfGridEl.innerHTML = '';
-      shelfGridEl.appendChild(meBookGroupSection('كتب ME Learning', 'كتب الأكاديمية باسمها', meGroupBooks, 'مفيش كتب ME Learning نزلت لحد دلوقتي — هتظهر هنا أول ما تخلص.'));
-      shelfGridEl.appendChild(meBookGroupSection('كتب المصادر', 'كتب منشورة بأسمائها ومؤلفيها', srcGroupBooks, 'مفيش كتب مصادر.'));
+      allShelfBooks.forEach(book => shelfGridEl.appendChild(meMakeBookTile(book)));
 
       const headingEl = document.getElementById('books-grid-heading');
-      if (headingEl) headingEl.textContent = `📚 مكتبة الأكاديمية — ${meGroupBooks.length + srcGroupBooks.length} كتاب`;
+      if (headingEl) headingEl.textContent = `📚 مكتبة الأكاديمية — ${allShelfBooks.length} كتاب`;
     }
 
     // ==================== PERSONAL & JOB INTERVIEWS MASTERY ENGINE (المقابلات الشخصية واجتياز الـ INTERVIEW) ====================
