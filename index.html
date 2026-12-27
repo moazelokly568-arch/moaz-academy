@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T20:40">
+  <meta name="me-build" content="2026-12-27T21:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -29971,7 +29971,25 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
               });
               var rtlLine = rtlChars > 0 && rtlChars * 2 >= allChars;
               curItems.sort(function (a, b) { return rtlLine ? (b.x - a.x) : (a.x - b.x); });
-              var joined = curItems.map(function (it) { return it.str; }).join(' ').replace(/[ \t]{2,}/g, ' ').trim();
+              /* An Arabic PDF often emits every glyph as its own item, so a space between items
+                 would break the word apart. The space goes in only where the drawing actually left
+                 one: the gap between an item's edge and the next item's edge, measured against the
+                 item's own height. */
+              var joined = '';
+              var prevItem = null;
+              curItems.forEach(function (it) {
+                if (prevItem) {
+                  var h = Math.max(it.h || 0, prevItem.h || 0) || 10;
+                  var gap = rtlLine
+                    ? (prevItem.x - (it.x + (it.w || 0)))
+                    : (it.x - (prevItem.x + (prevItem.w || 0)));
+                  if (gap > h * 0.22) joined += ' ';
+                  else if (gap < -h * 1.2) joined += ' ';
+                }
+                joined += it.str;
+                prevItem = it;
+              });
+              joined = joined.replace(/[ \t]{2,}/g, ' ').trim();
               if (joined) lines.push({ t: joined, y: lineY, rtl: rtlLine });
               curItems = [];
               lineY = null;
@@ -29982,7 +30000,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
               var x = it.transform ? it.transform[4] : 0;
               if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) meFlushPdfLine();
               if (!curItems.length) lineY = y;
-              curItems.push({ str: it.str, x: x });
+              curItems.push({ str: it.str, x: x, w: (typeof it.width === 'number' ? it.width : 0), h: (typeof it.height === 'number' ? it.height : 0) });
               lastY = y;
             });
             meFlushPdfLine();
