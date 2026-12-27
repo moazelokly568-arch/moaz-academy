@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T20:10">
+  <meta name="me-build" content="2026-12-27T20:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -29949,22 +29949,43 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           return page.getTextContent().then(function (tc) {
             /* سطور الصفحة الأول، وبعدين نلزق السطور في فقرات: السطر اللي مش منتهي بجملة
                بيكمّل اللي بعده، والفراغ الكبير بين السطور يبدأ فقرة جديدة. */
+            /* A PDF draws a right-to-left line starting at its right edge, so the text items arrive
+               in visual order and joining them in that order reverses the words of an Arabic line.
+               Each item's own characters are already in logical order, so the line is rebuilt by
+               sorting its items by x - right to left for an Arabic line, left to right otherwise -
+               and the browser then does the bidi ordering, shaping and punctuation mirroring. */
             var lines = [];
-            var curLine = '';
+            var curItems = [];
+            var lineY = null;
             var lastY = null;
+            function meFlushPdfLine() {
+              if (!curItems.length) return;
+              var rtlChars = 0, allChars = 0;
+              curItems.forEach(function (it) {
+                for (var ci = 0; ci < it.str.length; ci++) {
+                  var cc = it.str.charCodeAt(ci);
+                  if (cc <= 32) continue;
+                  allChars++;
+                  if ((cc >= 0x0600 && cc <= 0x06FF) || (cc >= 0x0750 && cc <= 0x077F) || (cc >= 0xFB50 && cc <= 0xFEFF)) rtlChars++;
+                }
+              });
+              var rtlLine = rtlChars > 0 && rtlChars * 2 >= allChars;
+              curItems.sort(function (a, b) { return rtlLine ? (b.x - a.x) : (a.x - b.x); });
+              var joined = curItems.map(function (it) { return it.str; }).join(' ').replace(/[ \t]{2,}/g, ' ').trim();
+              if (joined) lines.push({ t: joined, y: lineY, rtl: rtlLine });
+              curItems = [];
+              lineY = null;
+            }
             (tc.items || []).forEach(function (it) {
               if (!it.str) return;
               var y = it.transform ? Math.round(it.transform[5]) : null;
-              if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) {
-                if (curLine.trim()) lines.push({ t: curLine.trim(), y: lastY });
-                curLine = '';
-              } else if (curLine) {
-                curLine += ' ';
-              }
-              curLine += it.str;
+              var x = it.transform ? it.transform[4] : 0;
+              if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) meFlushPdfLine();
+              if (!curItems.length) lineY = y;
+              curItems.push({ str: it.str, x: x });
               lastY = y;
             });
-            if (curLine.trim()) lines.push({ t: curLine.trim(), y: lastY });
+            meFlushPdfLine();
 
             var deltas = [];
             for (var ld = 1; ld < lines.length; ld++) {
@@ -29986,6 +30007,10 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
               else para += ' ' + lt;
             }
             if (para) paras.push(para);
+            /* A page is Arabic when at least half its lines are: then the column itself is right to
+               left, and a Latin word or a number inside an Arabic line keeps its own order because
+               the paragraph is laid out with the browser's bidi algorithm, not by hand. */
+            var pageRtl = lines.length > 0 && lines.filter(function (l) { return l.rtl; }).length * 2 >= lines.length;
             var text = paras.join('\n\n').replace(/[ \t]{2,}/g, ' ').trim();
             var slot = slots[i - 1];
             if (text.replace(/\s/g, '').length < 40) {
@@ -30013,10 +30038,21 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
               });
             }
             slot.body.innerHTML = '';
+            if (pageRtl) {
+              slot.body.style.direction = 'rtl';
+              slot.body.style.textAlign = 'right';
+              slot.body.style.fontFamily = 'Cairo,"Noto Naskh Arabic",system-ui,sans-serif';
+              slot.body.style.fontSize = '17.5px';
+            } else {
+              slot.body.style.direction = 'ltr';
+              slot.body.style.textAlign = 'left';
+              slot.body.style.fontFamily = 'Georgia,"Times New Roman",serif';
+            }
             text.split(/\n{2,}/).forEach(function (paraText) {
               if (!paraText.trim()) return;
               var pEl = document.createElement('p');
-              pEl.style.cssText = 'margin:0 0 9px;text-indent:0';
+              pEl.setAttribute('dir', pageRtl ? 'rtl' : 'ltr');
+              pEl.style.cssText = 'margin:0 0 9px;text-indent:0;unicode-bidi:plaintext';
               paraText.split(/(\s+)/).forEach(function (tok) {
                 if (!tok) return;
                 if (/^\s+$/.test(tok)) { pEl.appendChild(document.createTextNode(tok)); return; }
