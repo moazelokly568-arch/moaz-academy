@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T15:10">
+  <meta name="me-build" content="2026-12-27T15:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -29829,6 +29829,31 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       if (!modal || !pagesContainer) return;
 
       titleEl.textContent = `📕 قارئ PDF: ${book.titleAr} (${book.level})`;
+
+      /* الكتاب اللي ليه ملف PDF على الموقع: القارئ بيعرض الملف نفسه (نفس صفحات التنزيل)،
+         مش صفحات مرسومة من بيانات الكتاب. */
+      if (meBookPdfUrl(book)) {
+        var __sz = meBookPdfSizeText(book);
+        subEl.textContent = `${book.titleEn} • ${book.pdfPages ? book.pdfPages + ' صفحة A4' : 'ملف PDF كامل'}${__sz ? ' • ' + __sz : ''} — نفس الملف اللي بيتحمّل`;
+        var __tp = document.getElementById('btn-pdf-modal-view-pages');
+        var __te = document.getElementById('btn-pdf-modal-view-embed');
+        if (__tp) __tp.classList.add('hidden');
+        if (__te) __te.classList.add('hidden');
+        pagesContainer.classList.remove('hidden');
+        embedContainer.classList.add('hidden');
+        modal.classList.remove('hidden');
+        pagesContainer.innerHTML =
+          '<div class="w-full max-w-3xl shrink-0 bg-white rounded-2xl shadow-2xl border-2 border-slate-300 overflow-hidden">' +
+            '<div class="px-4 py-2 bg-slate-900 text-white text-xs font-extrabold flex items-center justify-between gap-2">' +
+              '<span>ملف الكتاب كامل' + (book.pdfPages ? ': ' + book.pdfPages + ' صفحة' : '') + '</span>' +
+              '<span class="text-teal-300 font-en">' + book.level + ' • ME Learning PDF</span>' +
+            '</div>' +
+            '<iframe src="' + meBookPdfAbsUrl(book) + '#view=FitH" class="w-full block border-0" style="height:72vh" title="PDF"></iframe>' +
+          '</div>' +
+          '<p class="w-full max-w-3xl shrink-0 text-center text-[11px] font-bold text-teal-200">ده نفس ملف الكتاب اللي بيتحمّل. لو الصفحات مش ظاهرة هنا (بيحصل جوه تيليجرام)، اضغط زر «تنزيل الكتاب PDF الآن» فوق.</p>';
+        return;
+      }
+
       subEl.textContent = `${book.titleEn} • ${book.chapters.length + 1} صفحات A4 جاهزة للقراءة والتنزيل المباشر`;
 
       pagesContainer.classList.remove('hidden');
@@ -29843,7 +29868,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 
         canvases.forEach((cnv, pIdx) => {
           const wrapper = document.createElement('div');
-          wrapper.className = 'w-full max-w-3xl bg-white rounded-2xl shadow-2xl border-2 border-slate-300 overflow-hidden';
+          /* shrink-0: الأب flex column، فمن غيرها الكارت كان بيتقلّص لشريط 56 بكسل والصفحة تتقص. */
+          wrapper.className = 'w-full max-w-3xl shrink-0 bg-white rounded-2xl shadow-2xl border-2 border-slate-300 overflow-hidden';
           const bar = document.createElement('div');
           bar.className = 'px-4 py-2 bg-slate-900 text-white text-xs font-extrabold flex items-center justify-between';
           bar.innerHTML = `
