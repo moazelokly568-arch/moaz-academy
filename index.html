@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-26T21:05">
+  <meta name="me-build" content="2026-12-27T08:53">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1671,7 +1671,9 @@ html[data-theme="dark"] .lis-step-body b { color: #e5e7eb; }
   display: flex; align-items: center; justify-content: center; }
 .mc-video:-webkit-full-screen { width: 100vw; height: 100vh; border-radius: 0; background: #000;
   display: flex; align-items: center; justify-content: center; }
-.mc-video.is-fs { width: 100vw; height: 100vh; border-radius: 0; background: #000;
+.mc-video.is-fs { position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  width: 100vw; height: 100vh; margin: 0; z-index: 9999;
+  border-radius: 0; background: #000;
   display: flex; align-items: center; justify-content: center; }
 .mc-video:fullscreen video { width: 100%; height: 100%; max-width: 100%; max-height: 100%;
   aspect-ratio: auto; object-fit: contain; background: #000; }
@@ -3845,7 +3847,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         </div>
 
         <div id="aa-course-player-wrap" class="rounded-2xl overflow-hidden border border-slate-200 bg-black">
-          <div class="relative w-full bg-black" style="padding-top: 56.25%;">
+          <div id="aa-course-film-box" class="mc-video relative w-full bg-black" data-mc-film style="aspect-ratio: 16 / 9; margin-top: 0;">
             <iframe id="aa-course-iframe" class="absolute inset-0 w-full h-full" src="about:blank" title="American Accent player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             <video id="aa-course-film" class="absolute inset-0 w-full h-full hidden bg-black" controls playsinline preload="metadata" onended="aaOwnDone(state.aaOpenOwnSlot)"></video>
             <button type="button" id="aa-course-film-fs" class="mc-fs-btn hidden" data-mc-fs aria-label="تكبير الشاشة">⛶</button>
@@ -34920,30 +34922,59 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         if (document.msExitFullscreen) { document.msExitFullscreen(); }
       } catch (e) {}
     }
+    /* Which box is filling the screen without the browser's own fullscreen. The Android shell has
+       no element fullscreen at all, and a WebView can expose it and then refuse it; in both cases
+       the film still has to fill the screen, so the box is stretched by class instead. */
+    var meFilmPseudoBox = null;
+    function meFilmSetPseudo(box, on) {
+      if (on) {
+        if (meFilmPseudoBox && meFilmPseudoBox !== box) meFilmSetPseudo(meFilmPseudoBox, false);
+        meFilmPseudoBox = box;
+        if (box) box.classList.add('is-fs');
+        document.documentElement.style.overflow = 'hidden';
+        if (document.body) document.body.style.overflow = 'hidden';
+      } else {
+        if (box) box.classList.remove('is-fs');
+        if (meFilmPseudoBox === box) meFilmPseudoBox = null;
+        if (!meFilmPseudoBox) {
+          document.documentElement.style.overflow = '';
+          if (document.body) document.body.style.overflow = '';
+        }
+      }
+      meFilmSyncButtons();
+    }
+    function meFilmEnterFallback(box, video) {
+      /* iOS has no element fullscreen but the video has its own, which is better than ours. */
+      if (video && typeof video.webkitEnterFullscreen === 'function') { meFilmIosFullscreen(video); return; }
+      meFilmSetPseudo(box, true);
+    }
     function meFilmToggleFullscreen(btn) {
       var box = meFilmBox(btn);
       var video = box ? box.querySelector('video') : null;
-      if (!box || !video) return;
+      if (!box) return;
       if (meFilmFullscreenEl()) { meFilmExitFullscreen(); return; }
+      if (meFilmPseudoBox === box) { meFilmSetPseudo(box, false); return; }
       var req = box.requestFullscreen || box.webkitRequestFullscreen ||
                 box.webkitRequestFullScreen || box.mozRequestFullScreen || box.msRequestFullscreen;
-      if (!req) { meFilmIosFullscreen(video); return; }
+      if (!req) { meFilmEnterFallback(box, video); return; }
       try {
         var p = req.call(box);
         if (p && typeof p.then === 'function') {
           p.then(function () { meFilmLockLandscape(); },
-                 function () { meFilmIosFullscreen(video); });
+                 function () { meFilmEnterFallback(box, video); });
         } else {
           meFilmLockLandscape();
         }
-      } catch (e) { meFilmIosFullscreen(video); }
+      } catch (e) { meFilmEnterFallback(box, video); }
     }
     function meFilmSyncButtons() {
-      var on = !!meFilmFullscreenEl();
+      var fsEl = meFilmFullscreenEl();
+      var on = !!fsEl || !!meFilmPseudoBox;
       if (on) meFilmLockLandscape(); else meFilmUnlockOrientation();
       var boxes = document.querySelectorAll('.mc-video[data-mc-film]');
       for (var b = 0; b < boxes.length; b++) {
-        if (on && boxes[b] === meFilmFullscreenEl()) boxes[b].classList.add('is-fs');
+        var mine = (boxes[b] === fsEl) || (boxes[b] === meFilmPseudoBox);
+        if (mine) boxes[b].classList.add('is-fs');
         else boxes[b].classList.remove('is-fs');
       }
       var btns = document.querySelectorAll('[data-mc-fs]');
@@ -34964,11 +34995,14 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       document.addEventListener(name, meFilmSyncButtons);
     });
     /* Android's back gesture leaves fullscreen on its own; keep the button honest when it does. */
-    window.addEventListener('popstate', function () { setTimeout(meFilmSyncButtons, 60); });
+    window.addEventListener('popstate', function () {
+      if (meFilmPseudoBox) meFilmSetPseudo(meFilmPseudoBox, false);
+      setTimeout(meFilmSyncButtons, 60);
+    });
     document.addEventListener('keydown', function (ev) {
-      if ((ev.key === 'Escape' || ev.key === 'Esc') && meFilmFullscreenEl()) {
-        meFilmExitFullscreen();
-        setTimeout(meFilmSyncButtons, 60);
+      if (ev.key === 'Escape' || ev.key === 'Esc') {
+        if (meFilmPseudoBox) { meFilmSetPseudo(meFilmPseudoBox, false); return; }
+        if (meFilmFullscreenEl()) { meFilmExitFullscreen(); setTimeout(meFilmSyncButtons, 60); }
       }
     });
 
