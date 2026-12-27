@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T16:05">
+  <meta name="me-build" content="2026-12-27T16:15">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2658,6 +2658,10 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               <div class="flex gap-2">
                 <input id="auth-modal-admin-pin-input" type="password" dir="ltr" autocomplete="current-password" spellcheck="false" placeholder="أدخل كلمة مرور حساب الإدارة..." class="font-en flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-400" />
                 <button type="button" id="btn-auth-modal-verify-admin-pin" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shrink-0 transition">🔓 تحقق ودخول</button>
+              <button type="button" id="btn-auth-modal-google-login" class="w-full px-4 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 border border-slate-300 text-xs font-extrabold flex items-center justify-center gap-2">
+                <span class="font-en font-black text-[14px] text-[#4285F4]">G</span>
+                <span>الدخول بحساب جوجل</span>
+              </button>
               </div>
             </div>
             <div id="auth-modal-admin-pin-error" class="hidden p-2 rounded-xl bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-extrabold"></div>
@@ -5381,6 +5385,10 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <span class="text-[11px] text-slate-300 font-semibold">🔒 عند تسجيل الدخول بحساب الإدارة يتم ربط ومزامنة جميع الطلاب والاشتراكات بين كل الهواتف تلقائياً.</span>
             <button type="button" id="btn-admin-login" class="px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">🔓 دخول بوابة الإدارة</button>
+            <button type="button" id="btn-admin-google-login" class="px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 border border-slate-300 text-xs sm:text-sm font-black shadow transition flex items-center gap-2">
+              <span class="font-en font-black text-[15px] text-[#4285F4]">G</span>
+              <span>الدخول بحساب جوجل</span>
+            </button>
           </div>
         </div>
 
@@ -13696,6 +13704,12 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       }
     ];
 
+    /* كتب أ. إبراهيم عادل اتشالت من المكتبة بطلب صاحب المنصة (27 ديسمبر): مش كتب ME Learning
+       ومش كتاب مصدر منشور باسم مؤلفه. البيانات لسه في الملف، فالرجوع فيها سطر واحد: امسح الفلتر ده. */
+    for (let __bi = ENGLISH_BOOKS_LIBRARY.length - 1; __bi >= 0; __bi--) {
+      if (ENGLISH_BOOKS_LIBRARY[__bi].cat === 'ibrahim_adel') ENGLISH_BOOKS_LIBRARY.splice(__bi, 1);
+    }
+
     // Helper that guarantees every single chapter/page of all 16 books has complete textbook content, reading passage, vocabulary table, and interactive page quiz
     function getEnrichedBookChapter(book, chIdx) {
       const ch = book.chapters[chIdx] || book.chapters[0];
@@ -14411,28 +14425,24 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         let shortTitle = String(book.titleAr || '').replace(/^كتاب\s+/, '');
         const colon = shortTitle.indexOf(':');
         if (colon > 0) shortTitle = shortTitle.slice(0, colon);
-        if (shortTitle.length > 46) shortTitle = shortTitle.slice(0, 44) + '…';
+        if (shortTitle.length > 74) shortTitle = shortTitle.slice(0, 72) + '…';
 
         const tile = document.createElement('div');
-        tile.className = `flex flex-col items-center gap-1 p-1.5 rounded-2xl transition ${isSel ? 'bg-teal-50 ring-2 ring-teal-500/40' : ''}`;
+        tile.className = `h-full flex flex-col p-1.5 rounded-2xl transition ${isSel ? 'bg-teal-50 ring-2 ring-teal-500/40' : ''}`;
         tile.innerHTML = `
-          <button type="button" class="me-book-tile-open w-full flex flex-col items-center gap-1.5 active:scale-95 transition" title="${book.titleAr}">
+          <button type="button" class="me-book-tile-open w-full h-full flex flex-col items-center gap-1.5 active:scale-95 transition" title="${book.titleAr}">
             <span class="relative w-full aspect-square rounded-2xl bg-gradient-to-br ${book.coverGradient} shadow-md flex items-center justify-center overflow-hidden">
               <span class="text-[26px] leading-none">${book.coverEmoji || '📘'}</span>
               <span class="absolute top-1 right-1 px-1.5 py-[1px] rounded-md bg-white/95 text-slate-900 text-[9px] font-black font-en">${book.level}</span>
               ${book.pdf ? '<span class="absolute top-1 left-1 px-1 py-[1px] rounded bg-black/35 text-white text-[8px] font-black font-en">PDF</span>' : ''}
               ${isDone ? '<span class="absolute bottom-1 right-1 text-[11px]">✅</span>' : bReadPages > 0 ? `<span class="absolute bottom-1 right-1 px-1 py-[1px] rounded bg-black/40 text-white text-[9px] font-bold font-en">${bReadPages}/${(book.chapters || []).length}</span>` : ''}
             </span>
-            <span class="text-[10.5px] font-extrabold text-slate-800 leading-tight text-center line-clamp-2 min-h-[26px]">${shortTitle}</span>
+            <span class="w-full text-[10.5px] font-extrabold text-slate-800 leading-snug text-center line-clamp-3 min-h-[44px]">${shortTitle}</span>
           </button>
-          <button type="button" class="me-book-tile-dl w-full py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[9.5px] font-black transition">📥 تنزيل PDF</button>
         `;
         tile.querySelector('.me-book-tile-open').addEventListener('click', () => {
           openBookInAcademyReader(book.id, 0, false);
           showToast(`📖 تم فتح الكتاب: ${book.titleAr}`, 'success');
-        });
-        tile.querySelector('.me-book-tile-dl').addEventListener('click', () => {
-          downloadBookAsPdfFile(book.id);
         });
         return tile;
       }
@@ -14452,7 +14462,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           return sec;
         }
         const grid = document.createElement('div');
-        grid.className = 'grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5';
+        grid.className = 'grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 items-stretch auto-rows-fr';
         byLevel(list).forEach(book => grid.appendChild(meMakeBookTile(book)));
         sec.appendChild(grid);
         return sec;
@@ -28615,6 +28625,17 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       if (btnAuthVerifyPin) {
         btnAuthVerifyPin.addEventListener('click', verifyFirstTimeAuthAdminPin);
       }
+      const btnAuthGoogle = document.getElementById('btn-auth-modal-google-login');
+      if (btnAuthGoogle) {
+        btnAuthGoogle.addEventListener('click', async () => {
+          const ok = await window.meAdminGoogleSignIn(btnAuthGoogle);
+          if (ok) {
+            const gate = document.getElementById('student-auth-modal');
+            if (gate) gate.classList.add('hidden');
+            try { if (typeof switchTab === 'function') switchTab('admin'); } catch (e) {}
+          }
+        });
+      }
       if (authAdminPinInput) {
         authAdminPinInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
@@ -31236,6 +31257,14 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       }
 
       if (adminLoginBtn) adminLoginBtn.addEventListener('click', handleAdminPortalLogin);
+      /* الدخول بحساب جوجل جنب البريد وكلمة المرور: نفس التحقق بعد جوجل. */
+      const adminGoogleBtn = document.getElementById('btn-admin-google-login');
+      if (adminGoogleBtn) {
+        adminGoogleBtn.addEventListener('click', async () => {
+          const ok = await window.meAdminGoogleSignIn(adminGoogleBtn);
+          if (ok) { try { if (typeof switchTab === 'function') switchTab('admin'); } catch (e) {} }
+        });
+      }
       if (adminPinInput) {
         adminPinInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
@@ -36654,6 +36683,46 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       showToast('🔒 لوحة الإدارة مقفلة: تحتاج تسجيل الدخول الآمن (Firebase) قبل الاستخدام.', 'error');
     } catch (e) {}
     return false;
+  };
+
+  /* ---- الدخول بحساب جوجل للإدارة ----
+     لوحة الإدارة كانت بتقبل بريد وكلمة مرور بس، وحساب صاحب المنصة بيدخل بجوجل. ده نفس الطريق
+     اللي بيتحقق منه الحساب: جوجل ← الحساب موثّق ← سجل /admins للـ uid. مفيش أي فتح زيادة. */
+  window.meAdminGoogleSignIn = async function (btn) {
+    const oldLabel = btn ? btn.textContent : '';
+    try {
+      if (btn) { btn.disabled = true; btn.textContent = '... جاري الدخول بجوجل'; }
+      await ready();
+      if (!auth) throw new Error('no-auth');
+      const provider = new fb.auth.GoogleAuthProvider();
+      try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
+      const cred = await auth.signInWithPopup(provider);
+      const u = cred && cred.user;
+      if (!u) throw new Error('no-user');
+      if (u.emailVerified !== true) {
+        try { await u.sendEmailVerification(); } catch (e) {}
+        await auth.signOut();
+        try { showToast('📧 الحساب ده محتاج تحقق من البريد. افتح الرابط اللي اتبعت وبعدها ادخل تاني.', 'error'); } catch (e) {}
+        return false;
+      }
+      const a = await fs.collection('admins').doc(u.uid).get();
+      if (!a.exists) {
+        await auth.signOut();
+        try { showToast('⛔ الحساب ده مش حساب إدارة — مفيش سجل إدارة ليه.', 'error'); } catch (e) {}
+        return false;
+      }
+      isAdmin = true;
+      try { await window.ME_ADMIN.check(); } catch (e) {}
+      try { if (typeof activateOfficialAdminAccountSession === 'function') activateOfficialAdminAccountSession(true); } catch (e) {}
+      try { showToast('✅ تم الدخول بحساب جوجل', 'success'); } catch (e) {}
+      return true;
+    } catch (e) {
+      const code = (e && (e.code || e.message)) || 'error';
+      try { showToast('⚠️ دخول جوجل ما نجحش: ' + code, 'error'); } catch (e2) {}
+      return false;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = oldLabel || 'الدخول بحساب جوجل'; }
+    }
   };
 
   /* keepStoredAccess: used by the push. A client writing to a document that does not exist must not
