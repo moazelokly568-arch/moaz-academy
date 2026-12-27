@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T17:50">
+  <meta name="me-build" content="2026-12-27T18:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2420,6 +2420,18 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       <!-- Modal Body: Rendered High-Res A4 PDF Pages Scroll View + Embedded PDF Object -->
       <div id="pdf-modal-pages-container" style="touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;" class="flex-1 overflow-y-auto p-0 sm:p-6 space-y-0 sm:space-y-6 bg-slate-900 sm:bg-slate-800/90 custom-scrollbar flex flex-col items-stretch sm:items-center">
         <!-- Populated dynamically with rendered A4 PDF Canvas/Image pages -->
+      </div>
+      <!-- بطاقة معنى الكلمة (تظهر لما الطالب يدوس على كلمة في وضع النص) -->
+      <div id="me-word-pop" style="display:none;position:fixed;left:8px;right:8px;bottom:64px;z-index:80" class="bg-slate-900 text-white rounded-2xl border-2 border-teal-400 shadow-2xl p-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p id="me-word-pop-word" style="direction:ltr;text-align:left" class="font-en text-base font-black text-amber-300 truncate"></p>
+            <p id="me-word-pop-pron" class="text-[11px] font-bold text-teal-300 mt-0.5"></p>
+            <p id="me-word-pop-ar" class="text-sm font-extrabold text-white mt-1"></p>
+            <p id="me-word-pop-meta" class="text-[10.5px] font-bold text-slate-400 mt-1"></p>
+          </div>
+          <button type="button" id="me-word-pop-close" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-black shrink-0">✕</button>
+        </div>
       </div>
       <div id="pdf-modal-embed-container" class="hidden flex-1 bg-slate-950 relative">
         <iframe id="pdf-modal-iframe" class="w-full h-full border-0" title="PDF Viewer"></iframe>
@@ -29683,6 +29695,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       if (mePdfCtx && mePdfCtx.pdf) mePdfRenderCurrentMode();
     }
     function mePdfInitZoomControls() {
+      var pc = document.getElementById('me-word-pop-close');
+      if (pc && !pc.dataset.meWired) { pc.dataset.meWired = '1'; pc.addEventListener('click', meHideWordPop); }
       var bPage = document.getElementById('btn-pdf-mode-page');
       var bText = document.getElementById('btn-pdf-mode-text');
       if (bPage && !bPage.dataset.meModeWired) {
@@ -29700,6 +29714,92 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         if (fit) fit.addEventListener('click', function () { mePdfZoom = 1; mePdfApplyZoom(); });
       }
     }
+    /* ==================== معنى الكلمة بلمسة ====================
+       نفس بنك الكلمات اللي المنصة بتستخدمه (VOCAB_DATA و W5000_DATA)، مفيش قاموس تاني.
+       لو الكلمة مش موجودة بنقولها صريحة، ومبنخترعش ترجمة. */
+    var meWordIndex = null;
+    function meNormWord(w) {
+      return String(w || '').toLowerCase().replace(/[^a-z'-]/g, '').replace(/^['-]+|['-]+$/g, '');
+    }
+    function meBuildWordIndex() {
+      var idx = {};
+      function add(raw, ar, pron, meta) {
+        if (!raw || !ar) return;
+        String(raw).split(/\s*\/\s*|\s*&\s*|,/).forEach(function (part) {
+          var k = meNormWord(part);
+          if (!k || k.length < 1) return;
+          if (!idx[k]) idx[k] = { w: String(part).trim(), ar: ar, pron: pron || '', meta: meta || '' };
+        });
+      }
+      try {
+        if (typeof VOCAB_DATA !== 'undefined' && Array.isArray(VOCAB_DATA)) {
+          VOCAB_DATA.forEach(function (v) { add(v.en, v.ar, v.pron, v.level ? ('مستوى ' + v.level) : ''); });
+        }
+      } catch (e) {}
+      try {
+        if (typeof W5000_DATA !== 'undefined' && Array.isArray(W5000_DATA)) {
+          W5000_DATA.forEach(function (row) {
+            if (Array.isArray(row) && row.length >= 3) add(row[1], row[2], row[5], row[3] ? String(row[3]) : '');
+          });
+        }
+      } catch (e) {}
+      meWordIndex = idx;
+      return idx;
+    }
+    function meLookupWord(raw) {
+      var idx = meWordIndex || meBuildWordIndex();
+      var w = meNormWord(raw);
+      if (!w) return null;
+      var tries = [w];
+      if (/ies$/.test(w)) tries.push(w.replace(/ies$/, 'y'));
+      if (/ves$/.test(w)) tries.push(w.replace(/ves$/, 'f'));
+      if (/es$/.test(w)) tries.push(w.slice(0, -2));
+      if (/s$/.test(w)) tries.push(w.slice(0, -1));
+      if (/ied$/.test(w)) tries.push(w.replace(/ied$/, 'y'));
+      if (/ed$/.test(w)) { tries.push(w.slice(0, -2)); tries.push(w.slice(0, -1)); }
+      if (/ing$/.test(w)) { tries.push(w.slice(0, -3)); tries.push(w.slice(0, -3) + 'e'); }
+      if (/ly$/.test(w)) tries.push(w.slice(0, -2));
+      for (var i = 0; i < tries.length; i++) {
+        if (idx[tries[i]]) return idx[tries[i]];
+      }
+      return null;
+    }
+    function meHideWordPop() {
+      var p = document.getElementById('me-word-pop');
+      if (p) p.style.display = 'none';
+    }
+    function meShowWordPop(raw) {
+      var pop = document.getElementById('me-word-pop');
+      if (!pop) return;
+      var hit = meLookupWord(raw);
+      var wEl = document.getElementById('me-word-pop-word');
+      var pEl = document.getElementById('me-word-pop-pron');
+      var aEl = document.getElementById('me-word-pop-ar');
+      var mEl = document.getElementById('me-word-pop-meta');
+      if (wEl) wEl.textContent = String(raw || '').replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, '');
+      if (hit) {
+        if (pEl) { pEl.textContent = hit.pron ? ('النطق: ' + hit.pron) : ''; pEl.style.display = hit.pron ? '' : 'none'; }
+        if (aEl) aEl.textContent = hit.ar;
+        if (mEl) mEl.textContent = hit.meta || '';
+      } else {
+        if (pEl) pEl.style.display = 'none';
+        if (aEl) aEl.textContent = 'الكلمة دي مش موجودة في بنك الكلمات، فمفيش ترجمة جاهزة لها.';
+        if (mEl) mEl.textContent = 'مش بنخترع ترجمة. جرّب كلمة تانية.';
+      }
+      pop.style.display = 'block';
+    }
+    function meWordTapHandler(ev) {
+      var t = ev.target;
+      while (t && t !== ev.currentTarget) {
+        if (t.classList && t.classList.contains('me-w')) {
+          meShowWordPop(t.getAttribute('data-w') || t.textContent);
+          return;
+        }
+        t = t.parentElement;
+      }
+      meHideWordPop();
+    }
+
     function meRenderRealBookPages(book, container, subEl) {
       /* القارئ له وضعين: «صفحة» (صفحة الكتاب زي ما هي) و«نص» (نص الصفحة في عمود مريح).
          الوضع الافتراضي صفحة بملاءمة العرض، يعني الصفحة كاملة باينة من غير سحب أفقي. */
@@ -29809,7 +29909,15 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var wrap = document.createElement('div');
       wrap.className = 'w-full max-w-2xl mx-auto bg-white text-slate-900 rounded-none sm:rounded-2xl';
       wrap.style.padding = '10px 16px 24px';
+      var hint = document.createElement('div');
+      hint.style.cssText = 'direction:rtl;text-align:right;font:800 11px Cairo,system-ui,sans-serif;color:#0f766e;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:8px 10px;margin-bottom:6px';
+      hint.textContent = '👆 دوس على أي كلمة إنجليزية تشوف معناها من بنك كلمات المنصة.';
+      wrap.appendChild(hint);
       container.appendChild(wrap);
+      if (!container.dataset.meWordWired) {
+        container.dataset.meWordWired = '1';
+        container.addEventListener('click', meWordTapHandler);
+      }
 
       var slots = [];
       var done = {};
@@ -29874,7 +29982,19 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
                 if (i === 1 && subEl && ctx.baseSub) subEl.textContent = ctx.baseSub;
               });
             }
-            slot.body.textContent = text;
+            slot.body.innerHTML = '';
+            var frag = document.createDocumentFragment();
+            text.split(/(\s+)/).forEach(function (tok) {
+              if (!tok) return;
+              if (/^\s+$/.test(tok)) { frag.appendChild(document.createTextNode(tok)); return; }
+              var sp = document.createElement('span');
+              sp.className = 'me-w';
+              sp.setAttribute('data-w', tok);
+              sp.style.cursor = 'pointer';
+              sp.textContent = tok;
+              frag.appendChild(sp);
+            });
+            slot.body.appendChild(frag);
             done[i] = true;
             busy[i] = false;
             if (i === 1 && subEl && ctx.baseSub) subEl.textContent = ctx.baseSub;
