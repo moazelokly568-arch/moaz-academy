@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T16:30">
+  <meta name="me-build" content="2026-12-27T16:35">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2396,11 +2396,12 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
   </div>
 
   <!-- Dedicated In-App PDF Book Preview & Reader Modal -->
-  <div id="pdf-book-preview-modal" class="fixed inset-0 z-[65] hidden bg-slate-950/85 backdrop-blur-md flex flex-col p-2 sm:p-5 no-print">
-    <div class="bg-slate-900 text-white rounded-3xl max-w-6xl w-full mx-auto flex-1 flex flex-col overflow-hidden shadow-2xl border-2 border-teal-400/50">
+  <div id="pdf-book-preview-modal" class="fixed inset-0 z-[65] hidden bg-slate-950 flex flex-col p-0 sm:p-5 no-print">
+    <div class="bg-slate-900 text-white rounded-none sm:rounded-3xl max-w-none sm:max-w-6xl w-full mx-auto flex-1 flex flex-col overflow-hidden shadow-2xl border-0 sm:border-2 sm:border-teal-400/50">
       <!-- Modal Top Bar -->
-      <div class="px-4 sm:px-6 py-3.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
+      <div class="px-2 sm:px-6 py-2.5 sm:py-3.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" id="btn-pdf-modal-back" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black shrink-0">→ رجوع للمكتبة</button>
+        <div class="flex items-center gap-3 min-w-0 flex-1">
           <span class="px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-extrabold font-en">PDF READER</span>
           <div>
             <h3 id="pdf-modal-book-title" class="text-sm sm:text-lg font-extrabold text-white">قارئ كتاب الـ PDF</h3>
@@ -2425,7 +2426,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       </div>
 
       <!-- Modal Body: Rendered High-Res A4 PDF Pages Scroll View + Embedded PDF Object -->
-      <div id="pdf-modal-pages-container" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 bg-slate-800/90 custom-scrollbar flex flex-col items-center">
+      <div id="pdf-modal-pages-container" class="flex-1 overflow-y-auto p-0 sm:p-6 space-y-0 sm:space-y-6 bg-slate-900 sm:bg-slate-800/90 custom-scrollbar flex flex-col items-stretch sm:items-center">
         <!-- Populated dynamically with rendered A4 PDF Canvas/Image pages -->
       </div>
       <div id="pdf-modal-embed-container" class="hidden flex-1 bg-slate-950 relative">
@@ -29961,7 +29962,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             cnv.height = Math.round(vp.height);
             cnv.className = 'w-full h-auto block';
             var wrap = document.createElement('div');
-            wrap.className = 'w-full max-w-3xl shrink-0 bg-white rounded-2xl shadow-2xl border-2 border-slate-300 overflow-hidden';
+            wrap.className = 'w-full max-w-none sm:max-w-3xl shrink-0 bg-white rounded-none sm:rounded-2xl shadow-none sm:shadow-2xl border-0 sm:border-2 sm:border-slate-300 overflow-hidden';
             var bar = document.createElement('div');
             bar.className = 'px-4 py-2 bg-slate-900 text-white text-xs font-extrabold flex items-center justify-between gap-2';
             bar.innerHTML = '<span>صفحة ' + seq + ' من ' + total + '</span><span class="text-teal-300 font-en">' + book.level + ' • ME Learning PDF</span>';
@@ -30018,33 +30019,74 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 
       showToast(`📖 جاري تجهيز صفحات الـ PDF لكتاب: ${book.titleAr}...`, 'info');
 
-      setTimeout(() => {
-        const canvases = renderBookPagesToCanvases(book);
-        pagesContainer.innerHTML = '';
+      /* صفحات HTML بحريّة طبيعية: كل سطر تحت اللي قبله، بتلتف لوحدها، ومفيش أي إحداثيات ثابتة
+         تخلّي الكلام يتراكب (اللي كان بيحصل مع الرسم على canvas). */
+      pagesContainer.innerHTML = '';
+      pagesContainer.appendChild(meBookCoverCard(book));
+      book.chapters.forEach((ch, idx) => {
+        pagesContainer.appendChild(meBookChapterCard(book, ch, idx));
+      });
+    }
 
-        canvases.forEach((cnv, pIdx) => {
-          const wrapper = document.createElement('div');
-          /* shrink-0: الأب flex column، فمن غيرها الكارت كان بيتقلّص لشريط 56 بكسل والصفحة تتقص. */
-          wrapper.className = 'w-full max-w-3xl shrink-0 bg-white rounded-2xl shadow-2xl border-2 border-slate-300 overflow-hidden';
-          const bar = document.createElement('div');
-          bar.className = 'px-4 py-2 bg-slate-900 text-white text-xs font-extrabold flex items-center justify-between';
-          bar.innerHTML = `
-            <span>📄 صفحة PDF رقم ${pIdx + 1} من ${canvases.length} ${pIdx === 0 ? '(غلاف الكتاب)' : `(الفصل ${pIdx})`}</span>
-            <span class="text-teal-300 font-en">${book.level} • ME Learning PDF</span>
-          `;
-          cnv.className = 'w-full h-auto block';
-          wrapper.appendChild(bar);
-          wrapper.appendChild(cnv);
-          pagesContainer.appendChild(wrapper);
-        });
-
-        try {
-          if (activePdfBlobUrl) URL.revokeObjectURL(activePdfBlobUrl);
-          const pdfBlob = buildMultiPagePdfBlobFromCanvases(canvases);
-          activePdfBlobUrl = URL.createObjectURL(pdfBlob);
-          if (iframe) iframe.src = activePdfBlobUrl;
-        } catch (e) {}
-      }, 40);
+    function meBookPageCard(inner) {
+      const card = document.createElement('div');
+      card.className = 'w-full max-w-none sm:max-w-3xl shrink-0 bg-white text-slate-900 sm:rounded-2xl sm:border-2 sm:border-slate-300 shadow-none sm:shadow-2xl overflow-hidden';
+      card.innerHTML = inner;
+      return card;
+    }
+    function meEsc(t) {
+      return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function meBookCoverCard(book) {
+      return meBookPageCard(
+        '<div class="px-4 py-2 bg-slate-900 text-white text-[11px] font-extrabold flex items-center justify-between gap-2">' +
+          '<span>غلاف الكتاب</span><span class="text-teal-300 font-en">' + meEsc(book.level) + ' • ME Learning</span>' +
+        '</div>' +
+        '<div class="p-5 sm:p-8 space-y-4 text-center">' +
+          '<p class="text-[10px] font-black tracking-wide text-indigo-700">ME LEARNING ENGLISH ACADEMY</p>' +
+          '<div class="text-4xl">' + meEsc(book.coverEmoji || '📘') + '</div>' +
+          '<h2 class="text-lg sm:text-2xl font-black leading-snug">' + meEsc(book.titleAr) + '</h2>' +
+          '<p class="text-[11px] sm:text-sm font-bold text-teal-700" dir="ltr">' + meEsc(book.titleEn) + '</p>' +
+          '<p class="text-[11px] font-bold text-slate-600">' + meEsc(book.author) + '</p>' +
+          '<p class="text-[12px] leading-relaxed text-slate-700 text-right">' + meEsc(book.summaryAr) + '</p>' +
+        '</div>'
+      );
+    }
+    function meBookChapterCard(book, ch, idx) {
+      const pts = (ch.keyPoints || []).map(p => '<li>' + meEsc(p) + '</li>').join('');
+      const pass = ch.readingPassage ? (
+        '<h4 class="text-[12px] font-black text-indigo-800 mt-4 mb-1">' + meEsc(ch.readingPassage.title || 'نص القراءة') + '</h4>' +
+        (ch.readingPassage.lines || []).map(l =>
+          '<div class="py-1.5 border-b border-slate-100 last:border-0">' +
+            '<p class="text-[12px] font-bold text-slate-900" dir="ltr">' + meEsc(l.en) + '</p>' +
+            '<p class="text-[11px] text-amber-700">' + meEsc(l.pron) + '</p>' +
+            '<p class="text-[11px] text-slate-600">' + meEsc(l.ar) + '</p>' +
+          '</div>').join('')
+      ) : '';
+      const vocab = (ch.vocabTable || []).length ? (
+        '<h4 class="text-[12px] font-black text-indigo-800 mt-4 mb-1">جدول المفردات</h4>' +
+        '<div class="divide-y divide-slate-100">' +
+        (ch.vocabTable || []).map(v =>
+          '<div class="py-1.5 flex flex-wrap items-baseline gap-x-2">' +
+            '<span class="text-[12px] font-black text-slate-900" dir="ltr">' + meEsc(v.en) + '</span>' +
+            '<span class="text-[11px] text-amber-700">' + meEsc(v.pron) + '</span>' +
+            '<span class="text-[11px] text-slate-600">' + meEsc(v.ar) + '</span>' +
+          '</div>').join('') + '</div>'
+      ) : '';
+      const body = String(ch.lessonBodyAr || '').split('\n').map(t => '<p class="text-[12px] leading-loose text-slate-800 mb-2 text-right">' + meEsc(t) + '</p>').join('');
+      return meBookPageCard(
+        '<div class="px-4 py-2 bg-slate-900 text-white text-[11px] font-extrabold flex items-center justify-between gap-2">' +
+          '<span>صفحة ' + (idx + 1) + ' من ' + book.chapters.length + '</span>' +
+          '<span class="text-teal-300 font-en">' + meEsc(book.level) + ' • ME Learning</span>' +
+        '</div>' +
+        '<div class="p-4 sm:p-7 space-y-2">' +
+          '<h3 class="text-base sm:text-xl font-black leading-snug text-slate-900">' + meEsc(ch.title) + '</h3>' +
+          '<p class="text-[12px] font-bold text-slate-700 bg-amber-50 border-r-4 border-amber-400 px-3 py-2 rounded-lg">' + meEsc(ch.summary) + '</p>' +
+          body +
+          (pts ? '<h4 class="text-[12px] font-black text-indigo-800 mt-3 mb-1">أهم النقاط</h4><ul class="list-disc pr-5 space-y-1 text-[12px] text-slate-800">' + pts + '</ul>' : '') +
+          pass + vocab +
+        '</div>'
+      );
     }
 
     /* ---- تنزيل الكتاب كملف PDF حقيقي ----
@@ -30191,6 +30233,14 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       if (closeBtn && modal) {
         closeBtn.addEventListener('click', () => {
           modal.classList.add('hidden');
+        });
+      }
+      /* زرار الرجوع: يقفل القارئ ويرجّع الطالب لرفّ الكتب. */
+      const backBtn = document.getElementById('btn-pdf-modal-back');
+      if (backBtn && modal) {
+        backBtn.addEventListener('click', () => {
+          modal.classList.add('hidden');
+          try { switchTab('books'); } catch (e) {}
         });
       }
       if (dlBtn) {
