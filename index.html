@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T14:55">
+  <meta name="me-build" content="2026-12-27T15:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -12104,6 +12104,11 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         titleAr: 'كتاب إبراهيم عادل: تعلم الإنجليزية من الصفر — المستوى الأول (Level 1)',
         titleEn: 'ZAmericanEnglish Comprehensive Course Book — Level 1 (A1 Beginner)',
         pagesCount: '5 فصول كاملة للقراءة والتدريب (280 صفحة منهجية)',
+        /* الكتاب الحقيقي على الموقع كملف PDF: الزر بيحمّل الملف ده زي ما هو.
+           أي كتاب جديد يخلص بيتضاف هنا بس (pdf + عدد الصفحات + الحجم)، مش محتاج كود. */
+        pdf: 'books/ME-Learning-A1-Level1-Book.pdf',
+        pdfPages: 18,
+        pdfBytes: 487080,
         summaryAr: 'الكتاب التأسيسي الأول للأستاذ إبراهيم عادل (مؤسس قناة ZAmericanEnglish): يأخذك بيدك من الصفر تماماً عبر خطة مذاكرة مرتبة تجمع بين (تعلم من الصفر، الصوتيات والنطق الصحيح، القواعد التأسيسية، القراءة للمبتدئين، وأهم كلمات وجمل الحياة اليومية).',
         studyPlanAr: 'اقرأ كل صفحة/فصل بالترتيب، استمع للفقرة القرائية بالصوت، راجع جدول المفردات، ثم حل تمارين نهاية الصفحة قبل الانتقال للصفحة التالية.',
         chapters: [
@@ -29860,9 +29865,111 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       }, 40);
     }
 
+    /* ---- تنزيل الكتاب كملف PDF حقيقي ----
+       الكتب بقت ملفات PDF على الموقع في مجلد books، فزر التنزيل بياخد الملف نفسه بدل ما
+       الصفحة ترسم صفحاتها على canvas وتطلع PDF منها: الملف هو الكتاب كامل، وأي حجم بيتحمّل
+       زي ما هو. اللي لسه مالوش ملف بيكمّل بالطريقة القديمة (الكتيبات الست صفحات). */
+    function meBookPdfUrl(book) {
+      try { return (book && book.pdf) ? String(book.pdf) : ''; } catch (e) { return ''; }
+    }
+    function meBookPdfName(book) {
+      try {
+        if (book && book.pdfName) return String(book.pdfName);
+        var base = meBookPdfUrl(book).split('?')[0].split('/').pop() || '';
+        if (base) return base;
+        return 'ME-Learning-Book-' + ((book && book.level) || 'A1') + '.pdf';
+      } catch (e) { return 'ME-Learning-Book.pdf'; }
+    }
+    function meIsTelegramWebView() {
+      try { return /Telegram/i.test(navigator.userAgent || ''); } catch (e) { return false; }
+    }
+    function meBookPdfSizeText(book) {
+      try {
+        var b = Number(book && book.pdfBytes);
+        if (!b || !isFinite(b) || b <= 0) return '';
+        if (b >= 1048576) return (Math.round(b / 104857.6) / 10) + ' ميجا';
+        return Math.round(b / 1024) + ' كيلوبايت';
+      } catch (e) { return ''; }
+    }
+    function meBookPdfMetaText(book) {
+      var bits = ['PDF كامل'];
+      try { if (book && book.pdfPages) bits.push(book.pdfPages + ' صفحة'); } catch (e) {}
+      var sz = meBookPdfSizeText(book);
+      if (sz) bits.push(sz);
+      return bits.join(' • ');
+    }
+    function meBookPdfAbsUrl(book) {
+      try { return new URL(meBookPdfUrl(book), location.href).href; } catch (e) { return meBookPdfUrl(book); }
+    }
+    /* تيليجرام على أندرويد بيفتح الصفحة في متصفح جواه، وساعات بيبلع تنزيل الملف: الطالب بيدوس
+       ومفيش حاجة بتحصل. الشاشة دي بتقول له يعمل إيه بدل ما يقف، وبتديه رابط الملف نفسه. */
+    function meBookDownloadHelp(book) {
+      try {
+        var abs = meBookPdfAbsUrl(book);
+        if (!abs) return;
+        var old = document.getElementById('me-book-download-help');
+        if (old) { try { old.remove(); } catch (e) {} }
+        var wrap = document.createElement('div');
+        wrap.id = 'me-book-download-help';
+        wrap.setAttribute('dir', 'rtl');
+        wrap.className = 'fixed inset-0 z-[10050] bg-slate-950/70 flex items-end sm:items-center justify-center p-3';
+        wrap.innerHTML =
+          '<div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-amber-300 p-4 space-y-3 text-right">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<h3 class="text-sm font-black text-slate-900">تنزيل الكتاب PDF</h3>' +
+              '<button type="button" id="me-book-help-close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-black">X</button>' +
+            '</div>' +
+            '<p class="text-[12px] font-bold text-slate-700 leading-relaxed">لو التحميل ما بدأش (بيحصل جوه تيليجرام): اضغط زر النقط الثلاث فوق في الصفحة، واختار «Open in browser» أو «افتح في المتصفح»، وبعد كده اضغط زر تنزيل الكتاب تاني من كروم.</p>' +
+            '<div class="p-2 rounded-xl bg-slate-100 border border-slate-200 text-[10px] font-mono break-all text-slate-700" dir="ltr">' + abs + '</div>' +
+            '<div class="grid grid-cols-2 gap-2">' +
+              '<a href="' + abs + '" target="_blank" rel="noopener" class="py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black text-center">فتح الملف في تاب جديد</a>' +
+              '<button type="button" id="me-book-help-copy" class="py-2.5 rounded-xl bg-slate-900 text-white text-xs font-black">نسخ الرابط</button>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(wrap);
+        var close = function () { try { wrap.remove(); } catch (e) {} };
+        wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+        var cb = document.getElementById('me-book-help-close');
+        if (cb) cb.addEventListener('click', close);
+        var cp = document.getElementById('me-book-help-copy');
+        if (cp) cp.addEventListener('click', function () {
+          try {
+            navigator.clipboard.writeText(abs).then(function () {
+              try { showToast('تم نسخ رابط الكتاب', 'success'); } catch (e) {}
+            }, function () {});
+          } catch (e) {}
+        });
+      } catch (e) {}
+    }
+    function meStartBookFileDownload(book) {
+      var url = meBookPdfUrl(book);
+      if (!url) return false;
+      var name = meBookPdfName(book);
+      /* رابط حقيقي (a) بيتضغط برمجياً: ده اللي بيخلي أندرويد وتيليجرام يسلموا الملف لمحمّل
+         التنزيلات بدل ما يفتحوا الصفحة في تاب. */
+      try {
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        a.rel = 'noopener';
+        a.target = '_blank';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { try { document.body.removeChild(a); } catch (e) {} }, 800);
+      } catch (e) {}
+      try {
+        var meta = meBookPdfMetaText(book);
+        showToast('بدأ تنزيل الكتاب: ' + name + (meta ? ' (' + meta + ')' : ''), 'success');
+      } catch (e) {}
+      if (meIsTelegramWebView()) setTimeout(function () { meBookDownloadHelp(book); }, 2500);
+      return true;
+    }
     function downloadBookAsPdfFile(bookId) {
       const book = ENGLISH_BOOKS_LIBRARY.find(b => b.id === bookId) || ENGLISH_BOOKS_LIBRARY[0];
       if (!book) return;
+      /* الكتاب اللي ليه ملف PDF على الموقع: نزّل الملف نفسه (الكتاب كامل) ومفيش أي رسم أو تصوير. */
+      if (meBookPdfUrl(book)) { meStartBookFileDownload(book); return; }
       showToast(`📥 جاري إنشاء وتنزيل ملف الـ PDF الكامل لكتاب: ${book.titleAr}...`, 'info');
       setTimeout(() => {
         try {
