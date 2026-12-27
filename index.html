@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T11:26">
+  <meta name="me-build" content="2026-12-27T11:32">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -35146,8 +35146,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
 
     function meCoursesHubHtml() {
       var levels = (typeof CEFR_LEVELS !== 'undefined') ? CEFR_LEVELS : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-      /* One list: the six levels, then American Accent as a course in it. */
-      var cards = levels.map(meCoursesLevelCardHtml).join('') + STANDALONE_COURSES.map(meCoursesStandaloneCardHtml).join('');
+      /* Six levels, nothing else. American Accent is a course with its own list and its own pill in
+         the quick nav; a card here made it look like a seventh level. */
+      var cards = levels.map(meCoursesLevelCardHtml).join('');
       return meCoursesHeroHtml() + '<div class="mc-wrap">' + cards + '</div>';
     }
 
