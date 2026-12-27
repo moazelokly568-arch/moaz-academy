@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T16:00">
+  <meta name="me-build" content="2026-12-27T16:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
   /* كل كتب تاب الكتب اتنزلت بطلب صاحب المنصة (27 ديسمبر). ملفات الـ PDF لسه على الموقع في
      مجلد books، فإرجاعها = خلي القيمة false (أو امسح الشرط في renderBooksModule). */
-  const ME_BOOKS_TAKEN_DOWN = true;
   const ME_TRIAL_DAYS = 3;
   /* نفس الرقم بالملي ثانية، عشان أي حساب جديد ياخد 3 أيام بالظبط */
   const ME_TRIAL_MS = ME_TRIAL_DAYS * 86400000;
@@ -4479,7 +4478,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         <!-- Books Shelf Grid -->
         <div id="books-shelf-container" class="space-y-3 pt-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="books-grid-heading" class="text-base sm:text-lg font-extrabold text-slate-900">📚 رفوف مكتبة الأكاديمية (16 كتاباً كاملاً — اضغط «ادخل اقرأ الكتاب» على أي كتاب لفتحه في القارئ بالأعلى):</h3>
+            <h3 id="books-grid-heading" class="text-base sm:text-lg font-extrabold text-slate-900">📚 مكتبة الأكاديمية</h3>
             <span class="text-xs font-bold text-teal-700">مقسمة حسب المستويات (A1 → C2)</span>
           </div>
           <div id="books-shelf-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
@@ -13787,26 +13786,6 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       const quickSelectEl = document.getElementById('books-quick-select-dropdown');
       if (!catPillsEl || !lvPillsEl || !workspaceEl || !shelfGridEl) return;
 
-      /* التاب بيفضل موجود ومتاح، بس من غير كتب: سطر واحد بيقول إن الكتب بتتجهز. */
-      if (typeof ME_BOOKS_TAKEN_DOWN !== 'undefined' && ME_BOOKS_TAKEN_DOWN) {
-        try {
-          catPillsEl.innerHTML = '';
-          lvPillsEl.innerHTML = '';
-          if (quickSelectEl) { quickSelectEl.innerHTML = ''; quickSelectEl.classList.add('hidden'); }
-          if (filterBarEl) filterBarEl.classList.add('hidden');
-          if (shelfContainerEl) shelfContainerEl.classList.remove('hidden');
-          workspaceEl.innerHTML = '';
-          workspaceEl.classList.add('hidden');
-          shelfGridEl.className = 'block';
-          shelfGridEl.innerHTML =
-            '<div class="p-6 rounded-3xl bg-white border-2 border-dashed border-slate-300 text-center space-y-2">' +
-              '<div class="text-3xl">📚</div>' +
-              '<p class="text-sm font-black text-slate-800">الكتب في الطريق</p>' +
-              '<p class="text-[11px] font-bold text-slate-500">هننزل الكتب هنا أول ما تخلص.</p>' +
-            '</div>';
-        } catch (e) {}
-        return;
-      }
 
       // Update View Mode buttons (Shelf + Reader vs Reader Fullscreen Mode)
       const isReaderOnly = state.bookReaderMode === 'reader_only';
@@ -14410,15 +14389,25 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       }
 
       // Render Books Shelf Grid
-      shelfGridEl.innerHTML = '';
-      filtered.forEach(book => {
+      /* ---- المكتبة مجموعتين ----
+         ١) كتب ME Learning: كتب الأكاديمية نفسها، باسم ME Learning ومستواها، من غير نسبة لحد تاني.
+         ٢) كتب المصادر: كتب منشورة باسمها ومؤلفها، للاستعانة مش منسوبة لنا.
+         الترتيب جوه كل مجموعة من A1 لـ C2، والمجموعتين بالترتيب ده. */
+      const ME_BOOK_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+      const meGroupBooks = filtered.filter(b => b.group === 'me');
+      const srcGroupBooks = filtered.filter(b => b.group !== 'me');
+      const byLevel = list => list.slice().sort((a, b) => {
+        const d = ME_BOOK_LEVELS.indexOf(a.level) - ME_BOOK_LEVELS.indexOf(b.level);
+        return d !== 0 ? d : String(a.titleAr).localeCompare(String(b.titleAr), 'ar');
+      });
+
+      function meMakeBookTile(book) {
         const isSel = book.id === activeBook.id;
         const isDone = !!state.mastered['book_' + book.id];
         let bReadPages = 0;
-        for (let i = 0; i < book.chapters.length; i++) {
+        for (let i = 0; i < (book.chapters || []).length; i++) {
           if (state.mastered[`bookpage_${book.id}_${i}`]) bReadPages++;
         }
-        /* اسم قصير للايقونة: العنوان الكامل مش بيدخل تحت مربع صغير. */
         let shortTitle = String(book.titleAr || '').replace(/^كتاب\s+/, '');
         const colon = shortTitle.indexOf(':');
         if (colon > 0) shortTitle = shortTitle.slice(0, colon);
@@ -14432,7 +14421,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               <span class="text-[26px] leading-none">${book.coverEmoji || '📘'}</span>
               <span class="absolute top-1 right-1 px-1.5 py-[1px] rounded-md bg-white/95 text-slate-900 text-[9px] font-black font-en">${book.level}</span>
               ${book.pdf ? '<span class="absolute top-1 left-1 px-1 py-[1px] rounded bg-black/35 text-white text-[8px] font-black font-en">PDF</span>' : ''}
-              ${isDone ? '<span class="absolute bottom-1 right-1 text-[11px]">✅</span>' : bReadPages > 0 ? `<span class="absolute bottom-1 right-1 px-1 py-[1px] rounded bg-black/40 text-white text-[9px] font-bold font-en">${bReadPages}/${book.chapters.length}</span>` : ''}
+              ${isDone ? '<span class="absolute bottom-1 right-1 text-[11px]">✅</span>' : bReadPages > 0 ? `<span class="absolute bottom-1 right-1 px-1 py-[1px] rounded bg-black/40 text-white text-[9px] font-bold font-en">${bReadPages}/${(book.chapters || []).length}</span>` : ''}
             </span>
             <span class="text-[10.5px] font-extrabold text-slate-800 leading-tight text-center line-clamp-2 min-h-[26px]">${shortTitle}</span>
           </button>
@@ -14445,8 +14434,37 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         tile.querySelector('.me-book-tile-dl').addEventListener('click', () => {
           downloadBookAsPdfFile(book.id);
         });
-        shelfGridEl.appendChild(tile);
-      });
+        return tile;
+      }
+
+      function meBookGroupSection(title, subtitle, list, emptyLine) {
+        const sec = document.createElement('section');
+        sec.className = 'space-y-2.5 pt-1';
+        const head = document.createElement('div');
+        head.className = 'flex flex-wrap items-center justify-between gap-1';
+        head.innerHTML = `<h4 class="text-sm font-black text-slate-900">${title}</h4><span class="text-[10px] font-bold text-slate-500">${subtitle}</span>`;
+        sec.appendChild(head);
+        if (!list.length) {
+          const p = document.createElement('p');
+          p.className = 'p-4 rounded-2xl bg-white border border-dashed border-slate-300 text-[11px] font-bold text-slate-500 text-center';
+          p.textContent = emptyLine;
+          sec.appendChild(p);
+          return sec;
+        }
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5';
+        byLevel(list).forEach(book => grid.appendChild(meMakeBookTile(book)));
+        sec.appendChild(grid);
+        return sec;
+      }
+
+      shelfGridEl.className = 'block space-y-5';
+      shelfGridEl.innerHTML = '';
+      shelfGridEl.appendChild(meBookGroupSection('كتب ME Learning', 'كتب الأكاديمية باسمها', meGroupBooks, 'مفيش كتب ME Learning نزلت لحد دلوقتي — هتظهر هنا أول ما تخلص.'));
+      shelfGridEl.appendChild(meBookGroupSection('كتب المصادر', 'كتب منشورة بأسمائها ومؤلفيها', srcGroupBooks, 'مفيش كتب مصادر.'));
+
+      const headingEl = document.getElementById('books-grid-heading');
+      if (headingEl) headingEl.textContent = `📚 مكتبة الأكاديمية — ${meGroupBooks.length + srcGroupBooks.length} كتاب`;
     }
 
     // ==================== PERSONAL & JOB INTERVIEWS MASTERY ENGINE (المقابلات الشخصية واجتياز الـ INTERVIEW) ====================
