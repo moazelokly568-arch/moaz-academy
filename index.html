@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T15:50">
+  <meta name="me-build" content="2026-12-27T16:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
+  /* كل كتب تاب الكتب اتنزلت بطلب صاحب المنصة (27 ديسمبر). ملفات الـ PDF لسه على الموقع في
+     مجلد books، فإرجاعها = خلي القيمة false (أو امسح الشرط في renderBooksModule). */
+  const ME_BOOKS_TAKEN_DOWN = true;
   const ME_TRIAL_DAYS = 3;
   /* نفس الرقم بالملي ثانية، عشان أي حساب جديد ياخد 3 أيام بالظبط */
   const ME_TRIAL_MS = ME_TRIAL_DAYS * 86400000;
@@ -13783,6 +13786,27 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       const filterBarEl = document.getElementById('books-filter-bar-box');
       const quickSelectEl = document.getElementById('books-quick-select-dropdown');
       if (!catPillsEl || !lvPillsEl || !workspaceEl || !shelfGridEl) return;
+
+      /* التاب بيفضل موجود ومتاح، بس من غير كتب: سطر واحد بيقول إن الكتب بتتجهز. */
+      if (typeof ME_BOOKS_TAKEN_DOWN !== 'undefined' && ME_BOOKS_TAKEN_DOWN) {
+        try {
+          catPillsEl.innerHTML = '';
+          lvPillsEl.innerHTML = '';
+          if (quickSelectEl) { quickSelectEl.innerHTML = ''; quickSelectEl.classList.add('hidden'); }
+          if (filterBarEl) filterBarEl.classList.add('hidden');
+          if (shelfContainerEl) shelfContainerEl.classList.remove('hidden');
+          workspaceEl.innerHTML = '';
+          workspaceEl.classList.add('hidden');
+          shelfGridEl.className = 'block';
+          shelfGridEl.innerHTML =
+            '<div class="p-6 rounded-3xl bg-white border-2 border-dashed border-slate-300 text-center space-y-2">' +
+              '<div class="text-3xl">📚</div>' +
+              '<p class="text-sm font-black text-slate-800">الكتب في الطريق</p>' +
+              '<p class="text-[11px] font-bold text-slate-500">هننزل الكتب هنا أول ما تخلص.</p>' +
+            '</div>';
+        } catch (e) {}
+        return;
+      }
 
       // Update View Mode buttons (Shelf + Reader vs Reader Fullscreen Mode)
       const isReaderOnly = state.bookReaderMode === 'reader_only';
@@ -28496,6 +28520,47 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           switchTab('appdownload');
         });
       }
+
+      /* بوابة الطالب بتغطي الصفحة كلها، وكان جواها خانة دخول الإدارة بس مفيش أي حاجة بتفتحها،
+         فصاحب المنصة على جهاز جديد كان لازم يسجل طالب الأول. اللينك ده بيفتحها من نفس البوابة. */
+      (function meWireAdminGateEntry() {
+        try {
+          var gate = document.getElementById('student-auth-modal');
+          var panel = document.getElementById('auth-modal-admin-pin-panel');
+          if (!gate || !panel) return;
+          if (!document.getElementById('me-admin-gate-link')) {
+            var card = gate.querySelector('.rounded-3xl') || gate;
+            var link = document.createElement('button');
+            link.type = 'button';
+            link.id = 'me-admin-gate-link';
+            link.className = 'mt-3 w-full text-[11px] font-extrabold text-indigo-600 hover:text-indigo-800 underline';
+            link.textContent = '👑 دخول حساب الإدارة';
+            link.addEventListener('click', function () {
+              panel.classList.remove('hidden');
+              var em = document.getElementById('auth-modal-admin-email-input');
+              if (em) { try { em.focus(); } catch (e) {} }
+            });
+            card.appendChild(link);
+          }
+          /* بعد دخول الإدارة: البوابة تتقفل ولوحة الإدارة تفتح. */
+          var verifyBtn = document.getElementById('btn-auth-modal-verify-admin-pin');
+          if (verifyBtn && !verifyBtn.__meGateHooked) {
+            verifyBtn.__meGateHooked = true;
+            verifyBtn.addEventListener('click', function () {
+              setTimeout(function () {
+                try {
+                  if (window.ME_ADMIN && window.ME_ADMIN.state === 'ok') {
+                    gate.classList.add('hidden');
+                    if (typeof switchTab === 'function') switchTab('admin');
+                  }
+                } catch (e) {}
+              }, 1600);
+            });
+          }
+          /* جهاز جديد اتفتح على #admin: تظهر خانة الإدارة على طول. */
+          try { if ((location.hash || '').toLowerCase() === '#admin') panel.classList.remove('hidden'); } catch (e) {}
+        } catch (e) {}
+      })();
 
       const authAdminPinPanel = document.getElementById('auth-modal-admin-pin-panel');
       const authAdminEmailInput = document.getElementById('auth-modal-admin-email-input');
