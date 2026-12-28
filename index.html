@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-27T23:10">
+  <meta name="me-build" content="2026-12-28T09:55">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2402,7 +2402,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px" class="px-2 sm:px-6 py-1.5 bg-slate-950 border-b border-slate-800">
         <button type="button" id="btn-pdf-modal-back" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black shrink-0">→ <span class="hidden sm:inline">رجوع للمكتبة</span><span class="sm:hidden">رجوع</span></button>
         <span id="pdf-modal-level" class="px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black shrink-0 font-en">PDF</span>
-        <h3 id="pdf-modal-book-title" style="flex:1 1 120px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" class="text-[12.5px] sm:text-lg font-extrabold text-white leading-tight m-0">قارئ كتاب الـ PDF</h3>
+        <h3 id="pdf-modal-book-title" style="flex:1 1 0;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" class="text-[12.5px] sm:text-lg font-extrabold text-white leading-tight m-0">قارئ كتاب الـ PDF</h3>
         <div style="flex:0 0 auto;display:flex;align-items:center;gap:4px" class="items-center">
           <button type="button" id="btn-pdf-mode-page" style="flex:0 0 auto" class="px-2 h-8 rounded-xl bg-teal-600 text-white text-[11px] font-black" title="عرض صفحة الكتاب زي ما هي">📄 صفحة</button>
           <button type="button" id="btn-pdf-mode-text" style="flex:0 0 auto" class="px-2 h-8 rounded-xl bg-slate-800 text-teal-300 text-[11px] font-black" title="قراءة نص الكتاب بحجم مريح">📝 نص</button>
@@ -21202,7 +21202,9 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       if (optsContainer) {
         optsContainer.innerHTML = currentQ.opts.map((optText, oIdx) => {
           let btnCls = "bg-slate-950/90 border-slate-800 hover:border-indigo-400 text-slate-200";
-          let iconHtml = `<span class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-black">${["A","B","C","D"][oIdx]}</span>`;
+          /* الحرف في مربع ثابت: من غير shrink-0 النص الطويل بيضغط المربع لعرض صفر على أول رسم
+             (قبل ما الخط يتحمّل)، فيطلع الخيار من غير حرف — وده اللي كان بيتصلّح لوحده بعد إعادة الرسم. */
+          let iconHtml = `<span class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-black" style="flex:0 0 auto;min-width:1.75rem">${["A","B","C","D"][oIdx]}</span>`;
           if (userSelected !== undefined) {
             if (oIdx === currentQ.ans) {
               btnCls = "bg-emerald-950/80 border-emerald-500 text-emerald-200 font-black";
@@ -21214,7 +21216,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           }
           return `
             <button type="button" data-exam-opt="${oIdx}" class="p-4 rounded-xl border text-right transition flex items-center justify-between gap-3 ${btnCls}">
-              <span class="text-sm leading-relaxed">${optText}</span>
+              <span class="text-sm leading-relaxed" style="flex:1 1 auto;min-width:0">${optText}</span>
               ${iconHtml}
             </button>
           `;
@@ -29835,8 +29837,20 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           if (__note) __note.style.display = 'none';
         }
       } catch (e) {}
+      var __st = document.getElementById('me-pdf-load-pct');
       meLoadPdfJs().then(function (lib) {
-        return lib.getDocument({ url: meBookPdfAbsUrl(book), withCredentials: false }).promise;
+        return lib.getDocument({
+          url: meBookPdfAbsUrl(book),
+          withCredentials: false,
+          onProgress: function (pr) {
+            try {
+              var el = document.getElementById('me-pdf-load-pct');
+              if (!el || !pr || !pr.total) return;
+              var pct = Math.max(1, Math.min(100, Math.round(pr.loaded / pr.total * 100)));
+              el.textContent = 'بننزّل الملف… ' + pct + '% (' + (Math.round(pr.loaded / 104857.6) / 10) + ' من ' + (Math.round(pr.total / 104857.6) / 10) + ' ميجا)';
+            } catch (e) {}
+          }
+        }).promise;
       }).then(function (pdf) {
         var total = pdf.numPages;
         var sz = meBookPdfSizeText(book);
@@ -30183,8 +30197,14 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         pagesContainer.classList.remove('hidden');
         embedContainer.classList.add('hidden');
         modal.classList.remove('hidden');
+        /* حالة تحميل حقيقية: عدد الصفحات من أول لحظة، ونسبة تنزيل الملف بتتحدّث، وبعدها الصفحة
+           الأولى بترسم والباقي بييجي وراها — مش شاشة فاضية خمسة عشر ثانية. */
         pagesContainer.innerHTML =
-          '<div class="w-full max-w-3xl shrink-0 p-6 rounded-2xl bg-white text-center text-xs font-extrabold text-slate-700">جاري تحضير صفحات الكتاب...</div>';
+          '<div id="me-pdf-load-status" class="w-full max-w-3xl shrink-0 p-6 rounded-2xl bg-white text-center text-xs font-extrabold text-slate-700">' +
+          '📖 جاري تحضير الكتاب' + (book.pdfPages ? ' (' + book.pdfPages + ' صفحة)' : '') + '…' +
+          '<span id="me-pdf-load-pct" style="display:block;margin-top:6px;font-weight:800;color:#0f766e">بننزّل الملف</span>' +
+          '<span style="display:block;margin-top:4px;font-weight:700;color:#64748b">أول صفحة بتظهر أول ما الملف يفتح، والباقي بييجي وراها</span>' +
+          '</div>';
         meRenderRealBookPages(book, pagesContainer, subEl);
         return;
       }
