@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-28T09:55">
+  <meta name="me-build" content="2026-12-28T16:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -5502,7 +5502,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               <div class="flex flex-wrap items-center gap-2">
                 <label class="text-xs font-bold text-indigo-200">المدة الافتراضية للتسجيل الجديد:</label>
                 <select id="admin-default-new-student-duration" class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-300 border border-indigo-500 text-xs font-extrabold">
-                  <option value="7_days_trial" selected>🎁 فترة تجريبية مجانية 7 أيام ثم تقفل الأكاديمية</option>
+                  <option value="3_days_trial" selected>🎁 فترة تجريبية مجانية 3 أيام ثم تقفل الأكاديمية</option>
                   <option value="unlimited">♾️ مفتوح دائماً بلا انتهاء</option>
                   <option value="30_min">⏱️ 30 دقيقة تجريبية</option>
                   <option value="1_hour">⏱️ ساعة واحدة (1 Hour)</option>
@@ -30568,17 +30568,20 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     function getDefaultNewStudentDurationPreset() {
       try {
         const saved = localStorage.getItem('me_learning_default_student_duration_v2');
-        return saved || '7_days_trial';
+        return saved || '3_days_trial';
       } catch (e) {
-        return '7_days_trial';
+        return '3_days_trial';
       }
     }
 
     function computeAccessConfigFromPresetCode(presetCode) {
       const now = Date.now();
       const map = {
-        '7_days_trial': { accountStatus: 'active', subscriptionType: 'trial', accessExpiresAt: now + 7 * 24 * 60 * 60 * 1000, accessDurationLabel: '🎁 فترة تجريبية مجانية (7 أيام)' },
-        '7_days':       { accountStatus: 'active', subscriptionType: 'trial', accessExpiresAt: now + 7 * 24 * 60 * 60 * 1000, accessDurationLabel: '🎁 فترة تجريبية (7 أيام)' },
+        /* مدة التجربة الافتراضية 3 أيام — ده اللي بياخده أي طالب جديد. المفتاح القديم 7_days_trial
+           اتساب للتوافق بس ومفيش حاجة بتقراه كتجربة افتراضية. */
+        '3_days_trial': { accountStatus: 'active', subscriptionType: 'trial', accessExpiresAt: now + 3 * 24 * 60 * 60 * 1000, accessDurationLabel: '🎁 فترة تجريبية مجانية (3 أيام)' },
+        '7_days_trial': { accountStatus: 'active', subscriptionType: 'trial', accessExpiresAt: now + 3 * 24 * 60 * 60 * 1000, accessDurationLabel: '🎁 فترة تجريبية مجانية (3 أيام)' },
+        '7_days':       { accountStatus: 'active', subscriptionType: 'paid', accessExpiresAt: now + 7 * 24 * 60 * 60 * 1000, accessDurationLabel: '💎 اشتراك أسبوع (7 أيام)' },
         '30_min':       { accountStatus: 'active', subscriptionType: 'paid',  accessExpiresAt: now + 30 * 60 * 1000, accessDurationLabel: '⏱️ 30 دقيقة' },
         '1_hour':       { accountStatus: 'active', subscriptionType: 'paid',  accessExpiresAt: now + 60 * 60 * 1000, accessDurationLabel: '⏱️ ساعة واحدة' },
         '1_day':        { accountStatus: 'active', subscriptionType: 'paid',  accessExpiresAt: now + 24 * 60 * 60 * 1000, accessDurationLabel: '📅 يوم واحد (24 ساعة)' },
@@ -30589,7 +30592,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         'unlimited':    { accountStatus: 'active', subscriptionType: 'paid',  accessExpiresAt: null, accessDurationLabel: '💎 اشتراك مفتوح دائماً' },
         'paused':       { accountStatus: 'suspended', subscriptionType: 'locked', accessExpiresAt: null, accessDurationLabel: '🔒 مغلق — يلزم الاشتراك' }
       };
-      return map[presetCode] || map['7_days_trial'];
+      return map[presetCode] || map['3_days_trial'];
     }
 
     function getDefaultNewStudentAccessConfig() {
@@ -30661,7 +30664,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             code: 'expired',
             isTrial: isTrial,
             shortText: isTrial ? '⏰ انتهت الفترة التجريبية (3 أيام) — يلزم الاشتراك' : '⏰ انتهى الاشتراك — يلزم التجديد',
-            badgeHtml: `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 border border-rose-300 text-[11px] font-extrabold">${isTrial ? '🔒 انتهت الـ 7 أيام التجريبية — يلزم الاشتراك' : '⏰ انتهى الاشتراك — يلزم التجديد'}</span>`
+            badgeHtml: `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 border border-rose-300 text-[11px] font-extrabold">${isTrial ? '🔒 انتهت الـ ' + (typeof TRIAL_DAYS === 'number' ? TRIAL_DAYS : 3) + ' أيام التجريبية — يلزم الاشتراك' : '⏰ انتهى الاشتراك — يلزم التجديد'}</span>`
           };
         }
         const remStr = formatRemainingTimeAr(st.accessExpiresAt);
@@ -33561,7 +33564,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           <div class="flex flex-wrap items-center gap-1.5" id="admin-status-filter-pills">
             <span class="text-xs font-extrabold text-slate-700 ml-1">تصفية قاعدة البيانات:</span>
             <button type="button" data-admin-filter-status="all" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white">الكل</button>
-            <button type="button" data-admin-filter-status="trial" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100">🎁 فترة تجريبية (7 أيام)</button>
+            <button type="button" data-admin-filter-status="trial" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100">🎁 فترة تجريبية (3 أيام)</button>
             <button type="button" data-admin-filter-status="paid" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">💎 مشترك مدفوع</button>
             <button type="button" data-admin-filter-status="paused" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-900 border border-rose-200 hover:bg-rose-100">🔒 منتهي / مقفول</button>
             <button type="button" data-admin-filter-status="cert" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-amber-50">🎓 مؤهل للشهادة</button>
@@ -34129,7 +34132,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
                 <div class="p-1.5 rounded-xl bg-slate-100 border border-slate-200 space-y-1">
                   <div class="text-[10px] font-extrabold text-slate-600 text-center">⚡ تحديد الاشتراك بضغطة واحدة:</div>
                   <div class="flex flex-wrap items-center justify-center gap-1">
-                    <button type="button" data-admin-fast-sub="${uKey}" data-sub-code="7_days_trial" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-400 text-amber-950 border border-amber-300 text-[10px] font-extrabold transition" title="تفعيل فترة تجريبية 7 أيام">🎁 تجريبي 7 أيام</button>
+                    <button type="button" data-admin-fast-sub="${uKey}" data-sub-code="3_days_trial" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-400 text-amber-950 border border-amber-300 text-[10px] font-extrabold transition" title="تفعيل فترة تجريبية 3 أيام">🎁 تجريبي 3 أيام</button>
                     <button type="button" data-admin-fast-sub="${uKey}" data-sub-code="30_days" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold transition shadow-sm" title="تفعيل اشتراك شهر كامل (30 يوماً)">💎 شهر</button>
                     <button type="button" data-admin-fast-sub="${uKey}" data-sub-code="90_days" class="px-2 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-extrabold transition shadow-sm" title="تفعيل اشتراك 3 شهور (90 يوماً)">💎 3 شهور</button>
                     <button type="button" data-admin-fast-sub="${uKey}" data-sub-code="365_days" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-extrabold transition shadow-sm" title="تفعيل اشتراك سنة كاملة">💎 سنة</button>
