@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>seed vocabulary packs</title>
+<style>body{font:14px/1.6 monospace;padding:16px;background:#0f172a;color:#e2e8f0}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<pre id="log">starting…</pre>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getFirestore, doc, writeBatch, getDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+const cfg = {
+  apiKey: "AIzaSyCKHBHZhPyORGOZFmGCNxKaCKhQRz8qIiA",
+  authDomain: "me-learning-51e56.firebaseapp.com",
+  projectId: "me-learning-51e56",
+  storageBucket: "me-learning-51e56.firebasestorage.app",
+  messagingSenderId: "947959218985",
+  appId: "1:947959218985:web:9bdba09ac73aadc60aad38"
+};
+const app = initializeApp(cfg);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const out = [];
+function log(m) { out.push(m); document.getElementById('log').textContent = out.join('\n'); }
+window.__seedLog = () => out.join('\n');
+
+/* Pull one top-level array literal out of the served page by bracket matching. */
+function grabArray(html, needle) {
+  const i = html.indexOf(needle);
+  if (i < 0) throw new Error('not found: ' + needle);
+  const start = html.indexOf('[', i);
+  let depth = 0, inStr = false, esc = false;
+  for (let p = start; p < html.length; p++) {
+    const c = html[p];
+    if (inStr) {
+      if (esc) { esc = false; continue; }
+      if (c === '\\') { esc = true; continue; }
+      if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') { inStr = true; continue; }
+    if (c === '[') depth++;
+    else if (c === ']') { depth--; if (depth === 0) return JSON.parse(html.slice(start, p + 1)); }
+  }
+  throw new Error('unbalanced: ' + needle);
+}
+
+const COLS = ['id', 'en', 'ar', 'type', 'example', 'ipa', 'exampleAr', 'note', 'posEn'];
+const CHUNK = 200000;
+
+async function run() {
+  const who = auth.currentUser;
+  if (!who) { log('NOT SIGNED IN - open this page from the academy in a browser that is signed in as admin'); return; }
+  log('user: ' + (who.email || who.uid));
+  const html = await (await fetch('./index.html?cb=' + Date.now())).text();
+  log('page fetched: ' + html.length + ' chars');
+  const rows = grabArray(html, 'W5000_DATA = [');
+  const sizes = grabArray(html, 'W5000_LEVEL_SIZES = [');
+  log('rows ' + rows.length + ' sizes ' + JSON.stringify(sizes));
+  let idx = 0;
+  for (const [lv, n] of sizes) {
+    const slice = rows.slice(idx, idx + n); idx += n;
+    const id = 'vocabulary-' + String(lv).toLowerCase();
+    const payload = { v: 2, cols: COLS, levels: [[lv, n]], rows: slice };
+    const text = JSON.stringify(payload);
+    const chunks = [];
+    for (let k = 0; k < text.length; k += CHUNK) chunks.push(text.slice(k, k + CHUNK));
+    const ref = doc(db, 'lessons', id);
+    const batch = writeBatch(db);
+    const stamp = Date.now();
+    batch.set(ref, {
+      schema: 1, packId: id, labelAr: 'كلمات ' + lv, partCount: chunks.length,
+      items: slice.length, chars: text.length, version: stamp, updatedAt: stamp, seededBy: 'seed.html'
+    });
+    chunks.forEach((c, j) => batch.set(doc(db, 'lessons', id, 'parts', String(j)), { index: j, data: c }));
+    try {
+      await batch.commit();
+      const back = await getDoc(ref);
+      log(lv + ': wrote ' + slice.length + ' rows in ' + chunks.length + ' part(s), ' + text.length + ' chars -> doc exists=' + back.exists());
+    } catch (e) {
+      log(lv + ': FAILED ' + (e && (e.code || e.message)));
+    }
+  }
+  log('DONE');
+}
+window.__seed = run;
+onAuthStateChanged(auth, (u) => { if (u) run().catch(e => log('ERR ' + (e && e.message))); else log('waiting for a signed-in session…'); });
+</script>
+</body>
+</html>
