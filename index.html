@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-29T22:25">
+  <meta name="me-build" content="2026-12-29T22:50">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -38036,6 +38036,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       const u = (window.firebase && window.firebase.auth) ? window.firebase.auth().currentUser : null;
       if (u) out.uid = u.uid || '';
     } catch (e) {}
+    /* A record on this device is not a session. Without a verified signed-in account there is no
+       access, however much time the local record still shows. */
+    if (!out.uid) { out.code = 'no-session'; return out; }
     let who = '';
     try { const st = appState(); who = String((st && st.currentStudentUser) || '').toLowerCase().trim(); } catch (e) {}
     if (!who) return out;
@@ -38660,13 +38663,24 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
   try { swHadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller); } catch (e) {}
   function swReloadOnceForNewWorker() {
     if (swReloading || !swHadController) return;
+    /* Reloading a 4 MB app on every controllerchange is what makes the page read as frozen, and it
+       fires on every deploy for every student. A reload now needs a genuinely newer published build
+       than the document on screen, and it never happens inside the first seconds of a load. When the
+       worker takes over with the same build, the page simply keeps running. */
+    if (performance.now() < 15000) return;
     var KEY = 'me_sw_reloaded_at';
-    var last = 0;
-    try { last = Number(sessionStorage.getItem(KEY) || 0); } catch (e) {}
-    if (last && (Date.now() - last) < 60000) return;
-    swReloading = true;
-    try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {}
-    location.reload();
+    var pageBuild = '';
+    try { pageBuild = String(((document.querySelector('meta[name="me-build"]') || {}).content) || ''); } catch (e) {}
+    fetch('./app-version.json?sw=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var served = String((j && j.web) || '');
+      if (!served || !pageBuild || served === pageBuild) return;
+      var last = 0;
+      try { last = Number(sessionStorage.getItem(KEY) || 0); } catch (e) {}
+      if (last && (Date.now() - last) < 600000) return;
+      swReloading = true;
+      try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+      location.reload();
+    }).catch(function () {});
   }
   try {
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
