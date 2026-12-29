@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-29T17:06">
+  <meta name="me-build" content="2026-12-29T20:25">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -35348,8 +35348,12 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
           '<button type="button" class="mc-fs-btn" data-mc-fs aria-label="تكبير الشاشة">⛶</button></div>';
       }
       if (yt) {
-        return '<div class="mc-video"><iframe loading="lazy" src="https://www.youtube.com/embed/' + meCoursesEsc(yt) +
-          '?rel=0" title="' + meCoursesEsc(lesson.titleAr || 'درس') + '" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
+        /* The same fullscreen button the films carry: the wrapper is what goes fullscreen, so the
+           player fills the phone instead of staying a band inside the card. `fullscreen` in the
+           allow list is what lets YouTube's own button work inside the iframe too. */
+        return '<div class="mc-video" data-mc-yt="' + meCoursesEsc(yt) + '"><iframe loading="lazy" src="https://www.youtube.com/embed/' + meCoursesEsc(yt) +
+          '?rel=0" title="' + meCoursesEsc(lesson.titleAr || 'درس') + '" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen webkitallowfullscreen playsinline></iframe>' +
+          '<button type="button" class="mc-fs-btn" data-mc-fs aria-label="تكبير الشاشة">⛶</button></div>';
       }
       if (lesson.openStage) {
         return '<div class="mc-slot">▶️ الدرس التفاعلي ده بيتشغل جوه المرحلة نفسها — <button type="button" data-mc="open-stage" data-mc-level="' +
@@ -35673,7 +35677,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var fsEl = meFilmFullscreenEl();
       var on = !!fsEl || !!meFilmPseudoBox;
       if (on) meFilmLockLandscape(); else meFilmUnlockOrientation();
-      var boxes = document.querySelectorAll('.mc-video[data-mc-film]');
+      var boxes = document.querySelectorAll('.mc-video');
       for (var b = 0; b < boxes.length; b++) {
         var mine = (boxes[b] === fsEl) || (boxes[b] === meFilmPseudoBox);
         if (mine) boxes[b].classList.add('is-fs');
