@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-29T22:15">
+  <meta name="me-build" content="2026-12-29T22:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -9264,6 +9264,49 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       }
     }
 
+    /* ---- one gate for every paid screen ---------------------------------------------------
+       The platform closes when the subscription ends: signed out, expired or not active means no
+       paid stage renders. It reads the account state the page already holds, so it needs no network
+       and cannot fail the way a server fetch can. Admin counts as active. */
+    var ME_PAID_TABS = ['alphabet', 'vocab', 'grammar', 'sentences5000', 'dialogues', 'stories', 'books', 'videos', 'exams', 'quiz'];
+
+    function mePaidAccess() {
+      try {
+        if (window.ME_PACKS && typeof ME_PACKS.access === 'function') return ME_PACKS.access() || {};
+      } catch (e) {}
+      return {};
+    }
+    function mePaidAllowed() { var a = mePaidAccess(); return !!(a && a.allowed); }
+    function mePaidLockHtml() {
+      try { if (window.ME_PACKS && ME_PACKS.lockHTML) return ME_PACKS.lockHTML('paid'); } catch (e) {}
+      return '<div class="mc-lock"><div class="mc-lock-ico">🔐</div><b>المحتوى ده للمشتركين</b>' +
+        '<span>المنصة بتفتح كاملة مع اشتراك ساري. سجّل دخول بحسابك، ولو اشتراكك خلص جدّده وهتلاقي كل حاجة رجعت.</span></div>';
+    }
+
+    /* A paid stage that a closed account may not see gets the lock card over it, and the card is
+       removed the moment the account is active again. The card is one card, in one place. */
+    function mePaidApplyGates() {
+      /* Before the pack layer is up there is no account state to read, so nothing is covered yet;
+         the layer calls back here the moment it knows. */
+      if (!window.ME_PACKS || typeof ME_PACKS.access !== 'function') return;
+      var allowed = mePaidAllowed();
+      for (var i = 0; i < ME_PAID_TABS.length; i++) {
+        var panel = document.getElementById('tab-' + ME_PAID_TABS[i]);
+        if (!panel) continue;
+        var ov = panel.querySelector('.me-paid-lock');
+        if (allowed) { if (ov) ov.parentNode.removeChild(ov); continue; }
+        if (!ov) {
+          ov = document.createElement('div');
+          ov.className = 'me-paid-lock';
+          ov.setAttribute('style', 'position:absolute;inset:0;z-index:40;background:#f8fafc;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto');
+          try { panel.style.position = 'relative'; } catch (e) {}
+          ov.innerHTML = mePaidLockHtml();
+          panel.appendChild(ov);
+        }
+      }
+    }
+    window.mePaidApplyGates = mePaidApplyGates;
+
     function switchTab(tabId, opts) {
       const __noHist = !!(opts && opts.noHistory);
       state.activeTab = tabId;
@@ -9286,6 +9329,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         /* كلاس على الـ body، لأن أي كود تاني بيشيل/يحط كلاسات الزرار نفسه */
         document.body.classList.toggle('me-tab-books', tabId === 'books');
       } catch (e) {}
+      try { mePaidApplyGates(); } catch (e) {}
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const isActive = btn.getAttribute('data-tab') === tabId;
         btn.className = isActive
@@ -10970,7 +11014,16 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
     }
 
     function renderWords5000Module() {
-      const allWords = getAll5000Words();
+      let allWords = getAll5000Words();
+      /* A closed account gets the free sample and nothing more: 34 words from each level. */
+      const __paid = (typeof mePaidAllowed === 'function') ? mePaidAllowed() : true;
+      if (!__paid) {
+        const keep = {};
+        allWords = allWords.filter(w => {
+          keep[w.level] = (keep[w.level] || 0) + 1;
+          return keep[w.level] <= 34;
+        });
+      }
       const pillsEl = document.getElementById('w5000-level-pills');
       const selectEl = document.getElementById('w5000-batch-select');
       const gridEl = document.getElementById('w5000-grid');
@@ -36245,7 +36298,8 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var stage = meCoursesFindCourse(code, stageTab);
       var meta = CEFR_LEVELS_META[code];
       if (!stage || !meta) return meCoursesLevelHtml(code);
-      var gated = meCoursesIsGated(stageTab);
+      /* Every stage of a level course is paid content: the gate is the account's own state. */
+      var gated = meCoursesIsGated(stageTab) || !mePaidAllowed();
       var lessons = meCoursesCourseLessons(code, stageTab);
       /* On the videos page the count and the mastery line read the same list, so a film that gets
          marked complete moves both. Every other stage keeps its own stats untouched. */
@@ -38218,6 +38272,7 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       loadPack(packId, access);
     });
     renderAdminCard();
+    try { if (typeof window.mePaidApplyGates === 'function') window.mePaidApplyGates(); } catch (e) {}
   }
 
   function ready(packId) { return !!memory[packId] && !locked[packId]; }
