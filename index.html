@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-29T22:50">
+  <meta name="me-build" content="2026-12-29T22:55">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1524,6 +1524,10 @@
 .lis-step-state { font-size: 9.5px; font-weight: 900; padding: 3px 7px; border-radius: 8px;
 /* ---- listening curriculum: the seven steps' own content ---- */
 .lis-step-content { margin-top: 10px; }
+.lis-done-row { padding: 10px 12px 14px; display: flex; justify-content: flex-start; }
+.lis-done-btn { font-size: 12px; font-weight: 900; color: #fff; background: #059669; border: 0;
+  border-radius: 12px; padding: 8px 14px; cursor: pointer; }
+.lis-done-btn:hover { background: #047857; }
 .lis-note { font-size: 12px; font-weight: 700; color: #475569; background: #f8fafc;
   border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; margin: 0 0 8px; }
 .lis-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -35853,6 +35857,17 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     document.addEventListener('click', function (ev) {
       var t = ev.target;
       if (!t || !t.closest) return;
+      var doneBtn = t.closest('[data-lis-done]');
+      if (doneBtn) {
+        ev.preventDefault();
+        var lid = doneBtn.getAttribute('data-lis-done') || '';
+        if (lid) {
+          try { markItemMastered('lis_' + lid, 10, 'خلصت درس الاستماع'); } catch (e) {}
+          try { if (typeof renderVideoModule === 'function') renderVideoModule(); } catch (e) {}
+          try { if (typeof renderCoursesModule === 'function') renderCoursesModule(); } catch (e) {}
+        }
+        return;
+      }
       var play = t.closest('[data-lis-play]');
       if (play) { ev.preventDefault(); meLisSay(play.getAttribute('data-lis-play')); return; }
       var opt = t.closest('[data-lis-opt]');
@@ -36244,32 +36259,6 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         '</li>';
     }
 
-    function meListeningDone(code) {
-      var n = 0;
-      try { meListeningLessons(code).forEach(function (l) { if (state.mastered['lis_' + l.id]) n++; }); } catch (e) {}
-      return n;
-    }
-
-    function meListeningStepHtml(step, lesson) {
-      var ready = false;
-      if (step.key === 'video') ready = !!String(lesson.videoUrl || '').trim();
-      if (step.key === 'transcript') ready = !!(lesson.transcript && lesson.transcript.length);
-      if (step.key === 'questions') ready = !!(lesson.questions && lesson.questions.length);
-      if (step.key === 'words') ready = !!(lesson.words && lesson.words.length);
-      if (step.key === 'shadowing') ready = !!(lesson.shadowLines && lesson.shadowLines.length);
-      if (step.key === 'dictation') ready = !!(lesson.dictationLines && lesson.dictationLines.length);
-      if (step.key === 'pairs') ready = !!(lesson.minimalPairs && lesson.minimalPairs.length);
-      return '' +
-        '<li class="lis-step' + (ready ? ' is-ready' : '') + '">' +
-          '<span class="lis-step-ico">' + step.ico + '</span>' +
-          '<div class="lis-step-body">' +
-            '<b>' + meCoursesEsc(step.ar) + '</b>' +
-            '<span>' + meCoursesEsc(step.hint) + '</span>' +
-          '</div>' +
-          '<span class="lis-step-state">' + (ready ? 'جاهز' : 'لسه بيتجهّز') + '</span>' +
-        '</li>';
-    }
-
     function meListeningLessonHtml(lesson, openIt) {
       var steps = LISTENING_STEPS.map(function (st) { return meListeningStepHtml(st, lesson); }).join('');
       var done = false;
@@ -36291,6 +36280,11 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             '<span class="lis-chev">‹</span>' +
           '</summary>' +
           '<ol class="lis-steps">' + steps + '</ol>' +
+          '<div class="lis-done-row">' +
+            '<button type="button" class="lis-done-btn" data-lis-done="' + meCoursesEsc(lesson.id) + '">' +
+              (done ? '✅ خلصت الدرس ده' : '✅ خلّصت الدرس ده') +
+            '</button>' +
+          '</div>' +
         '</details>';
     }
 
