@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-29T22:20">
+  <meta name="me-build" content="2026-12-29T22:25">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -3563,6 +3563,9 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
             <button type="button" id="btn-jump-yt-courses-from-stage5" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-red-600 hover:bg-red-700 text-white shadow-sm transition">▶️ كورسات اليوتيوب (الجامعة الأمريكية & Listening)</button>
           </div>
         </div>
+
+        <!-- The listening curriculum comes first; the studio below keeps the lessons it already has. -->
+        <div id="lis-curriculum-host" class="space-y-3"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <!-- Video Lesson Playlist Sidebar -->
@@ -10466,6 +10469,17 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
     }
 
     function renderVideoModule() {
+      /* The stage's own curriculum: three lessons per level, each heard seven ways, from the data
+         this build carries. It sits above the studio; the studio keeps every lesson it already had. */
+      try {
+        var lisHost = document.getElementById('lis-curriculum-host');
+        if (lisHost) {
+          var lisLv = (state.vidLevelFilter && state.vidLevelFilter !== 'all') ? state.vidLevelFilter : (state.studentLevel || 'A1');
+          var lisList = (typeof meListeningLessons === 'function') ? meListeningLessons(lisLv) : [];
+          lisHost.innerHTML = lisList.length ? meListeningCurriculumHtml(lisLv) : '';
+          lisHost.style.display = lisList.length ? '' : 'none';
+        }
+      } catch (e) {}
       document.querySelectorAll('.vid-level-btn').forEach(btn => {
         const isAct = btn.getAttribute('data-vid-level') === state.vidLevelFilter;
         btn.className = isAct
