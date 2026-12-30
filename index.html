@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T11:40">
+  <meta name="me-build" content="2026-12-30T12:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -36022,10 +36022,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         '<div class="mc-hero">' +
           '<span class="mc-hero-badge">🎓 قائمة الكورسات</span>' +
           '<h2>الكورسات</h2>' +
-          '<p>كل مستوى له قائمة كورساته بترتيبها، من أول مرحلة لحد الاختبار النهائي والشهادة. جوه كل كورس مكان دروسه ومكان فيديو كل درس.</p>' +
+          '<p>اختار مستواك، وهتلاقي فيديوهات المستوى بترتيبها زي ما بتنزل على القناة، وكل واحد بيتشغل من هنا.</p>' +
           '<div class="mc-stats">' +
             '<div class="mc-stat"><b>' + levels.length + '</b><span>مستويات</span></div>' +
-            '<div class="mc-stat"><b>' + courseCount + '</b><span>كورساً</span></div>' +
             '<div class="mc-stat"><b>' + lessonCount + '</b><span>فيديو</span></div>' +
           '</div>' +
         '</div>';
@@ -36034,25 +36033,20 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     function meCoursesLevelCardHtml(code) {
       var meta = CEFR_LEVELS_META[code];
       if (!meta) return '';
-      var stages = meCoursesStages(code);
-      var prog = { pct: 0, completedStages: 0, totalStagesCount: stages.length };
-      try { if (typeof getLevelOverallProgress === 'function') prog = getLevelOverallProgress(code); } catch (e) {}
       var isCurrent = false;
       try { isCurrent = (typeof state !== 'undefined' && state && String(state.studentLevel || '') === code); } catch (e) {}
-      var done = prog.completedStages || 0;
-      var total = prog.totalStagesCount || stages.length;
-      var pct = Math.max(0, Math.min(100, Number(prog.pct) || 0));
+      /* The row counts what the level actually plays. It used to count courses and a completion
+         ring, which measured a list that is no longer there. */
+      var vids = meCoursesLevelVideos(code).length;
       return '' +
         '<button type="button" class="mc-card lv-' + code.toLowerCase() + '" data-mc="level" data-mc-level="' + code + '">' +
           '<div class="mc-row">' +
             '<span class="mc-ico">' + meCoursesEsc(meta.icon || '📘') + '</span>' +
             '<span class="mc-main">' +
               '<span class="mc-title">' + meCoursesEsc(meta.shortAr || code) + '</span>' +
-              '<span class="mc-sub">' + meCoursesCountAr(stages.length, { one: 'كورس واحد', two: 'كورسان', few: 'كورسات', many: 'كورساً' }) +
-                ' • ' + done + ' من ' + total + ' مكتملة' + (isCurrent ? ' • مستواك الحالي' : '') + '</span>' +
-              '<span class="mc-bar' + (pct < 34 ? ' is-low' : '') + '"><i style="width:' + pct + '%"></i></span>' +
+              '<span class="mc-sub">' + (vids ? (vids + ' فيديو') : 'لسه مفيش فيديوهات') +
+                (isCurrent ? ' • مستواك الحالي' : '') + '</span>' +
             '</span>' +
-            '<span class="mc-pct' + (pct >= 100 ? ' is-done' : '') + '">' + pct + '%</span>' +
             '<span class="mc-chev">‹</span>' +
           '</div>' +
         '</button>';
@@ -36073,6 +36067,46 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             '<span class="mc-chev">‹</span>' +
           '</div>' +
         '</button>';
+    }
+
+    /* Every video the level really holds: the entries in COURSE_LESSONS for that level that carry a
+       film or a YouTube id. One source of truth, so a published lesson lands here by adding its
+       entry and nothing else. */
+    function meCoursesLevelVideos(code) {
+      var out = [];
+      try {
+        Object.keys(COURSE_LESSONS || {}).forEach(function (k) {
+          var parts = String(k).split(':');
+          if (parts[0] !== code) return;
+          (COURSE_LESSONS[k] || []).forEach(function (l) {
+            if (!l) return;
+            if (!String(l.videoUrl || l.youtubeId || '').trim()) return;
+            out.push({ tab: parts[1], lesson: l });
+          });
+        });
+      } catch (e) {}
+      return out;
+    }
+
+    function meCoursesLevelVideosHtml(code) {
+      var vids = meCoursesLevelVideos(code);
+      if (!vids.length) {
+        return '<div class="mc-empty"><span class="mc-empty-ico">🎬</span>' +
+          '<b>لسه مفيش فيديوهات على المستوى ده</b>' +
+          '<span>أول ما ينزل درس على القناة هيبقى هنا بترتيبه.</span></div>';
+      }
+      return '<div class="mc-lessons">' + vids.map(function (v, i) {
+        var l = v.lesson || {};
+        return '<div class="mc-lesson">' +
+          '<span class="mc-num">' + meCoursesEsc(String(l.num || (i + 1))) + '</span>' +
+          '<div class="mc-lesson-body">' +
+            '<span class="mc-lesson-title">' + meCoursesEsc(l.titleAr || 'درس') + '</span>' +
+            '<div class="mc-lesson-meta">' +
+              (l.minutesAr ? '<span class="mc-chip">⏱️ ' + meCoursesEsc(l.minutesAr) + '</span>' : '') +
+            '</div>' +
+            meCoursesVideoSlot(l) +
+          '</div></div>';
+      }).join('') + '</div>';
     }
 
     function meCoursesHubHtml() {
@@ -36148,9 +36182,6 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       var meta = CEFR_LEVELS_META[code];
       var stages = meCoursesStages(code);
       if (!meta || !stages.length) return meCoursesHubHtml();
-      var prog = { pct: 0, completedStages: 0, totalStagesCount: stages.length };
-      try { if (typeof getLevelOverallProgress === 'function') prog = getLevelOverallProgress(code); } catch (e) {}
-      var pct = Math.max(0, Math.min(100, Number(prog.pct) || 0));
       return '' +
         '<button type="button" class="mc-back" data-mc="hub">‹ رجوع للكورسات</button>' +
         '<div class="mc-head">' +
@@ -36159,18 +36190,14 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
             '<div class="mc-main">' +
               '<h3>' + meCoursesEsc(meta.titleAr || meta.shortAr || code) + '</h3>' +
               '<div class="mc-chips">' +
-                '<span class="mc-chip">' + meCoursesCountAr(stages.length, { one: 'كورس واحد', two: 'كورسان', few: 'كورسات', many: 'كورساً' }) + '</span>' +
-                '<span class="mc-chip is-ok">' + (prog.completedStages || 0) + ' من ' + (prog.totalStagesCount || stages.length) + ' مكتملة</span>' +
-                '<span class="mc-chip">إنجاز المستوى ' + pct + '%</span>' +
+                '<span class="mc-chip">' + meCoursesLevelVideos(code).length + ' فيديو</span>' +
               '</div>' +
-              '<span class="mc-bar' + (pct < 34 ? ' is-low' : '') + '"><i style="width:' + pct + '%"></i></span>' +
             '</div>' +
           '</div>' +
-          '<p>' + meCoursesEsc('كورسات المستوى ' + (stages.length === 10 ? 'العشرة' : String(stages.length)) + ' بالترتيب، من أول مرحلة لحد الاختبار النهائي والشهادة.') + '</p>' +
+          '<p>' + meCoursesEsc('فيديوهات المستوى ' + code + ' بترتيب نزولها على القناة. اضغط على أي درس يتشغل هنا.') + '</p>' +
         '</div>' +
-        '<div class="mc-note">الشهادة بتتفتح لما تخلص كورسات المستوى كلها. تقدمك في كل كورس بيتحسب من نفس الدروس اللي جوه المرحلة.</div>' +
-        '<div class="mc-sect"><span>كورسات المستوى بالترتيب</span><i></i><em>من 1 لـ ' + stages.length + '</em></div>' +
-        '<div class="mc-wrap">' + stages.map(function (s) { return meCoursesCourseCardHtml(code, s); }).join('') + '</div>';
+        '<div class="mc-sect"><span>فيديوهات المستوى</span><i></i><em>' + meCoursesLevelVideos(code).length + ' فيديو</em></div>' +
+        meCoursesLevelVideosHtml(code);
     }
 
 
