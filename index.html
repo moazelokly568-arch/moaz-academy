@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T16:00">
+  <meta name="me-build" content="2026-12-30T16:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -21378,6 +21378,13 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       const jSec = newModulesState.jobSector || "ALL";
       const q = (newModulesState.jobsSearch || "").trim().toLowerCase();
 
+      /* The jobs and surveying content arrives from /data/ when the tab opens, so at boot both
+         arrays are still empty. This function used to read the first filtered row without
+         checking that there is one, which threw during init and silently killed every binding
+         after it (header menu, tools popover, the .nav-tab row, the accent module). With no data
+         there is nothing to draw yet; the tab redraws itself when the file lands. */
+      if (!Array.isArray(ALL_JOBS_DATA) || ALL_JOBS_DATA.length === 0) return;
+
       // 1. Sector Filter Buttons
       const jSecContainer = document.getElementById("jobs-sector-buttons");
       if (jSecContainer) {
@@ -26743,17 +26750,32 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         newModulesState.examLevel = state.studentLevel;
         newModulesState.storyLevel = state.studentLevel;
       }
-      updateGlobalStatsUI();
-      renderLevelSelectorUI();
-      renderDailySentenceCard();
-      renderGrammarLessons();
-      renderAllGrammarModule();
-      renderJobsAndSurveyingModule();
-      initWordGameRound();
-      bindNewModulesListeners();
-      if (typeof bindAmericanAccentListeners === 'function') bindAmericanAccentListeners();
-      bindAllEightUpgradesEvents();
-      if (typeof renderAmericanAccentModule === 'function') renderAmericanAccentModule();
+      /* One boot step that throws must not take the steps after it down with it: that is how the
+         header menu, the tools popover, the .nav-tab row and the accent module all went dead at
+         once when one render met data it did not expect. Each step now fails alone, loudly in the
+         console, and the rest still bind. */
+      const meBootStep = (label, fn) => {
+        try { if (typeof fn === 'function') fn(); }
+        catch (e) {
+          /* Resilient is not silent: the failure is named in the console and kept on window so it
+             can be read back from a console on a phone. A swallowed boot error looks exactly like
+             a healthy page that is quietly missing half its bindings. */
+          const rec = { step: label, message: String((e && e.message) || e), at: new Date().toISOString() };
+          try { (window.__meBootErrors = window.__meBootErrors || []).push(rec); } catch (e2) {}
+          try { console.error('[boot] ' + label + ' failed: ' + rec.message, e); } catch (e3) {}
+        }
+      };
+      meBootStep('stats', updateGlobalStatsUI);
+      meBootStep('levels', renderLevelSelectorUI);
+      meBootStep('dailySentence', renderDailySentenceCard);
+      meBootStep('grammar', renderGrammarLessons);
+      meBootStep('allGrammar', renderAllGrammarModule);
+      meBootStep('jobs', renderJobsAndSurveyingModule);
+      meBootStep('wordGame', initWordGameRound);
+      meBootStep('moduleListeners', bindNewModulesListeners);
+      meBootStep('accentListeners', (typeof bindAmericanAccentListeners === 'function') ? bindAmericanAccentListeners : null);
+      meBootStep('upgrades', bindAllEightUpgradesEvents);
+      meBootStep('accentModule', (typeof renderAmericanAccentModule === 'function') ? renderAmericanAccentModule : null);
 
       // Main Navigation Tabs
       document.querySelectorAll('.nav-tab').forEach(btn => {
