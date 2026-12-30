@@ -1,0 +1,5 @@
+{
+  "morning": "08:00",
+  "evening": "20:00",
+  "note": "Hours for the ME Learning Android app's two daily reminders, 24-hour local time. The app reads this on launch and re-books its alarms, so changing a time here is a web deploy and needs no new APK. Wording lives in reminder-copy.json."
+}
