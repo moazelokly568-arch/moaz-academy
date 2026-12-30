@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T15:30">
+  <meta name="me-build" content="2026-12-30T16:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -8447,20 +8447,44 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       return false;
     }
 
+    /* Per-level stage totals, measured from the deployed 2026-12-30 build.
+       The home page prints these fractions for every level on every visit, and until now it got
+       them by reading the stage's data. A stage whose data has not arrived yet (or lives in
+       /data/) then printed 0 / 0, which looks to a student like a stage that can never be done.
+       Reading the denominator from here keeps the card honest while the content is on its way.
+       Update a number here when the content behind it changes; nothing else reads these. */
+    var ME_STAGE_TOTALS = {
+      A1: { alphabet: 36, vocab: 26, grammar: 22, sentences5000: 910, dialogues: 5, stories: 3, books: 1, videos: 3, exams: 15, quiz: 12 },
+      A2: { alphabet: 10, vocab: 26, grammar: 22, sentences5000: 910, dialogues: 5, stories: 3, books: 1, videos: 3, exams: 15, quiz: 12 },
+      B1: { alphabet: 10, vocab: 26, grammar: 22, sentences5000: 1010, dialogues: 5, stories: 3, books: 1, videos: 3, exams: 15, quiz: 12 },
+      B2: { alphabet: 10, vocab: 26, grammar: 22, sentences5000: 910, dialogues: 5, stories: 3, books: 3, videos: 3, exams: 15, quiz: 12 },
+      C1: { alphabet: 10, vocab: 26, grammar: 22, sentences5000: 710, dialogues: 5, stories: 3, books: 2, videos: 3, exams: 15, quiz: 12 },
+      C2: { alphabet: 10, vocab: 26, grammar: 22, sentences5000: 610, dialogues: 5, stories: 3, books: 1, videos: 3, exams: 15, quiz: 12 }
+    };
+    function meStageTotal(code, stageTab) {
+      try {
+        var row = ME_STAGE_TOTALS[normalizeLevel(code)];
+        var n = row ? row[stageTab] : 0;
+        return (typeof n === 'number' && n > 0) ? n : 0;
+      } catch (e) { return 0; }
+    }
+    window.ME_STAGE_TOTALS = ME_STAGE_TOTALS;
+    window.meStageTotal = meStageTotal;
+
     function getStageStatsForLevel(lv, stageTab) {
       const code = normalizeLevel(lv);
       if (stageTab === 'alphabet') {
-        const rules = LEVEL_PHONETICS_DATA.filter(r => r.level === code);
+        const rules = (typeof LEVEL_PHONETICS_DATA !== 'undefined' && Array.isArray(LEVEL_PHONETICS_DATA)) ? LEVEL_PHONETICS_DATA.filter(r => r.level === code) : [];
         let done = rules.filter(r => state.mastered['phon_' + r.id]).length;
-        let total = rules.length;
+        let total = meStageTotal(code, 'alphabet');
         if (code === 'A1') {
-          total += ALPHABET_DATA.length;
-          done += ALPHABET_DATA.filter(a => state.mastered['alpha_' + a.letter]).length;
+          done += (typeof ALPHABET_DATA !== 'undefined' && Array.isArray(ALPHABET_DATA)) ? ALPHABET_DATA.filter(a => state.mastered['alpha_' + a.letter]).length : 0;
         }
+        if (!total) total = rules.length + ((code === 'A1' && typeof ALPHABET_DATA !== 'undefined' && Array.isArray(ALPHABET_DATA)) ? ALPHABET_DATA.length : 0);
         return { done, total, pct: total ? Math.min(100, Math.round((done / total) * 100)) : 0 };
       }
       if (stageTab === 'vocab') {
-        const words = VOCAB_DATA.filter(w => w.level === code);
+        const words = (typeof VOCAB_DATA !== 'undefined' && Array.isArray(VOCAB_DATA)) ? VOCAB_DATA.filter(w => w.level === code) : [];
         let w5kDone = 0;
         let w5kTotal = 0;
         try {
@@ -8473,15 +8497,15 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         const coreDone = words.filter(w => state.mastered['vocab_' + w.id]).length;
         /* The course counts the words the level really holds. The 5000-word encyclopedia is a
            separate library, so its figure travels as `target` and is shown on its own line. */
-        const total = words.length;
+        const total = meStageTotal(code, 'vocab') || words.length;
         const cappedDone = Math.min(total, coreDone);
         return { done: cappedDone, total, pct: total ? Math.min(100, Math.round((cappedDone / total) * 100)) : 0, target: { done: w5kDone, total: w5kTotal } };
       }
       if (stageTab === 'grammar') {
-        const sbs = SENTENCE_BUILDER_CHALLENGES.filter(s => s.level === code);
-        const gls = (typeof getCombinedStage3GrammarLessons === 'function') ? getCombinedStage3GrammarLessons(code) : GRAMMAR_LESSONS.filter(g => g.level === code);
+        const sbs = (typeof SENTENCE_BUILDER_CHALLENGES !== 'undefined' && Array.isArray(SENTENCE_BUILDER_CHALLENGES)) ? SENTENCE_BUILDER_CHALLENGES.filter(s => s.level === code) : [];
+        const gls = (typeof getCombinedStage3GrammarLessons === 'function') ? (getCombinedStage3GrammarLessons(code) || []) : ((typeof GRAMMAR_LESSONS !== 'undefined' && Array.isArray(GRAMMAR_LESSONS)) ? GRAMMAR_LESSONS.filter(g => g.level === code) : []);
         const done = sbs.filter(s => state.mastered['sb_' + s.id]).length + gls.filter(g => state.mastered['gram_' + g.id]).length;
-        const total = sbs.length + gls.length;
+        const total = meStageTotal(code, 'grammar') || (sbs.length + gls.length);
         return { done, total, pct: total ? Math.min(100, Math.round((done / total) * 100)) : 0 };
       }
       if (stageTab === 'sentences5000') {
@@ -8499,14 +8523,14 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         /* One denominator: the stage lists the level's core sentences and its own sentences from
            the 5000-sentence encyclopedia, and the stage's own header counts both. The card counts
            the same, so a student who finishes what the stage lists reads 100%. */
-        const total = coreSents.length + s5kTotal;
+        const total = meStageTotal(code, 'sentences5000') || (coreSents.length + s5kTotal);
         const cappedDone = Math.min(total, coreDone + s5kDone);
         return { done: cappedDone, total, pct: total ? Math.min(100, Math.round((cappedDone / total) * 100)) : 0 };
       }
       if (stageTab === 'dialogues') {
-        const dlgs = DIALOGUE_SCENARIOS.filter(d => d.level === code);
+        const dlgs = (typeof DIALOGUE_SCENARIOS !== 'undefined' && Array.isArray(DIALOGUE_SCENARIOS)) ? DIALOGUE_SCENARIOS.filter(d => d.level === code) : [];
         const done = dlgs.filter(d => state.mastered['dlg_' + d.id]).length;
-        const total = dlgs.length;
+        const total = meStageTotal(code, 'dialogues') || dlgs.length;
         return { done, total, pct: total ? Math.min(100, Math.round((done / total) * 100)) : 0 };
       }
       if (stageTab === 'stories') {
@@ -8529,7 +8553,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           const lvBooks = (typeof ENGLISH_BOOKS_LIBRARY !== 'undefined') ? ENGLISH_BOOKS_LIBRARY.filter(b => b.level === code) : [];
           /* The stage is done when the level's whole shelf is done, so the shelf's real size is the
              total: A1 3, A2 3, B1 4, B2 2, C1 2, C2 2. */
-          total = Math.max(1, lvBooks.length);
+          total = meStageTotal(code, 'books') || Math.max(1, lvBooks.length);
           lvBooks.forEach(b => {
             if (state.mastered['book_' + b.id]) done += 1;
           });
@@ -8538,9 +8562,9 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         return { done: cappedBooks, total, pct: total ? Math.min(100, Math.round((cappedBooks / total) * 100)) : 0 };
       }
       if (stageTab === 'videos') {
-        const vids = VIDEO_LESSONS_DATA.filter(v => v.level === code);
+        const vids = (typeof VIDEO_LESSONS_DATA !== 'undefined' && Array.isArray(VIDEO_LESSONS_DATA)) ? VIDEO_LESSONS_DATA.filter(v => v.level === code) : [];
         const done = vids.filter(v => state.mastered['vid_' + v.id]).length;
-        const total = vids.length;
+        const total = meStageTotal(code, 'videos') || vids.length;
         return { done, total, pct: total ? Math.min(100, Math.round((done / total) * 100)) : 0 };
       }
       if (stageTab === 'exams') {
