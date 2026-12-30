@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T11:00">
+  <meta name="me-build" content="2026-12-30T11:15">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -38676,8 +38676,13 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         });
       }
     } catch (e) {}
-    [1200, 3500].forEach(function (ms) {
-      setTimeout(function () { try { if (!accessNow().allowed) sync(); } catch (e) {} }, ms);
+    [1200, 3000, 6000].forEach(function (ms) {
+      setTimeout(function () {
+        try {
+          /* Nothing fetched yet means the first sync ran before the account was known. Ask again. */
+          if (!Object.keys(memory).length) sync();
+        } catch (e) {}
+      }, ms);
     });
   }
 
