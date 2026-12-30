@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T14:00">
+  <meta name="me-build" content="2026-12-30T15:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -9199,7 +9199,60 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
     }
 
     // ==================== NAVIGATION (INSTANT ON-DEMAND TAB RENDERING) ====================
+
+    /* ---- the five big data blocks that live in /data/ now --------------------------------
+       Each one loads when the tab that reads it is opened, not on first paint. Until the file
+       arrives the tab renders its empty state, and it redraws itself once the data is in.
+       ?datafiles=1 forces the fetch even while this build still carries an inline copy, so the
+       new path can be proven before the copy is deleted. */
+    var ME_DATA_FILES = {
+      YOUTUBE_FULL_COURSES: 'data/youtube_full_courses.json',
+      ENGLISH_BOOKS_LIBRARY: 'data/english_books_library.json',
+      AMERICAN_ACCENT_LESSONS: 'data/american_accent_lessons.json',
+      ALL_JOBS_DATA: 'data/all_jobs_data.json',
+      SURVEYING_ENCYCLOPEDIA_DATA: 'data/surveying_encyclopedia_data.json'
+    };
+    var ME_TAB_DATA = {
+      ytcourses: ['YOUTUBE_FULL_COURSES'],
+      books: ['ENGLISH_BOOKS_LIBRARY'],
+      americanaccent: ['AMERICAN_ACCENT_LESSONS'],
+      jobs: ['ALL_JOBS_DATA', 'SURVEYING_ENCYCLOPEDIA_DATA']
+    };
+    var __meDataForced = /[?&]datafiles=1/.test(location.search);
+    var __meDataJobs = {};
+    var __meDataDone = {};
+    function meDataPresent(name) {
+      try {
+        var v = window[name];
+        if (!v) return false;
+        if (Array.isArray(v)) return v.length > 0;
+        if (typeof v === 'object') return Object.keys(v).length > 0;
+        return true;
+      } catch (e) { return false; }
+    }
+    function meDataFetch(name) {
+      if (__meDataJobs[name]) return __meDataJobs[name];
+      var build = String(((document.querySelector('meta[name="me-build"]') || {}).content) || '').replace(/[^0-9A-Za-z]/g, '');
+      __meDataJobs[name] = fetch(ME_DATA_FILES[name] + (build ? '?v=' + build : ''), { cache: 'force-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('http-' + r.status); return r.json(); })
+        .then(function (json) { window[name] = json; __meDataDone[name] = true; return json; });
+      return __meDataJobs[name];
+    }
+    function meDataEnsure(tabId) {
+      var need = ME_TAB_DATA[tabId];
+      if (!need || !need.length) return false;
+      var missing = need.filter(function (n) { return !__meDataDone[n] && (__meDataForced || !meDataPresent(n)); });
+      if (!missing.length) return false;
+      Promise.all(missing.map(meDataFetch)).then(function () {
+        try { renderActiveTabContent(tabId); } catch (e) {}
+      }).catch(function () {});
+      return true;
+    }
+    window.meDataEnsure = meDataEnsure;
+
     function renderActiveTabContent(tabId) {
+      /* A tab whose data lives in /data/ asks for it here, and comes back when it has it. */
+      try { meDataEnsure(tabId); } catch (e) {}
       switch (tabId) {
         case 'roadmap':
           renderLevelSelectorUI();
