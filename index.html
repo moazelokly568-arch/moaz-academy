@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T21:45">
+  <meta name="me-build" content="2026-12-30T22:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -9807,6 +9807,22 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
     } catch (e) {}
 
     // ==================== STAGE 1: LEVEL PHONETICS + ALPHABET & DIGRAPHS ====================
+    /* ---- lesson checks ---------------------------------------------------------------------
+       A stage card used to end at «✔️ أتقنت القاعدة»: a self-report, with nothing asking whether the
+       learner can hear the difference. Each entry here is one lesson's check. It runs before the
+       mastery button unlocks, so the stage counter counts a passed check rather than a button press.
+       The self-report stays, behind the check. */
+    var ME_LESSON_CHECKS = {
+      ph_a1_1: {
+        prompt: 'اسمع الكلمة واختار اللي سمعته فعلاً',
+        items: [
+          { say: 'pen', opts: ['pen', 'Ben'], ans: 0 },
+          { say: 'park', opts: ['park', 'bark'], ans: 0 },
+          { say: 'big', opts: ['pig', 'big'], ans: 1 }
+        ]
+      }
+    };
+
     function renderLevelPhonetics() {
       const lv = normalizeLevel(state.studentLevel);
       const grid = document.getElementById('level-phonetics-grid');
@@ -9816,6 +9832,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       const rules = LEVEL_PHONETICS_DATA.filter(r => r.level === lv);
       rules.forEach(r => {
         const isDone = !!state.mastered['phon_' + r.id];
+        const check = (typeof ME_LESSON_CHECKS !== 'undefined' && ME_LESSON_CHECKS[r.id]) ? ME_LESSON_CHECKS[r.id] : null;
+        const passed = isDone || !!state.mastered['check_' + r.id];
         const card = document.createElement('div');
         card.className = `p-5 rounded-2xl border-2 transition flex flex-col justify-between gap-3 ${
           isDone ? 'bg-emerald-50/50 border-emerald-300' : 'bg-slate-50/80 hover:bg-white border-slate-200'
@@ -9834,25 +9852,70 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               <p class="text-xs text-slate-500">المعنى: ${r.exAr}</p>
             </div>
           </div>
+          ${check ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+            <p class="text-xs font-extrabold text-indigo-900">🎧 ${check.prompt}</p>
+            <div class="flex gap-2" data-check-opts></div>
+            <p class="text-xs font-extrabold" data-check-fb></p>
+          </div>` : ''}
           <div class="flex items-center justify-between gap-2 pt-1">
             <button type="button" class="btn-phon-speak flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
               🔊 استمع للنطق الصحيح
             </button>
             <button type="button" class="btn-phon-master py-2.5 px-3.5 rounded-xl ${
-              isDone ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-            } text-xs font-extrabold transition">
-              ${isDone ? '✅ تم الإتقان' : '✔️ أتقنت القاعدة (+10 XP)'}
+              isDone ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : (check && !passed ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white')
+            } text-xs font-extrabold transition" ${check && !passed && !isDone ? 'disabled' : ''}>
+              ${isDone ? '✅ تم الإتقان' : (check && !passed ? '🔒 اختبر نفسك الأول' : '✔️ أتقنت القاعدة (+10 XP)')}
             </button>
           </div>
         `;
         card.querySelector('.btn-phon-speak').addEventListener('click', () => {
           speakEnglish(r.exEn.replace(/\//g, ','));
         });
-        card.querySelector('.btn-phon-master').addEventListener('click', () => {
+        card.querySelector('.btn-phon-master').addEventListener('click', (ev) => {
+          if (check && !passed) { ev.preventDefault(); return; }
           markItemMastered('phon_' + r.id, 10, `أتقنت قاعدة نطق ${lv}: ${r.title}`);
           renderLevelPhonetics();
           renderLevelSelectorUI();
         });
+        if (check) {
+          const optsEl = card.querySelector('[data-check-opts]');
+          const fbEl = card.querySelector('[data-check-fb]');
+          let idx = 0;
+          const askItem = () => {
+            const it = check.items[idx];
+            if (!it) return;
+            speakEnglish(it.say);
+            optsEl.innerHTML = '';
+            it.opts.forEach((word, wi) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'flex-1 py-2 rounded-xl bg-white border border-indigo-300 text-xs font-extrabold text-indigo-900';
+              b.textContent = word;
+              b.addEventListener('click', () => {
+                if (wi === it.ans) {
+                  idx += 1;
+                  if (idx >= check.items.length) {
+                    state.mastered['check_' + r.id] = true;
+                    saveProgress();
+                    fbEl.className = 'text-xs font-extrabold text-emerald-700';
+                    fbEl.textContent = '✅ عدّيت الاختبار — دلوقتي تقدر تسجّل إتقانك';
+                    renderLevelPhonetics();
+                  } else {
+                    fbEl.className = 'text-xs font-extrabold text-emerald-700';
+                    fbEl.textContent = `✅ صح — ${idx} من ${check.items.length}`;
+                    askItem();
+                  }
+                } else {
+                  fbEl.className = 'text-xs font-extrabold text-rose-700';
+                  fbEl.textContent = `❌ لأ، اللي سمعته كان «${it.say}» — جرّب تاني`;
+                  askItem();
+                }
+              });
+              optsEl.appendChild(b);
+            });
+          };
+          askItem();
+        }
         grid.appendChild(card);
       });
     }
