@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-29T22:55">
+  <meta name="me-build" content="2026-12-30T09:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -37516,7 +37516,21 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     for (const k of keys) {
       const st = db[k] || db[(typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, k)) || k];
       if (!st) continue;
-      const stUid = st.uid || uidMap[String(st.gmail || k).toLowerCase()];
+      let stUid = st.uid || uidMap[String(st.gmail || k).toLowerCase()];
+      if (!stUid) {
+        /* This phone does not always know the uid, and a renewal that silently skips the student is
+           how a paying account ends up refused by the rules. Ask the server by address before
+           giving up, then remember the answer. */
+        try {
+          const mail = String(st.gmail || k).toLowerCase();
+          const q = await fs.collection('students').where('gmail', '==', mail).limit(1).get();
+          if (q && !q.empty) {
+            stUid = q.docs[0].id;
+            uidMap[mail] = stUid;
+            st.uid = stUid;
+          }
+        } catch (e) {}
+      }
       if (!stUid) { skipped++; continue; }
       const o = pickTop(st, ['nameAr','nameEn','studentLevel','gmail'].concat(PROTECTED));
       o.gmail = String(st.gmail || k).toLowerCase();
