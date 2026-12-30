@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T19:30">
+  <meta name="me-build" content="2026-12-30T19:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -17346,6 +17346,9 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     }
 
     function renderAmericanAccentModule() {
+      /* The lessons arrive from data/american_accent_lessons.json when the tab opens; with none
+         yet there is nothing to draw, and the reader below assumes at least one lesson. */
+      if (!Array.isArray(AMERICAN_ACCENT_LESSONS) || AMERICAN_ACCENT_LESSONS.length === 0) return;
       const secLessons = document.getElementById('aa-section-lessons');
       const secExercises = document.getElementById('aa-section-exercises');
       const secVideos = document.getElementById('aa-section-videos');
