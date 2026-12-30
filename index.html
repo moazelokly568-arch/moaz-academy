@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T09:20">
+  <meta name="me-build" content="2026-12-30T09:35">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -615,14 +615,32 @@
     };
   }
   var pending = null;
+  var rendering = false;
+  var quietUntil = 0;
+  var convObs = null;
   function schedule() {
+    /* This observer watched the whole body, so the render it triggered mutated the body again and
+       scheduled the next render: a permanent loop that never let the tab go idle. Mutations raised by
+       our own render are ignored, the observer is detached while it draws, and a short quiet period
+       follows each draw. */
+    if (rendering) return;
+    if (Date.now() < quietUntil) return;
     if (pending) clearTimeout(pending);
-    pending = setTimeout(function () { pending = null; try { render(); } catch (e) {} }, 120);
+    pending = setTimeout(function () { pending = null; draw(); }, 120);
+  }
+  function draw() {
+    if (rendering) return;
+    rendering = true;
+    try { if (convObs) convObs.disconnect(); } catch (e) {}
+    try { render(); } catch (e) {}
+    try { if (convObs) convObs.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    rendering = false;
+    quietUntil = Date.now() + 600;
   }
   function boot() {
     try {
-      var obs = new MutationObserver(schedule);
-      obs.observe(document.body, { childList: true, subtree: true });
+      convObs = new MutationObserver(schedule);
+      convObs.observe(document.body, { childList: true, subtree: true });
     } catch (e) {}
     schedule();
     [600, 1500, 3000, 6000].forEach(function (ms) { setTimeout(schedule, ms); });
@@ -852,7 +870,7 @@
     else document.addEventListener('DOMContentLoaded', function () { obs.observe(document.body, { childList: true, subtree: true }); });
   } catch (e) {}
   window.addEventListener('load', function () { setTimeout(enforce, 4000); setTimeout(enforce, 6000); });
-  setInterval(enforce, 2000);
+  setInterval(function () { if (document.visibilityState === 'visible') enforce(); }, 4000);
   window.meBottomCardsSync = enforce;
 })();
 </script>
@@ -9337,6 +9355,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         document.body.classList.toggle('me-tab-books', tabId === 'books');
       } catch (e) {}
       try { mePaidApplyGates(); } catch (e) {}
+      try { if (window.ME_PACKS) window.ME_PACKS.sync(); } catch (e) {}
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const isActive = btn.getAttribute('data-tab') === tabId;
         btn.className = isActive
@@ -30817,8 +30836,10 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     }
 
     function checkAndEnforceStudentAccessLock() {
-      /* The paid content follows the same account state as the lock: tell the pack layer first. */
-      try { if (window.ME_PACKS) window.ME_PACKS.sync(); } catch (e) {}
+      /* The pack layer used to be re-synced from here on every 2-second tick. It is not done here any
+         more: the pack layer syncs on auth changes and on a stage switch, which are the only moments
+         its answer can change. A timer that re-rendered every pack twice a second is what kept this
+         page from ever going idle. */
       const lockModal = document.getElementById('student-access-lock-modal');
       const headerBadge = document.getElementById('header-student-access-badge');
       const headerIcon = document.getElementById('header-access-icon');
@@ -31162,8 +31183,10 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       checkAndEnforceStudentAccessLock();
       if (studentAccessTimerInterval) clearInterval(studentAccessTimerInterval);
       studentAccessTimerInterval = setInterval(() => {
+        /* A hidden tab has nothing to draw, and an unchanged account has nothing to enforce. */
+        if (document.visibilityState !== 'visible') return;
         checkAndEnforceStudentAccessLock();
-      }, 2000);
+      }, 10000);
     }
 
     function unlockAll10StagesForStudentRecord(lv, masteredObj) {
@@ -39687,7 +39710,16 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     /* Every step is isolated: one module failing must never leave the rest of the app unwired. */
     var steps = [
       mountFab, wireIdMode,
-      function () { setInterval(function () { try { mountAdminActivation(); } catch (e) {} }, 3000); },
+      function () {
+        /* Retried a few times for a slow first paint, then it stops. It used to run for the whole
+           session, whether or not it had already succeeded. */
+        var tries = 0;
+        var t = setInterval(function () {
+          tries += 1;
+          try { mountAdminActivation(); } catch (e) {}
+          if (tries >= 20) clearInterval(t);
+        }, 3000);
+      },
       function () { applyMode(currentMode(), currentWidth()); },
       function () { applyFont(currentFont()); },
       function () { applyTheme(currentTheme()); }
