@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T21:00">
+  <meta name="me-build" content="2026-12-30T21:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -4265,6 +4265,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
     <!-- ==================== TAB: 15 EXAMS PER LEVEL (15 QUESTIONS EACH) ==================== -->
     <section id="tab-exams" class="tab-panel hidden space-y-6">
+      <div class="px-1"><span id="stage9b-level-badge" class="inline-block text-xs font-extrabold text-slate-700 bg-slate-100 px-3 py-1 rounded-md border border-slate-300">المرحلة —</span></div>
       <div id="exams-lock-area" class="glass-card rounded-3xl p-6 md:p-8 border border-indigo-500/30 bg-gradient-to-br from-slate-900 via-indigo-950/30 to-slate-900">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div>
@@ -4498,6 +4499,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
     <!-- ==================== TAB: ENGLISH BOOKS & IBRAHIM ADEL LEVEL BOOKS (WITH FULL IN-ACADEMY BOOK READER) ==================== -->
     <section id="tab-books" class="tab-panel hidden space-y-6">
+      <div class="px-1"><span id="stage7b-level-badge" class="inline-block text-xs font-extrabold text-slate-700 bg-slate-100 px-3 py-1 rounded-md border border-slate-300">المرحلة —</span></div>
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
         <!-- Top Header -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
@@ -4507,7 +4509,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               <span id="books-mastered-pill" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">تمت قراءة ودراسة: 0 / 0 كتب PDF</span>
             </div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">📕 مكتبة كتب الإنجليزية بصيغة PDF (خيار قراءة PDF مباشرة + خيار تنزيل PDF)</h2>
-            <p class="text-xs sm:text-sm text-slate-600">جميع الكتب الـ <span id="books-count-inline">5</span> متوفرة الآن بنسخة <strong>PDF كاملة داخل الأكاديمية</strong>: يمكنك الضغط على <strong>«📖 قراءة الكتاب PDF»</strong> لفتحه وقراءته مباشرة داخل الأكاديمية، أو الضغط على <strong>«📥 تنزيل الكتاب PDF»</strong> لتحميل ملف الـ PDF الكامل على جهازك.</p>
+            <p class="text-xs sm:text-sm text-slate-600"><span id="books-count-inline">5</span> كتاباً في المكتبة، منها <span id="books-level-count-inline">0</span> لمستوى <span id="books-level-name-inline">A1</span> — كلها متوفرة الآن بنسخة <strong>PDF كاملة داخل الأكاديمية</strong>: يمكنك الضغط على <strong>«📖 قراءة الكتاب PDF»</strong> لفتحه وقراءته مباشرة داخل الأكاديمية، أو الضغط على <strong>«📥 تنزيل الكتاب PDF»</strong> لتحميل ملف الـ PDF الكامل على جهازك.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-books-mode-shelf" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition flex items-center gap-1.5">
@@ -4814,6 +4816,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
     <!-- ==================== TAB: STORIES BY LEVEL + 10 QUESTIONS QUIZ ==================== -->
     <section id="tab-stories" class="tab-panel hidden space-y-6">
+      <div class="px-1"><span id="stage6b-level-badge" class="inline-block text-xs font-extrabold text-slate-700 bg-slate-100 px-3 py-1 rounded-md border border-slate-300">المرحلة —</span></div>
       <div class="glass-card rounded-3xl p-6 md:p-8 border border-rose-500/30 bg-gradient-to-br from-slate-900 via-rose-950/25 to-slate-900">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div>
@@ -9090,6 +9093,16 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       if (s6Badge && quizStage) s6Badge.textContent = `المرحلة ${quizStage.num} في مستوى ${lv} (${meta.shortAr})`;
       if (s6Head && quizStage) s6Head.textContent = `${quizStage.icon} ${quizStage.title}`;
 
+      const storyStageX = meta.stages.find(s => s.tab === 'stories') || meta.stages[5];
+      const s6bBadge = document.getElementById('stage6b-level-badge');
+      if (s6bBadge && storyStageX) s6bBadge.textContent = `المرحلة ${storyStageX.num} في مستوى ${lv} (${meta.shortAr})`;
+      const bookStageX = meta.stages.find(s => s.tab === 'books') || meta.stages[6];
+      const s7bBadge = document.getElementById('stage7b-level-badge');
+      if (s7bBadge && bookStageX) s7bBadge.textContent = `المرحلة ${bookStageX.num} في مستوى ${lv} (${meta.shortAr})`;
+      const examStageX = meta.stages.find(s => s.tab === 'exams') || meta.stages[8];
+      const s9bBadge = document.getElementById('stage9b-level-badge');
+      if (s9bBadge && examStageX) s9bBadge.textContent = `المرحلة ${examStageX.num} في مستوى ${lv} (${meta.shortAr})`;
+
       renderStageLevelPills('stage1-level-pills');
       renderStageLevelPills('stage3-level-pills');
       renderStageLevelPills('stage4-level-pills');
@@ -11681,11 +11694,16 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
       const lvAllSents = allSents.filter(s => s.level === currentLv);
       const lvMasteredCount = lvAllSents.filter(s => state.mastered[s.id]).length;
       const masteredS5k = Object.keys(state.mastered).filter(k => k.startsWith('s5k_') && state.mastered[k]).length;
+      /* The pill and the stage header must print the same fraction. The header counts the level's
+         core sentences plus its slice of the encyclopedia; the pill used to count only the second,
+         which is why A1 read 910 in the header and 900 here. */
+      const coreBankPill = (typeof LEVEL_CORE_SENTENCES_BANK !== 'undefined' && LEVEL_CORE_SENTENCES_BANK[currentLv]) ? LEVEL_CORE_SENTENCES_BANK[currentLv] : [];
+      const coreMasteredPill = coreBankPill.filter(x => state.mastered['ls_' + x.id]).length;
       const mPill = document.getElementById('s5000-mastered-pill');
       if (mPill) {
         mPill.textContent = state.s5000Level === 'all'
           ? `تم إتقان: ⁦${masteredS5k} / 5000⁩ جملة`
-          : `تم إتقان: ⁦${lvMasteredCount} / ${lvAllSents.length}⁩ جملة في مستوى ${currentLv}`;
+          : `تم إتقان: ⁦${coreMasteredPill + lvMasteredCount} / ${coreBankPill.length + lvAllSents.length}⁩ جملة في مستوى ${currentLv}`;
       }
       const stProgPill = document.getElementById('stage-sent-level-progress-pill');
       if (stProgPill) {
@@ -11992,6 +12010,10 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
       const booksCategoryList = [{ id: 'all', label: `📚 كل الكتب (${ENGLISH_BOOKS_LIBRARY.length} كتاباً كاملاً للقراءة)` }].concat(__bookCats);
       if (!booksCategoryList.some(c => c.id === state.booksCategory)) state.booksCategory = 'all';
 
+      const levelCountEl = document.getElementById('books-level-count-inline');
+      if (levelCountEl) levelCountEl.textContent = String(shelfBooks);
+      const levelNameEl = document.getElementById('books-level-name-inline');
+      if (levelNameEl) levelNameEl.textContent = normalizeLevel(state.studentLevel);
       const countInlineEl = document.getElementById('books-count-inline');
       if (countInlineEl) countInlineEl.textContent = String(ENGLISH_BOOKS_LIBRARY.length);
 
