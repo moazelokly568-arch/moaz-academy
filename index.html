@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T13:00">
+  <meta name="me-build" content="2026-12-30T14:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -9303,6 +9303,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
     }
     function mePaidAllowed() { var a = mePaidAccess(); return !!(a && a.allowed); }
     function mePaidLockHtml() {
+      /* A session that is still being verified gets a waiting card, never the subscribe card. */
+      try { if (mePaidAccess().code === 'checking') return mePaidCheckingHtml(); } catch (e) {}
       try { if (window.ME_PACKS && ME_PACKS.lockHTML) return ME_PACKS.lockHTML('paid'); } catch (e) {}
       return '<div class="mc-lock"><div class="mc-lock-ico">🔐</div><b>المحتوى ده للمشتركين</b>' +
         '<span>المنصة بتفتح كاملة مع اشتراك ساري. سجّل دخول بحسابك، ولو اشتراكك خلص جدّده وهتلاقي كل حاجة رجعت.</span></div>';
@@ -9310,6 +9312,12 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
     /* A paid stage that a closed account may not see gets the lock card over it, and the card is
        removed the moment the account is active again. The card is one card, in one place. */
+    function mePaidCheckingHtml() {
+      return '<div class="mc-lock"><div class="mc-lock-ico">⏳</div><b>بنتأكد من حسابك…</b>' +
+        '<span>لحظة واحدة، بنجيب بيانات حسابك من السيرفر. مش محتاج تسجّل دخول تاني.</span></div>';
+    }
+    window.mePaidCheckingHtml = mePaidCheckingHtml;
+
     function mePaidApplyGates() {
       /* Before the pack layer is up there is no account state to read, so nothing is covered yet;
          the layer calls back here the moment it knows. */
@@ -37117,9 +37125,27 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       unsub = fs.collection('students').doc(u.uid).onSnapshot(s => {
         if (!s.exists) return;
         const db = getStudentsDB();
-        applyDoc(db, u.uid, s.data(), false);
+        const data = s.data() || {};
+        applyDoc(db, u.uid, data, false);
         saveStudentsDB(db, true);
+        /* This device may never have held this student's identity: a new phone, cleared storage, a
+           session restored from Firebase alone. The document on the server is the answer, so it is
+           what fills the identity in, and the gate is asked again as soon as it does. */
+        try {
+          if (!state.currentStudentUser) {
+            const mail = String(data.gmail || (u && u.email) || '').toLowerCase().trim();
+            if (mail) {
+              state.currentStudentUser = mail;
+              state.studentNameAr = data.nameAr || state.studentNameAr || '';
+              state.studentNameEn = data.nameEn || state.studentNameEn || '';
+              try { localStorage.setItem('moaz_academy_active_student_v1', mail); } catch (e2) {}
+              try { setPermanentCookie('me_active_student', mail); } catch (e2) {}
+            }
+          }
+        } catch (e2) {}
         refreshUI();
+        try { if (window.ME_PACKS && ME_PACKS.sync) ME_PACKS.sync(); } catch (e2) {}
+        try { if (typeof mePaidApplyGates === 'function') mePaidApplyGates(); } catch (e2) {}
       }, () => {});
     }
   }
@@ -38141,7 +38167,10 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     if (!out.uid) { out.code = 'no-session'; return out; }
     let who = '';
     try { const st = appState(); who = String((st && st.currentStudentUser) || '').toLowerCase().trim(); } catch (e) {}
-    if (!who) return out;
+    /* Signed in, but the page has not tied the account to a student yet. That is a question still
+       being answered, not a decision: a paying student who reloads must not be shown the subscribe
+       card while their own record is on its way back from the server. */
+    if (!who) { out.code = 'checking'; out.checking = true; return out; }
     out.gmail = who;
     try {
       if (typeof isAdminAccountActive === 'function' && isAdminAccountActive()) {
