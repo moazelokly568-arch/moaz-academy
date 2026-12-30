@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T21:30">
+  <meta name="me-build" content="2026-12-30T21:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -3192,6 +3192,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
     <!-- ==================== TAB 2 (STAGE 1): PHONETICS, PRONUNCIATION & ALPHABET ==================== -->
     <section id="tab-alphabet" class="tab-panel hidden space-y-6">
+      <div class="px-1"><span id="stage1-progress-pill" class="inline-block text-xs font-extrabold text-indigo-800 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-200">تم إتقان: —</span></div>
       <!-- Level Stage 1 Header & Level Rules -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
@@ -3530,6 +3531,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
     <!-- ==================== TAB 5 (STAGE 4): REAL-LIFE DIALOGUES ==================== -->
     <section id="tab-dialogues" class="tab-panel hidden space-y-6">
+      <div class="px-1"><span id="stage5-progress-pill" class="inline-block text-xs font-extrabold text-indigo-800 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-200">تم إتقان: —</span></div>
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
@@ -3572,6 +3574,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
     <!-- ==================== TAB 6 (STAGE 5): HEARING & SPEAKING VIDEOS ==================== -->
     <section id="tab-videos" class="tab-panel hidden space-y-6">
+      <div class="px-1"><span id="stage8-progress-pill" class="inline-block text-xs font-extrabold text-indigo-800 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-200">تم إتقان: —</span></div>
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
@@ -9092,6 +9095,20 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       const s6Head = document.getElementById('stage6-heading');
       if (s6Badge && quizStage) s6Badge.textContent = `المرحلة ${quizStage.num} في مستوى ${lv} (${meta.shortAr})`;
       if (s6Head && quizStage) s6Head.textContent = `${quizStage.icon} ${quizStage.title}`;
+
+      /* Stages 1, 5 and 8 carried no progress fraction anywhere on the page; the other stages show
+         theirs. Same source as the home cards, so the two can never disagree. */
+      const meStagePill = (id, tab) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        try {
+          const st = getStageStatsForLevel(lv, tab);
+          el.textContent = `تم إتقان: ${st.done} / ${st.total}`;
+        } catch (e) { el.textContent = 'تم إتقان: —'; }
+      };
+      meStagePill('stage1-progress-pill', 'alphabet');
+      meStagePill('stage5-progress-pill', 'dialogues');
+      meStagePill('stage8-progress-pill', 'videos');
 
       const storyStageX = meta.stages.find(s => s.tab === 'stories') || meta.stages[5];
       const s6bBadge = document.getElementById('stage6b-level-badge');
