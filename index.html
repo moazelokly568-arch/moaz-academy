@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T22:00">
+  <meta name="me-build" content="2026-12-30T23:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -749,7 +749,7 @@
    APK download, and on iPhone the two taps that add it to the home screen. */
 (function () {
   'use strict';
-  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/ME-Learning-1.0.13.apk';
+  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/apk/me-learning-1.0.apk';
   var CARD = 'me-install-card';
   var deferred = null;
 
@@ -803,8 +803,8 @@
       sub('\u0645\u0646 \u0632\u0631 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629 \u0641\u064a \u0627\u0644\u0645\u062a\u0635\u0641\u062d \u0623\u0636\u0641\u0647 \u0625\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629.');
       label('\u0643\u064a\u0641\u061f');
     } else {
-      sub('\u0646\u0633\u062e\u0629 \u0627\u0644\u0623\u0646\u062f\u0631\u0648\u064a\u062f 1.0.13 \u2014 \u062a\u062d\u0645\u064a\u0644 \u0645\u0628\u0627\u0634\u0631.');
-      label('\u062a\u062d\u0645\u064a\u0644');
+      sub('\u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u0623\u0646\u062f\u0631\u0648\u064a\u062f \u0644\u0644\u0647\u0627\u062a\u0641. \u0627\u062d\u0630\u0641 \u0627\u0644\u0642\u062f\u064a\u0645 \u0627\u0644\u0623\u0648\u0644 \u062b\u0645 \u062b\u0628\u0651\u062a \u0627\u0644\u062c\u062f\u064a\u062f.');
+      label('\u062a\u062d\u0645\u064a\u0644 APK');
     }
   }
 
@@ -1851,6 +1851,30 @@ html[data-theme="dark"] .mc-acc-grp span { color: #93c5fd; }
   .mc-title { font-size: 14.5px; }
 }
   </style>
+<style id="me-wall-ready">
+/* The registration card is 940 px tall; a phone viewport is not. The page scroll is locked while the
+   modal is open, so the card has to be the thing that scrolls, or the submit button sits below the
+   fold with nothing able to bring it back - which reads as a form that will not take a tap.
+   dvh so the on-screen keyboard shrinking the viewport does not push the button out again. */
+#student-auth-modal > div {
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 96px;
+}
+/* Until the script that binds this form has run, the form is drawn and dead. It must not look
+   pressable, and it must not swallow a tap as if it had worked. The class is removed by that same
+   script, at the point the handlers go on. */
+.me-auth-locked input, .me-auth-locked select, .me-auth-locked textarea,
+.me-auth-locked #btn-auth-submit, .me-auth-locked #btn-auth-tab-register, .me-auth-locked #btn-auth-tab-login {
+  pointer-events: none !important;
+}
+.me-auth-locked #btn-auth-submit { opacity: .55; }
+#auth-ready-note {
+  margin: 2px 0 0; text-align: center; font-size: 11px; font-weight: 800; color: #64748b;
+}
+</style>
 <style id="me-wall-fit">
 /* The registration wall on a phone: the card and its submit button fit a 390x844 screen without
    scrolling. Only vertical rhythm changes - the fields, their order and their text stay as they are. */
@@ -2519,7 +2543,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
   <!-- Mandatory Student Registration & Login Gate Modal (Name + Gmail Required Before Entering) -->
   <div id="student-auth-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 no-print overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border-2 border-indigo-500/40 space-y-4 my-auto">
+    <div class="me-auth-locked bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border-2 border-indigo-500/40 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-en font-black text-base shadow-sm shrink-0">
@@ -2721,7 +2745,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
         <div id="auth-feedback-msg" class="hidden p-2.5 rounded-xl text-xs font-bold"></div>
 
-        <button type="button" id="btn-auth-submit" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-lg transition">
+        <p id="auth-ready-note">⏳ بنجهز الصفحة… لحظة واحدة</p>
+        <button type="button" id="btn-auth-submit" disabled class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-lg transition">
           ✅ تسجيل الحساب والدخول للأكاديمية الآن
         </button>
 
@@ -21940,6 +21965,17 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         }
       });
 
+      /* The form above is now bound, so it may be pressed. Same place, same build: the class that
+         made it inert comes off here, the button goes live, and the waiting line goes away. */
+      try {
+        var __wall = document.querySelector('#student-auth-modal > div');
+        if (__wall) __wall.classList.remove('me-auth-locked');
+        var __sb = document.getElementById('btn-auth-submit');
+        if (__sb) __sb.disabled = false;
+        var __rn = document.getElementById('auth-ready-note');
+        if (__rn) __rn.remove();
+      } catch (e) {}
+
       /* ---------- استعادة كلمة المرور ----------
          The page asks Firebase and reports what Firebase answered. It never reads the roster or a
          student document to answer this, so it cannot say more about an address than the reset call
@@ -31894,7 +31930,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
    ME Surveying, plus the layout guards the phone screenshot exposed. */
 (function () {
   'use strict';
-  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/ME-Learning-1.0.13.apk';
+  var APK_URL = 'https://moazelokly568-arch.github.io/moaz-academy/apk/me-learning-1.0.apk';
 
   function el(tag, css, text) {
     var n = document.createElement(tag);
