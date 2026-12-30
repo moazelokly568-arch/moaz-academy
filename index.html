@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T10:15">
+  <meta name="me-build" content="2026-12-30T11:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -38665,6 +38665,20 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
     watchAdminSession();
     renderAdminCard();
     sync();
+    /* The first sync can run before Firebase has restored the session, and then it decides "not
+       allowed" with no account behind it and stays that way. The layer now corrects itself when the
+       session resolves: on every auth change, and once more a moment later for a slow restore. Two
+       bounded retries, never a repeating timer. */
+    try {
+      if (window.firebase && firebase.auth) {
+        firebase.auth().onAuthStateChanged(function () {
+          setTimeout(function () { try { sync(); } catch (e) {} }, 350);
+        });
+      }
+    } catch (e) {}
+    [1200, 3500].forEach(function (ms) {
+      setTimeout(function () { try { if (!accessNow().allowed) sync(); } catch (e) {} }, ms);
+    });
   }
 
   window.ME_PACKS = {
