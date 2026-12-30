@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T16:30">
+  <meta name="me-build" content="2026-12-30T17:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -8581,18 +8581,17 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         return { done: capped, total, pct: Math.min(100, Math.round((capped / total) * 100)) };
       }
       if (stageTab === 'quiz') {
-        const qs = QUIZ_QUESTIONS.filter(q => q.level === code);
+        /* The denominator comes from the table like every other stage. It used to fall back to the
+           final exam's question count whenever the bank had not arrived, so the card showed 15 and
+           then changed to 12 while a student was looking at it. The bank holds 12 per level. */
+        const total = meStageTotal(code, 'quiz');
+        const qs = (typeof QUIZ_QUESTIONS !== 'undefined' && Array.isArray(QUIZ_QUESTIONS)) ? QUIZ_QUESTIONS.filter(q => q.level === code) : [];
         const tookFinal = meFinalExamSubmitted(code);
-        if (qs.length) {
-          let done = qs.filter(q => state.mastered['quiz_' + q.id]).length;
-          /* The bank and the level's final exam are the same test in two places; either finishes it. */
-          if (done < qs.length && tookFinal) done = qs.length;
-          return { done, total: qs.length, pct: Math.min(100, Math.round((done / qs.length) * 100)) };
-        }
-        /* No bank on this device: the stage is the level's final exam, 15 questions, taken or not. */
-        const finalQs = meFinalExamQuestionCount(code);
-        const doneFinal = tookFinal ? finalQs : 0;
-        return { done: doneFinal, total: finalQs, pct: tookFinal ? 100 : 0 };
+        let done = qs.filter(q => state.mastered['quiz_' + q.id]).length;
+        /* The bank and the level's final exam are the same test in two places; either finishes it. */
+        if (done < total && tookFinal) done = total;
+        if (done > total) done = total;
+        return { done, total, pct: total ? Math.min(100, Math.round((done / total) * 100)) : 0 };
       }
       return { done: 0, total: 1, pct: 0 };
     }
