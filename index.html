@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T20:30">
+  <meta name="me-build" content="2026-12-30T21:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -30847,7 +30847,13 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
   }
   function countOf(payload) {
     if (Array.isArray(payload)) return payload.length;
-    if (payload && typeof payload === 'object') return Object.keys(payload).length;
+    if (payload && typeof payload === 'object') {
+      /* An object payload counts its rows, not its wrapper keys. The vocabulary pack ships
+         {v, cols, levels, rows}, and counting keys recorded 4 items for a 4,995-row list — a number
+         the admin card showed and anything reading the doc's `items` field would trust. */
+      if (Array.isArray(payload.rows)) return payload.rows.length;
+      return Object.keys(payload).length;
+    }
     return 0;
   }
   function clonePayload(payload) {
