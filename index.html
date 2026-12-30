@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T11:15">
+  <meta name="me-build" content="2026-12-30T11:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -10499,8 +10499,18 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         if (lisHost) {
           var lisLv = (state.vidLevelFilter && state.vidLevelFilter !== 'all') ? state.vidLevelFilter : (state.studentLevel || 'A1');
           var lisList = (typeof meListeningLessons === 'function') ? meListeningLessons(lisLv) : [];
-          lisHost.innerHTML = lisList.length ? meListeningCurriculumHtml(lisLv) : '';
-          lisHost.style.display = lisList.length ? '' : 'none';
+          if (lisList.length) {
+            lisHost.innerHTML = meListeningCurriculumHtml(lisLv);
+            lisHost.style.display = '';
+          } else {
+            /* The curriculum lives on the server now. Until it lands the stage says so and asks for
+               it again, instead of hiding itself and reading as "nothing here". */
+            lisHost.style.display = '';
+            lisHost.innerHTML = '<div class="mc-empty"><span class="mc-empty-ico">🎧</span>' +
+              '<b>بنجهّز دروس الاستماع…</b>' +
+              '<span>المحتوى بيتحمّل من سيرفر الأكاديمية. لو طولت ثانية، اضغط على المرحلة تاني.</span></div>';
+            try { if (window.ME_PACKS && ME_PACKS.sync) ME_PACKS.sync(); } catch (e2) {}
+          }
         }
       } catch (e) {}
       document.querySelectorAll('.vid-level-btn').forEach(btn => {
@@ -38280,8 +38290,11 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
       const cached = await readCache(packId, access);
       if (cached) { applyPack(packId, cached, access.gmail); renderSurfaces(packId, true); }
 
-      await waitForFirebase(5000);
-      await authSettled(4000);
+      /* Both waits are only needed when the thing they wait for is not there yet. On a stage open the
+         session is already restored, and paying nine seconds of timeouts is what made the pack arrive
+         after the student was already looking at an empty panel. */
+      if (!(window.firebase && window.firebase.apps && window.firebase.apps.length)) await waitForFirebase(5000);
+      if (!accessNow().uid) await authSettled(4000);
 
       try {
         const fresh = await fetchPack(packId);
