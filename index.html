@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T18:30">
+  <meta name="me-build" content="2026-12-30T19:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -3179,7 +3179,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               🔊 انطق
             </button>
           </div>
-          <p class="text-[11px] text-slate-500">اكتب أي كلمة أو جملة إنجليزية تريد سماع نطقها الصحيح بالسرعة التي تناسبك.</p>
+          <div id="custom-tts-meaning" class="min-h-[1.5rem] text-sm font-extrabold text-slate-800" dir="rtl"></div>
+          <p class="text-[11px] text-slate-500">اكتب أي كلمة أو جملة إنجليزية تريد سماع نطقها الصحيح، ويظهر معناها بالعربية. المعنى بيتجيب من كلمات الكورس الأول، ولو الكلمة مش في الكورس بيدوّر عليها في القاموس.</p>
         </div>
       </div>
     </section>
@@ -8699,6 +8700,74 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
        App: window.MEAndroid.speak runs the phone's own text-to-speech engine, because Android's
        WebView has no working speech synthesis of its own.
        Browser: speechSynthesis, with the cancel-then-speak race and the empty voice list handled. */
+    /* ---- instant speaker: the word AND its Arabic meaning -------------------------------
+       The meaning comes from the course's own vocabulary first (VOCAB_DATA, the seed words,
+       the 5000-word encyclopedia, the accent lesson titles), because that is authored data and
+       cannot be wrong. A word the course does not hold is looked up over the network; if that
+       fails too, the line says so in Arabic instead of showing nothing or a guess. */
+    function meNormWord(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+    function meArabicFromCourse(word) {
+      const w = meNormWord(word);
+      if (!w) return null;
+      const scan = (arr, enOf, arOf) => {
+        if (!Array.isArray(arr)) return null;
+        for (let i = 0; i < arr.length; i++) {
+          try {
+            const en = enOf(arr[i]);
+            if (!en) continue;
+            const parts = String(en).split(/[\/,;|]/).map(meNormWord);
+            if (parts.indexOf(w) >= 0) {
+              const ar = arOf(arr[i]);
+              if (ar) return String(ar).trim();
+            }
+          } catch (e) {}
+        }
+        return null;
+      };
+      let hit = null;
+      try { hit = scan(typeof VOCAB_DATA !== 'undefined' ? VOCAB_DATA : null, x => x.en, x => x.ar); } catch (e) {}
+      if (!hit) { try { hit = scan(typeof CORE_5000_SEED_WORDS !== 'undefined' ? CORE_5000_SEED_WORDS : null, x => x.en, x => x.ar); } catch (e) {} }
+      if (!hit) { try { hit = scan(typeof W5000_DATA !== 'undefined' ? W5000_DATA : null, x => Array.isArray(x) ? x[1] : (x && x.en), x => Array.isArray(x) ? x[2] : (x && x.ar)); } catch (e) {} }
+      if (!hit) { try { hit = scan(typeof AMERICAN_ACCENT_LESSONS !== 'undefined' ? AMERICAN_ACCENT_LESSONS : null, x => x.titleEn || x.en, x => x.titleAr || x.ar); } catch (e) {} }
+      return hit;
+    }
+    function meTranslateWordOnline(word) {
+      return fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(word) + '&langpair=en|ar')
+        .then(r => r.json())
+        .then(j => {
+          const t = j && j.responseData && j.responseData.translatedText;
+          if (!t || /MYMEMORY WARNING|NO QUERY|INVALID|QUERY LENGTH/i.test(t)) return null;
+          const clean = String(t).trim();
+          return clean || null;
+        })
+        .catch(() => null);
+    }
+    function meInstantSay() {
+      const input = document.getElementById('custom-tts-input');
+      const box = document.getElementById('custom-tts-meaning');
+      const raw = input ? input.value.trim() : '';
+      if (!raw) return;
+      speakEnglish(raw);
+      if (!box) return;
+      const fromCourse = meArabicFromCourse(raw);
+      if (fromCourse) {
+        box.textContent = '🇪🇬 ' + fromCourse;
+        box.className = 'min-h-[1.5rem] text-sm font-extrabold text-emerald-800';
+        return;
+      }
+      box.textContent = '… بنجيب المعنى';
+      box.className = 'min-h-[1.5rem] text-sm font-extrabold text-slate-500';
+      meTranslateWordOnline(raw).then((ar) => {
+        if (ar) {
+          box.textContent = '🇪🇬 ' + ar;
+          box.className = 'min-h-[1.5rem] text-sm font-extrabold text-emerald-800';
+        } else {
+          box.textContent = 'مش موجودة في القاموس — جرّب كلمة تانية';
+          box.className = 'min-h-[1.5rem] text-sm font-extrabold text-rose-700';
+        }
+      });
+    }
+
     function speakEnglish(text, customRate) {
       if (!text) return;
       const rate = customRate || (state.slowSpeech ? 0.78 : 1.0);
@@ -21355,10 +21424,11 @@ const AMERICAN_ACCENT_QUIZ_BANK = [
         speakEnglish(item.en);
       });
 
-      document.getElementById('btn-custom-tts').addEventListener('click', () => {
-        const val = document.getElementById('custom-tts-input').value.trim();
-        if (val) speakEnglish(val);
-      });
+      document.getElementById('btn-custom-tts').addEventListener('click', () => meInstantSay());
+      (function () {
+        const box = document.getElementById('custom-tts-input');
+        if (box) box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); meInstantSay(); } });
+      })();
 
       document.getElementById('btn-reset-progress').addEventListener('click', () => {
         state.xp = 0;
