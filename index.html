@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T00:45">
+  <meta name="me-build" content="2027-01-01T01:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -11901,6 +11901,40 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       ag_a1_10:[ { q: 'The meeting is ___ 9 o\u2019clock.',        opts: ['at', 'in'],         ans: 0 },
                  { q: 'The map is ___ the table.',                  opts: ['on', 'in'],         ans: 0 } ]
     };
+    /* A2 and above ship without hand-written items. Every card that pays XP still needs a check, so
+       derive two from the card's own example sentence and a sibling card's, and let the same runner
+       do the work: earned rather than tapped. */
+    function meLessonCheck(obj) {
+      if (!obj) return null;
+      if (typeof ME_LESSON_CHECKS !== 'undefined' && ME_LESSON_CHECKS[obj.id]) return ME_LESSON_CHECKS[obj.id];
+      var pool = [];
+      if (String(obj.id).indexOf('v_') === 0) pool = (typeof VOCAB_DATA !== 'undefined' ? VOCAB_DATA : []);
+      else if (String(obj.id).indexOf('ph_') === 0) pool = (typeof LEVEL_PHONETICS_DATA !== 'undefined' ? LEVEL_PHONETICS_DATA : []);
+      else return null;
+      if (!obj.exEn || !obj.exAr) return null;
+      var others = pool.filter(function (x) { return x.level === obj.level && x.id !== obj.id && x.exAr && x.exAr !== obj.exAr; });
+      if (!others.length) return null;
+      var d1 = others[0].exAr, d2 = (others[1] || others[0]).exAr;
+      return { derived: true, prompt: 'اسمع المثال واختار معناه', items: [
+        { say: obj.exEn, opts: [obj.exAr, d1], ar: [obj.exAr, d1], ans: 0 },
+        { say: obj.exEn, opts: [d2, obj.exAr], ar: [d2, obj.exAr], ans: 1 }
+      ] };
+    }
+    /* The rule's own example rows, asked as "which explanation matches this sentence". */
+    function meGrammarCheck(lesson) {
+      if (!lesson) return null;
+      if (typeof ME_GRAMMAR_CHECKS !== 'undefined' && ME_GRAMMAR_CHECKS[lesson.id]) return ME_GRAMMAR_CHECKS[lesson.id];
+      var rows = (lesson.rows || []).filter(function (r) { return r && r.en && r.ar; });
+      if (rows.length < 2) return null;
+      var items = [];
+      for (var i = 0; i < Math.min(2, rows.length); i++) {
+        var r = rows[i], other = rows[(i + 1) % rows.length];
+        items.push({ prompt: 'اختار الشرح الصح للجملة', q: r.en, opts: [r.ar, other.ar], ans: 0 });
+      }
+      items.derived = true;
+      return items;
+    }
+
     function renderLevelPhonetics() {
       const lv = normalizeLevel(state.studentLevel);
       const grid = document.getElementById('level-phonetics-grid');
@@ -11910,7 +11944,8 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       const rules = LEVEL_PHONETICS_DATA.filter(r => r.level === lv);
       rules.forEach(r => {
         const isDone = !!state.mastered['phon_' + r.id];
-        const check = (typeof ME_LESSON_CHECKS !== 'undefined' && ME_LESSON_CHECKS[r.id]) ? ME_LESSON_CHECKS[r.id] : null;
+        const check = meLessonCheck(r);
+        const runnable = !!(check && check.items && check.items.length);
         const passed = isDone || !!state.mastered['check_' + r.id];
         const card = document.createElement('div');
         card.className = `p-5 rounded-2xl border-2 transition flex flex-col justify-between gap-3 ${
@@ -11927,7 +11962,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
               <p class="font-en text-sm sm:text-base font-extrabold text-indigo-900">${r.exEn}</p>
               <p class="text-xs font-bold text-indigo-600">النطق: ${r.exPron}</p>
-              <p class="text-xs text-slate-500">المعنى: ${r.exAr}</p>
+              <p class="text-xs text-slate-500">${(check && check.derived && !passed) ? 'المعنى مخفي لحد ما تعدّي الاختبار' : 'المعنى: ' + r.exAr}</p>
             </div>
           </div>
           ${runnable ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
@@ -12191,9 +12226,10 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
 
         list.forEach(item => {
           const isMastered = !!state.mastered[`vocab_${item.id}`];
-          const check = (typeof ME_LESSON_CHECKS !== 'undefined' && ME_LESSON_CHECKS[item.id]) ? ME_LESSON_CHECKS[item.id] : null;
+          const check = meLessonCheck(item);
           const runnable = !!(check && check.items && check.items.length);
           const passed = isMastered || !runnable || !!state.mastered[`check_${item.id}`];
+          const hideAnswer = !!(check && check.derived && !passed);
           const card = document.createElement('div');
           card.className = `p-4 rounded-2xl border transition flex flex-col justify-between gap-3 ${
             isMastered ? 'bg-emerald-50/40 border-emerald-300' : 'bg-slate-50/70 hover:bg-white border-slate-200'
@@ -12211,11 +12247,11 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                     <span class="text-xs text-indigo-600 font-bold">النطق: ${item.pron}</span>
                   </div>
                 </div>
-                <span class="text-xs sm:text-sm font-extrabold text-emerald-800 bg-emerald-100/80 px-2.5 py-1 rounded-lg">${item.ar}</span>
+                <span class="text-xs sm:text-sm font-extrabold text-emerald-800 bg-emerald-100/80 px-2.5 py-1 rounded-lg">${hideAnswer ? 'المعنى مخفي لحد الاختبار' : item.ar}</span>
               </div>
               <div class="mt-3 p-2.5 rounded-xl bg-white border border-slate-200/80 space-y-0.5">
                 <p class="font-en text-xs font-bold text-slate-800">${item.exEn}</p>
-                <p class="text-[11px] text-slate-500">${item.exAr}</p>
+                <p class="text-[11px] text-slate-500">${hideAnswer ? 'ترجمة المثال مخفية لحد ما تعدّي الاختبار' : item.exAr}</p>
               </div>
             </div>
             ${runnable ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
@@ -12756,8 +12792,8 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-950 text-xs sm:text-sm font-bold">
             <span><strong>الخلاصة الذهبية:</strong> ${activeLesson.tip}</span>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" id="btn-mark-grammar-lesson" ${(ME_GRAMMAR_CHECKS[activeLesson.id] && !state.mastered['gram_' + activeLesson.id] && !state.mastered['gcheck_' + activeLesson.id]) ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl ${state.mastered['gram_' + activeLesson.id] ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : ((ME_GRAMMAR_CHECKS[activeLesson.id] && !state.mastered['gcheck_' + activeLesson.id]) ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow')} text-xs font-extrabold transition">
-                ${state.mastered['gram_' + activeLesson.id] ? (meIcon('check') + ' تم إتقان هذه القاعدة') : ((ME_GRAMMAR_CHECKS[activeLesson.id] && !state.mastered['gcheck_' + activeLesson.id]) ? 'اختبر نفسك الأول' : '✔️ أتممت فهم وإتقان القاعدة (+15 XP)')}
+              <button type="button" id="btn-mark-grammar-lesson" ${(meGrammarCheck(activeLesson) && !state.mastered['gram_' + activeLesson.id] && !state.mastered['gcheck_' + activeLesson.id]) ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl ${state.mastered['gram_' + activeLesson.id] ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : ((meGrammarCheck(activeLesson) && !state.mastered['gcheck_' + activeLesson.id]) ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow')} text-xs font-extrabold transition">
+                ${state.mastered['gram_' + activeLesson.id] ? (meIcon('check') + ' تم إتقان هذه القاعدة') : ((meGrammarCheck(activeLesson) && !state.mastered['gcheck_' + activeLesson.id]) ? 'اختبر نفسك الأول' : '✔️ أتممت فهم وإتقان القاعدة (+15 XP)')}
               </button>
               <button type="button" id="btn-next-grammar-lesson" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
                 القاعدة التالية
@@ -12776,6 +12812,8 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       }
 
       const listEl = document.getElementById('grammar-examples-list');
+      const __gc = meGrammarCheck(activeLesson);
+      const __hideG = !!(__gc && __gc.derived && !state.mastered['gcheck_' + activeLesson.id] && !state.mastered['gram_' + activeLesson.id]);
       activeLesson.rows.forEach(r => {
         const item = document.createElement('div');
         item.className = 'p-3.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-3 shadow-sm';
@@ -12783,7 +12821,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           <div>
             <p class="font-en text-sm sm:text-base font-extrabold text-slate-900" dir="ltr">${r.en}</p>
             <p class="text-xs text-indigo-600 font-semibold mt-0.5">النطق: ${r.pron || ''}</p>
-            <p class="text-xs text-slate-600 mt-0.5">${r.ar}</p>
+            <p class="text-xs text-slate-600 mt-0.5">${__hideG ? 'الشرح مخفي لحد ما تعدّي اختبار القاعدة' : r.ar}</p>
           </div>
           <button type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold shrink-0">
             ${meIcon('speaker')} انطق
@@ -12798,7 +12836,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       /* The check runner: same shape as the vocabulary cards, no audio needed. */
       (function () {
         var box = document.getElementById('grammar-check-block');
-        var items = ME_GRAMMAR_CHECKS[activeLesson.id];
+        var items = meGrammarCheck(activeLesson);
         if (!box) return;
         if (!items || !items.length) { box.remove(); return; }
         if (state.mastered['gcheck_' + activeLesson.id] || state.mastered['gram_' + activeLesson.id]) {
@@ -12810,7 +12848,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         function draw() {
           var it = items[idx];
           if (!it) return;
-          box.innerHTML = '<p class="text-xs font-extrabold text-indigo-900">اختار اللي يكمل الجملة صح (' + (idx + 1) + ' من ' + items.length + ')</p>'
+          box.innerHTML = '<p class="text-xs font-extrabold text-indigo-900">' + (it.prompt || 'اختار اللي يكمل الجملة صح') + ' (' + (idx + 1) + ' من ' + items.length + ')</p>'
             + '<p class="font-en text-base font-extrabold text-slate-900" dir="ltr">' + it.q + '</p>'
             + '<div class="flex gap-2" data-gopts></div>'
             + '<p class="text-xs font-extrabold" data-gfb></p>';
