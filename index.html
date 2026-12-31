@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T22:45">
+  <meta name="me-build" content="2026-12-31T23:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -5487,11 +5487,11 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             <h2 id="stage4-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">💬 المرحلة 4: المحادثات التفاعلية الناطقة الخاصة بالمستوى</h2>
             <p class="text-xs sm:text-sm text-slate-600">استمع للمحادثات المعتمدة لمستواك الحالي مع النطق التقريبي والترجمة، واضغط "إتمام المحادثة" لحفظ تقدمك.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full lg:w-auto">
             <button type="button" id="btn-jump-d5000-from-stage4" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition">
               افتح قسم المقابلات الشخصية واجتياز الـ Interview
             </button>
-            <div class="flex flex-wrap gap-1.5" id="stage4-level-pills">
+            <div class="flex flex-wrap gap-1.5 w-full sm:w-auto" id="stage4-level-pills">
               <!-- Rendered by JS -->
             </div>
           </div>
@@ -5511,7 +5511,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               <span>تشغيل المحادثة كاملة</span>
             </button>
             <button type="button" id="btn-mark-dialogue-done" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition">
-              ✅ إتمام المحادثة
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-0.15em"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> إتمام المحادثة
             </button>
           </div>
         </div>
@@ -10593,7 +10593,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         /* A mastered rule is real progress: send it now instead of waiting for the debounce. */
         if (typeof window.meNoteDurableProgress === 'function') window.meNoteDurableProgress('mastery');
         playChime('success');
-        if (toastMsg) showToast(xpReward > 0 ? `${toastMsg} (+${xpReward} XP ⭐)` : toastMsg, 'success');
+        if (toastMsg) showToast(xpReward > 0 ? `${toastMsg} (+${xpReward} XP)` : toastMsg, 'success');
       } else {
         playChime('click');
       }
@@ -12668,7 +12668,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         const opt = document.createElement('option');
         opt.value = lesson.id;
         opt.selected = lesson.id === state.activeGrammarId;
-        opt.textContent = `${idx + 1}. ${lesson.title} ${isDone ? meIcon('check') : ''}`;
+        opt.textContent = `${idx + 1}. ${lesson.title} ${isDone ? '✓' : ''}`;
         stage3Dropdown.appendChild(opt);
       });
       stage3Dropdown.addEventListener('change', (e) => {
@@ -12685,7 +12685,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         btn.className = isActive
           ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-300 transition'
           : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 transition';
-        btn.textContent = `${lesson.title} ${isDone ? meIcon('check') : ''}`;
+        btn.textContent = `${lesson.title} ${isDone ? '✓' : ''}`;
         btn.addEventListener('click', () => {
           state.activeGrammarId = lesson.id;
           playChime('click');
@@ -12911,7 +12911,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         btn.className = isActive
           ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm shrink-0'
           : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0';
-        btn.textContent = `${String(sc.title || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim()} ${isDone ? meIcon('check') : ''}`;
+        btn.textContent = `${String(sc.title || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim()} ${isDone ? '✓' : ''}`;
         btn.addEventListener('click', () => {
           state.activeDialogueId = sc.id;
           playChime('click');
