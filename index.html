@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T11:10">
+  <meta name="me-build" content="2026-12-31T13:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1713,25 +1713,6 @@ html[data-theme="dark"] .lis-step-body b { color: #e5e7eb; }
   background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 800;
   padding: 10px; text-align: center;
 }
-
-/* ---- the course's own story: one short reading, inside its own course ---- */
-.mc-story { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px; margin-top: 8px; }
-.mc-story-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-.mc-story-head h4 { margin: 0; font-size: 15px; font-weight: 900; color: #0f172a; }
-.mc-story-en { font-size: 11px; font-weight: 800; color: #64748b; direction: ltr; }
-.mc-story-body { direction: ltr; text-align: left; }
-.mc-story-body p { font-size: 13.5px; line-height: 2; color: #1e293b; margin: 0 0 10px; }
-.mc-story-body p:last-child { margin-bottom: 0; }
-.mc-story-gloss { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.mc-story-label { font-size: 11px; font-weight: 900; color: #3730a3; }
-.mc-story-word { font-size: 11px; font-weight: 800; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 9px; padding: 3px 8px; }
-.mc-story-word b { color: #0f172a; direction: ltr; }
-.mc-story-qs { margin-top: 10px; }
-.mc-story-qs summary { font-size: 12px; font-weight: 900; color: #3730a3; cursor: pointer; }
-.mc-story-qs ol { margin: 8px 0 0; padding-inline-start: 18px; }
-.mc-story-qs li { font-size: 12.5px; line-height: 1.9; color: #334155; margin-bottom: 6px; }
-.mc-story-qs li b { display: block; color: #0f172a; direction: ltr; text-align: left; }
-.mc-story-qs li span { display: block; color: #475569; direction: ltr; text-align: left; }
 .mc-video { border-radius: 14px; overflow: hidden; background: #0f172a; margin-top: 8px; }
 .mc-video iframe, .mc-video video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 /* Our own fullscreen control: in the Android shell the native one is missing or dead. */
@@ -1847,15 +1828,6 @@ html[data-theme="dark"] .mc-chip { background: #16233c; border-color: #23304a; c
 html[data-theme="dark"] .mc-chip.is-lock { background: #2a1418; border-color: #5b2b2f; color: #fda4af; }
 html[data-theme="dark"] .mc-chip.is-ok { background: #12251f; border-color: #1f4a3a; color: #6ee7b7; }
 html[data-theme="dark"] .mc-chip.is-accent { background: #0f2333; border-color: #1f4a63; color: #93c5fd; }
-
-html[data-theme="dark"] .mc-story { background: #111c33; border-color: #23304a; }
-html[data-theme="dark"] .mc-story-head h4 { color: #e8eefb; }
-html[data-theme="dark"] .mc-story-body p { color: #cbd5e1; }
-html[data-theme="dark"] .mc-story-word { background: #16233c; border-color: #23304a; color: #cbd5e1; }
-html[data-theme="dark"] .mc-story-word b { color: #e8eefb; }
-html[data-theme="dark"] .mc-story-qs li { color: #cbd5e1; }
-html[data-theme="dark"] .mc-story-qs li b { color: #e8eefb; }
-html[data-theme="dark"] .mc-story-qs li span { color: #9fb0c9; }
 html[data-theme="dark"] .mc-chip.is-target { background: #2a2011; border-color: #6b5320; color: #fcd34d; }
 html[data-theme="dark"] .mc-pct { background: #16233c; border-color: #23304a; color: #cbd5e1; }
 html[data-theme="dark"] .mc-sect span { color: #a5b4fc; }
@@ -2806,6 +2778,1869 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
       </div>
     </div>
   </div>
+<script id="me-early-signup">
+window.meEarlySignup = (function () {
+  var __busy = false;
+const authModal = document.getElementById('student-auth-modal');
+const authProfileView = document.getElementById('auth-profile-view');
+const authFormView = document.getElementById('auth-form-view');
+const authRegFields = document.getElementById('auth-register-fields');
+const authFeedback = document.getElementById('auth-feedback-msg');
+function normalizeGmailInput(rawEmail) {
+        // Do NOT auto-append @gmail.com if the user didn't type it — require a real full @gmail.com address
+        return (rawEmail || '').trim().toLowerCase().replace(/\s+/g, '');
+      }
+const EMAIL_TYPO_HINTS = {
+        'gmial.com':'gmail.com','gmai.com':'gmail.com','gamil.com':'gmail.com','gmail.co':'gmail.com','gmail.con':'gmail.com','gmail.cm':'gmail.com','gmaill.com':'gmail.com','gnail.com':'gmail.com','gmal.com':'gmail.com',
+        'hotmial.com':'hotmail.com','hotmai.com':'hotmail.com','hotmail.con':'hotmail.com','hotnail.com':'hotmail.com',
+        'yahooo.com':'yahoo.com','yaho.com':'yahoo.com','yahoo.con':'yahoo.com','outlook.con':'outlook.com','outlok.com':'outlook.com'
+      };
+const EMAIL_BLOCKED_DOMAINS = new Set(['example.com','example.org','example.net','test.com','mailinator.com','guerrillamail.com','guerrillamail.net','guerrillamail.org','sharklasers.com','10minutemail.com','10minutemail.net','tempmail.com','temp-mail.org','temp-mail.io','tempmail.net','yopmail.com','yopmail.net','trashmail.com','trashmail.net','getnada.com','nada.email','dispostable.com','throwawaymail.com','maildrop.cc','fakeinbox.com','mailnesia.com','mintemail.com','mohmal.com','emailondeck.com','tempail.com','burnermail.io','moakt.com','discard.email','spam4.me','grr.la']);
+async function emailDomainExists(email) {
+        const domain = String(email || '').split('@')[1] || '';
+        if (!domain) return false;
+        const q = async (type) => {
+          const ctl = new AbortController();
+          const t = setTimeout(() => ctl.abort(), 4000);
+          try {
+            const r = await fetch('https://dns.google/resolve?name=' + encodeURIComponent(domain) + '&type=' + type, { signal: ctl.signal, headers: { accept: 'application/dns-json' } });
+            const j = await r.json();
+            return { status: j.Status, has: Array.isArray(j.Answer) && j.Answer.length > 0 };
+          } catch (e) { return null; } finally { clearTimeout(t); }
+        };
+        const mx = await q('MX');
+        if (!mx) return true;
+        if (mx.status === 3) return false;
+        if (mx.has) return true;
+        const a = await q('A');
+        if (!a) return true;
+        return a.has;
+      }
+window.emailDomainExists = emailDomainExists;
+function validateStrictRealGmailAddress(email) {
+        const clean = (email || '').trim().toLowerCase();
+        if (!clean) return { valid: false, reason: '⚠️ يرجى كتابة البريد الإلكتروني.' };
+        const at = clean.lastIndexOf('@');
+        const local = at > 0 ? clean.slice(0, at) : '';
+        const domain = at > 0 ? clean.slice(at + 1) : '';
+        const localOk = local.length >= 1 && local.length <= 64 && /^[a-z0-9!#$%&'*+\/=?^_`{|}~.-]+$/.test(local) && !/^\.|\.\.|\.$/.test(local);
+        const domainOk = domain.length <= 255 && /^(?=.{1,255}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(domain);
+        if (!localOk || !domainOk) {
+          return { valid: false, reason: '⚠️ صيغة البريد غير صحيحة. مثال: name@gmail.com أو name@outlook.com أو name@yahoo.com' };
+        }
+        const res = { valid: true, reason: '' };
+        if (EMAIL_TYPO_HINTS[domain]) {
+          return { valid: false, reason: '⚠️ البريد غير صحيح. هل تقصد ' + local + '@' + EMAIL_TYPO_HINTS[domain] + ' ؟ صحّحه وجرب تاني.' };
+        }
+        if (EMAIL_BLOCKED_DOMAINS.has(domain) || /\.(invalid|test|example|localhost|local)$/.test(domain)) {
+          return { valid: false, reason: '⚠️ هذا النوع من البريد (مؤقت أو تجريبي) غير مقبول. استخدم بريدك الحقيقي.' };
+        }
+        return res;
+      }
+function isValidGmailAddress(email) {
+        return validateStrictRealGmailAddress(email).valid;
+      }
+window.validateStrictRealGmailAddress = validateStrictRealGmailAddress;
+function isValidArabicFullName(nameAr) {
+        const clean = (nameAr || '').trim();
+        return clean.length >= 2;
+      }
+function isValidEnglishFullName(nameEn) {
+        const clean = (nameEn || '').trim();
+        return clean.length >= 2;
+      }
+function isStudentLoggedIn() {
+        return !!(state.currentStudentUser && state.studentNameAr);
+      }
+window.isStudentLoggedIn = isStudentLoggedIn;
+window.isValidGmailAddress = isValidGmailAddress;
+window.isValidArabicFullName = isValidArabicFullName;
+window.isValidEnglishFullName = isValidEnglishFullName;
+function activateOfficialAdminAccountSession(navigateToAdminTab) {
+        if (!(window.ME_ADMIN && window.ME_ADMIN.state === 'ok')) {
+          /* A saved flag is not an admin session any more. Say what is missing and how to fix it
+             instead of opening a panel whose every action the database would refuse. */
+          try { showToast('🔑 اللوحة دي محتاجة تسجيل دخول بحساب الإدارة. سجّل دخول بحساب الإدارة الأول، وبعد كده هتفتح لوحدها.', 'error'); } catch (e) {}
+          const loginBox = document.getElementById('admin-login-box'); if (loginBox) loginBox.classList.remove('hidden');
+          const dashBox = document.getElementById('admin-dashboard-controls'); if (dashBox) dashBox.classList.add('hidden');
+          const pillBox = document.getElementById('admin-status-pill');
+          if (pillBox) { pillBox.className = 'px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold'; pillBox.textContent = '🔑 مفيش جلسة إدارة — سجّل دخول الأول'; }
+          return;
+        }
+        isAdminUnlocked = true;
+        state.isAdminAccount = true;
+        state.currentStudentUser = adminIdentity();
+        state.studentNameAr = 'أ. معاذ العكلي (حساب الإدارة)';
+        state.studentNameEn = 'Director Moaz Elokly';
+
+        // Persist Official Admin Session so refreshing or reopening on this phone stays logged in as Admin
+        try {
+          localStorage.removeItem('me_learning_logged_out_flag_v3');
+          localStorage.setItem('me_learning_admin_session_v3', JSON.stringify({
+            uid: (window.ME_ADMIN && window.ME_ADMIN.uid) || '',
+            unlocked: true,
+            loginAt: Date.now()
+          }));
+          sessionStorage.setItem('me_learning_admin_session_v3', 'true');
+          localStorage.setItem('moaz_academy_active_student_v1', adminIdentity());
+          sessionStorage.setItem('moaz_academy_active_student_v1', adminIdentity());
+          setPermanentCookie('me_active_student', adminIdentity());
+        } catch (e) {}
+
+        // Ensure Admin email is never kept as a student row in the students DB
+        try {
+          const db = getStudentsDB();
+          let cleaned = false;
+          Object.keys(db).forEach(k => {
+            if (isOfficialAdminEmail(k) || (db[k] && isOfficialAdminEmail(db[k].gmail))) {
+              delete db[k];
+              cleaned = true;
+            }
+          });
+          if (cleaned) saveStudentsDB(db, true);
+          deleteFromPermanentIDB('students_store', adminIdentity());
+          deleteFromPermanentIDB('students_store', 'moaz.elokly@gmail.com');
+        } catch (e) {}
+
+        // Unlock all Admin Portal UI elements immediately
+        const loginBox = document.getElementById('admin-login-box');
+        if (loginBox) loginBox.classList.add('hidden');
+        const dashControls = document.getElementById('admin-dashboard-controls');
+        if (dashControls) dashControls.classList.remove('hidden');
+        const adminLogoutBtn = document.getElementById('btn-admin-logout');
+        if (adminLogoutBtn) adminLogoutBtn.classList.remove('hidden');
+        const pill = document.getElementById('admin-status-pill');
+        if (pill) {
+          pill.className = 'px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold';
+          pill.textContent = '👑 حساب الإدارة الرسمي نشط ومفعّل ✓';
+        }
+
+        const lockModal = document.getElementById('student-access-lock-modal');
+        if (lockModal) lockModal.classList.add('hidden');
+        if (authModal) authModal.classList.add('hidden');
+
+        saveProgress();
+        updateGlobalStatsUI();
+        refreshAuthModalUI();
+        renderAppDownloadModule(true);
+        checkAndEnforceStudentAccessLock();
+
+        // Immediately pull & unify students and subscriptions across all phones
+        pullAllStudentsFromCloudRegistry(true, true);
+
+        if (navigateToAdminTab) {
+          switchTab('appdownload');
+        }
+        playChime('success');
+        showToast('👑 مرحباً بك يا أ. معاذ! تم الدخول بحساب الإدارة الرسمي ومزامنة جميع الهواتف.', 'success');
+      }
+window.activateOfficialAdminAccountSession = activateOfficialAdminAccountSession;
+function performCompleteAccountLogout(isFromAdminLockBtn) {
+        isAdminUnlocked = false;
+        state.isAdminAccount = false;
+        state.currentStudentUser = '';
+        state.studentNameAr = '';
+        state.studentNameEn = '';
+        state.xp = 0;
+        state.mastered = {};
+        state.bestQuizScore = 0;
+
+        try {
+          localStorage.setItem('me_learning_logged_out_flag_v3', 'true');
+          localStorage.removeItem('me_learning_admin_session_v3');
+          sessionStorage.removeItem('me_learning_admin_session_v3');
+          localStorage.removeItem('moaz_academy_active_student_v1');
+          sessionStorage.removeItem('moaz_academy_active_student_v1');
+          setPermanentCookie('me_active_student', '');
+          const emptySnap = { currentStudentUser: '', isAdminAccount: false, xp: 0, mastered: {}, studentNameAr: '', studentNameEn: '', studentLevel: state.studentLevel || 'A1', savedAt: Date.now() };
+          localStorage.setItem('eng_zero_progress_v1', JSON.stringify(emptySnap));
+          sessionStorage.setItem('eng_zero_progress_v1', JSON.stringify(emptySnap));
+          writeToPermanentIDB('kv_store', { key: 'latest_progress_snapshot', data: emptySnap });
+        } catch (e) {}
+
+        const loginBox = document.getElementById('admin-login-box');
+        if (loginBox) loginBox.classList.remove('hidden');
+        const dashControls = document.getElementById('admin-dashboard-controls');
+        if (dashControls) dashControls.classList.add('hidden');
+        const adminLogoutBtn = document.getElementById('btn-admin-logout');
+        if (adminLogoutBtn) adminLogoutBtn.classList.add('hidden');
+        const pill = document.getElementById('admin-status-pill');
+        if (pill) {
+          pill.className = 'px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold';
+          pill.textContent = '🔒 البوابة مغلقة (تتطلب دخول حساب الإدارة)';
+        }
+
+        updateGlobalStatsUI();
+        renderLevelSelectorUI();
+        checkAndEnforceStudentAccessLock();
+        state.authMode = isFromAdminLockBtn ? 'admin' : 'login';
+        refreshAuthModalUI();
+        if (authModal) authModal.classList.remove('hidden');
+        showToast(isFromAdminLockBtn ? '🔒 تم تسجيل الخروج من حساب الإدارة بنجاح.' : 'تم تسجيل الخروج. يمكنك الدخول بحساب طالب أو حساب الإدارة.', 'info');
+      }
+window.performCompleteAccountLogout = performCompleteAccountLogout;
+function refreshAuthModalUI() {
+        if (!authFeedback) return;
+        authFeedback.className = 'hidden';
+        const loggedIn = isStudentLoggedIn() || isAdminAccountActive();
+
+        if (loggedIn) {
+          authProfileView.classList.remove('hidden');
+          authFormView.classList.add('hidden');
+          /* The account card has to describe the account that is signed in now. It used to be filled
+             once at startup, before Firebase restored the session, so it kept saying there was no
+             address on an account that had one. */
+          try { if (typeof window.meRefreshStudentAccountPanel === 'function') window.meRefreshStudentAccountPanel(); } catch (e) {}
+          const isAdm = isAdminAccountActive();
+          /* A local identity is not a session: say so instead of showing the sign-in heading over a profile. */
+          let liveSession = false;
+          try { liveSession = !!(window.firebase && firebase.auth && firebase.auth().currentUser); } catch (e) {}
+          const headingEl = document.getElementById('auth-modal-heading');
+          if (headingEl) {
+            headingEl.textContent = liveSession
+              ? '👤 حسابك في ME Learning'
+              : '👤 حسابك على الجهاز — الجلسة مش متصلة';
+          }
+          const roleBadge = document.getElementById('profile-role-badge');
+          const adminQuickBar = document.getElementById('profile-admin-quick-bar');
+          const avatarEl = document.getElementById('profile-avatar-char');
+          if (avatarEl) {
+            avatarEl.textContent = isAdm ? '👑' : (state.studentNameAr || 'ط')[0];
+            avatarEl.className = isAdm
+              ? 'w-12 h-12 rounded-2xl bg-slate-900 text-amber-300 border-2 border-amber-400 flex items-center justify-center text-xl font-extrabold shrink-0'
+              : 'w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl font-extrabold shrink-0';
+          }
+          if (roleBadge) {
+            if (!liveSession) {
+              roleBadge.textContent = '⚠️ الجلسة مش متصلة — سجّل الدخول تاني عشان تقدمك يتزامن مع السيرفر';
+              roleBadge.className = 'text-xs font-extrabold text-amber-800 dark:text-amber-300';
+            } else {
+              roleBadge.textContent = isAdm
+                ? '👑 حساب الإدارة الرسمي والمستقل (صلاحية كاملة على جميع الهواتف)'
+                : '✅ حساب طالب مسجل ومفعّل في ME Learning';
+              roleBadge.className = isAdm ? 'text-xs font-extrabold text-indigo-900' : 'text-xs font-bold text-emerald-700';
+            }
+          }
+          if (adminQuickBar) {
+            adminQuickBar.classList.toggle('hidden', !isAdm);
+          }
+          document.getElementById('profile-name-ar').textContent = isAdm ? 'أ. معاذ العكلي (مدير الأكاديمية)' : state.studentNameAr;
+          document.getElementById('profile-name-en').textContent = isAdm ? 'Director Moaz Elokly' : (state.studentNameEn || state.studentNameAr);
+          document.getElementById('profile-email-display').textContent = isAdm
+            ? '👑 حساب الإدارة الرسمي المستقل • صلاحية دائمة ♾️'
+            : `📧 البريد: ${state.currentStudentUser} • المستوى: ${state.studentLevel}`;
+          document.getElementById('profile-xp-stat').textContent = `${state.xp} XP`;
+          const mCount = Object.keys(state.mastered).filter(k => state.mastered[k]).length;
+          document.getElementById('profile-mastered-stat').textContent = mCount;
+          document.getElementById('profile-quiz-stat').textContent = `${state.studentLevel}`;
+        } else {
+          authProfileView.classList.add('hidden');
+          authFormView.classList.remove('hidden');
+          const headingEl2 = document.getElementById('auth-modal-heading');
+          if (headingEl2) headingEl2.textContent = '👨‍🎓 بوابة تسجيل دخول الطلاب (الاسم + البريد الإلكتروني)';
+          const mode = state.authMode || 'register';
+          const isReg = mode === 'register';
+          const isLog = mode === 'login';
+          const isAdm = mode === 'admin';
+          authRegFields.classList.toggle('hidden', !isReg);
+          const admNotice = document.getElementById('auth-admin-mode-notice');
+          if (admNotice) admNotice.classList.toggle('hidden', !isAdm);
+
+          const tabRegBtn = document.getElementById('btn-auth-tab-register');
+          const tabLogBtn = document.getElementById('btn-auth-tab-login');
+          if (tabRegBtn) {
+            tabRegBtn.className = isReg
+              ? 'py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition'
+              : 'py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+          }
+          if (tabLogBtn) {
+            tabLogBtn.className = isLog
+              ? 'py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition'
+              : 'py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+          }
+          /* The heading and the welcome line belong to the mode: a returning student must not read
+             registration wording. */
+          const headEl = document.getElementById('auth-modal-heading');
+          if (headEl) {
+            headEl.textContent = isAdm
+              ? '👑 بوابة دخول حساب الإدارة'
+              : (isLog ? '🔑 بوابة دخول الطالب المسجل (البريد الإلكتروني)' : '👨‍🎓 بوابة تسجيل طالب جديد (الاسم + البريد الإلكتروني)');
+          }
+          const welcomeEl = document.getElementById('auth-top-welcome-banner');
+          if (welcomeEl) {
+            welcomeEl.innerHTML = isAdm
+              ? '👑 <strong>حساب الإدارة</strong>: ادخل ببريد الإدارة وكلمة مروره للوصول إلى لوحة التحكم.'
+              : (isLog
+                ? '👋 <strong>أهلاً بيك تاني في أكاديمية ME Learning!</strong> اكتب بريدك الإلكتروني وكلمة المرور، وهنرجّعلك تقدمك زي ما هو.'
+                : '👋 <strong>مرحباً بك في أكاديمية ME Learning!</strong> يرجى تسجيل حسابك بـ <strong>الاسم الكامل</strong> وبريدك الإلكتروني للدخول إلى الأكاديمية.');
+          }
+
+          const emailInput = document.getElementById('auth-input-username');
+          const passInput = document.getElementById('auth-input-password');
+          if (emailInput) {
+            if (isAdm || isOfficialAdminEmail(emailInput.value)) {
+              emailInput.value = '';
+            }
+            emailInput.placeholder = isAdm ? 'أدخل البريد الإلكتروني لحساب الإدارة...' : 'yourname@gmail.com';
+          }
+          if (passInput) {
+            if (isAdm) passInput.value = '';
+            passInput.placeholder = isAdm ? 'أدخل كلمة المرور السرية للإدارة...' : 'أدخل كلمة مرور قوية لحسابك (6 أحرف أو أرقام على الأقل)...';
+          }
+
+          const submitBtn = document.getElementById('btn-auth-submit');
+          if (submitBtn) {
+            if (isAdm) {
+              submitBtn.textContent = '👑 دخول حساب الإدارة الرسمي وفتح لوحة التحكم';
+              submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-indigo-950 text-amber-300 border border-amber-400/50 font-extrabold text-xs sm:text-sm shadow-lg transition';
+            } else if (isReg) {
+              submitBtn.textContent = '✅ تسجيل الحساب والدخول للأكاديمية الآن';
+              submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-lg transition';
+            } else {
+              submitBtn.textContent = '🔑 تسجيل الدخول واسترجاع تقدمي';
+              submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-lg transition';
+            }
+          }
+
+          /* «نسيت كلمة المرور» is a sign-in door: registration has no password to recover yet,
+             and the admin account is not recovered from this page. */
+          const forgotRow = document.getElementById('auth-forgot-pw-row');
+          if (forgotRow) forgotRow.classList.toggle('hidden', !isLog);
+          /* Leaving sign-in closes the recovery panel with it, so a new student never meets it. */
+          const resetPanel = document.getElementById('auth-reset-panel');
+          if (resetPanel && !isLog) resetPanel.classList.add('hidden');
+        }
+      }
+const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+function getDefaultNewStudentAccessConfig() {
+      return computeAccessConfigFromPresetCode(getDefaultNewStudentDurationPreset());
+    }
+function playChime(type) {
+      if (!state.sfxEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'error') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(180, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {}
+    }
+function showToast(message, variant = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const bg = variant === 'success' ? 'bg-emerald-700 text-white' :
+                 variant === 'error' ? 'bg-rose-700 text-white' :
+                 'bg-slate-900/95 text-white';
+      toast.className = `${bg} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold transition-all duration-300 flex items-center gap-2`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+function normalizeLevel(lv) {
+      return CEFR_LEVELS.includes(lv) ? lv : 'A1';
+    }
+
+  function feedback(html, cls) {
+    if (!authFeedback) return;
+    authFeedback.className = cls;
+    authFeedback.innerHTML = html;
+  }
+  function fail(msg) {
+    try { playChime('error'); } catch (e) {}
+    feedback('<div>⚠️ <strong>' + msg + '</strong></div>', 'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block space-y-2');
+  }
+
+  async function register() {
+    var rawEmail = document.getElementById('auth-input-username').value;
+    var gmail = normalizeGmailInput(rawEmail);
+    var password = document.getElementById('auth-input-password').value.trim();
+    var nameAr = document.getElementById('auth-input-name-ar').value.trim();
+    var nameEn = document.getElementById('auth-input-name-en').value.trim();
+    var initLvEl = document.getElementById('auth-input-init-level');
+    var initLv = initLvEl ? normalizeLevel(initLvEl.value) : 'A1';
+
+    if (!nameAr || nameAr.length < 6) { fail('إجباري: يرجى كتابة اسم الطالب بالعربية (مثال: أحمد محمد علي).'); var e1=document.getElementById('auth-input-name-ar'); if(e1) e1.focus(); return; }
+    if (!nameEn || nameEn.length < 6) { fail('إجباري: يرجى كتابة اسم الطالب بالإنجليزية.'); var e2=document.getElementById('auth-input-name-en'); if(e2) e2.focus(); return; }
+    if (!gmail || !isValidGmailAddress(gmail)) { fail('يرجى كتابة بريد Gmail صحيح.'); var e3=document.getElementById('auth-input-username'); if(e3) e3.focus(); return; }
+    if (!password || password.length < 6) { fail('كلمة المرور لازم 6 أحرف على الأقل.'); var e4=document.getElementById('auth-input-password'); if(e4) e4.focus(); return; }
+
+    feedback('⏳ بنعمل حسابك...', 'p-3 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-800 border border-indigo-300 block');
+    var fbr = await window.fbStudentSignUp(gmail, password);
+    if (!fbr || !fbr.ok) {
+      if (fbr && fbr.code === 'auth/email-already-in-use') { fail('هذا البريد مسجل بالفعل. سجّل الدخول من تاب «دخول طالب مسجل»، أو استخدم بريد تاني.'); return; }
+      fail((fbr && fbr.msg) || 'تعذر إنشاء الحساب. جرب تاني.');
+      return;
+    }
+    /* the account exists from here on: any failure below must take it back out */
+    try {
+      var rs = await window.meReserveIdentity(['email_' + gmail.toLowerCase()]);
+      if (rs && rs.ok === false) { await window.fbStudentSignUp && null; try { await firebase.auth().currentUser.delete(); } catch (e) {} fail('مقدرناش نحفظ بيانات حسابك. جرب تاني.'); return; }
+
+      var nowStr = new Date().toLocaleString('sv-SE').slice(0, 16);
+      var defCfg = getDefaultNewStudentAccessConfig();
+      var rec = {
+        gmail: gmail,
+        password: '',
+        nameAr: nameAr,
+        nameEn: nameEn,
+        xp: 0,
+        mastered: {},
+        bestQuizScore: 0,
+        studentLevel: initLv,
+        registeredAt: nowStr,
+        lastLoginAt: nowStr,
+        loginCount: 1,
+        accountStatus: defCfg.accountStatus || 'active',
+        subscriptionType: defCfg.subscriptionType || 'trial',
+        accessExpiresAt: defCfg.accessExpiresAt !== undefined ? defCfg.accessExpiresAt : (Date.now() + ME_TRIAL_MS),
+        accessDurationLabel: defCfg.accessDurationLabel || '🎁 فترة تجريبية مجانية (3 أيام)',
+        suspensionReason: 'انتهت الفترة التجريبية المجانية (3 أيام) — يرجى الاشتراك للمتابعة',
+        gmailConfirmationSent: false,
+        updatedAt: Date.now(),
+        adminUpdatedAt: 0,
+        adminRev: 0,
+        adminActivated: true,
+        adminActivatedAt: Date.now(),
+        adminActivatedBy: (function () { try { return (window.firebase && firebase.auth && firebase.auth().currentUser) ? firebase.auth().currentUser.uid : ''; } catch (e) { return ''; } })()
+      };
+      if (window.ME_FB_ON) {
+        var td = (typeof ME_TRIAL_DAYS === 'number') ? ME_TRIAL_DAYS : 3;
+        rec.accountStatus = 'active';
+        rec.subscriptionType = 'trial';
+        rec.accessExpiresAt = Date.now() + td * 86400000;
+        rec.accessDurationLabel = td > 0 ? ('🎁 فترة تجريبية مجانية (' + td + ' أيام)') : '🔒 بانتظار تفعيل الاشتراك';
+      }
+      var pushDb = {}; pushDb[gmail] = rec;
+      var pushed = await window.pushStudentsDBToCloudRegistry(pushDb, true);
+      if (!pushed || pushed.ok === false) {
+        try { await firebase.auth().currentUser.delete(); } catch (e) {}
+        fail('مقدرناش نحفظ بيانات حسابك على السيرفر، فاتمسح الحساب. جرب تاني.');
+        return;
+      }
+      try { localStorage.setItem('moaz_academy_active_student_v1', gmail); } catch (e) {}
+      feedback('✅ تم إنشاء حسابك — بنجهز الصفحة...', 'p-3 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 block');
+      window.__meEarlySignupDone = gmail;
+      setTimeout(function () { location.reload(); }, 400);
+    } catch (e) {
+      try { if (firebase.auth().currentUser) await firebase.auth().currentUser.delete(); } catch (e2) {}
+      fail('حصل خطأ أثناء إنشاء الحساب، واتمسح الحساب المؤقت. جرب تاني.');
+    }
+  }
+
+  return {
+    submit: async function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (__busy) return;
+      __busy = true;
+      try { await register(); } catch (e) { window.__meEarlyLastError = String(e); }
+      finally { __busy = false; }
+    },
+    bind: function () {
+      var btn = document.getElementById('btn-auth-submit');
+      if (!btn || btn.__meEarlyBound) return;
+      btn.__meEarlyBound = true;
+      btn.addEventListener('click', function (ev) { return window.meEarlySignup.submit(ev); });
+      var m = document.getElementById('student-auth-modal');
+      if (m && m.firstElementChild) m.firstElementChild.classList.remove('me-auth-locked');
+      btn.disabled = false;
+      var n = document.getElementById('auth-ready-note'); if (n) n.remove();
+      window.__meEarlyBound = true;
+    }
+  };
+})();
+
+/* ===== طبقة Firebase: حسابات الطلاب + الاشتراكات على السيرفر ===== */
+(function () {
+  'use strict';
+  const CFG = (typeof ME_FIREBASE_CONFIG !== 'undefined') ? ME_FIREBASE_CONFIG : {};
+  const TRIAL_DAYS = (typeof ME_TRIAL_DAYS === 'number') ? ME_TRIAL_DAYS : 3;
+  const ON = !!(CFG.apiKey && CFG.projectId && !/PASTE/i.test(CFG.apiKey + CFG.projectId));
+  window.ME_FB_ON = ON;
+  const DAY = 86400000;
+  const PROTECTED = ['accountStatus','subscriptionType','accessExpiresAt','accessDurationLabel','suspensionReason','adminUpdatedAt','adminRev','registeredAt'];
+  const SELF_FIELDS = ['nameAr','nameEn','studentLevel','xp','bestQuizScore','lastLoginAt','loginCount','updatedAt','progress'];
+  const TOP = ['gmail','nameAr','nameEn','studentLevel','xp','bestQuizScore','lastLoginAt','loginCount','updatedAt'].concat(PROTECTED);
+  const uidMap = {};
+  let fb = null, auth = null, fs = null, isAdmin = false, unsub = null, readyP = null;
+
+  /* Who is the owner? Whoever the database says: a document in /admins for the uid that is signed in
+     right now. Nothing on this page is allowed to answer that from an address list, because the
+     address changed once already and every hardcoded copy of it became a dead end. A saved local
+     flag is not an answer either: with no session behind it, every admin action would be refused. */
+  window.ME_ADMIN = {
+    state: 'unknown', uid: '', email: '', subs: [],
+    subscribe: function (fn) {
+      if (typeof fn !== 'function') return;
+      this.subs.push(fn);
+      try { fn(this, this.state); } catch (e) {}
+    },
+    isCurrent: function (mail) {
+      var m = String(mail || '').trim().toLowerCase().replace(/\s+/g, '');
+      return !!(this.state === 'ok' && m && this.email && this.email === m);
+    },
+    check: async function () {
+      var prev = this.state;
+      this.state = 'unknown';
+      var user = null;
+      try { user = auth && auth.currentUser; } catch (e) { user = null; }
+      if (!user) { this.state = 'no'; this.uid = ''; this.email = ''; return this.announce(prev); }
+      this.uid = user.uid || '';
+      this.email = String(user.email || '').toLowerCase();
+      try {
+        var snap = await fs.collection('admins').doc(this.uid).get();
+        this.state = snap.exists ? 'ok' : 'no';
+      } catch (e) {
+        this.state = 'no';   /* a read we could not make is not permission */
+      }
+      return this.announce(prev);
+    },
+    announce: function (prev) {
+      for (var i = 0; i < this.subs.length; i++) { try { this.subs[i](this, prev); } catch (e) {} }
+      return this.state;
+    }
+  };
+
+  function setBadge(txt, ok) {
+    const b = document.getElementById('admin-cloud-sync-status-badge');
+    if (!b) return;
+    b.textContent = txt;
+    b.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold ' + (ok ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900');
+  }
+  function loadScript(src) {
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
+  }
+  function ready() {
+    if (!ON) return Promise.resolve(false);
+    if (readyP) return readyP;
+    readyP = (async () => {
+      if (!window.firebase) {
+        const v = 'https://www.gstatic.com/firebasejs/10.14.1/';
+        await loadScript(v + 'firebase-app-compat.js');
+        await loadScript(v + 'firebase-auth-compat.js');
+        await loadScript(v + 'firebase-firestore-compat.js');
+      }
+      fb = window.firebase;
+      if (!fb.apps.length) fb.initializeApp(CFG);
+      auth = fb.auth(); fs = fb.firestore();
+      /* Keep the session across visits: the owner opens #admin and is already inside.
+         LOCAL means the token survives closing the browser, not just the tab. */
+      try { await auth.setPersistence(fb.auth.Auth.Persistence.LOCAL); } catch (e) {}
+      auth.onAuthStateChanged(onAuth);
+      /* A record whose first write was refused or lost gets another chance on every load where a
+         session is restored. It does nothing unless the record is still marked. */
+      auth.onAuthStateChanged(function (u) {
+        if (!u) return;
+        setTimeout(function () {
+          try { if (typeof window.meFlushPendingStudentWrite === 'function') window.meFlushPendingStudentWrite(); } catch (e) {}
+        }, 2500);
+      });
+      /* Every auth change re-asks the database, and so does a saved admin flag that is waiting for a
+         session: the panel opens by itself once the session is proven, never before. */
+      auth.onAuthStateChanged(function () { window.ME_ADMIN.check(); });
+      window.ME_ADMIN.subscribe(function (st, prev) {
+        if (st.state !== 'ok' || prev === 'ok') return;
+        var saved = '';
+        try { saved = localStorage.getItem('me_learning_admin_session_v3') || sessionStorage.getItem('me_learning_admin_session_v3') || ''; } catch (e) {}
+        if (!saved) return;
+        try { if (typeof window.activateOfficialAdminAccountSession === 'function') window.activateOfficialAdminAccountSession(false); } catch (e) {}
+      });
+      window.ME_ADMIN.check();
+      return true;
+    })().catch(e => { readyP = null; setBadge('🔴 تعذر الاتصال بـ Firebase', false); throw e; });
+    return readyP;
+  }
+  function msgFor(e) {
+    const c = (e && e.code) || '';
+    if (c === 'auth/email-already-in-use') return '⚠️ هذا البريد مسجل بالفعل — سجّل الدخول من تاب «دخول طالب مسجل».';
+    if (c === 'auth/weak-password') return '⚠️ كلمة المرور قصيرة، 6 أحرف على الأقل.';
+    if (c === 'auth/invalid-email') return '⚠️ البريد غير صحيح.';
+    if (['auth/wrong-password','auth/invalid-credential','auth/user-not-found','auth/invalid-login-credentials'].includes(c)) return '⚠️ الإيميل أو كلمة المرور غير صحيحة، أو الحساب غير مسجل.';
+    if (c === 'auth/too-many-requests') return '⚠️ محاولات كتير. استنى شوية وجرب تاني.';
+    if (c === 'auth/network-request-failed') return '⚠️ مفيش اتصال بالإنترنت. جرب تاني.';
+    if (c === 'auth/operation-not-allowed') return '⚠️ تسجيل الدخول بالإيميل مش مفعّل في Firebase (راجع دليل الإعداد).';
+    if (c === 'permission-denied') return '⚠️ قواعد الأمان في Firebase مش مظبوطة (راجع دليل الإعداد).';
+    return '⚠️ حصل خطأ في الاتصال. جرب تاني.';
+  }
+  function trialExpiry() { return Date.now() + TRIAL_DAYS * DAY; }
+  function trialLabel() { return TRIAL_DAYS > 0 ? ('🎁 فترة تجريبية مجانية (' + TRIAL_DAYS + ' أيام)') : '🔒 بانتظار تفعيل الاشتراك'; }
+
+  function toProgress(st) {
+    const o = {};
+    Object.keys(st || {}).forEach(k => { if (k !== 'password' && k !== 'uid' && TOP.indexOf(k) < 0) o[k] = st[k]; });
+    let s = '';
+    try { s = JSON.stringify(o); } catch (e) { s = '{}'; }
+    return s.length > 600000 ? '{}' : s;
+  }
+  function pickTop(st, keys) {
+    const o = {};
+    keys.forEach(k => { if (st[k] !== undefined) o[k] = st[k]; });
+    return o;
+  }
+  function num(v, d) { v = Number(v); return isFinite(v) ? v : d; }
+
+  function applyDoc(db, uid, d, adminView) {
+    if (!d || !d.gmail) return;
+    const gmail = String(d.gmail).toLowerCase();
+    try { if (typeof unmarkStudentDeleted === 'function') unmarkStudentDeleted(gmail); } catch (e) {}
+    let key = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, gmail)) || gmail;
+    let prog = {};
+    try { prog = JSON.parse(d.progress || '{}') || {}; } catch (e) {}
+    const local = db[key] || {};
+    let rec = adminView ? Object.assign({}, local, prog) : Object.assign({}, prog, local);
+    TOP.forEach(k => { if (d[k] !== undefined && (adminView || PROTECTED.indexOf(k) >= 0 || rec[k] === undefined)) rec[k] = d[k]; });
+    if (!adminView) {
+      rec.xp = Math.max(num(local.xp, 0), num(d.xp, 0));
+      rec.bestQuizScore = Math.max(num(local.bestQuizScore, 0), num(d.bestQuizScore, 0));
+    }
+    rec.gmail = gmail; rec.uid = uid; rec.password = ''; uidMap[gmail] = uid;
+    if (d.accessExpiresAt === undefined) rec.accessExpiresAt = null;
+    db[key] = rec;
+  }
+  function refreshUI() {
+    try { if (typeof renderAppDownloadModule === 'function') renderAppDownloadModule(true); } catch (e) {}
+    try { if (typeof updateGlobalStatsUI === 'function') updateGlobalStatsUI(); } catch (e) {}
+    try { if (typeof checkAndEnforceStudentAccessLock === 'function') checkAndEnforceStudentAccessLock(); } catch (e) {}
+  }
+
+  /* One-time owner claim, only from the #admin page.
+     The lock document is a single atomic create: whoever writes it first is the owner, and no
+     second account can ever write it again. Rules decide this; the page only asks once. */
+    async function claimFirstAdminIfAvailable() {
+      try {
+        if (!fs || !auth || !auth.currentUser) return false;
+        if ((location.hash || '').replace('#', '').toLowerCase() !== 'admin') return false;
+        const uid = auth.currentUser.uid;
+        const mine = await fs.collection('admins').doc(uid).get();
+        if (mine.exists) return false;
+        const lock = await fs.collection('config').doc('admin_lock').get();
+        if (lock.exists) {
+          /* If the lock names this account but the record is missing, the first claim was cut off
+             between the two writes. Finish it instead of leaving the owner locked out forever. */
+          const owner = (lock.data() || {}).uid;
+          if (owner !== uid) return false;
+        } else {
+          await fs.collection('config').doc('admin_lock').set({ uid: uid, at: Date.now() });
+        }
+        await fs.collection('admins').doc(uid).set({
+          role: 'owner',
+          email: (auth.currentUser.email || ''),
+          claimedAt: Date.now()
+        });
+        window.__ME_FIRST_ADMIN_CLAIMED__ = true;
+        try { if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(true); } catch (e) {}
+        if (typeof showToast === 'function') showToast('👑 تم تعيين حسابك مديراً للأكاديمية (أول حساب يفتح لوحة الإدارة).');
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    window.claimFirstAdminIfAvailable = claimFirstAdminIfAvailable;
+
+    /* Who is the admin? Exactly the uid that owns /config/admin_lock. Anything else is a student. */
+    async function adminLockOwner() {
+      try {
+        if (!fs || !auth || !auth.currentUser) return false;
+        const uid = auth.currentUser.uid;
+        const lock = await fs.collection('config').doc('admin_lock').get();
+        if (!lock.exists) return false;
+        return String((lock.data() || {}).uid || '') === uid;
+      } catch (e) {
+        return false;
+      }
+    }
+    window.meAdminLockOwner = adminLockOwner;
+
+    /* The owner can activate an account by hand when mail does not arrive; the page asks the
+       student's own document, so the decision lives on the server, not in this tab. */
+    window.meActivationState = async function () {
+      try {
+        await ready();
+        const u = auth && auth.currentUser;
+        if (!u) return { signedIn: false };
+        const snap = await fs.collection('students').doc(u.uid).get();
+        const d = snap.exists ? (snap.data() || {}) : {};
+        return { signedIn: true, activated: d.adminActivated === true, needsActivation: d.needsActivation === true };
+      } catch (e) {
+        return { signedIn: false, code: (e && e.code) || 'error' };
+      }
+    };
+    /* Admin: read every student account from the server, and activate one by hand.
+       Both go through Firestore, so the rules decide who may call them: a student gets permission-denied. */
+    window.meAdminListStudents = async function () {
+      try {
+        await ready();
+        const snap = await fs.collection('students').get();
+        const out = [];
+        snap.forEach(d => {
+          const v = d.data() || {};
+          out.push({
+            uid: d.id,
+            gmail: String(v.gmail || ''),
+            nameAr: String(v.nameAr || ''),
+            nameEn: String(v.nameEn || ''),
+            activated: v.adminActivated === true,
+            registeredAt: String(v.registeredAt || '')
+          });
+        });
+        return { ok: true, students: out };
+      } catch (e) {
+        return { ok: false, code: (e && e.code) || 'error' };
+      }
+    };
+    window.meAdminActivate = async function (uid) {
+      try {
+        await ready();
+        if (!uid) return { ok: false, code: 'no-uid' };
+        await fs.collection('students').doc(uid).set({
+          adminActivated: true,
+          adminActivatedAt: Date.now(),
+          adminActivatedBy: (auth && auth.currentUser && auth.currentUser.uid) || ''
+        }, { merge: true });
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, code: (e && e.code) || 'error' };
+      }
+    };
+    /* One email and one phone per person: the first account to claim a key owns it. */
+    /* A key that belongs to someone else cannot be read, so the rules answer a transaction read of it
+       with permission-denied. That answer means the same thing as "this key is taken", and the caller
+       has to hear it as a taken key rather than as a broken connection. */
+    window.meReserveIdentity = async function (keys) {
+      try {
+        await ready();
+        const u = auth && auth.currentUser;
+        if (!u || !Array.isArray(keys) || !keys.length) return { ok: true };
+        const refs = keys.map((k) => fs.collection('identities').doc(String(k)));
+        let res;
+        try {
+          res = await fs.runTransaction(async (tx) => {
+            const snaps = [];
+            for (let i = 0; i < refs.length; i++) {
+              try {
+                snaps.push(await tx.get(refs[i]));
+              } catch (eRead) {
+                if (((eRead && eRead.code) || '') === 'permission-denied') {
+                  const taken = new Error('identity-taken');
+                  taken.meTakenKey = String(keys[i]);
+                  throw taken;
+                }
+                throw eRead;
+              }
+            }
+            for (let i = 0; i < snaps.length; i++) {
+              if (snaps[i].exists) {
+                const owner = (snaps[i].data() || {}).uid || '';
+                if (owner !== u.uid) return { ok: false, reason: keys[i], taken: true };
+              }
+            }
+            refs.forEach((r, i) => {
+              if (!snaps[i].exists) tx.set(r, { uid: u.uid, at: Date.now(), kind: keys[i].split('_')[0] });
+            });
+            return { ok: true };
+          });
+        } catch (eTx) {
+          if (eTx && eTx.meTakenKey) return { ok: false, reason: eTx.meTakenKey, taken: true };
+          throw eTx;
+        }
+        return res || { ok: true };
+      } catch (e) {
+        return { ok: false, reason: 'error', code: (e && e.code) || 'error' };
+      }
+    };
+
+    /* A sign-up that loses the reservation must not leave an account behind. Deleting the account we
+       just created needs a recent credential, which a brand new sign-up has; if Firebase still refuses,
+       the caller says which code it refused with instead of pretending the account is gone. */
+    window.meCleanupFailedSignup = async function () {
+      const out = { deleted: false, signedOut: false, code: '' };
+      try {
+        const u = auth && auth.currentUser;
+        if (u) {
+          try { await u.delete(); out.deleted = true; }
+          catch (e) { out.code = (e && (e.code || e.message)) || 'delete-failed'; }
+        }
+      } catch (e) { out.code = out.code || ((e && e.code) || 'error'); }
+      try { if (auth) { await auth.signOut(); out.signedOut = true; } } catch (e) {}
+      return out;
+    };
+
+    /* The verification link comes back to this page: apply it once. */
+    (function handleVerifyLink() {
+      try {
+        const p = new URLSearchParams(location.search || '');
+        if (p.get('mode') !== 'verifyEmail' || !p.get('oobCode')) return;
+        ready().then(() => auth.applyActionCode(p.get('oobCode'))).then(() => {
+          if (typeof showToast === 'function') showToast('✅ تم تأكيد الإيميل. سجّل الدخول وهتلاقي الدروس مفتوحة.', 'success');
+        }).catch(() => {
+          if (typeof showToast === 'function') showToast('⚠️ رابط التحقق غير صالح أو استُخدم قبل كده.', 'error');
+        });
+      } catch (e) {}
+    })();
+    /* A student who changes their address comes back here with mode=verifyAndChangeEmail. Firebase's own
+       page completes the change; this return does the part that is ours: claim the new address, move this
+       device and the screen onto it, and say so in Arabic. Without this the app ignored the return, the
+       roster kept the old address and the new one was never claimed. */
+    (function handleEmailChangeReturn() {
+      try {
+        const p = new URLSearchParams(location.search || '');
+        if (p.get('mode') !== 'verifyAndChangeEmail') return;
+        const code = p.get('oobCode');
+        ready().then(async () => {
+          /* The student may open the link in a fresh tab, where the session is still being restored.
+             Wait for the auth state once (bounded) so the reconciliation does not run against a null
+             user and silently do nothing. */
+          try {
+            await new Promise(function (res) {
+              let done = false;
+              const fin = function () { if (!done) { done = true; try { un(); } catch (e) {} res(); } };
+              let un = function () {};
+              try { un = auth.onAuthStateChanged(fin); } catch (e) { fin(); return; }
+              setTimeout(fin, 5000);
+            });
+          } catch (e) {}
+          if (code) { try { await auth.applyActionCode(code); } catch (e0) {} }
+          try { await window.meReconcileChangedEmail(true); } catch (e1) {}
+        }).catch(function () {});
+      } catch (e) {}
+    })();
+
+    /* The address on the account is the authority. When it differs from what this device says, the device
+       follows the account: the new address is claimed in identities, the local record and the screen take
+       it, and the student is told. The server document's gmail is the one field a student may not rewrite
+       (the rules require it to stay equal), so that write is attempted and a refusal is recorded rather
+       than treated as the reconciliation failing. */
+    window.meReconcileChangedEmail = async function (showMessage) {
+      try {
+        if (!ON) return { ok: false, reason: 'no-cloud' };
+        await ready();
+        const u = auth && auth.currentUser;
+        if (!u || !u.email) return { ok: false, reason: 'no-session' };
+        const mail = String(u.email).trim().toLowerCase();
+        const db = getStudentsDB();
+        let key = (typeof findExistingStudentKeyByGmail === 'function')
+          ? findExistingStudentKeyByGmail(db, state.currentStudentUser || '') : '';
+        if (!key) key = Object.keys(db).find(function (k) { return db[k] && db[k].uid === u.uid; }) || '';
+        if (!key) return { ok: false, reason: 'no-record' };
+        const rec = db[key] || {};
+        const oldMail = String(rec.gmail || key).toLowerCase();
+        const out = { ok: true, oldMail: oldMail, newMail: mail, claimed: 'not-needed', docUpdated: 'unchanged' };
+        if (oldMail !== mail) {
+          try {
+            const r = await window.meReserveIdentity(['email_' + mail]);
+            out.claimed = (r && r.ok) ? 'ok' : ((r && (r.reason || r.code)) || 'error');
+          } catch (e) { out.claimed = 'error'; }
+          const moved = Object.assign({}, rec, { gmail: mail, updatedAt: Date.now() });
+          try {
+            if (key !== mail) delete db[key];
+            db[mail] = moved;
+            saveStudentsDB(db, true);
+          } catch (e) {}
+          state.currentStudentUser = mail;
+          try { setPermanentCookie('me_active_student', mail); } catch (e) {}
+          try { localStorage.setItem('moaz_academy_active_student_v1', mail); } catch (e2) {}
+          try {
+            const ref = fs.collection('students').doc(u.uid);
+            const snap = await ref.get();
+            if (snap.exists) { await ref.update({ gmail: mail, updatedAt: Date.now() }); out.docUpdated = 'ok'; }
+            else out.docUpdated = 'missing';
+          } catch (e3) { out.docUpdated = (e3 && e3.code) || 'error'; }
+          try { if (typeof refreshUI === 'function') refreshUI(); } catch (e4) {}
+        }
+        if (showMessage) {
+          try {
+            showToast('✅ اتغير بريدك لـ ' + mail + '. من دلوقتي تقدر ترجّع كلمة المرور بنفسك من «نسيت كلمة المرور؟».', 'success');
+          } catch (e5) {}
+        }
+        return out;
+      } catch (e) { return { ok: false, reason: (e && e.code) || 'error' }; }
+    };
+
+    /* Verification is enforced on every entry, not only at the end of a signup: on the first load,
+       on every auth state change, and when the student comes back to the tab. An account created
+       before the gate shipped is never locked out, and neither is a phone account or the owner. */
+    /* Owner-only wipe: every student record and every claimed email and phone, keeping the admin's
+       own account. The rules decide: a student calling this is refused. */
+    /* Is this email or phone actually claimed on the server? Absent means free, whatever this
+       device still remembers. */
+    window.meClaimExists = async function (kind, value) {
+      try {
+        await ready();
+        const raw = String(value || '').trim();
+        if (!raw) return { ok: false, code: 'no-value' };
+        let key = '';
+        if (kind === 'phone') {
+          const digits = raw.replace(/\D/g, '');
+          if (!digits) return { ok: false, code: 'no-value' };
+          key = 'phone_' + digits;
+        } else {
+          key = 'email_' + raw.toLowerCase();
+        }
+        const snap = await Promise.race([
+          fs.collection('identities').doc(key).get(),
+          new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 5000); })
+        ]);
+        if (snap && snap.__meTimeout) return { ok: false, code: 'timeout' };
+        return { ok: true, exists: snap.exists === true };
+      } catch (e) {
+        return { ok: false, code: (e && e.code) || 'error' };
+      }
+    };
+    window.meAdminRefresh = function () {
+      try { if (typeof window.meRefreshStudentCount === 'function') window.meRefreshStudentCount(); } catch (e) {}
+      adminLockOwner().then(function (owner) {
+        if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(!!owner);
+      });
+    };
+
+    async function onAuth(u) {
+    if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
+    isAdmin = false;
+    if (!u) {
+      window.__meAdminSignedIn = false;
+      try { if (typeof isAdminUnlocked !== 'undefined') isAdminUnlocked = false; } catch (e) {}
+      try { if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(false); } catch (e) {}
+      try {
+        if (typeof state !== 'undefined' && state.currentStudentUser && !(typeof isAdminAccountActive === 'function' && isAdminAccountActive())) {
+          const b = document.getElementById('btn-student-logout');
+          if (b && !window.__ME_FB_FORCED_LOGOUT__) { window.__ME_FB_FORCED_LOGOUT__ = true; b.click(); }
+        }
+      } catch (e) {}
+      return;
+    }
+    try {
+      const a = await fs.collection('admins').doc(u.uid).get();
+      /* Same two ways in as the rules use: a document in /admins, or a verified address on the
+         admin list. Without the second one a reload would drop his admin state and ask again. */
+      const byEmail = (typeof isOfficialAdminEmail === 'function')
+        && isOfficialAdminEmail(u.email || '')
+        && u.emailVerified === true;
+      isAdmin = a.exists || byEmail;
+    } catch (e) { isAdmin = false; }
+    /* The certificate bypass follows the live admin session, never a stored flag: sign out and it is
+       gone, and a device that was once an admin device cannot resurrect it from localStorage. */
+    window.__meAdminSignedIn = isAdmin === true;
+    /* The «الإدارة» control is only built for the lock owner; a student never gets the node. */
+    try {
+      adminLockOwner().then(function (owner) {
+        if (typeof window.meAdminGateUpdate === 'function') window.meAdminGateUpdate(!!owner);
+      });
+    } catch (e) {}
+    /* Firebase restores the session after the page loads, so the claim must be retried here and
+       not only on the first click: this is the moment a cold visit finally has a signed-in user. */
+    if (!isAdmin && u) {
+      try { if (await claimFirstAdminIfAvailable()) isAdmin = true; } catch (e) {}
+    }
+    if (isAdmin) {
+      /* Re-open the panel for a restored session instead of showing the login box again. */
+      try { if (typeof activateOfficialAdminAccountSession === 'function') activateOfficialAdminAccountSession(false); } catch (e) {}
+    }
+    if (isAdmin) {
+      try { if (typeof window.meRefreshStudentCount === 'function') window.meRefreshStudentCount(); } catch (e) {}
+      unsub = fs.collection('students').onSnapshot(snap => {
+        const db = {};
+        const old = (typeof getStudentsDB === 'function') ? getStudentsDB() : {};
+        snap.forEach(doc => { const d = doc.data(); applyDoc(db, doc.id, d, true); });
+        /* Keep one untouched copy of whatever was on this device before the cloud took over.
+           Without this, the first admin sign-in replaces the local list with the (empty) server
+           list and the students he added by hand are gone from the panel for good. */
+        try {
+          if (!localStorage.getItem('me_learning_students_pre_cloud_backup_v1') && Object.keys(old).length) {
+            localStorage.setItem('me_learning_students_pre_cloud_backup_v1', JSON.stringify(old));
+          }
+        } catch (e) {}
+        /* Records that exist only on this device (students who have not created an account yet)
+           stay visible in the panel and are flagged, instead of silently disappearing. */
+        Object.keys(old).forEach(k => {
+          const rec = old[k];
+          if (!rec || typeof rec !== 'object') return;
+          const gmail = String(rec.gmail || k).toLowerCase();
+          const onServer = Object.keys(db).some(dk => String((db[dk] && db[dk].gmail) || '').toLowerCase() === gmail);
+          if (!onServer) { rec.localOnly = true; db[k] = rec; }
+        });
+        saveStudentsDB(db, true);
+        setBadge('🟢 متصل بقاعدة البيانات (' + Object.keys(db).length + ' طالب)', true);
+        refreshUI();
+      }, e => setBadge('🔴 ' + msgFor(e).replace('⚠️ ', ''), false));
+    } else {
+      /* A restored student session whose document is gone must not sit on the sign-up wall. */
+      try { window.meAuditRestoredSessionStudentDoc(u); } catch (e) {}
+      unsub = fs.collection('students').doc(u.uid).onSnapshot(s => {
+        if (!s.exists) return;
+        const db = getStudentsDB();
+        const data = s.data() || {};
+        applyDoc(db, u.uid, data, false);
+        saveStudentsDB(db, true);
+        /* This device may never have held this student's identity: a new phone, cleared storage, a
+           session restored from Firebase alone. The document on the server is the answer, so it is
+           what fills the identity in, and the gate is asked again as soon as it does. */
+        try {
+          if (!state.currentStudentUser) {
+            const mail = String(data.gmail || (u && u.email) || '').toLowerCase().trim();
+            if (mail) {
+              state.currentStudentUser = mail;
+              state.studentNameAr = data.nameAr || state.studentNameAr || '';
+              state.studentNameEn = data.nameEn || state.studentNameEn || '';
+              try { localStorage.setItem('moaz_academy_active_student_v1', mail); } catch (e2) {}
+              try { setPermanentCookie('me_active_student', mail); } catch (e2) {}
+            }
+          }
+        } catch (e2) {}
+        refreshUI();
+        try { if (window.ME_PACKS && ME_PACKS.sync) ME_PACKS.sync(); } catch (e2) {}
+        try { if (typeof mePaidApplyGates === 'function') mePaidApplyGates(); } catch (e2) {}
+      }, () => {});
+    }
+  }
+
+  /* ---------- مصادقة الطالب ---------- */
+  window.fbStudentSignUp = async function (email, pw) {
+    try {
+      await ready();
+      await auth.createUserWithEmailAndPassword(email, pw);
+      try { window.__ME_AUTH_JUST_CHANGED__ = Date.now(); } catch (e0) {}
+      return { ok: true };
+    }
+    catch (e) { return { ok: false, msg: msgFor(e), code: (e && e.code) || '' }; }
+  };
+  /* The reset call and nothing else: whatever Firebase answers is what the student is told, so this
+     cannot confirm an address that the reset itself would not. An account made with a phone number
+     carries a made-up address (p<number>@phone.me-learning.app) with no mailbox behind it, so a link
+     sent there would never arrive; that case is refused here instead of pretending to send. */
+  window.meSendPasswordReset = async function (rawMail) {
+    const mail = String(rawMail || '').trim().toLowerCase().replace(/\s+/g, '');
+    if (!mail) return { ok: false, code: 'empty' };
+    if (typeof window.meIsPhoneMail === 'function' && window.meIsPhoneMail(mail)) return { ok: false, code: 'auth/phone-account' };
+    if (!ON) return { ok: false, code: 'offline-mode' };
+    try {
+      await ready();
+      await auth.sendPasswordResetEmail(mail);
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, code: (e && e.code) || 'unknown' };
+    }
+  };
+  /* A student whose device cannot reach Firestore still gets in on the record this device already
+     holds, under exactly the access that record already grants: nothing is widened, and the moment
+     the server answers, its document is applied over the top and the lock is re-checked. */
+  window.meOfflineBanner = function (on, text) {
+    var el = document.getElementById('me-offline-banner');
+    if (!el && on) {
+      el = document.createElement('div');
+      el.id = 'me-offline-banner';
+      el.setAttribute('dir', 'rtl');
+      el.className = 'fixed top-0 inset-x-0 z-[9998] bg-amber-400 text-slate-950 text-[11px] font-extrabold text-center py-1.5 px-3 shadow';
+      document.body.appendChild(el);
+    }
+    if (!el) return;
+    if (!on) { try { el.remove(); } catch (e) {} return; }
+    el.textContent = text || '⚠️ مفيش نت دلوقتي: بتشوف نسخة الجهاز. صلاحية حسابك زي ما هي محفوظة، وهتتحدّث أول ما النت يرجع.';
+  };
+  window.fbStudentLogin = async function (email, pw) {
+    try {
+      await ready();
+      const cred = await auth.signInWithEmailAndPassword(email, pw);
+      const u = cred.user;
+      try { window.__ME_AUTH_JUST_CHANGED__ = Date.now(); } catch (e0) {}
+      /* A removed account must not walk back in. Deleting the row deletes the students document, so
+         without this check the code below simply rebuilds a record with a fresh trial. One read that
+         normally returns nothing, before anything is created or restored. A read that errors (rules
+         not published yet, or no network) lets the sign-in continue: an unpublished rule must not
+         lock every student out of the app. */
+      try {
+        const tomb = await fs.collection('deleted').doc(u.uid).get();
+        if (tomb.exists) {
+          const td = tomb.data() || {};
+          try { await auth.signOut(); } catch (e0) {}
+          return { ok: false, deleted: true, msg: window.meDeletedAccountMessage(td) };
+        }
+      } catch (e1) {}
+      let snap = null;
+      let offline = false;
+      try {
+        /* The read can hang as well as fail, so it gets its own clock. A read that never answers is
+           treated exactly like one that says offline. */
+        snap = await Promise.race([
+          fs.collection('students').doc(u.uid).get(),
+          new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 6000); })
+        ]);
+        if (snap && snap.__meTimeout) { snap = null; offline = true; }
+      } catch (e) {
+        const c = (e && e.code) || '';
+        if (c !== 'unavailable' && c !== 'deadline-exceeded' && c !== 'failed-precondition') throw e;
+        offline = true;
+      }
+      const db = getStudentsDB();
+      if (offline) {
+        const lk = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, email)) || email;
+        if (!db[lk]) {
+          try { await auth.signOut(); } catch (e2) {}
+          return { ok: false, offline: true, msg: '⚠️ مفيش نت دلوقتي ومفيش نسخة من حسابك محفوظة على الجهاز ده. اتصل بالنت وجرب تاني.' };
+        }
+        try { window.meOfflineBanner(true); } catch (e3) {}
+        try {
+          if (window.__ME_OFFLINE_WATCH__) { try { window.__ME_OFFLINE_WATCH__(); } catch (e4) {} }
+          window.__ME_OFFLINE_WATCH__ = fs.collection('students').doc(u.uid).onSnapshot(function (s) {
+            if (!s.exists) return;
+            try {
+              const db2 = getStudentsDB();
+              applyDoc(db2, s.id, s.data() || {}, false);
+              saveStudentsDB(db2, true);
+              if (typeof window.meOfflineBanner === 'function') window.meOfflineBanner(false);
+              if (typeof checkAndEnforceStudentAccessLock === 'function') checkAndEnforceStudentAccessLock();
+              if (typeof refreshUI === 'function') refreshUI();
+            } catch (e5) {}
+          }, function () {});
+        } catch (e6) {}
+        return { ok: true, offline: true, studentKey: lk };
+      }
+      if (!snap.exists) {
+        const key = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, email)) || email;
+        /* The same rule as the boot push: a synced record whose document is gone was removed, so the
+           sign-in does not write a replacement, it ends and says why. A record that was never synced
+           has no uid, and this is where it first reaches the server. */
+        if (db[key] && db[key].uid) {
+          try { await auth.signOut(); } catch (e6) {}
+          return { ok: false, noServer: true, msg: window.meNoServerAccountText(email) };
+        }
+        const base = db[key] || { gmail: email, nameAr: email.split('@')[0], nameEn: email.split('@')[0], xp: 0, studentLevel: 'A1' };
+        /* The first sign-in writes the student document. A write that never answers must not hang the
+           sign-in: the local copy stands in and the cloud catches up on the next pull. */
+        let wrote = null;
+        try {
+          wrote = await Promise.race([
+            fs.collection('students').doc(u.uid).set(createDoc(base, email)).then(function () { return { ok: true }; }),
+            new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 8000); })
+          ]);
+        } catch (e) {
+          /* A refused write is not a slow network. The database answered, and that answer is kept
+             instead of being thrown away: the reason goes to the console and the record is marked so
+             a later load tries again. Without this, a student whose first write was refused lives on
+             this device only and the server never learns they exist. */
+          wrote = { ok: false, code: (e && e.code) || 'write-failed' };
+        }
+        if (wrote && wrote.ok === false) {
+          applyDoc(db, u.uid, createDoc(base, email), false);
+          markPendingServerWrite(db, email, String(wrote.code || 'write-failed'));
+          saveStudentsDB(db, true);
+          try { console.warn('[ME] students/' + u.uid + ' refused by the server (' + wrote.code + '). Kept on this device; the write is retried on the next load.'); } catch (eW) {}
+          return { ok: true, pendingWrite: true, code: String(wrote.code || '') };
+        }
+        if (!wrote || wrote.__meTimeout) {
+          applyDoc(db, u.uid, createDoc(base, email), false);
+          markPendingServerWrite(db, email, 'timeout');
+          saveStudentsDB(db, true);
+          return { ok: true, slow: true };
+        }
+        let snap2 = null;
+        try {
+          snap2 = await Promise.race([
+            fs.collection('students').doc(u.uid).get(),
+            new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 6000); })
+          ]);
+        } catch (e) { snap2 = null; }
+        if (!snap2 || snap2.__meTimeout) {
+          applyDoc(db, u.uid, createDoc(base, email), false);
+          markPendingServerWrite(db, email, 'read-timeout');
+          saveStudentsDB(db, true);
+          return { ok: true, slow: true };
+        }
+        snap = snap2;
+      }
+      applyDoc(db, u.uid, snap.data(), false);
+      saveStudentsDB(db, true);
+      /* If the student changed their address and never came back through the link handler, the next
+         sign-in puts this device and the roster back in step with the account. */
+      try { await window.meReconcileChangedEmail(false); } catch (e9) {}
+      return { ok: true };
+    } catch (e) { return { ok: false, msg: msgFor(e) }; }
+  };
+  window.fbSignOut = async function () {
+    try { if (auth) await auth.signOut(); } catch (e) {}
+  };
+  window.fbAdminLogin = async function (pw, email) {
+    try {
+      await ready();
+      const mail = normalizeGmailInput(email);
+      if (!mail) { try { showToast('✍️ اكتب بريد حساب الإدارة الأول، وبعد كده كلمة السر.', 'error'); } catch (e) {} return false; }
+      const cred = await auth.signInWithEmailAndPassword(mail, pw);
+      const u = cred.user;
+      /* The admins document is the authority, not the mail-verification flag. The owner's own account
+         was never verified, and that locked him out of his own academy while the database rules were
+         already letting the same uid in on the strength of the document. A document in /admins with a
+         role is enough; an account without one still has to be a verified address on the admin list.
+         Students never come through this function, so nothing is loosened for them. */
+      const a = await fs.collection('admins').doc(u.uid).get();
+      const __admData = a.exists ? (a.data() || {}) : null;
+      const adminDocOk = !!(__admData && (__admData.role || __admData.email));
+      if (!adminDocOk) {
+        if (u.emailVerified !== true) {
+          try { await u.sendEmailVerification(); } catch (e) {}
+          await auth.signOut();
+          try { showToast('📧 أرسلنا رابط تحقق إلى بريد الإدارة. افتح الرابط من بريدك ثم سجّل الدخول مرة أخرى.', 'error'); } catch (e) {}
+          return false;
+        }
+        /* Not an admin. Ask the database for the real reason so the refusal comes from the rules
+           rather than from a message this page made up. */
+        let why = 'permission-denied';
+        try {
+          await fs.collection('students').limit(1).get();
+          why = 'read allowed (unexpected)';
+        } catch (err) {
+          why = (err && (err.code || err.message)) || 'permission-denied';
+        }
+        await auth.signOut();
+        try { showToast('⛔ هذا الحساب ليس حساب إدارة — رفض الخادم: ' + why, 'error'); } catch (e) {}
+        return false;
+      }
+      isAdmin = true;
+      try { await window.ME_ADMIN.check(); } catch (e) {}
+      return true;
+    } catch (e) { return false; }
+  };
+  window.adminLoginCheck = async function (pw, email) {
+    if (ON) return window.fbAdminLogin(pw, email);
+    try {
+      showToast('🔒 لوحة الإدارة مقفلة: تحتاج تسجيل الدخول الآمن (Firebase) قبل الاستخدام.', 'error');
+    } catch (e) {}
+    return false;
+  };
+
+  /* ---- الدخول بحساب جوجل للإدارة ----
+     لوحة الإدارة كانت بتقبل بريد وكلمة مرور بس، وحساب صاحب المنصة بيدخل بجوجل. ده نفس الطريق
+     اللي بيتحقق منه الحساب: جوجل ← الحساب موثّق ← سجل /admins للـ uid. مفيش أي فتح زيادة. */
+  window.meAdminGoogleSignIn = async function (btn) {
+    const oldLabel = btn ? btn.textContent : '';
+    try {
+      if (btn) { btn.disabled = true; btn.textContent = '... جاري الدخول بجوجل'; }
+      await ready();
+      if (!auth) throw new Error('no-auth');
+      const provider = new fb.auth.GoogleAuthProvider();
+      try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
+      const cred = await auth.signInWithPopup(provider);
+      const u = cred && cred.user;
+      if (!u) throw new Error('no-user');
+      if (u.emailVerified !== true) {
+        try { await u.sendEmailVerification(); } catch (e) {}
+        await auth.signOut();
+        try { showToast('📧 الحساب ده محتاج تحقق من البريد. افتح الرابط اللي اتبعت وبعدها ادخل تاني.', 'error'); } catch (e) {}
+        return false;
+      }
+      const a = await fs.collection('admins').doc(u.uid).get();
+      if (!a.exists) {
+        await auth.signOut();
+        try { showToast('⛔ الحساب ده مش حساب إدارة — مفيش سجل إدارة ليه.', 'error'); } catch (e) {}
+        return false;
+      }
+      isAdmin = true;
+      try { await window.ME_ADMIN.check(); } catch (e) {}
+      try { if (typeof activateOfficialAdminAccountSession === 'function') activateOfficialAdminAccountSession(true); } catch (e) {}
+      try { showToast('✅ تم الدخول بحساب جوجل', 'success'); } catch (e) {}
+      return true;
+    } catch (e) {
+      const code = (e && (e.code || e.message)) || 'error';
+      try { showToast('⚠️ دخول جوجل ما نجحش: ' + code, 'error'); } catch (e2) {}
+      return false;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = oldLabel || 'الدخول بحساب جوجل'; }
+    }
+  };
+
+  /* keepStoredAccess: used by the push. A client writing to a document that does not exist must not
+     be able to hand itself time. It carries the expiry the record already had, and a record with none
+     lands expired, so the server document can never come back as a fresh trial. */
+  function createDoc(st, email, opts) {
+    const __keep = !!(opts && opts.keepStoredAccess);
+    const __storedExp = (typeof st.accessExpiresAt === 'number') ? st.accessExpiresAt : null;
+    const o = {
+      gmail: String(email || st.gmail).toLowerCase(),
+      nameAr: String(st.nameAr || ''), nameEn: String(st.nameEn || ''),
+      studentLevel: String(st.studentLevel || 'A1'),
+      xp: num(st.xp, 0), bestQuizScore: num(st.bestQuizScore, 0),
+      lastLoginAt: String(st.lastLoginAt || ''), loginCount: num(st.loginCount, 1),
+      updatedAt: Date.now(),
+      accountStatus: 'active', subscriptionType: __keep ? String(st.subscriptionType || 'trial') : 'trial',
+      accessExpiresAt: __keep ? (__storedExp === null ? Date.now() : __storedExp) : trialExpiry(),
+      accessDurationLabel: __keep ? String(st.accessDurationLabel || '') : trialLabel(),
+      suspensionReason: 'انتهت الفترة التجريبية. تواصل مع الأستاذ معاذ على واتساب لتفعيل اشتراكك.',
+      adminUpdatedAt: 0, adminRev: 0,
+      /* The account lands activated the moment it is created with a valid address: the same three
+         fields the admin's own activation writes, so the panel reads one shape and not two. */
+      adminActivated: st.adminActivated === true,
+      adminActivatedAt: Number(st.adminActivatedAt) || null,
+      adminActivatedBy: String(st.adminActivatedBy || ''),
+      registeredAt: String(st.registeredAt || new Date().toLocaleString('sv-SE').slice(0, 16)),
+      progress: toProgress(st)
+    };
+    return o;
+  }
+
+  /* ---------- a record that never reached the server ----------
+     The first write of a student document can be refused (the database answered) or lost (the network
+     went away). Either way the student is inside the app on the device copy while the server has no
+     row for them. This retries that one write until it lands. Safe to run on every load and as often
+     as it likes: it does nothing unless the record is still marked, it never writes over a document
+     that already exists, and it sends up the access dates the device already holds, so a student who
+     is away for a week does not come back to a brand new trial. */
+  function markPendingServerWrite(db, mail, code) {
+    try {
+      const key = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, String(mail || '').toLowerCase())) || String(mail || '').toLowerCase();
+      if (!db[key]) return;
+      db[key].__pendingServerWrite = true;
+      db[key].__pendingServerCode = String(code || '');
+    } catch (e) {}
+  }
+
+  window.meFlushPendingStudentWrite = async function () {
+    try {
+      await ready();
+      const u = auth && auth.currentUser;
+      if (!u) return { ok: false, code: 'signed-out' };
+      const mail = String(u.email || '').toLowerCase().trim();
+      const db = getStudentsDB();
+      const key = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, mail)) || mail;
+      const rec = db[key];
+      if (!rec || !rec.__pendingServerWrite) return { ok: true, skipped: 'not-pending' };
+      let snap = null;
+      try { snap = await fs.collection('students').doc(u.uid).get(); }
+      catch (e) { return { ok: false, code: (e && e.code) || 'read-failed' }; }
+      if (snap && snap.exists) {
+        delete rec.__pendingServerWrite; delete rec.__pendingServerCode;
+        saveStudentsDB(db, true);
+        return { ok: true, skipped: 'server-has-record' };
+      }
+      const clean = Object.assign({}, rec);
+      delete clean.__pendingServerWrite; delete clean.__pendingServerCode;
+      /* keepStoredAccess: the dates this device already holds go up exactly as they are. */
+      await fs.collection('students').doc(u.uid).set(createDoc(clean, mail, { keepStoredAccess: true }));
+      delete rec.__pendingServerWrite; delete rec.__pendingServerCode;
+      saveStudentsDB(db, true);
+      try { console.info('[ME] students/' + u.uid + ' written on retry.'); } catch (eI) {}
+      return { ok: true, wrote: true };
+    } catch (e) {
+      const code = (e && e.code) || 'failed';
+      try { console.warn('[ME] students retry failed: ' + code); } catch (eC) {}
+      return { ok: false, code: code };
+    }
+  };
+
+  /* One wording for a removed account, used by every path that discovers it: the sign-in form, the
+     push that finds no document, and the boot pull that finds the same. */
+  window.meDeletedAccountMessage = function (td) {
+    const d = td || {};
+    return '🚫 تم حذف حسابك من الأكاديمية' + (d.gmail ? ' (' + d.gmail + ')' : '') +
+      '. لو ده حصل بالغلط، كلّم إدارة الأكاديمية على واتساب وهيترجع حسابك.';
+  };
+
+  /* A session can outlive the document it describes: a partial delete, a delete whose tombstone never
+     landed, or a document removed by hand. The session is real, so the app used to leave the student
+     on the sign-up wall with nothing that explained it, and signing up again only said the address
+     was taken. This is the one place that state is named: the session ends, the student is told in
+     plain Arabic that there is no account on the server, and the WhatsApp route is put in front of
+     them. It never creates a document and never grants anything. */
+  window.meNoServerAccountText = function (mail) {
+    return 'إنت مسجّل دخول بالبريد ' + (mail || '') + '، لكن مفيش حساب ليك على سيرفر الأكاديمية. '
+      + 'سجّلنا خروجك عشان ما تفضلش معلّق. كلّم إدارة الأكاديمية على واتساب وهنرجعلك حسابك أو نفتحلك واحد جديد.';
+  };
+  window.meShowNoServerAccountNotice = function (mail) {
+    try {
+      var old = document.getElementById('me-no-server-account');
+      if (old) { try { old.remove(); } catch (e0) {} }
+      var wrap = document.createElement('div');
+      wrap.id = 'me-no-server-account';
+      wrap.setAttribute('dir', 'rtl');
+      wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.72);display:flex;'
+        + 'align-items:center;justify-content:center;padding:16px;';
+      var card = document.createElement('div');
+      card.style.cssText = 'background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px;'
+        + 'box-shadow:0 24px 60px rgba(0,0,0,.35);font-family:Cairo,Tahoma,sans-serif;text-align:right;';
+      var h = document.createElement('div');
+      h.textContent = '⚠️ مفيش حساب ليك على السيرفر';
+      h.style.cssText = 'font-size:17px;font-weight:800;color:#0f172a;margin-bottom:10px;';
+      var b = document.createElement('p');
+      b.textContent = window.meNoServerAccountText(mail);
+      b.style.cssText = 'font-size:13px;line-height:1.9;color:#334155;margin:0 0 16px;';
+      var wa = document.createElement('a');
+      var waText = 'مرحباً أ. معاذ، أنا ' + (mail || '') + ' — حسابي مش موجود على السيرفر وعايز مساعدة.';
+      wa.href = (typeof window.meWhatsAppUrl === 'function') ? window.meWhatsAppUrl(waText)
+        : ('https://wa.me/' + (window.ME_WHATSAPP_NUMBER || '201065009853') + '?text=' + encodeURIComponent(waText));
+      wa.target = '_blank'; wa.rel = 'noopener';
+      wa.textContent = '💬 كلّم الإدارة على واتساب';
+      wa.style.cssText = 'display:block;text-align:center;background:#059669;color:#fff;font-weight:800;'
+        + 'font-size:14px;padding:12px 16px;border-radius:12px;text-decoration:none;margin-bottom:8px;';
+      var close = document.createElement('button');
+      close.type = 'button'; close.textContent = 'إغلاق';
+      close.style.cssText = 'display:block;width:100%;background:#e2e8f0;color:#0f172a;font-weight:800;'
+        + 'font-size:13px;padding:10px 16px;border-radius:12px;border:0;cursor:pointer;';
+      close.addEventListener('click', function () { try { wrap.remove(); } catch (e1) {} });
+      card.appendChild(h); card.appendChild(b); card.appendChild(wa); card.appendChild(close);
+      wrap.appendChild(card);
+      document.body.appendChild(wrap);
+    } catch (e2) {}
+  };
+  /* Cheap by design: it only runs for a session that was restored on load, never for a sign-in or a
+     sign-up made in this page (those carry a fresh credential and write their document themselves).
+     A read that fails or never answers is not evidence, so it changes nothing. */
+  window.meAuditRestoredSessionStudentDoc = function (u) {
+    if (!u || !u.uid || !ON) return;
+    try {
+      if (window.__ME_AUTH_JUST_CHANGED__ && (Date.now() - window.__ME_AUTH_JUST_CHANGED__ < 20000)) return;
+    } catch (e0) {}
+    setTimeout(async function () {
+      try {
+        if (!auth || !auth.currentUser || auth.currentUser.uid !== u.uid) return;
+        var snap = await Promise.race([
+          fs.collection('students').doc(u.uid).get(),
+          new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 6000); })
+        ]);
+        if (!snap || snap.__meTimeout) return;
+        if (snap.exists) return;
+        var tomb = null;
+        try {
+          tomb = await Promise.race([
+            fs.collection('deleted').doc(u.uid).get(),
+            new Promise(function (res) { setTimeout(function () { res({ __meTimeout: true }); }, 6000); })
+          ]);
+        } catch (e1) { tomb = null; }
+        if (!tomb || tomb.__meTimeout) return;
+        if (tomb.exists) {
+          try { await auth.signOut(); } catch (e2) {}
+          try { if (typeof showToast === 'function') showToast(window.meDeletedAccountMessage(tomb.data()), 'error'); } catch (e3) {}
+          return;
+        }
+        try { await auth.signOut(); } catch (e4) {}
+        window.meShowNoServerAccountNotice(u.email || '');
+      } catch (e5) {}
+    }, 3000);
+  };
+
+  /* ---------- دفع البيانات ---------- */
+  let selfTimer = null;
+  async function pushSelf(db) {
+    const u = auth.currentUser; if (!u || isAdmin) return;
+    const key = (typeof state !== 'undefined' && state.currentStudentUser) || '';
+    const k2 = (typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, key)) || key;
+    const st = db[k2]; if (!st) return;
+    const ref = fs.collection('students').doc(u.uid);
+    const snap = await ref.get();
+    if (!snap.exists) {
+      /* A missing document is not permission to mint one. If this uid was removed, the tombstone is
+         the authority: no create, no push, and the session ends here with the same message the
+         sign-in form shows. This is the door a deleted student used to walk back through. */
+      let __tomb = null;
+      try { __tomb = await fs.collection('deleted').doc(u.uid).get(); } catch (e) { __tomb = null; }
+      if (__tomb && __tomb.exists) {
+        try { await auth.signOut(); } catch (e0) {}
+        try { if (typeof showToast === 'function') showToast(window.meDeletedAccountMessage(__tomb.data()), 'error'); } catch (e2) {}
+        return;
+      }
+      /* A record that already carries its server uid has been synced before, so the document existed
+         and its absence means it was removed. Writing it again is exactly how a removed student came
+         back with a fresh trial. A record that has never been synced has no uid, and this write is
+         what puts it on the server the first time. */
+      if (st.uid) {
+        try { await auth.signOut(); } catch (e1) {}
+        try { if (typeof window.meShowNoServerAccountNotice === 'function') window.meShowNoServerAccountNotice(u.email || st.gmail || ''); } catch (e2) {}
+        return;
+      }
+      await ref.set(createDoc(st, u.email, { keepStoredAccess: true }));
+      return;
+    }
+    const upd = pickTop(st, ['nameAr','nameEn','studentLevel','xp','bestQuizScore','lastLoginAt','loginCount']);
+    upd.xp = num(st.xp, 0); upd.bestQuizScore = num(st.bestQuizScore, 0);
+    upd.updatedAt = Date.now(); upd.progress = toProgress(st);
+    await ref.update(upd);
+  }
+  async function pushAdmin(db, targets) {
+    let keys = Array.isArray(targets) ? targets : (typeof targets === 'string' && targets ? [targets] : Object.keys(db));
+    let skipped = 0;
+    for (const k of keys) {
+      const st = db[k] || db[(typeof findExistingStudentKeyByGmail === 'function' && findExistingStudentKeyByGmail(db, k)) || k];
+      if (!st) continue;
+      let stUid = st.uid || uidMap[String(st.gmail || k).toLowerCase()];
+      if (!stUid) {
+        /* This phone does not always know the uid, and a renewal that silently skips the student is
+           how a paying account ends up refused by the rules. Ask the server by address before
+           giving up, then remember the answer. */
+        try {
+          const mail = String(st.gmail || k).toLowerCase();
+          const q = await fs.collection('students').where('gmail', '==', mail).limit(1).get();
+          if (q && !q.empty) {
+            stUid = q.docs[0].id;
+            uidMap[mail] = stUid;
+            st.uid = stUid;
+          }
+        } catch (e) {}
+      }
+      if (!stUid) { skipped++; continue; }
+      const o = pickTop(st, ['nameAr','nameEn','studentLevel','gmail'].concat(PROTECTED));
+      o.gmail = String(st.gmail || k).toLowerCase();
+      if (o.accessExpiresAt === undefined) o.accessExpiresAt = null;
+      o.updatedAt = Date.now();
+      await fs.collection('students').doc(stUid).set(o, { merge: true });
+    }
+    if (skipped && typeof showToast === 'function') showToast('ℹ️ ' + skipped + ' طالب مش مسجل على السيرفر. لازم الطالب يسجّل بنفسه من الموقع.', 'error');
+    /* The caller reports what landed, so it needs the count, not just the side effects. */
+    return keys.length - skipped;
+  }
+
+  /* Removing a student has to reach the server, not just this device: the panel used to drop the row
+     locally and leave the students document behind, which is why the server count stayed above the
+     roster on his phone. This deletes the students document and releases the identity keys the account
+     claimed (email_… and phone_…), so the address and the number are free to be used again. */
+  async function deleteStudentOnServer(rec, key) {
+    if (!ON) return { ok: false, reason: 'no-cloud' };
+    try {
+      await ready();
+      const u = auth.currentUser;
+      if (!u) return { ok: false, reason: 'no-session' };
+      if (!isAdmin) return { ok: false, reason: 'no-admin' };
+      const gmail = String((rec && rec.gmail) || key || '').toLowerCase();
+      const uid = (rec && rec.uid) || uidMap[gmail];
+      let touched = false;
+      /* The tombstone is written first, on purpose. If it cannot be written the delete stops here and
+         the panel shows the failure, instead of removing the row and leaving the account free to sign
+         straight back in with a fresh trial. */
+      if (uid) {
+        await fs.collection('deleted').doc(uid).set({
+          uid: uid,
+          gmail: gmail,
+          nameAr: String((rec && rec.nameAr) || ''),
+          deletedAt: Date.now(),
+          deletedBy: String(u.uid || ''),
+          deletedByEmail: String(u.email || '')
+        });
+        await fs.collection('students').doc(uid).delete();
+        touched = true;
+      }
+      const identityKeys = [];
+      if (gmail.includes('@')) identityKeys.push('email_' + gmail);
+      const phoneMatch = gmail.match(/^p(\d+)@/);
+      const digits = String((rec && rec.phone) || (phoneMatch ? phoneMatch[1] : '')).replace(/\D/g, '');
+      if (digits) identityKeys.push('phone_' + digits);
+      for (const k of identityKeys) {
+        try { await fs.collection('identities').doc(k).delete(); touched = true; } catch (e) {}
+      }
+      return touched ? { ok: true } : { ok: false, reason: 'not-registered' };
+    } catch (e) {
+      return { ok: false, reason: (e && (e.code || e.message)) || 'error' };
+    }
+  }
+  window.meDeleteStudentOnServer = deleteStudentOnServer;
+  window.meClearStaleSuspensionNotes = clearStaleSuspensionNotes;
+
+  /* A trial record keeps the «انتهت الفترة التجريبية» note from the day it lapsed even after the admin
+     renews it, and the student's own lock screen then shows an expiry notice on a live subscription.
+     An active record with a future expiry has nothing to warn about, so the stale note is dropped here
+     (on this device only; nothing is written back to the database). */
+  function clearStaleSuspensionNotes(db) {
+    try {
+      const now = Date.now();
+      Object.keys(db).forEach(k => {
+        const rec = db[k];
+        if (!rec || !rec.suspensionReason) return;
+        if (rec.accountStatus === 'suspended') return;
+        const exp = Number(rec.accessExpiresAt) || 0;
+        if (exp > now) delete rec.suspensionReason;
+      });
+    } catch (e) {}
+  }
+
+  const pushFn = async function (localDb, immediate, targets) {
+    /* Every caller that tells the admin "saved to the server" awaits this and reads the answer.
+       Returning nothing made a failed or skipped write look exactly like a successful one. */
+    if (!ON) return { ok: false, reason: 'no-cloud' };
+    try {
+      await ready();
+      const session = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
+      if (!session) return { ok: false, reason: 'no-session' };
+      const db = localDb || getStudentsDB();
+      if (isAdmin) {
+        if (immediate || targets) {
+          const pushed = await pushAdmin(db, targets);
+          setBadge('🟢 تم الحفظ على السيرفر', true);
+          return pushed > 0 ? { ok: true, pushed: pushed } : { ok: false, reason: 'not-registered' };
+        }
+        return { ok: true, pushed: 0 };
+      }
+      if (immediate) { clearTimeout(selfTimer); await pushSelf(db); return { ok: true, pushed: 1 }; }
+      clearTimeout(selfTimer); selfTimer = setTimeout(() => { pushSelf(getStudentsDB()).catch(() => {}); }, 4000);
+      return { ok: true, pushed: 0 };
+    } catch (e) { setBadge('🔴 ' + msgFor(e).replace('⚠️ ', ''), false); return { ok: false, reason: (e && (e.code || e.message)) || 'error' }; }
+  };
+  /* ---------- دفع فوري عند إتمام الدرس ----------
+     A finished lesson has to reach the server before the student can leave the page. saveProgress()
+     still writes the device first, so the screen stays instant, and it keeps its own timers for
+     ordinary clicks. The moments that mean real progress ask for a durable push instead: the first
+     award starts a write at once, and any award that lands while a write is already on the wire
+     coalesces into one trailing write, so a student clicking through ten rules costs two writes,
+     not ten. This build has no offline persistence, so a timer that outlives the page would simply
+     drop the write; that is why the first award never waits. */
+  const DURABLE_PUSH_MIN_GAP_MS = 1500;
+  let __durablePushInFlight = false;
+  let __durablePushQueued = false;
+  let __durablePushDirty = false;
+  let __durablePushTrailing = null;
+  let __durablePushClosing = false;
+  let __durablePushLastAt = 0;
+  const __durablePushStats = { started: 0, completed: 0, failed: 0, lastReason: '', lastMs: 0, lastAt: 0 };
+
+  async function runDurablePush(why) {
+    if (!ON) return false;
+    try {
+      await ready();
+      const session = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
+      if (!session) return false;
+      if (isAdmin) return true;
+      const startedAt = Date.now();
+      __durablePushStats.started++;
+      await pushSelf(getStudentsDB());
+      __durablePushStats.completed++;
+      __durablePushStats.lastMs = Date.now() - startedAt;
+      __durablePushStats.lastReason = why || '';
+      __durablePushStats.lastAt = Date.now();
+      return true;
+    } catch (e) {
+      __durablePushStats.failed++;
+      __durablePushStats.lastReason = 'error:' + ((e && (e.code || e.message)) || 'unknown');
+      return false;
+    }
+  }
+
+  function startDurablePush(why) {
+    if (__durablePushInFlight) { __durablePushQueued = true; return; }
+    __durablePushInFlight = true;
+    __durablePushQueued = false;
+    __durablePushLastAt = Date.now();
+    runDurablePush(why).then(function (ok) {
+      __durablePushInFlight = false;
+      if (ok && !__durablePushQueued) __durablePushDirty = false;
+      if (__durablePushQueued) { __durablePushQueued = false; startDurablePush(why); }
+    });
+  }
+
+  function scheduleDurablePush(why) {
+    const wait = Math.max(0, DURABLE_PUSH_MIN_GAP_MS - (Date.now() - __durablePushLastAt));
+    if (__durablePushTrailing) clearTimeout(__durablePushTrailing);
+    __durablePushTrailing = setTimeout(function () {
+      __durablePushTrailing = null;
+      startDurablePush(why);
+    }, wait);
+  }
+
+  /* Called by the actions that represent real progress: a rule mastered, a level or exam finished,
+     XP awarded. Never by ordinary navigation. */
+  function noteDurableProgress(why) {
+    __durablePushDirty = true;
+    if (__durablePushInFlight || __durablePushTrailing) { __durablePushQueued = true; return; }
+    if (Date.now() - __durablePushLastAt < DURABLE_PUSH_MIN_GAP_MS) { scheduleDurablePush(why); return; }
+    startDurablePush(why);
+  }
+
+  /* Leaving the page: drop any waiting window and write now, so closing the tab or switching apps
+     does not strand the last lesson. Best effort by nature: the browser may end the page first. */
+  function flushDurableProgress(why) {
+    /* pagehide, beforeunload and a hidden tab can all fire for one close. Only the first one writes;
+       the rest see the flag and do nothing, so closing the page does not send two writes. */
+    if (__durablePushClosing) return;
+    if (why === 'pagehide' || why === 'beforeunload' || why === 'hidden') __durablePushClosing = true;
+    if (__durablePushTrailing) { clearTimeout(__durablePushTrailing); __durablePushTrailing = null; }
+    if (__studentProgressCloudDebounce) { clearTimeout(__studentProgressCloudDebounce); __studentProgressCloudDebounce = null; }
+    if (selfTimer) { clearTimeout(selfTimer); selfTimer = null; }
+    if (!__durablePushDirty) return;
+    if (__durablePushInFlight) { __durablePushQueued = true; return; }
+    startDurablePush(why || 'flush');
+  }
+  window.meNoteDurableProgress = noteDurableProgress;
+  window.meFlushDurableProgress = flushDurableProgress;
+  window.meDurablePushStats = function () { return __durablePushStats; };
+
+  const pullFn = async function (showToastFlag) {
+    if (!ON) return;
+    try {
+      await ready();
+      const u = auth.currentUser; if (!u) return;
+      if (isAdmin) {
+        const snap = await fs.collection('students').get({ source: 'server' });
+        const db = {};
+        /* His own admin record lives in the same collection: the app writes a students document for
+           the admin uid every time he signs in on the student side, so it is always there. It is not a
+           student, and counting it made the dashboard read one higher than the roster. */
+        const adminUid = u.uid;
+        window.__meAdminUid = adminUid;
+        let realCount = 0;
+        const serverUids = {};
+        const serverEmails = {};
+        snap.forEach(doc => {
+          if (doc.id === adminUid) return;
+          realCount++;
+          serverUids[doc.id] = true;
+          const d = doc.data() || {};
+          if (d.gmail) serverEmails[String(d.gmail).toLowerCase()] = true;
+          applyDoc(db, doc.id, doc.data(), true);
+        });
+        clearStaleSuspensionNotes(db);
+        /* The device roster is not the register. Anything on this phone the server does not back is
+           moved to the marked archive instead of being shown as a student, so the panel's rows and
+           counts describe the database and nothing else. */
+        window.__meServerRoster = { at: Date.now(), uids: serverUids, emails: serverEmails, fromServer: true };
+        window.__meParkedCount = parkUnbackedRecords(db);
+        saveStudentsDB(db, true);
+        window.__meServerStudentCount = realCount;
+        window.__meServerCountState = 'ok';
+        setBadge('🟢 متصل بقاعدة البيانات (' + realCount + ' طالب)', true);
+      } else {
+        const s = await fs.collection('students').doc(u.uid).get();
+        if (s.exists) { const db = getStudentsDB(); applyDoc(db, u.uid, s.data(), false); saveStudentsDB(db, true); }
+        else {
+          /* The server has no record for this session. If that is because the account was removed, the
+             device copy is a cache and must not keep the student inside the app. */
+          let __t2 = null;
+          try { __t2 = await fs.collection('deleted').doc(u.uid).get(); } catch (e) { __t2 = null; }
+          if (__t2 && __t2.exists) {
+            try { await auth.signOut(); } catch (e0) {}
+            try { if (typeof showToast === 'function') showToast(window.meDeletedAccountMessage(__t2.data()), 'error'); } catch (e3) {}
+          }
+        }
+      }
+      refreshUI();
+      if (showToastFlag && typeof showToast === 'function') showToast('✅ تم تحديث البيانات من السيرفر', 'success');
+    } catch (e) {
+      setBadge('🔴 تعذر التحديث', false);
+      window.__meServerCountState = 'error';
+      window.__meServerCountError = (e && e.code) || 'error';
+      try { if (typeof renderAppDownloadModule === 'function') renderAppDownloadModule(true); } catch (e2) {}
+    }
+  };
+
+  /* A record on this device that the server does not back is not a student. It is not deleted either:
+     a student's own data stays on this phone, moved to a marked key that cannot match the address
+     again, so the panel's rows and counts can only describe what the database actually holds.
+     Returns how many records were parked, so the panel can say so out loud. */
+  function parkUnbackedRecords(db) {
+    try {
+      const roster = window.__meServerRoster;
+      /* Only a roster read from the server itself can park a student. A cache answer must never be
+         allowed to archive a real record. */
+      if (!roster || !roster.uids || roster.fromServer !== true) return 0;
+      let parked = 0;
+      Object.keys(db || {}).forEach(function (k) {
+        const rec = db[k];
+        if (!rec || typeof rec !== 'object') return;
+        if (String(k).indexOf('stale::') === 0) return;
+        if (window.__meAdminUid && rec.uid === window.__meAdminUid) return;
+        const gmail = String(rec.gmail || k || '').toLowerCase();
+        if (!gmail || gmail.indexOf('@') < 0) return;
+        const backed = (rec.uid && roster.uids[rec.uid]) || roster.emails[gmail];
+        if (backed) return;
+        const parkedKey = 'stale::' + gmail + '::' + Date.now();
+        db[parkedKey] = Object.assign({}, rec, {
+          gmail: parkedKey,
+          staleReason: 'not-on-server',
+          staleAt: Date.now()
+        });
+        delete db[k];
+        parked++;
+      });
+      return parked;
+    } catch (e) { return 0; }
+  }
+  window.meParkUnbackedRecords = function () { return parkUnbackedRecords(getStudentsDB()); };
+
+  /* The dashboard's students number comes from here and nowhere else. */
+  window.meRefreshStudentCount = async function () {
+    try {
+      await ready();
+      if (!auth || !auth.currentUser) { window.__meServerCountState = 'signed-out'; }
+      else {
+        window.__meServerCountState = 'loading';
+        try { if (typeof renderAppDownloadModule === 'function') renderAppDownloadModule(true); } catch (e) {}
+        const snap = await fs.collection('students').get({ source: 'server' });
+        const adminUid = auth.currentUser.uid;
+        window.__meAdminUid = adminUid;
+        let realCount = 0;
+        const serverUids = {};
+        const serverEmails = {};
+        snap.forEach(doc => {
+          if (doc.id === adminUid) return;
+          realCount++;
+          serverUids[doc.id] = true;
+          const d = doc.data() || {};
+          if (d.gmail) serverEmails[String(d.gmail).toLowerCase()] = true;
+        });
+        window.__meServerRoster = { at: Date.now(), uids: serverUids, emails: serverEmails, fromServer: true };
+        const dbR = getStudentsDB();
+        window.__meParkedCount = parkUnbackedRecords(dbR);
+        saveStudentsDB(dbR, true);
+        window.__meServerStudentCount = realCount;
+        window.__meServerCountState = 'ok';
+      }
+    } catch (e) {
+      window.__meServerCountState = 'error';
+      window.__meServerCountError = (e && e.code) || 'error';
+    }
+    try { if (typeof renderAppDownloadModule === 'function') renderAppDownloadModule(true); } catch (e) {}
+  };
+
+  /* ---------- ربط التطبيق ---------- */
+  {
+    window.pushStudentsDBToCloudRegistry = pushFn;
+    window.pullAllStudentsFromCloudRegistry = pullFn;
+    try { pushStudentsDBToCloudRegistry = pushFn; pullAllStudentsFromCloudRegistry = pullFn; } catch (e) {}
+    try { ntfyEventSource = { close() {} }; } catch (e) {}
+    /* Marking a student deleted stays a local fact. The students document on the server is deleted only
+       by the admin's own delete action, never as a side effect of a pull or a sync. */
+    if (ON) document.addEventListener('click', (ev) => {
+      const t = ev.target && ev.target.closest && ev.target.closest('#btn-student-logout, #btn-admin-logout');
+      if (t) { window.__ME_FB_FORCED_LOGOUT__ = false; setTimeout(() => { window.fbSignOut(); }, 50); }
+    }, true);
+    if (ON) ready().catch(() => {});
+  }
+  if (!ON) {
+    window.fbStudentSignUp = async () => ({ ok: true });
+    window.fbStudentLogin = async () => ({ ok: true });
+  }
+})();
+
+
+try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e); }
+</script>
+
 
   <!-- Main Content Container -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
@@ -29409,546 +31244,6 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         '</div>';
     }
 
-
-    /* ==================== THE COURSE'S OWN STORY ====================
-       One short reading per course, sitting inside the course page rather than in a section of its
-       own. Each A1 text was written from that course's own material, so the reading is practice for
-       the course it sits in: the alphabet story is the 26 letter words, the grammar story needs the
-       ten A1 grammar points to happen, the dialogues story is the five A1 dialogues, the exams story
-       is the five question types, and the stories story uses the three stories already in the level.
-
-       Shape, one entry per course stage:
-         titleAr, titleEn, words,
-         paragraphs: [ '...' ],       // English only; a \n inside a paragraph is a line break
-         glossary:   [ [en, ar] ],    // the words in it that sit above the level
-         questions:  [ [q, a] ]       // comprehension questions with their answers
-
-       Adding a story is one entry here. Nothing else in the page changes. */
-    var A1_COURSE_STORIES = {
-  "alphabet": {
-    "titleAr": "قائمة سلمى",
-    "titleEn": "Salma's List",
-    "courseAr": "الحروف الأبجدية",
-    "words": 258,
-    "paragraphs": [
-      "Salma lives in a small house with her mother, her father and a cat.",
-      "It is Saturday morning. The sun is hot, and the house is quiet. Her mother is tired. She gives Salma a paper. \"This is a list,\" she says. \"Please go to the shop.\"",
-      "Salma looks at the paper in her room. The letters are English. She knows the letters, not the words.",
-      "She says the letters in a loud voice: \"M, I, L, K.\" Then she stops. \"Milk!\" She smiles. She says the next letters: \"E, G, G.\" \"Egg!\" Then \"T, E, A.\" \"Tea!\" Then \"F, I, S, H.\" \"Fish!\" Her cat looks at her.",
-      "She goes to the shop. The shop is small, but it has many things. She opens the door. \"Good morning,\" the man says. \"Good morning,\" Salma says.",
-      "She reads her list: milk, eggs, tea, fish, an apple, an orange, a lemon, juice, water and ice. She puts the eggs in a box. She puts the apple, the orange and the lemon in a bag. The man asks: \"Do you have a bag for the milk?\" \"Yes,\" Salma says.",
-      "Then it rains. Salma has no umbrella. \"Take this,\" the man says. \"Thank you,\" Salma says.",
-      "She runs home. The cat waits at the door. The door is closed. Salma has no key. She waits under the umbrella with the cat. Then her mother opens the door.",
-      "In her room Salma writes her name in her book with a pen. \"Salma.\" She can read it. Her mother says: \"Good! Zero mistakes!\""
-    ],
-    "glossary": [
-      [
-        "list",
-        "قائمة"
-      ],
-      [
-        "quiet",
-        "هادئ"
-      ],
-      [
-        "letter",
-        "حرف"
-      ],
-      [
-        "mistakes",
-        "أخطاء"
-      ],
-      [
-        "shop",
-        "محل"
-      ]
-    ],
-    "questions": [
-      [
-        "Why does Salma go to the shop?",
-        "Her mother gives her a list and asks her to go."
-      ],
-      [
-        "How does Salma read the words on the list?",
-        "She says the letters in a loud voice and hears the word: M, I, L, K, milk."
-      ],
-      [
-        "What does she do at home at the end?",
-        "She writes her name in her book with a pen and reads it."
-      ]
-    ]
-  },
-  "vocab": {
-    "titleAr": "الكتاب الجديد",
-    "titleEn": "The New Book",
-    "courseAr": "الكلمات المكثفة والبطاقات",
-    "words": 350,
-    "paragraphs": [
-      "Youssef is a student. He lives in a small village near Zagazig. His house is small. His father is an engineer. His sister Mona is a nurse.",
-      "It is Friday. The week is long, but no school today. On Sunday he has school. Mother is in the kitchen. Breakfast is bread and milk. The bread is hot. The milk is cold. His father sits on a chair in the living room and reads.",
-      "He has an old, short English book. His friend Omar has a new book. On Monday his teacher said: \"Listen and repeat. Read your book every night.\" He wants a new book. It is ten pounds. He has no money. He is sad.",
-      "His mother puts bread, food and milk in a bag. \"Mona is tired,\" she says. \"She works with three doctors. Please take this bag to her. She is in the hospital.\"",
-      "He puts on his white shirt, black shoes and old coat. \"Good night,\" he says. She laughs. \"No, Youssef! It is morning. Good morning!\"",
-      "He goes to the street. He waits. The bus is late. He stands in the street. A car stops. A woman asks: \"Where is the hospital? Who can help me?\" \"I go to the hospital too,\" he says. \"Come. We can go together.\" They go to the city.",
-      "Zagazig is a big town in a big country. The bus stops at a red light. Then he sees the hospital. It is white, with a blue door and a long window.",
-      "Mona is at her desk, with a computer and a phone. \"Hello! Welcome!\" she says. \"How are you?\" She opens the bag. \"What is in this bag? Bread! Thank you.\" They have lunch. They are happy.",
-      "Mona looks at his book. \"Your book is old,\" she says. She gives him ten pounds. \"Buy your new book. The shop is near here.\"",
-      "In the afternoon he buys it. He writes his name in it. At night, in his bedroom, he reads it. Then he has dinner with his family. There are two books on his table: one old, one new."
-    ],
-    "glossary": [
-      [
-        "pounds",
-        "جنيه"
-      ],
-      [
-        "hospital",
-        "مستشفى"
-      ],
-      [
-        "shop",
-        "محل"
-      ],
-      [
-        "laughs",
-        "يضحك"
-      ],
-      [
-        "money",
-        "فلوس / نقود"
-      ],
-      [
-        "Zagazig",
-        "الزقازيق (اسم مكان)"
-      ]
-    ],
-    "questions": [
-      [
-        "Where does Youssef live?",
-        "In a small village near Zagazig."
-      ],
-      [
-        "Why is Youssef sad?",
-        "He wants a new book, but he has no money."
-      ],
-      [
-        "Who gives Youssef the money, and what does he buy?",
-        "His sister Mona gives him ten pounds, and he buys the new book."
-      ]
-    ]
-  },
-  "grammar": {
-    "titleAr": "فطور لأمي",
-    "titleEn": "Breakfast for Mother",
-    "courseAr": "القواعد المشروحة",
-    "words": 254,
-    "paragraphs": [
-      "Omar is a good boy. He is ten. He lives in a small house with his mother and his sister Dina.",
-      "It is Friday. The sun is hot and the house is quiet. His mother is tired. She works at night in a big hospital, and she sleeps in the morning. Omar wants to make breakfast for her. He wakes up at seven o'clock.",
-      "\"Can you help me?\" he asks Dina.\n\"Yes,\" she says. \"But there are no eggs in the box.\"",
-      "Omar looks in the kitchen. \"There are three eggs on the table,\" he says. \"And there are two small plates.\"\n\"Please open the window,\" Dina says. \"The kitchen is hot.\"\n\"Please close the door,\" Omar says. \"The cat is here.\"",
-      "The tea is hot. \"This is my new cup,\" Omar says. \"It is for Mother. She is tired.\"",
-      "\"Do you have a big plate?\" Dina asks.\n\"No,\" Omar says. \"We have two small plates.\"",
-      "Then Omar looks for bread. There is no bread in the kitchen. He puts on his shoes and goes to the neighbor's house. \"Good morning,\" he says. \"Do you have bread?\" \"Yes,\" she says. \"Here you are.\" \"Thank you,\" Omar says.",
-      "Dina puts the bread on the table, near the tea. At eight o'clock his mother wakes up. She comes to the kitchen and sees the tea, the eggs and the bread. \"This is my breakfast!\" she says. \"Thank you, Omar. Thank you, Dina.\" She sits with them at the table. She is happy. They are happy children."
-    ],
-    "glossary": [],
-    "questions": [
-      [
-        "Why does Omar make breakfast?",
-        "His mother is tired, and she sleeps in the morning."
-      ],
-      [
-        "What is missing in the kitchen?",
-        "The eggs are not in the box, and there is no bread."
-      ],
-      [
-        "Where does the bread come from?",
-        "From the neighbor. Omar asks her, \"Do you have bread?\""
-      ]
-    ]
-  },
-  "sentences5000": {
-    "titleAr": "هدية وقطار",
-    "titleEn": "A Gift and a Train",
-    "courseAr": "الجمل اليومية",
-    "words": 303,
-    "paragraphs": [
-      "Karim lives in Zagazig. Today he goes to Cairo. He wants to buy a jacket for his sister, and he needs to take the six o'clock train home.",
-      "In the morning he goes to a small shop. \"Good morning. How are you today?\" he says. \"Everything is going well, thank you,\" the woman says.",
-      "He sees a blue jacket. \"Excuse me, I am looking for a jacket for my sister. How much does this jacket cost?\" \"Two hundred pounds,\" she says. \"Do you have it in a different size? My sister is small.\" \"Yes. Here you are.\" He buys it. \"Thank you so much for your help,\" he says.",
-      "Then he is hungry. He goes to a café near the shop. \"I would like to order a cup of tea and some bread, please,\" he says. It is a hot day in Cairo. Karim usually eats at home, but today he eats in a café. The tea is hot. He eats and looks at the street. Then he says: \"Can I have the bill, please?\"",
-      "He looks at his phone. It is five o'clock. He needs the station, and he does not know the street. \"Excuse me, how can I get to the main train station from here?\" he asks a man. \"Go straight, then left at the corner,\" the man says. \"Is it far from here?\" \"No. Ten minutes.\"",
-      "Karim says thank you and walks. Then he stops. His bag! It is in the café. He runs back. \"Excuse me, I am looking for a blue bag,\" he says. \"Here you are,\" the waiter says. \"Thank you so much!\"",
-      "At the station he asks: \"What time does the train to Zagazig leave?\" \"At six o'clock,\" a woman says. He sits down with his bag. His sister is going to like the jacket."
-    ],
-    "glossary": [
-      [
-        "jacket",
-        "جاكيت / سترة"
-      ],
-      [
-        "bill",
-        "فاتورة"
-      ],
-      [
-        "waiter",
-        "نادل"
-      ],
-      [
-        "café",
-        "مقهى"
-      ],
-      [
-        "pounds",
-        "جنيه"
-      ]
-    ],
-    "questions": [
-      [
-        "What does Karim want to buy?",
-        "A jacket for his sister."
-      ],
-      [
-        "Why does he run back to the café?",
-        "He leaves his bag there, and the jacket is in the bag."
-      ],
-      [
-        "What time does the train leave?",
-        "At six o'clock."
-      ]
-    ]
-  },
-  "dialogues": {
-    "titleAr": "يوم واحد في مصر",
-    "titleEn": "One Day in Egypt",
-    "courseAr": "المحادثات الواقعية",
-    "words": 287,
-    "paragraphs": [
-      "Sam is from London. He is in Egypt for three days. Tomorrow he goes home. He wants one real day in Egypt, not a day in a hotel.",
-      "In the morning he meets Ali at the academy. \"Hello! My name is Sam. What is your name?\" \"Hi Sam! My name is Ali. Nice to meet you.\" \"Nice to meet you too. Where are you from?\" \"I am from Egypt. Welcome!\"",
-      "Ali shows him a photo. \"Is this your family photo?\" Sam asks. \"Yes, it is. This is my father and my mother.\" \"What is your father's job?\" \"He is an engineer, and my mother is a teacher.\"",
-      "Then they go to Ali's English class. The teacher says: \"Good morning, class! Please open your books to page ten.\" Sam has no book, so Ali gives him one. A student asks: \"Excuse me, teacher. How do we spell this word?\" \"It is S-C-H-O-O-L, school. Repeat after me, please.\" Sam repeats. Now he understands.",
-      "After class they walk in the street. \"What time do you wake up every day?\" Ali asks. \"I wake up at six o'clock in the morning,\" Sam says. \"Do you go to the university on Friday?\" \"No, Friday is a holiday. I visit my family on Friday.\"",
-      "At six they go to a small shop. \"Welcome! Do you need any fresh fruit today?\" the seller asks. \"Yes, please. I want five apples and two bottles of water,\" Sam says. He speaks slowly, but the seller understands him. \"Here you are. Anything else?\" \"No, thank you. Have a nice day!\"",
-      "At night Sam says: \"Thank you, Ali. This is a good day.\" Ali says: \"Next year, come again. Or come to London.\" \"Welcome to London!\" Sam says."
-    ],
-    "glossary": [
-      [
-        "academy",
-        "أكاديمية"
-      ],
-      [
-        "photo",
-        "صورة"
-      ],
-      [
-        "spell",
-        "يتهجى الكلمة"
-      ],
-      [
-        "seller",
-        "بائع"
-      ],
-      [
-        "fresh",
-        "طازج"
-      ],
-      [
-        "hotel",
-        "فندق"
-      ]
-    ],
-    "questions": [
-      [
-        "How long is Sam in Egypt?",
-        "Three days. He goes home tomorrow."
-      ],
-      [
-        "Why does Ali give Sam a book?",
-        "The teacher says \"open your books\", and Sam has no book."
-      ],
-      [
-        "Who understands Sam in the shop?",
-        "The seller understands him, but Sam speaks slowly."
-      ]
-    ]
-  },
-  "books": {
-    "titleAr": "الكتاب الأحمر",
-    "titleEn": "The Red Book",
-    "courseAr": "كتب المستوى",
-    "words": 281,
-    "paragraphs": [
-      "Hassan is seventeen. He is a student in Zagazig. His cousin Adam lives in London, and Adam writes to him: \"Come to London next year.\" Hassan wants to write back in English. He sits at his desk with a pen and a paper.",
-      "He writes: \"Hello. My name is Hassan.\" Then he stops. He does not know the next word.",
-      "His brother has three books on the shelf. The first one is big and red. Hassan opens it at page one. The page is about sounds: SH, CH, TH. He says them in a low voice: \"Shop. Chair. Three.\" Then: \"Thank you.\" He smiles, because the sound is right.",
-      "Page two is about the verb to be: I am, you are, he is. He writes: \"I am a student. I am from Egypt. My father is an engineer.\"",
-      "He wants to write \"I live in a small house near the school\", but he is not sure about a and the. The book has a page for that too. \"A house. The house is small.\" Good.",
-      "Then he wants to ask Adam a question: \"When do you come?\" The book has questions: what, where, when, who, how.",
-      "At night he opens the second book, the grammar book. It is difficult. He reads one page: I am doing, I do. He writes: \"I am learning English.\"",
-      "The third book has pages about the day, food and travel. He finds the words he needs: village, bread, train.",
-      "In the morning his letter is ready. He reads it to his mother. She does not understand English, but she smiles. He sends it. Two days later Adam writes back: \"Your English is good! Welcome to London!\""
-    ],
-    "glossary": [
-      [
-        "shelf",
-        "رف"
-      ],
-      [
-        "letter",
-        "رسالة / خطاب"
-      ],
-      [
-        "grammar",
-        "قواعد"
-      ],
-      [
-        "sound",
-        "صوت"
-      ]
-    ],
-    "questions": [
-      [
-        "Why does Hassan want to write in English?",
-        "His cousin Adam invites him to London, and he wants to write back."
-      ],
-      [
-        "What does Hassan find on page one of the first book?",
-        "The sounds SH, CH and TH."
-      ],
-      [
-        "Which book helps him with words like village, bread and train?",
-        "The third book, the one about the day, food and travel."
-      ]
-    ]
-  },
-  "videos": {
-    "titleAr": "ضيف من أمريكا",
-    "titleEn": "A Guest from America",
-    "courseAr": "استوديو الاستماع",
-    "words": 254,
-    "paragraphs": [
-      "Omar is fifteen. His cousin Adam is coming from America. Adam speaks English, and Omar speaks a little English. Omar wants to speak to him without his sister's help.",
-      "Three days before the visit, Omar watches three short lessons on the academy, one every night. The first lesson is about sounds: SH, CH, TH. He says them ten times: \"Shop. Fish. Chair. Teacher. Three.\" His sister hears him and laughs, but he does not stop.",
-      "The second lesson is about introducing yourself. Omar says it to the mirror: \"Hello everyone! My name is Omar. I am from Egypt, and I am happy to learn English. Nice to meet you!\"",
-      "The third lesson is about jobs and numbers. \"What do you do? I am a student. My father is an engineer. How old are you? I am fifteen years old.\"",
-      "On Friday Adam arrives. \"Hello! I am Adam.\" Omar says: \"Hello! My name is Omar. Nice to meet you.\" Adam says: \"Nice to meet you too. How old are you?\" \"I am fifteen.\" Adam smiles: \"Me too!\"",
-      "Then Adam asks: \"What do you do?\" \"I am a student. My father is an engineer, and my mother is a teacher.\" Adam says: \"Your English is good!\"",
-      "At dinner Adam says: \"Thank you.\" Omar says \"Thank you\" with the same TH sound, not \"sank you\". His sister looks at him. This time she does not help.",
-      "At night Omar says to his mother: \"I spoke English today.\" She says: \"Good!\" Then he watches the first lesson again."
-    ],
-    "glossary": [
-      [
-        "cousin",
-        "ابن العم / ابن الخال"
-      ],
-      [
-        "academy",
-        "أكاديمية"
-      ],
-      [
-        "lesson",
-        "درس"
-      ],
-      [
-        "mirror",
-        "مرآة"
-      ]
-    ],
-    "questions": [
-      [
-        "How many lessons does Omar watch?",
-        "Three lessons, one every night."
-      ],
-      [
-        "What does Adam ask Omar first?",
-        "He asks \"How old are you?\", and Omar answers \"I am fifteen.\""
-      ],
-      [
-        "Why does his sister not help him at dinner?",
-        "He says \"Thank you\" with the right TH sound by himself."
-      ]
-    ]
-  },
-  "exams": {
-    "titleAr": "خمسة عشر سؤالاً",
-    "titleEn": "Fifteen Questions",
-    "courseAr": "بنك الامتحانات",
-    "words": 253,
-    "paragraphs": [
-      "Hazem is twenty. He studies English at the academy in Zagazig. Today is his A1 exam. The bus is late, and he runs to the academy. He opens the door at nine o'clock. \"I am sorry,\" he says. \"Please sit down,\" the teacher says. \"You have one hour.\"",
-      "The paper is on the desk. Fifteen questions, four answers for every question. Hazem reads question one. It is a word: \"door\". He chooses the Arabic word. Question two is a sentence: \"She is a nurse.\" He chooses the rule: the verb to be. Question three is a job. Question four is a short sentence with a hole in it. Question five is Arabic, and he must find the English word.",
-      "His pen is fast. Then question eight. The word is new, and he does not know it. He looks at the four answers. Two are the same word, almost. He remembers his teacher: \"Read the sentence, not the word.\" He reads the sentence again. Now he understands. He chooses the answer.",
-      "At question twelve the teacher says: \"Ten minutes.\" Hazem is tired. His hand is hot. He looks at the clock and writes faster. Question fifteen is a short reading. He reads it twice.",
-      "Then: \"Stop. Please give me your paper.\" Hazem gives his paper to the teacher. He waits in the street with three students. They do not talk.",
-      "At five o'clock the teacher opens the door. \"Hazem, thirteen from fifteen. Good.\" Hazem smiles. He calls his mother from the street: \"I passed!\""
-    ],
-    "glossary": [
-      [
-        "exam",
-        "امتحان"
-      ],
-      [
-        "paper",
-        "ورقة"
-      ],
-      [
-        "question",
-        "سؤال"
-      ],
-      [
-        "rule",
-        "قاعدة"
-      ],
-      [
-        "clock",
-        "ساعة (حائط)"
-      ]
-    ],
-    "questions": [
-      [
-        "Why does Hazem run to the academy?",
-        "The bus is late, and his exam starts at nine."
-      ],
-      [
-        "What does he do at question eight?",
-        "He reads the sentence again, remembers his teacher's words, and chooses the answer."
-      ],
-      [
-        "What is his result?",
-        "Thirteen from fifteen. He passes."
-      ]
-    ]
-  },
-  "quiz": {
-    "titleAr": "الشهادة",
-    "titleEn": "The Certificate",
-    "courseAr": "الاختبار النهائي",
-    "words": 264,
-    "paragraphs": [
-      "Rana is twenty-two. She works in a small office in Zagazig, and she wants a better job. A good job needs English. Her father says: \"You cannot learn English. You are too old.\" Rana does not answer him. She studies every night for four months.",
-      "Tonight is the last test: the A1 quiz, at home, on her computer. One question, one answer, then the next question. She cannot go back. Her hands are cold.",
-      "Question one is easy. Question two is easy too. Then a question about a picture: a man is at a door with a bag. She chooses: \"He is going to work.\" Question nine is a word she does not know. She looks at it for one minute. Then she remembers: the word is in a story she read last week, about a girl and a shop. She chooses, and she is not sure.",
-      "The last question is a short reading about a family in Alexandria. She reads it slowly. She chooses the answer. Then the screen says: \"Finish?\" She looks at her hands. She moves the mouse.",
-      "The screen is white for a long time. Then it shows: fourteen from fifteen. And under the number: \"A1 certificate.\"",
-      "Rana sits and looks at the screen. Then she calls her father. \"Come here, please,\" she says. He comes into the room. She shows him the screen. He reads it twice. Then he says: \"Good. Very good.\"",
-      "In the morning Rana puts the certificate on the wall of her room, near the window. Her father looks at it before he goes to work."
-    ],
-    "glossary": [
-      [
-        "certificate",
-        "شهادة"
-      ],
-      [
-        "quiz",
-        "اختبار قصير"
-      ],
-      [
-        "screen",
-        "شاشة"
-      ],
-      [
-        "office",
-        "مكتب"
-      ]
-    ],
-    "questions": [
-      [
-        "Why does Rana study English?",
-        "She wants a better job, and a good job needs English."
-      ],
-      [
-        "What does her father say at the start?",
-        "He says she cannot learn English and she is too old."
-      ],
-      [
-        "How does she answer question nine?",
-        "She remembers the word from a story she read last week and chooses."
-      ]
-    ]
-  },
-  "stories": {
-    "titleAr": "القصة الأخيرة",
-    "titleEn": "The Last Story",
-    "courseAr": "قصص المستوى",
-    "words": 288,
-    "paragraphs": [
-      "Farida is new at the academy. She is seventeen. She reads English at home every night, but in front of people her voice stops. Last year at school she did not read at all.",
-      "Tonight is the story evening. Four students read in front of the class, and the teacher gives a book to every reader. On the paper near the door there are four names: Omar, Hassan, Salma, Farida. Farida reads her name three times. Her hands are cold. The room is small and hot, and twenty students sit near the window.",
-      "Omar reads first. He has a small blue notebook in his hand. He reads about his first day at the academy and about the tea with milk in the morning.",
-      "Hassan reads second. He puts a yellow helmet on the table before he starts. He reads about the sun, the garden and the new street.",
-      "Salma reads third. She shows a photo: the sea in Alexandria, and her brother near the water. The students smile.",
-      "Then the teacher says: \"Farida.\"",
-      "Farida stands up. Her paper is in her hand, and the paper moves. She looks at the door. She can go now. She does not go. She looks at the three students: a notebook, a helmet, a photo. She has a small paper with eight lines.",
-      "She reads the first line. Her voice is very low. \"Again,\" the teacher says. \"Slowly.\"",
-      "She reads again. Now the room is quiet. She reads the last line and sits down. Nobody talks. Then the students smile.",
-      "After the evening the teacher gives her a book. It is red and small. Farida puts it in her bag, and she goes to the bus with the book in her hand."
-    ],
-    "glossary": [
-      [
-        "academy",
-        "أكاديمية"
-      ],
-      [
-        "helmet",
-        "خوذة"
-      ],
-      [
-        "photo",
-        "صورة"
-      ],
-      [
-        "evening",
-        "أمسية"
-      ]
-    ],
-    "questions": [
-      [
-        "Why is Farida afraid?",
-        "She can read at home, but in front of people her voice stops."
-      ],
-      [
-        "What do the three students bring with them?",
-        "Omar brings a blue notebook, Hassan a yellow helmet, and Salma a photo of the sea."
-      ],
-      [
-        "What does Farida do when the teacher says her name?",
-        "She stands up, looks at the door, stays, and reads her eight lines."
-      ]
-    ]
-  }
-};
-
-    function meCoursesStoryHtml(code, stageTab) {
-      var book = (code === 'A1' && typeof A1_COURSE_STORIES !== 'undefined') ? A1_COURSE_STORIES[stageTab] : null;
-      if (!book) return '';
-      var paras = (book.paragraphs || []).map(function (p) {
-        return '<p>' + meCoursesEsc(p).replace(/\n/g, '<br>') + '</p>';
-      }).join('');
-      var gloss = (book.glossary || []).length
-        ? '<div class="mc-story-gloss"><span class="mc-story-label">كلمات مساعدة</span>' +
-            book.glossary.map(function (g) {
-              return '<span class="mc-story-word"><b>' + meCoursesEsc(g[0]) + '</b> = ' + meCoursesEsc(g[1]) + '</span>';
-            }).join('') + '</div>'
-        : '';
-      var qs = (book.questions || []).length
-        ? '<details class="mc-story-qs"><summary>أسئلة الفهم (' + book.questions.length + ')</summary><ol>' +
-            book.questions.map(function (q) {
-              return '<li><b>' + meCoursesEsc(q[0]) + '</b><span>' + meCoursesEsc(q[1]) + '</span></li>';
-            }).join('') + '</ol></details>'
-        : '';
-      return '' +
-        '<div class="mc-sect"><span>قصة الكورس</span><i></i><em>' + (book.words ? (meCoursesEsc(String(book.words)) + ' كلمة') : '') + '</em></div>' +
-        '<div class="mc-story">' +
-          '<div class="mc-story-head">' +
-            '<h4>' + meCoursesEsc(book.titleAr || '') + '</h4>' +
-            (book.titleEn ? '<span class="mc-story-en">' + meCoursesEsc(book.titleEn) + '</span>' : '') +
-          '</div>' +
-          '<div class="mc-story-body">' + paras + '</div>' +
-          gloss + qs +
-        '</div>';
-    }
-
     function meCoursesCourseHtml(code, stageTab) {
       var stage = meCoursesFindCourse(code, stageTab);
       var meta = CEFR_LEVELS_META[code];
@@ -30021,10 +31316,6 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           '</div>';
       }
 
-      /* The course's own story sits above its video shelf, and only where the course itself is open:
-         a locked stage keeps its lock and shows nothing else. */
-      var storyHtml = gated ? '' : meCoursesStoryHtml(code, stageTab);
-
       return '' +
         '<button type="button" class="mc-back" data-mc="level" data-mc-level="' + code + '">‹ رجوع لكورسات ' + meCoursesEsc(code) + '</button>' +
         '<div class="mc-head">' +
@@ -30042,7 +31333,6 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           '<button type="button" class="mc-btn" data-mc="open-stage" data-mc-level="' + code + '" data-mc-tab="' + meCoursesEsc(stageTab) + '">▶️ افتح الكورس في المنصة</button>' +
           '<button type="button" class="mc-btn is-ghost" data-mc="level" data-mc-level="' + code + '">📋 كل كورسات المستوى</button>' +
         '</div>' +
-        storyHtml +
         '<div class="mc-sect"><span>' + (isListening ? 'منهج الاستماع — 3 دروس × 7 خطوات' : 'دروس الفيديو في الكورس') + '</span><i></i><em>' + (gated ? 'للمشتركين' : (isListening ? meListeningLessons(code).length + ' دروس' : (lessons.length ? meCoursesCountAr(lessons.length, COURSE_UNITS.videos) : 'لسه فاضية'))) + '</em></div>' +
         lessonsHtml;
     }
