@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T13:00">
+  <meta name="me-build" content="2026-12-31T13:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -3187,6 +3187,8 @@ function normalizeLevel(lv) {
   }
 
   async function register() {
+    window.__meEarlyTrace = window.__meEarlyTrace || [];
+    window.__meEarlyTrace.push('enter');
     var rawEmail = document.getElementById('auth-input-username').value;
     var gmail = normalizeGmailInput(rawEmail);
     var password = document.getElementById('auth-input-password').value.trim();
@@ -3200,8 +3202,11 @@ function normalizeLevel(lv) {
     if (!gmail || !isValidGmailAddress(gmail)) { fail('يرجى كتابة بريد Gmail صحيح.'); var e3=document.getElementById('auth-input-username'); if(e3) e3.focus(); return; }
     if (!password || password.length < 6) { fail('كلمة المرور لازم 6 أحرف على الأقل.'); var e4=document.getElementById('auth-input-password'); if(e4) e4.focus(); return; }
 
+    window.__meEarlyTrace.push('validated');
     feedback('⏳ بنعمل حسابك...', 'p-3 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-800 border border-indigo-300 block');
+    window.__meEarlyTrace.push('calling signup');
     var fbr = await window.fbStudentSignUp(gmail, password);
+    window.__meEarlyTrace.push('signup:' + JSON.stringify(fbr));
     if (!fbr || !fbr.ok) {
       if (fbr && fbr.code === 'auth/email-already-in-use') { fail('هذا البريد مسجل بالفعل. سجّل الدخول من تاب «دخول طالب مسجل»، أو استخدم بريد تاني.'); return; }
       fail((fbr && fbr.msg) || 'تعذر إنشاء الحساب. جرب تاني.');
@@ -3247,7 +3252,9 @@ function normalizeLevel(lv) {
         rec.accessDurationLabel = td > 0 ? ('🎁 فترة تجريبية مجانية (' + td + ' أيام)') : '🔒 بانتظار تفعيل الاشتراك';
       }
       var pushDb = {}; pushDb[gmail] = rec;
+      window.__meEarlyTrace.push('pushing');
       var pushed = await window.pushStudentsDBToCloudRegistry(pushDb, true);
+      window.__meEarlyTrace.push('pushed:' + JSON.stringify(pushed));
       if (!pushed || pushed.ok === false) {
         try { await firebase.auth().currentUser.delete(); } catch (e) {}
         fail('مقدرناش نحفظ بيانات حسابك على السيرفر، فاتمسح الحساب. جرب تاني.');
@@ -3256,20 +3263,45 @@ function normalizeLevel(lv) {
       try { localStorage.setItem('moaz_academy_active_student_v1', gmail); } catch (e) {}
       feedback('✅ تم إنشاء حسابك — بنجهز الصفحة...', 'p-3 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 block');
       window.__meEarlySignupDone = gmail;
-      setTimeout(function () { location.reload(); }, 400);
+      setTimeout(function () { (window.__meReload || function () { location.reload(); })(); }, 400);
     } catch (e) {
       try { if (firebase.auth().currentUser) await firebase.auth().currentUser.delete(); } catch (e2) {}
       fail('حصل خطأ أثناء إنشاء الحساب، واتمسح الحساب المؤقت. جرب تاني.');
     }
   }
 
+  /* If anything at all goes wrong here, the form must not be left dead. The app binds its own
+     handler when it boots, so standing down means: stop handling, keep the button live, and say
+     the real reason. A student who hits an error can then just tap again a few seconds later. */
+  function standDown(message) {
+    window.__meEarlyFailed = true;
+    try { playChime('error'); } catch (e) {}
+    try {
+      var b = document.getElementById('btn-auth-submit');
+      if (b) { b.disabled = false; b.textContent = '✅ تسجيل الحساب والدخول للأكاديمية الآن'; }
+    } catch (e) {}
+    if (message) feedback('<div>⚠️ <strong>' + message + '</strong></div>',
+      'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block space-y-2');
+  }
+
   return {
+    _debug: function () { return { busy: __busy, failed: !!window.__meEarlyFailed, hasFeedbackEl: !!authFeedback }; },
     submit: async function (ev) {
       if (ev && ev.preventDefault) ev.preventDefault();
+      if (window.__meEarlyFailed) return;        /* the app's own handler owns it from here */
+      /* Once the app has booted it binds its own submit handler; from that moment this one
+         must do nothing at all, or one tap would sign a student up twice. */
+      if (window.__moazAcademyReady) return;
       if (__busy) return;
       __busy = true;
-      try { await register(); } catch (e) { window.__meEarlyLastError = String(e); }
-      finally { __busy = false; }
+      try {
+        await register();
+      } catch (e) {
+        window.__meEarlyLastError = String(e && (e.stack || e.message || e));
+        standDown('حصل خطأ غير متوقع وانت بتسجّل. جرّب تاني بعد ثانية.');
+      } finally {
+        __busy = false;
+      }
     },
     bind: function () {
       var btn = document.getElementById('btn-auth-submit');
