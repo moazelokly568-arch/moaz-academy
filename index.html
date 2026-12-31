@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T18:35">
+  <meta name="me-build" content="2026-12-31T19:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -11532,7 +11532,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         /* كلاس على الـ body، لأن أي كود تاني بيشيل/يحط كلاسات الزرار نفسه */
         document.body.classList.toggle('me-tab-books', tabId === 'books');
         /* Card views: the floating controls sat on top of the mastery button at 360 wide. */
-        try { document.body.classList.toggle('me-tab-lesson', tabId === 'vocab' || tabId === 'alphabet' || tabId === 'words5000' || tabId === 'sentences5000'); } catch (e) {}
+        try { document.body.classList.toggle('me-tab-lesson', tabId === 'vocab' || tabId === 'alphabet' || tabId === 'words5000' || tabId === 'sentences5000' || tabId === 'grammar' || tabId === 'dialogues' || tabId === 'stories' || tabId === 'quiz'); } catch (e) {}
       } catch (e) {}
       try { mePaidApplyGates(); } catch (e) {}
       try { if (window.ME_PACKS) window.ME_PACKS.sync(); } catch (e) {}
@@ -11870,6 +11870,34 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       } catch (e) { return false; }
     }
     function meSpeechNotice(){ return '<div class="w-full mb-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900 leading-relaxed">النطق مش متاح على المتصفح ده، فالاختبار هنا نسخة مقروءة: الكلمة مكتوبة وانت تختار معناها الصح. لو عايز تسمع، افتح الموقع من Chrome.</div>'; }
+    /* Course 3 (grammar): one written check per A1 rule. No audio involved, so these work on any
+       browser; a lesson with no entry here keeps the old behaviour rather than locking the button. */
+    var ME_GRAMMAR_CHECKS = {
+      g_a1_1:  [ { q: 'He ___ a doctor.',                          opts: ['is', 'are'],        ans: 0 },
+                 { q: 'We ___ friends.',                            opts: ['are', 'is'],        ans: 0 } ],
+      ag_a1_1: [ { q: '___ is a clever doctor.',                    opts: ['She', 'They'],      ans: 0 },
+                 { q: '___ are my best friends.',                   opts: ['They', 'She'],      ans: 0 } ],
+      ag_a1_2: [ { q: 'We ___ not tired today.',                    opts: ['are', 'is'],        ans: 0 },
+                 { q: 'He ___ a land surveyor.',                    opts: ['is', 'are'],        ans: 0 } ],
+      g_a1_2:  [ { q: '___ apple',                                  opts: ['An', 'A'],          ans: 0 },
+                 { q: '___ sun',                                    opts: ['The', 'A'],         ans: 0 } ],
+      ag_a1_3: [ { q: 'He is ___ honest engineer.',                 opts: ['an', 'a'],          ans: 0 },
+                 { q: 'Please close ___ door.',                     opts: ['the', 'a'],         ans: 0 } ],
+      ag_a1_4: [ { q: 'One box \u2794 Two ___',                    opts: ['boxes', 'boxs'],    ans: 0 },
+                 { q: 'One city \u2794 Many ___',                  opts: ['cities', 'citys'],  ans: 0 } ],
+      ag_a1_5: [ { q: '___ books are useful.',                      opts: ['These', 'This'],    ans: 0 },
+                 { q: '___ is my total station.',                   opts: ['This', 'These'],    ans: 0 } ],
+      ag_a1_6: [ { q: 'This is ___ laptop. (I)',                    opts: ['my', 'her'],        ans: 0 },
+                 { q: 'Our academy helps students achieve ___ goals.', opts: ['their', 'his'],   ans: 0 } ],
+      ag_a1_7: [ { q: '___ a hospital in our street.',              opts: ['There is', 'There are'], ans: 0 },
+                 { q: '___ fifteen questions in each exam.',        opts: ['There are', 'There is'], ans: 0 } ],
+      ag_a1_8: [ { q: 'She ___ two brothers.',                      opts: ['has', 'have'],      ans: 0 },
+                 { q: 'I ___ a new job.',                           opts: ['have', 'has'],      ans: 0 } ],
+      ag_a1_9: [ { q: 'I ___ speak English and read maps.',         opts: ['can', 'cans'],      ans: 0 },
+                 { q: '___ you help me with this exercise?',        opts: ['Can', 'Do'],        ans: 0 } ],
+      ag_a1_10:[ { q: 'The meeting is ___ 9 o\u2019clock.',        opts: ['at', 'in'],         ans: 0 },
+                 { q: 'The map is ___ the table.',                  opts: ['on', 'in'],         ans: 0 } ]
+    };
     function renderLevelPhonetics() {
       const lv = normalizeLevel(state.studentLevel);
       const grid = document.getElementById('level-phonetics-grid');
@@ -12718,12 +12746,15 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="grammar-examples-list"></div>
           </div>
 
+          <!-- 4b. The check: the rule's own sentence with the key word missing. -->
+          <div class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 space-y-2" id="grammar-check-block"></div>
+
           <!-- 5. Golden Tip & Mastery Action -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-950 text-xs sm:text-sm font-bold">
             <span>💡 <strong>الخلاصة الذهبية:</strong> ${activeLesson.tip}</span>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" id="btn-mark-grammar-lesson" class="px-4 py-2.5 rounded-xl ${state.mastered['gram_' + activeLesson.id] ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow'} text-xs font-extrabold transition">
-                ${state.mastered['gram_' + activeLesson.id] ? '✅ تم إتقان هذه القاعدة' : '✔️ أتممت فهم وإتقان القاعدة (+15 XP)'}
+              <button type="button" id="btn-mark-grammar-lesson" ${(ME_GRAMMAR_CHECKS[activeLesson.id] && !state.mastered['gram_' + activeLesson.id] && !state.mastered['gcheck_' + activeLesson.id]) ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl ${state.mastered['gram_' + activeLesson.id] ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : ((ME_GRAMMAR_CHECKS[activeLesson.id] && !state.mastered['gcheck_' + activeLesson.id]) ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow')} text-xs font-extrabold transition">
+                ${state.mastered['gram_' + activeLesson.id] ? '✅ تم إتقان هذه القاعدة' : ((ME_GRAMMAR_CHECKS[activeLesson.id] && !state.mastered['gcheck_' + activeLesson.id]) ? 'اختبر نفسك الأول' : '✔️ أتممت فهم وإتقان القاعدة (+15 XP)')}
               </button>
               <button type="button" id="btn-next-grammar-lesson" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
                 القاعدة التالية ⬅️
@@ -12760,6 +12791,59 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         });
         listEl.appendChild(item);
       });
+
+      /* The check runner: same shape as the vocabulary cards, no audio needed. */
+      (function () {
+        var box = document.getElementById('grammar-check-block');
+        var items = ME_GRAMMAR_CHECKS[activeLesson.id];
+        if (!box) return;
+        if (!items || !items.length) { box.remove(); return; }
+        if (state.mastered['gcheck_' + activeLesson.id] || state.mastered['gram_' + activeLesson.id]) {
+          box.innerHTML = '<p class="text-xs font-extrabold text-emerald-800">' + meIcon('check') + ' عدّيت اختبار القاعدة</p>';
+          return;
+        }
+        var idx = 0;
+        var msg = '';
+        function draw() {
+          var it = items[idx];
+          if (!it) return;
+          box.innerHTML = '<p class="text-xs font-extrabold text-indigo-900">اختار اللي يكمل الجملة صح (' + (idx + 1) + ' من ' + items.length + ')</p>'
+            + '<p class="font-en text-base font-extrabold text-slate-900" dir="ltr">' + it.q + '</p>'
+            + '<div class="flex gap-2" data-gopts></div>'
+            + '<p class="text-xs font-extrabold" data-gfb></p>';
+          var optsEl = box.querySelector('[data-gopts]');
+          var fbEl = box.querySelector('[data-gfb]');
+          if (msg) {
+            fbEl.className = msg.charAt(0) === '✗' ? 'text-xs font-extrabold text-rose-700' : 'text-xs font-extrabold text-emerald-700';
+            fbEl.textContent = msg;
+          }
+          it.opts.forEach(function (word, wi) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'flex-1 py-2 rounded-xl bg-white border border-indigo-300 text-xs font-extrabold text-indigo-900';
+            b.textContent = word;
+            b.addEventListener('click', function () {
+              if (wi === it.ans) {
+                idx += 1;
+                if (idx >= items.length) {
+                  state.mastered['gcheck_' + activeLesson.id] = true;
+                  try { saveProgress(); } catch (e) {}
+                  renderGrammarLessons();
+                  renderLevelSelectorUI();
+                } else {
+                  msg = '✓ صح — ' + idx + ' من ' + items.length;
+                  draw();
+                }
+              } else {
+                msg = '✗ لأ، جرّب تاني';
+                draw();
+              }
+            });
+            optsEl.appendChild(b);
+          });
+        }
+        draw();
+      })();
 
       const markGramBtn = document.getElementById('btn-mark-grammar-lesson');
       if (markGramBtn) {
@@ -34787,6 +34871,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
     'body.me-tab-books #me-fab{display:none !important;}',
     'body.me-tab-lesson #me-fab,body.me-tab-lesson #me-theme-fab{display:none !important;}',
     '@media (max-width:1023px){body.me-tab-lesson .tab-panel{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)) !important;}}',
+    '@media (max-width:1023px){body.me-tab-lesson .tab-panel [data-check-opts],body.me-tab-lesson .tab-panel .btn-master-word,body.me-tab-lesson .tab-panel #grammar-check-block{scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom,0px));}}',
     /* slide the floating buttons out of the way while the page scrolls down */
     '#me-fab,#me-theme-fab{transition:transform .28s ease,opacity .28s ease;}',
     '#me-fab.me-fab-away,#me-theme-fab.me-fab-away{transform:translateX(-130%) scale(.9) !important;opacity:0 !important;pointer-events:none !important;animation:none !important;}',
