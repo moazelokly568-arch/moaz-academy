@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T07:05">
+  <meta name="me-build" content="2027-01-01T07:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -10417,9 +10417,9 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
        Reading the denominator from here keeps the card honest while the content is on its way.
        Update a number here when the content behind it changes; nothing else reads these. */
     var ME_STAGE_TOTALS = {
-      A1: { alphabet: 36, vocab: 26, grammar: 22, sentences5000: 910, dialogues: 5, stories: 3, books: 1, videos: 3, exams: 15, quiz: 12 },
-      A2: { alphabet: 10, vocab: 26, grammar: 22, sentences5000: 910, dialogues: 5, stories: 3, books: 1, videos: 3, exams: 15, quiz: 12 },
-      B1: { alphabet: 10, vocab: 26, grammar: 22, sentences5000: 1010, dialogues: 5, stories: 3, books: 1, videos: 3, exams: 15, quiz: 12 },
+      A1: { alphabet: 36, vocab: 26, grammar: 22, sentences5000: 910, dialogues: 5, stories: 3, books: 2, videos: 3, exams: 15, quiz: 12 },
+      A2: { alphabet: 10, vocab: 26, grammar: 22, sentences5000: 910, dialogues: 5, stories: 3, books: 2, videos: 3, exams: 15, quiz: 12 },
+      B1: { alphabet: 10, vocab: 26, grammar: 22, sentences5000: 1010, dialogues: 5, stories: 3, books: 2, videos: 3, exams: 15, quiz: 12 },
       B2: { alphabet: 10, vocab: 26, grammar: 22, sentences5000: 910, dialogues: 5, stories: 3, books: 3, videos: 3, exams: 15, quiz: 12 },
       C1: { alphabet: 10, vocab: 26, grammar: 22, sentences5000: 710, dialogues: 5, stories: 3, books: 2, videos: 3, exams: 15, quiz: 12 },
       C2: { alphabet: 10, vocab: 26, grammar: 22, sentences5000: 610, dialogues: 5, stories: 3, books: 1, videos: 3, exams: 15, quiz: 12 }
@@ -10514,9 +10514,11 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         let total = 1;
         try {
           const lvBooks = (typeof ENGLISH_BOOKS_LIBRARY !== 'undefined') ? ENGLISH_BOOKS_LIBRARY.filter(b => b.level === code) : [];
-          /* The stage is done when the level's whole shelf is done, so the shelf's real size is the
-             total: A1 3, A2 3, B1 4, B2 2, C1 2, C2 2. */
-          total = meStageTotal(code, 'books') || Math.max(1, lvBooks.length);
+          /* The stage is done when the level's whole shelf is done, so the shelf's own size is the
+             total and the hardcoded table is only a fallback for the moment before the shelf loads.
+             The table used to win, which made an A2 shelf of two books read "1 من 1" - finished -
+             as soon as one of them was done. */
+          total = lvBooks.length || meStageTotal(code, 'books') || 1;
           lvBooks.forEach(b => {
             if (state.mastered['book_' + b.id]) done += 1;
           });
