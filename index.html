@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T23:59">
+  <meta name="me-build" content="2027-01-01T00:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1978,7 +1978,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           <button type="button" data-tab-jump="studentdashboard" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">📊 لوحة الطالب</button>
           <button type="button" data-tab-jump="courses" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition">🎓 الكورسات</button>
           <button type="button" data-tab-jump="americanaccent" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 transition">🇺🇸 النطق الأمريكي</button>
-          <button type="button" data-tab-jump="ytcourses" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition">▶️ اليوتيوب</button>
+          <button type="button" data-tab-jump="ytcourses" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition">اليوتيوب</button>
           <button type="button" data-tab-jump="placement" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition">🧭 تحديد المستوى</button>
           <button type="button" id="btn-toggle-organized-megamenu" class="px-3 py-1.5 rounded-xl text-xs font-black bg-slate-900 hover:bg-indigo-950 text-amber-300 shadow-sm transition flex items-center gap-1">
             <span>📂 كل القوائم</span>
@@ -2108,7 +2108,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           <div class="flex flex-wrap items-center gap-1.5" id="global-cefr-bar">
             <button type="button" data-global-level="A1" class="global-level-pill px-3 py-1 rounded-lg text-xs font-extrabold transition bg-emerald-400 text-slate-950 shadow-sm">🌱 A1 تأسيسي</button>
             <button type="button" data-global-level="A2" class="global-level-pill px-3 py-1 rounded-lg text-xs font-bold transition bg-white/10 hover:bg-white/20 text-white">🧱 A2 أساسي</button>
-            <button type="button" data-global-level="B1" class="global-level-pill px-3 py-1 rounded-lg text-xs font-bold transition bg-white/10 hover:bg-white/20 text-white">🗣️ B1 متوسط</button>
+            <button type="button" data-global-level="B1" class="global-level-pill px-3 py-1 rounded-lg text-xs font-bold transition bg-white/10 hover:bg-white/20 text-white">B1 متوسط</button>
             <button type="button" data-global-level="B2" class="global-level-pill px-3 py-1 rounded-lg text-xs font-bold transition bg-white/10 hover:bg-white/20 text-white">💼 B2 فوق المتوسط</button>
             <button type="button" data-global-level="C1" class="global-level-pill px-3 py-1 rounded-lg text-xs font-bold transition bg-white/10 hover:bg-white/20 text-white">🎓 C1 متقدم</button>
             <button type="button" data-global-level="C2" class="global-level-pill px-3 py-1 rounded-lg text-xs font-bold transition bg-white/10 hover:bg-white/20 text-white">👑 C2 إتقان تام</button>
@@ -2139,55 +2139,55 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               <span>American Accent</span>
             </button>
             <button type="button" data-tab="ytcourses" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-red-700 bg-red-50 hover:bg-red-100 border border-red-200">
-              <span>▶️</span>
+              <span>▶</span>
               <span>كورسات اليوتيوب</span>
             </button>
                         <button type="button" data-tab="alphabet" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
-              <span>🔤</span>
+              <span></span>
               <span class="nav-stage-label" data-stage-num="1">مرحلة 1: الصوتيات</span>
             </button>
             <button type="button" data-tab="vocab" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
-              <span>🗂️</span>
+              <span></span>
               <span class="nav-stage-label" data-stage-num="2">مرحلة 2: الكلمات</span>
             </button>
             <button type="button" data-tab="grammar" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
-              <span>🧩</span>
+              <span></span>
               <span class="nav-stage-label" data-stage-num="3">مرحلة 3: القواعد</span>
             </button>
             <button type="button" data-tab="sentences5000" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
-              <span>🗣️</span>
+              <span></span>
               <span class="nav-stage-label" data-stage-num="4">مرحلة 4: الجمل</span>
             </button>
             <button type="button" data-tab="dialogues" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
-              <span>💬</span>
+              <span></span>
               <span class="nav-stage-label" data-stage-num="5">مرحلة 5: المحادثات</span>
             </button>
             <button type="button" data-tab="stories" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
-              <span>📖</span>
+              <span></span>
               <span class="nav-stage-label" data-stage-num="6">مرحلة 6: القصص</span>
             </button>
             <button type="button" data-tab="books" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
-              <span>📕</span>
+              <span></span>
               <span class="nav-stage-label" data-stage-num="7">مرحلة 7: الكتب</span>
             </button>
             <button type="button" data-tab="videos" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
-              <span>🎬</span>
+              <span></span>
               <span class="nav-stage-label" data-stage-num="8">مرحلة 8: الاستماع</span>
             </button>
             <button type="button" data-tab="exams" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
-              <span>📝</span>
+              <span></span>
               <span class="nav-stage-label" data-stage-num="9">مرحلة 9: الامتحانات</span>
             </button>
             <button type="button" data-tab="quiz" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-700 bg-slate-100 hover:bg-slate-200">
-              <span>🏆</span>
+              <span></span>
               <span class="nav-stage-label" data-stage-num="10">مرحلة 10: الاختبار</span>
             </button>
             <button type="button" data-tab="allgrammar" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-emerald-800 bg-emerald-50 border border-emerald-200">
-              <span>⚖️</span>
+              <span></span>
               <span>موسوعة كل القواعد</span>
             </button>
             <button type="button" data-tab="words5000" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-indigo-700 bg-indigo-50 border border-indigo-200">
-              <span>📘</span>
+              <span></span>
               <span>أهم الكلمات</span>
             </button>
             <button type="button" data-tab="dialogues5000" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-sky-800 bg-sky-50 border border-sky-200">
@@ -2339,8 +2339,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
              academy's own words from the invite text; nothing new was invented for this list. -->
         <ul id="lock-modal-benefits" class="text-[11px] sm:text-xs text-slate-300 text-right space-y-1 leading-relaxed" style="list-style:none">
           <li>🎓 تعلم اللغة الإنجليزية من الصفر حتى الاحتراف (A1-C2)</li>
-          <li>🔊 بالصوت والكتب PDF</li>
-          <li>📝 الامتحانات والاختبارات لكل المستويات</li>
+          <li>بالصوت والكتب PDF</li>
+          <li>الامتحانات والاختبارات لكل المستويات</li>
           <li>📱 وكل حاجة في المنصة تفتح تاني فوراً بعد التفعيل</li>
         </ul>
       </div>
@@ -2354,7 +2354,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           <strong id="lock-modal-student-gmail" class="font-en text-indigo-300 font-extrabold" style="word-break:break-all;overflow-wrap:anywhere;min-width:0;text-align:left">-</strong>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-slate-400 font-bold">⏱️ حالة الاشتراك:</span>
+          <span class="text-slate-400 font-bold">حالة الاشتراك:</span>
           <strong id="lock-modal-duration-info" class="text-rose-400 font-extrabold">انتهى الاشتراك — يلزم التجديد</strong>
         </div>
         <div id="lock-modal-note-row" class="pt-1.5 border-t border-slate-800/80 text-amber-200 font-bold"></div>
@@ -2535,7 +2535,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         <h3 id="pdf-modal-book-title" style="flex:1 1 0;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" class="text-[12.5px] sm:text-lg font-extrabold text-white leading-tight m-0">قارئ كتاب الـ PDF</h3>
         <div style="flex:0 0 auto;display:flex;align-items:center;gap:4px" class="items-center">
           <button type="button" id="btn-pdf-mode-page" style="flex:0 0 auto" class="px-2 h-8 rounded-xl bg-teal-600 text-white text-[11px] font-black" title="عرض صفحة الكتاب زي ما هي">📄 صفحة</button>
-          <button type="button" id="btn-pdf-mode-text" style="flex:0 0 auto" class="px-2 h-8 rounded-xl bg-slate-800 text-teal-300 text-[11px] font-black" title="قراءة نص الكتاب بحجم مريح">📝 نص</button>
+          <button type="button" id="btn-pdf-mode-text" style="flex:0 0 auto" class="px-2 h-8 rounded-xl bg-slate-800 text-teal-300 text-[11px] font-black" title="قراءة نص الكتاب بحجم مريح">نص</button>
           <button type="button" id="btn-pdf-zoom-out" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-base font-black leading-none" title="تصغير الصفحة">−</button>
           <button type="button" id="btn-pdf-zoom-fit" class="px-2 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 text-[11px] font-black" title="ملاءمة عرض الشاشة">ملاءمة</button>
           <button type="button" id="btn-pdf-zoom-in" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-base font-black leading-none" title="تكبير الصفحة">+</button>
@@ -2589,7 +2589,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
         <div id="profile-card-box" class="p-4 rounded-2xl bg-gradient-to-l from-indigo-50 to-emerald-50 border border-indigo-200 flex items-center gap-3.5">
           <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl font-extrabold shrink-0" id="profile-avatar-char">ط</div>
           <div class="space-y-0.5 min-w-0 flex-1">
-            <div class="text-xs font-bold text-emerald-700 leading-relaxed break-words" id="profile-role-badge">✅ حساب طالب مسجل ومفعّل في ME Learning</div>
+            <div class="text-xs font-bold text-emerald-700 leading-relaxed break-words" id="profile-role-badge">حساب طالب مسجل ومفعّل في ME Learning</div>
             <h4 class="text-base font-extrabold text-slate-900" id="profile-name-ar">طالب الأكاديمية</h4>
             <p class="text-xs text-slate-600 font-en font-bold" id="profile-name-en">Student</p>
             <p class="text-xs text-indigo-700 font-en font-extrabold" id="profile-email-display"></p>
@@ -2766,7 +2766,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
               📬 فتح رسالتك في Gmail
             </a>
             <button type="button" id="btn-complete-gmail-verified-entry" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg transition cursor-pointer">
-              ✅ تأكيد استلام رسالة Gmail والدخول للأكاديمية الآن
+              تأكيد استلام رسالة Gmail والدخول للأكاديمية الآن
             </button>
           </div>
         </div>
@@ -2775,7 +2775,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
         <p id="auth-ready-note">⏳ بنجهز الصفحة… لحظة واحدة</p>
         <button type="button" id="btn-auth-submit" disabled class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-lg transition">
-          ✅ تسجيل الحساب والدخول للأكاديمية الآن
+          تسجيل الحساب والدخول للأكاديمية الآن
         </button>
 
         <div class="pt-2 border-t border-slate-100 space-y-2.5">
@@ -3045,7 +3045,7 @@ function refreshAuthModalUI() {
             } else {
               roleBadge.textContent = isAdm
                 ? '👑 حساب الإدارة الرسمي والمستقل (صلاحية كاملة على جميع الهواتف)'
-                : '✅ حساب طالب مسجل ومفعّل في ME Learning';
+                : 'حساب طالب مسجل ومفعّل في ME Learning';
               roleBadge.className = isAdm ? 'text-xs font-extrabold text-indigo-900' : 'text-xs font-bold text-emerald-700';
             }
           }
@@ -3122,7 +3122,7 @@ function refreshAuthModalUI() {
               submitBtn.textContent = '👑 دخول حساب الإدارة الرسمي وفتح لوحة التحكم';
               submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-indigo-950 text-amber-300 border border-amber-400/50 font-extrabold text-xs sm:text-sm shadow-lg transition';
             } else if (isReg) {
-              submitBtn.textContent = '✅ تسجيل الحساب والدخول للأكاديمية الآن';
+              submitBtn.textContent = 'تسجيل الحساب والدخول للأكاديمية الآن';
               submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-lg transition';
             } else {
               submitBtn.textContent = '🔑 تسجيل الدخول واسترجاع تقدمي';
@@ -3289,7 +3289,7 @@ function normalizeLevel(lv) {
         return;
       }
       try { localStorage.setItem('moaz_academy_active_student_v1', gmail); } catch (e) {}
-      feedback('✅ تم إنشاء حسابك — بنجهز الصفحة...', 'p-3 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 block');
+      feedback('تم إنشاء حسابك — بنجهز الصفحة...', 'p-3 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 block');
       window.__meEarlySignupDone = gmail;
       setTimeout(function () { (window.__meReload || function () { location.reload(); })(); }, 400);
     } catch (e) {
@@ -3306,7 +3306,7 @@ function normalizeLevel(lv) {
     try { playChime('error'); } catch (e) {}
     try {
       var b = document.getElementById('btn-auth-submit');
-      if (b) { b.disabled = false; b.textContent = '✅ تسجيل الحساب والدخول للأكاديمية الآن'; }
+      if (b) { b.disabled = false; b.textContent = 'تسجيل الحساب والدخول للأكاديمية الآن'; }
     } catch (e) {}
     if (message) feedback('<div>⚠️ <strong>' + message + '</strong></div>',
       'p-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-300 block space-y-2');
@@ -3666,7 +3666,7 @@ function normalizeLevel(lv) {
         const p = new URLSearchParams(location.search || '');
         if (p.get('mode') !== 'verifyEmail' || !p.get('oobCode')) return;
         ready().then(() => auth.applyActionCode(p.get('oobCode'))).then(() => {
-          if (typeof showToast === 'function') showToast('✅ تم تأكيد الإيميل. سجّل الدخول وهتلاقي الدروس مفتوحة.', 'success');
+          if (typeof showToast === 'function') showToast('تم تأكيد الإيميل. سجّل الدخول وهتلاقي الدروس مفتوحة.', 'success');
         }).catch(() => {
           if (typeof showToast === 'function') showToast('⚠️ رابط التحقق غير صالح أو استُخدم قبل كده.', 'error');
         });
@@ -3744,7 +3744,7 @@ function normalizeLevel(lv) {
         }
         if (showMessage) {
           try {
-            showToast('✅ اتغير بريدك لـ ' + mail + '. من دلوقتي تقدر ترجّع كلمة المرور بنفسك من «نسيت كلمة المرور؟».', 'success');
+            showToast('اتغير بريدك لـ ' + mail + '. من دلوقتي تقدر ترجّع كلمة المرور بنفسك من «نسيت كلمة المرور؟».', 'success');
           } catch (e5) {}
         }
         return out;
@@ -4130,7 +4130,7 @@ function normalizeLevel(lv) {
       isAdmin = true;
       try { await window.ME_ADMIN.check(); } catch (e) {}
       try { if (typeof activateOfficialAdminAccountSession === 'function') activateOfficialAdminAccountSession(true); } catch (e) {}
-      try { showToast('✅ تم الدخول بحساب جوجل', 'success'); } catch (e) {}
+      try { showToast('تم الدخول بحساب جوجل', 'success'); } catch (e) {}
       return true;
     } catch (e) {
       const code = (e && (e.code || e.message)) || 'error';
@@ -4599,7 +4599,7 @@ function normalizeLevel(lv) {
         }
       }
       refreshUI();
-      if (showToastFlag && typeof showToast === 'function') showToast('✅ تم تحديث البيانات من السيرفر', 'success');
+      if (showToastFlag && typeof showToast === 'function') showToast('تم تحديث البيانات من السيرفر', 'success');
     } catch (e) {
       setBadge('🔴 تعذر التحديث', false);
       window.__meServerCountState = 'error';
@@ -4789,7 +4789,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <button type="button" data-quick-nav-tab="studentdashboard" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 transition text-center truncate">📊 لوحتي</button>
         <button type="button" data-quick-nav-tab="courses" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-amber-100 text-amber-950 border border-amber-300 transition text-center truncate">🎓 الكورسات</button>
         <button type="button" data-quick-nav-tab="americanaccent" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-blue-50 text-blue-800 border border-blue-200 transition text-center truncate">🇺🇸 النطق</button>
-        <button type="button" data-quick-nav-tab="ytcourses" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-red-50 text-red-700 border border-red-200 transition text-center truncate">▶️ يوتيوب</button>
+        <button type="button" data-quick-nav-tab="ytcourses" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-red-50 text-red-700 border border-red-200 transition text-center truncate">يوتيوب</button>
         <button type="button" data-quick-nav-tab="aacourse" class="qnav-pill py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 transition text-center truncate">🇺🇸 كورس الامريكان اكسنت</button>
         </div>
         <button type="button" id="btn-toggle-extra-libraries-grid" class="py-1 px-1 rounded-lg text-[10px] sm:text-[11px] font-black bg-slate-900 text-amber-300 transition text-center truncate">📚 المزيد ▾</button>
@@ -4801,11 +4801,11 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <button type="button" id="btn-open-azkar-library-more" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-rose-50 text-rose-900 border border-rose-200 text-right truncate">🤲 الأذكار</button>
         <button type="button" data-quick-nav-tab="placement" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-amber-50 text-amber-900 border border-amber-200 text-right truncate">🧭 تحديد المستوى</button>
         <button type="button" data-quick-nav-tab="allgrammar" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-50 text-slate-800 border border-slate-200 text-right truncate">⚖️ كل القواعد (60)</button>
-        <button type="button" data-quick-nav-tab="exams" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-50 text-slate-800 border border-slate-200 text-right truncate">📝 90 امتحان</button>
+        <button type="button" data-quick-nav-tab="exams" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-50 text-slate-800 border border-slate-200 text-right truncate">90 امتحان</button>
         <button type="button" data-quick-nav-tab="books" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-50 text-slate-800 border border-slate-200 text-right truncate">📕 كتب PDF</button>
         <button type="button" data-quick-nav-tab="stories" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-50 text-slate-800 border border-slate-200 text-right truncate">📖 القصص</button>
         <button type="button" data-quick-nav-tab="words5000" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-50 text-slate-800 border border-slate-200 text-right truncate">📘 الكلمات</button>
-        <button type="button" data-quick-nav-tab="sentences5000" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-50 text-slate-800 border border-slate-200 text-right truncate">🗣️ 5000 جملة</button>
+        <button type="button" data-quick-nav-tab="sentences5000" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-50 text-slate-800 border border-slate-200 text-right truncate">5000 جملة</button>
         <button type="button" data-quick-nav-tab="dialogues5000" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-50 text-slate-800 border border-slate-200 text-right truncate">👔 المقابلات</button>
         <button type="button" data-quick-nav-tab="jobs" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-50 text-slate-800 border border-slate-200 text-right truncate">📐 الوظائف والمساحة</button>
         <button type="button" data-quick-nav-tab="wordgame" class="qnav-pill py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-50 text-slate-800 border border-slate-200 text-right truncate">🎮 لعبة الكلمات</button>
@@ -4867,32 +4867,32 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                 <span>🎓 شهادة إتمام المستوى</span>
               </button>
               <button type="button" id="btn-daily-phrase-speak" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 transition flex items-center gap-2">
-                <span>🔊 استمع لجملة اليوم</span>
+                <span>استمع لجملة اليوم</span>
               </button>
             </div>
             <!-- Collapsible Organized Quick Access to Encyclopedias & YouTube Courses -->
             <div class="pt-1">
               <button type="button" id="btn-toggle-hero-shortcuts" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-300/30 text-xs font-extrabold transition flex items-center gap-2">
-                <span>📂 استكشف الموسوعات الإضافية وكورسات اليوتيوب والكتب (12 قسم)</span>
+                <span> استكشف الموسوعات الإضافية وكورسات اليوتيوب والكتب (12 قسم)</span>
                 <span>▾</span>
               </button>
             </div>
             <div id="hero-secondary-shortcuts-box" class="hidden pt-2 flex flex-wrap items-center gap-2">
 
               <button type="button" id="btn-hero-exams" class="px-4 py-3 rounded-2xl bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 font-black text-sm border border-indigo-400/40 transition flex items-center gap-2">
-                <span>📝</span>
+                <span></span>
                 <span>15 امتحان × 15 سؤال لكل مستوى</span>
               </button>
               <button type="button" id="btn-hero-allgrammar" class="px-4 py-3 rounded-2xl bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 font-black text-sm border border-emerald-400/40 transition flex items-center gap-2">
-                <span>⚖️</span>
+                <span></span>
                 <span>موسوعة قواعد الإنجليزية</span>
               </button>
               <button type="button" id="btn-hero-jobs" class="px-4 py-3 rounded-2xl bg-amber-500/30 hover:bg-amber-500/50 text-amber-200 font-black text-sm border border-amber-400/50 transition flex items-center gap-2">
-                <span>📐</span>
+                <span></span>
                 <span>جميع الوظائف وهندسة المساحة</span>
               </button>
               <button type="button" id="btn-hero-books" class="px-4 py-3 rounded-2xl bg-teal-500/30 hover:bg-teal-500/50 text-teal-200 font-black text-sm border border-teal-400/50 transition flex items-center gap-2">
-                <span>📚</span>
+                <span></span>
                 <span>كتب تعلم الإنجليزية + كتب إبراهيم عادل للمستويات</span>
               </button>
               <button type="button" id="btn-hero-dialogues5000" class="px-4 py-3 rounded-2xl bg-sky-500/30 hover:bg-sky-500/50 text-sky-200 font-black text-sm border border-sky-400/50 transition flex items-center gap-2">
@@ -4975,7 +4975,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             <span id="home-dash-level-pct" class="text-xs font-extrabold text-emerald-700 block">نسبة إنجاز المستوى: 0%</span>
           </div>
           <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
-            <span class="text-xs font-bold text-emerald-700 block">✅ الدروس والعناصر المكتملة</span>
+            <span class="text-xs font-bold text-emerald-700 block">الدروس والعناصر المكتملة</span>
             <strong id="home-dash-completed-count" class="text-lg sm:text-xl font-black text-emerald-950 block">0 درس وعنصر</strong>
             <span id="home-dash-xp-Sub" class="text-xs font-extrabold text-emerald-700 block">إجمالي النقاط: 0 XP ⭐</span>
           </div>
@@ -5102,16 +5102,16 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               <span>استمع للنطق</span>
             </button>
             <button type="button" id="btn-speak-daily-slow" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-              <span>🐢</span>
+              <span></span>
               <span>استمع ببطء للتدريب</span>
             </button>
             <button type="button" id="btn-practice-daily-in-trainer" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-              <span>🎙️</span>
+              <span></span>
               <span>تدرّب وسجّل صوتك</span>
             </button>
             <div class="flex gap-1.5 w-full">
               <button type="button" id="btn-next-daily-card" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
-                🔄 جملة أخرى
+                 جملة أخرى
               </button>
               <button type="button" id="btn-today-daily-card" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition whitespace-nowrap" title="العودة لجملة تاريخ اليوم">
                 اليوم
@@ -5123,13 +5123,13 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <!-- Custom Text-to-Speech Reader -->
         <div id="custom-tts-card" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-800">🎙️ الناطق الفوري لأي كلمة</h3>
+            <h3 class="text-sm font-extrabold text-slate-800">الناطق الفوري لأي كلمة</h3>
             <span class="text-[11px] text-slate-400">اكتب بالإنجليزية</span>
           </div>
           <div class="flex gap-2">
             <input id="custom-tts-input" type="text" dir="ltr" placeholder="Type any word... e.g. Water" class="font-en w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" value="Hello my friend" />
             <button type="button" id="btn-custom-tts" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
-              🔊 انطق
+              انطق
             </button>
           </div>
           <div id="custom-tts-meaning" class="min-h-[1.5rem] text-sm font-extrabold text-slate-800" dir="rtl"></div>
@@ -5146,7 +5146,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
             <span id="stage1-level-badge" class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-200">المرحلة 1 في مستوى A1</span>
-            <h2 id="stage1-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">🔤 المرحلة 1: الصوتيات ومخارج النطق الخاصة بالمستوى</h2>
+            <h2 id="stage1-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">المرحلة 1: الصوتيات ومخارج النطق الخاصة بالمستوى</h2>
             <p id="stage1-subheading" class="text-xs sm:text-sm text-slate-600">تدرّب على قواعد النطق والصوتيات المخصصة لمستواك الحالي، واضغط على أي قاعدة لسماع نطقها الصحيح وتسجيل إتقانها:</p>
           </div>
           <div class="flex flex-wrap gap-1.5" id="stage1-level-pills">
@@ -5529,20 +5529,20 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
-            <span id="stage5-level-badge" class="text-xs font-extrabold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200">🎧 المرحلة 5 في مستوى A1</span>
-            <h2 id="stage5-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">🎧🗣️ المرحلة 5: استوديو الاستماع والتحدث (Hearing & Speaking)</h2>
+            <span id="stage5-level-badge" class="text-xs font-extrabold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200"> المرحلة 5 في مستوى A1</span>
+            <h2 id="stage5-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1"> المرحلة 5: استوديو الاستماع والتحدث (Hearing & Speaking)</h2>
             <p class="text-xs sm:text-sm text-slate-600">استمع للمشاهد التفاعلية لمستواك الحالي بالصوت والترجمة الفورية، ثم تدرّب على نطق الجمل بصوتك وأجب عن سؤال الاستماع. فيديوهات المرحلة دي لسه ما اتنزلتش، فالاستوديو بيشتغل دلوقتي بالصوت والنص.</p>
           </div>
           <!-- Level Filter Buttons for Videos (Strictly 6 CEFR Levels A1 -> C2 + All) -->
           <div class="flex flex-wrap gap-1.5" id="video-level-filters">
-            <button type="button" data-vid-level="A1" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">🌱 A1</button>
-            <button type="button" data-vid-level="A2" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🧱 A2</button>
-            <button type="button" data-vid-level="B1" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🗣️ B1</button>
-            <button type="button" data-vid-level="B2" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">💼 B2</button>
-            <button type="button" data-vid-level="C1" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🎓 C1</button>
-            <button type="button" data-vid-level="C2" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">👑 C2</button>
+            <button type="button" data-vid-level="A1" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white"> A1</button>
+            <button type="button" data-vid-level="A2" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"> A2</button>
+            <button type="button" data-vid-level="B1" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"> B1</button>
+            <button type="button" data-vid-level="B2" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"> B2</button>
+            <button type="button" data-vid-level="C1" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"> C1</button>
+            <button type="button" data-vid-level="C2" class="vid-level-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"> C2</button>
             <button type="button" data-vid-level="all" class="vid-level-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200">كل المستويات (18 درس استماع)</button>
-            <button type="button" id="btn-jump-yt-courses-from-stage5" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-red-600 hover:bg-red-700 text-white shadow-sm transition">▶️ كورسات اليوتيوب (الجامعة الأمريكية & Listening)</button>
+            <button type="button" id="btn-jump-yt-courses-from-stage5" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-red-600 hover:bg-red-700 text-white shadow-sm transition">▶ كورسات اليوتيوب (الجامعة الأمريكية & Listening)</button>
           </div>
         </div>
 
@@ -5595,19 +5595,19 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               <div class="p-4 bg-slate-900 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" id="btn-vid-play-all" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow transition flex items-center gap-1.5">
-                    <span id="vid-play-icon">▶️</span>
+                    <span id="vid-play-icon">▶</span>
                     <span id="vid-play-label">تشغيل الدرس كاملاً بالصوت (استماع)</span>
                   </button>
                   <button type="button" id="btn-vid-listen-scene" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
-                    🔊 سماع المشهد الحالي
+                    سماع المشهد الحالي
                   </button>
                   <button type="button" id="btn-vid-listen-slow" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-indigo-200 text-xs font-bold transition">
-                    🐢 سماع ببطء
+                    سماع ببطء
                   </button>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <button type="button" id="btn-vid-prev-scene" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">السابق</button>
-                  <button type="button" id="btn-vid-next-scene" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">المشهد التالي ⬅️</button>
+                  <button type="button" id="btn-vid-next-scene" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">المشهد التالي </button>
                 </div>
               </div>
             </div>
@@ -5617,7 +5617,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               <!-- Box 1: Speaking & Pronunciation Practice -->
               <div class="bg-indigo-50/70 rounded-2xl p-4 sm:p-5 border border-indigo-200 space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold text-indigo-800 bg-indigo-100 px-2.5 py-0.5 rounded-md">🗣️ تدريب التحدث (Speaking)</span>
+                  <span class="text-xs font-extrabold text-indigo-800 bg-indigo-100 px-2.5 py-0.5 rounded-md"> تدريب التحدث (Speaking)</span>
                   <span class="text-[11px] text-indigo-600 font-bold">انطق الجملة بصوتك</span>
                 </div>
                 <p class="text-xs text-slate-700 leading-relaxed">
@@ -5626,11 +5626,11 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                 </p>
                 <div class="flex flex-wrap gap-2">
                   <button type="button" id="btn-vid-start-speaking" class="flex-1 py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
-                    <span>🎙️</span>
+                    <span></span>
                     <span id="vid-mic-btn-label">تحدث بالمايك واختبر نطقك</span>
                   </button>
                   <button type="button" id="btn-vid-self-practiced" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                    ✅ نطقتها بنفسي
+                    نطقتها بنفسي
                   </button>
                 </div>
                 <div id="vid-speaking-feedback" class="hidden p-2.5 rounded-xl text-xs font-bold"></div>
@@ -5639,8 +5639,8 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               <!-- Box 2: Quick Hearing / Listening Quiz for Current Video -->
               <div class="bg-amber-50/70 rounded-2xl p-4 sm:p-5 border border-amber-200 space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-md">🎧 اختبار الاستماع (Hearing Check)</span>
-                  <button type="button" id="btn-vid-quiz-listen" class="text-xs font-extrabold text-indigo-700 hover:underline">🔊 اسمع السؤال</button>
+                  <span class="text-xs font-extrabold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-md"> اختبار الاستماع (Hearing Check)</span>
+                  <button type="button" id="btn-vid-quiz-listen" class="text-xs font-extrabold text-indigo-700 hover:underline"> اسمع السؤال</button>
                 </div>
                 <p id="vid-quiz-question" class="text-xs sm:text-sm font-extrabold text-slate-900"></p>
                 <div id="vid-quiz-options" class="space-y-1.5"></div>
@@ -5663,7 +5663,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           </div>
           <!-- Quiz Level Selector -->
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="switchTab('exams')" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold shadow-sm transition">📝 افتح قائمة الـ 15 امتحان لكل مستوى (15 سؤال/امتحان)</button>
+            <button type="button" onclick="switchTab('exams')" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold shadow-sm transition">افتح قائمة الـ 15 امتحان لكل مستوى (15 سؤال/امتحان)</button>
             <div class="flex flex-wrap gap-1.5" id="quiz-cat-buttons">
             <!-- Rendered by JS -->
           </div>
@@ -5737,7 +5737,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           <div class="space-y-3">
             <div class="flex items-center justify-between">
               <h4 class="text-base sm:text-lg font-extrabold text-slate-900">📋 نموذج تصحيح الإجابات التفصيلي ومراجعة الأخطاء</h4>
-              <span class="text-xs text-slate-500 font-semibold">اضغط على 🔊 لسماع النطق الصحيح</span>
+              <span class="text-xs text-slate-500 font-semibold">اضغط على لسماع النطق الصحيح</span>
             </div>
             <div id="quiz-correction-list" class="space-y-3">
               <!-- Populated dynamically by JS -->
@@ -5756,15 +5756,15 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               <span class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">كلمات أساسية (حسب التكرار)</span>
               <span id="w5000-mastered-pill" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">تم إتقان: 0 / … كلمة</span>
             </div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">📘 موسوعة أهم كلمات اللغة الإنجليزية (مرتبة حسب المستويات والموضوعات)</h2>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">موسوعة أهم كلمات اللغة الإنجليزية (مرتبة حسب المستويات والموضوعات)</h2>
             <p class="text-xs sm:text-sm text-slate-600">تصفّح الكلمات الأكثر استخداماً في الحياة اليومية والعمل والدراسة الأكاديمية (100 جزء × 50 كلمة لكل جزء) مع النطق الصوتي والترجمة والأمثلة.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-w5000-random" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition">
-              🎲 جزء عشوائي
+              جزء عشوائي
             </button>
             <button type="button" id="btn-w5000-mark-page" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
-              ✅ إتقان كلمات هذه الصفحة
+              إتقان كلمات هذه الصفحة
             </button>
           </div>
         </div>
@@ -5808,10 +5808,10 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-4">
           <div class="space-y-1">
             <div class="inline-flex flex-wrap items-center gap-2">
-              <span id="stage-sent-level-badge" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black">🗣️ مرحلة الجمل الخاصة بالمستوى المحدد (A1)</span>
+              <span id="stage-sent-level-badge" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black">مرحلة الجمل الخاصة بالمستوى المحدد (A1)</span>
               <span id="stage-sent-level-progress-pill" class="px-3 py-1 rounded-lg bg-white/10 text-amber-300 border border-amber-300/30 text-xs font-extrabold">جمل المستوى المخصصة للإتقان</span>
             </div>
-            <h2 id="stage-sent-heading" class="text-xl sm:text-2xl font-extrabold text-white mt-1">🗣️ مرحلة الجمل: إتقان جميع الجمل الخاصة بمستواك المحدد (الجمل المحورية + جمل المستوى من الـ 5000 جملة)</h2>
+            <h2 id="stage-sent-heading" class="text-xl sm:text-2xl font-extrabold text-white mt-1">مرحلة الجمل: إتقان جميع الجمل الخاصة بمستواك المحدد (الجمل المحورية + جمل المستوى من الـ 5000 جملة)</h2>
             <p class="text-xs sm:text-sm text-emerald-100">تم تخصيص هذه المرحلة لعرض الجمل الخاصة بمستواك الحالي فقط بالترتيب (أولاً الجمل التأسيسية المحورية للمستوى، ثم جميع جمل المواقف الحياتية الخاصة بهذا المستوى من موسوعة الـ 5000 جملة) حتى تتقن جمل مستواك بالكامل دون تشتت. الموسوعة مبنية على 100 نمط أساسي × 50 موقف حياتي = 5000 جملة تطبيقية.</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5" id="stage-sent-top-level-pills">
@@ -5835,10 +5835,10 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div class="space-y-1">
             <div class="inline-flex flex-wrap items-center gap-2">
-              <span id="s5000-active-level-tag" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">🗣️ ثانياً: جمل المستوى الحالي من موسوعة الـ 5000 جملة</span>
+              <span id="s5000-active-level-tag" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">ثانياً: جمل المستوى الحالي من موسوعة الـ 5000 جملة</span>
               <span id="s5000-mastered-pill" class="px-3 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-xs font-extrabold">تم إتقان: 0 / 5000 جملة</span>
             </div>
-            <h2 id="s5000-main-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">🗣️ جمل الحياة الواقعية والمواقف اليومية الخاصة بالمستوى المحدد (موسوعة الـ 5000 جملة)</h2>
+            <h2 id="s5000-main-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">جمل الحياة الواقعية والمواقف اليومية الخاصة بالمستوى المحدد (موسوعة الـ 5000 جملة)</h2>
             <p class="text-xs sm:text-sm text-slate-600">تصفّح واحفظ الجمل المخصصة لمستواك الحالي في كافة المواقف اليومية (التعارف، الشارع، المطاعم، السفر والمطار، التسوق، الطبيب، العمل، الهاتف، المشاعر) مع النطق العادي والبطيء والترجمة.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -5896,7 +5896,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
         <div class="space-y-1">
           <div class="inline-flex flex-wrap items-center gap-2">
-            <span class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-extrabold">▶️ كورس الامريكان اكسنت • ME Learning</span>
+            <span class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-extrabold">كورس الامريكان اكسنت • ME Learning</span>
             <span id="aa-course-count-pill" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">24 حلقة كاملة</span>
           </div>
           <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">🇺🇸 كورس الامريكان اكسنت</h2>
@@ -5932,10 +5932,10 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div class="space-y-1">
             <div class="inline-flex flex-wrap items-center gap-2">
-              <span class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold">▶️ مكتبة كورسات اليوتيوب الكاملة • ME Learning</span>
+              <span class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold">مكتبة كورسات اليوتيوب الكاملة • ME Learning</span>
               <span id="yt-total-progress-pill" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">7 كورسات كاملة (بما فيها كورس American Accent) • جميع الفيديوهات والحلقات بالترتيب</span>
             </div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">🎬 كورسات اليوتيوب الشاملة (كل كورس يحتوي على جميع فيديوهاته وحلقاته كاملة بالترتيب)</h2>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">كورسات اليوتيوب الشاملة (كل كورس يحتوي على جميع فيديوهاته وحلقاته كاملة بالترتيب)</h2>
             <p class="text-xs sm:text-sm text-slate-600">اختر الكورس الذي تريد دراسته من البطاقات بالأسفل لتفتح لك <strong>قائمة جميع حلقات وفيديوهات هذا الكورس بالكامل</strong> بالترتيب من الحلقة الأولى حتى النهاية مع مشغل مدمج وتدريب نطق لكل حلقة.</p>
           </div>
           <!-- Course Track Filter Buttons -->
@@ -5948,7 +5948,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <div class="p-4 rounded-2xl bg-slate-900 text-white border-2 border-red-500/40 shadow-md space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold">🎬 قائمة الكورسات المنظمة</span>
+              <span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold">قائمة الكورسات المنظمة</span>
               <span class="text-xs sm:text-sm font-extrabold text-amber-300">اختر الكورس والحلقة لفتح الفيديو الكامل مباشرة:</span>
             </div>
             <button type="button" id="btn-yt-toggle-cards-grid" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold border border-white/15 transition">
@@ -6011,7 +6011,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <button type="button" id="btn-yt-playmode-episode" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-extrabold shadow-sm transition">
-                    🎬 فيديو الحلقة كاملاً
+                    فيديو الحلقة كاملاً
                   </button>
                   <button type="button" id="btn-yt-playmode-playlist" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-400/30 text-xs font-extrabold transition">
                     📺 قائمة تشغيل الكورس كاملة
@@ -6038,7 +6038,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                     ➡️ الفيديو السابق في الكورس
                   </button>
                   <button type="button" id="btn-yt-mark-completed" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition shrink-0 shadow-md">
-                    ✅ أتممت مشاهدة هذه الحلقة (+25 XP)
+                    أتممت مشاهدة هذه الحلقة (+25 XP)
                   </button>
                   <button type="button" id="btn-yt-next-ep" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">
                     الفيديو التالي في الكورس ⬅️
@@ -6549,10 +6549,10 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-interviews-play-all-track" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition">
-              🔊 استمع لأسئلة وإجابات القسم الحالي
+              استمع لأسئلة وإجابات القسم الحالي
             </button>
             <button type="button" id="btn-interviews-mark-track" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
-              ✅ إتقان جميع مقابلات هذا القسم
+              إتقان جميع مقابلات هذا القسم
             </button>
           </div>
         </div>
@@ -6600,7 +6600,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <div class="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 text-white border-2 border-sky-500/40 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">🎙️ محاكي المقابلة الشخصية التفاعلي (Mock Interview Simulator)</span>
+              <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">محاكي المقابلة الشخصية التفاعلي (Mock Interview Simulator)</span>
               <h3 class="text-lg sm:text-xl font-extrabold text-white mt-1">اختبر جاهزيتك: كيف ترد بذكاء على سؤال المحاور التالي؟</h3>
             </div>
             <span id="mock-interview-counter" class="px-3 py-1.5 rounded-xl bg-white/10 text-sky-200 text-xs font-extrabold">الموقف 1 من 8</span>
@@ -6608,7 +6608,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-amber-300">👨‍💼 سؤال المحاور (Interviewer Question):</span>
-              <button type="button" id="btn-mock-interview-speak" class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">🔊 اسمع السؤال</button>
+              <button type="button" id="btn-mock-interview-speak" class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">اسمع السؤال</button>
             </div>
             <p id="mock-interview-q-en" class="font-en text-base sm:text-lg font-extrabold text-white" dir="ltr"></p>
             <p id="mock-interview-q-ar" class="text-xs sm:text-sm text-sky-200 font-bold"></p>
@@ -6901,7 +6901,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
 
           <button type="button" data-aa-view="trainer" class="aa-view-btn p-3 sm:p-4 rounded-2xl text-right transition flex flex-col justify-between gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/15">
             <div class="flex items-center justify-between w-full">
-              <span class="text-xl sm:text-2xl">🎙️</span>
+              <span class="text-xl sm:text-2xl"></span>
               <span class="px-2 py-0.5 rounded-md bg-emerald-500/30 text-emerald-200 text-[10px] font-black">تسجيل وتقييم</span>
             </div>
             <div>
@@ -6912,7 +6912,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
 
           <button type="button" data-aa-view="exercises" class="aa-view-btn p-3 sm:p-4 rounded-2xl text-right transition flex flex-col justify-between gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/15">
             <div class="flex items-center justify-between w-full">
-              <span class="text-xl sm:text-2xl">🎯</span>
+              <span class="text-xl sm:text-2xl"></span>
               <span class="px-2 py-0.5 rounded-md bg-amber-500/30 text-amber-200 text-[10px] font-black">78 تمريناً</span>
             </div>
             <div>
@@ -6923,7 +6923,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
 
           <button type="button" data-aa-view="videos" class="aa-view-btn p-3 sm:p-4 rounded-2xl text-right transition flex flex-col justify-between gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/15">
             <div class="flex items-center justify-between w-full">
-              <span class="text-xl sm:text-2xl">🎬</span>
+              <span class="text-xl sm:text-2xl"></span>
               <span class="px-2 py-0.5 rounded-md bg-red-500/30 text-red-200 text-[10px] font-black">20 فيديو</span>
             </div>
             <div>
@@ -6936,7 +6936,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <!-- Quick Search inside American Accent + Optional Show All Button -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-1">
           <div class="flex-1">
-            <input id="aa-global-search-input" type="text" placeholder="🔍 ابحث داخل دروس وكلمات American Accent (مثل: Flap T, Wanna, Water)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-blue-400/40 text-xs text-white placeholder-slate-400 focus:border-amber-300 focus:outline-none">
+            <input id="aa-global-search-input" type="text" placeholder=" ابحث داخل دروس وكلمات American Accent (مثل: Flap T, Wanna, Water)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-blue-400/40 text-xs text-white placeholder-slate-400 focus:border-amber-300 focus:outline-none">
           </div>
           <button type="button" id="btn-aa-toggle-all-cards-grid" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-extrabold text-amber-300 border border-amber-400/30 shrink-0 transition">
             🗂️ عرض/إخفاء فهرس الـ <span data-aa-lesson-count>24</span> درساً كبطاقات
@@ -6949,7 +6949,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-4">
           <div class="space-y-1.5">
             <div class="inline-flex flex-wrap items-center gap-2">
-              <span class="px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-xs font-black">🎙️ مدرب النطق الأمريكي الذكي (American Pronunciation Trainer)</span>
+              <span class="px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-xs font-black">مدرب النطق الأمريكي الذكي (American Pronunciation Trainer)</span>
               <span id="pron-trainer-rep-badge" class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-extrabold">عدد مرات التكرار اليوم: 0</span>
               <span id="pron-trainer-best-score-badge" class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/30 text-xs font-extrabold">أفضل تقييم نطق: --%</span>
             </div>
@@ -7014,7 +7014,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" id="btn-pron-listen-very-slow" class="px-3 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition shadow">
-                  🐢 بطيء جداً (0.55x)
+                  بطيء جداً (0.55x)
                 </button>
                 <button type="button" id="btn-pron-listen-slow" class="px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-xs font-extrabold transition">
                   🚶 بطيء (0.75x)
@@ -7038,7 +7038,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                 </button>
                 <div class="flex gap-2">
                   <button type="button" id="btn-pron-play-my-voice" disabled class="flex-1 px-3 py-2 rounded-xl bg-slate-800 text-slate-400 border border-slate-700 text-xs font-extrabold transition disabled:opacity-50">
-                    ▶️ اسمع صوتي
+                    اسمع صوتي
                   </button>
                   <button type="button" id="btn-pron-compare-voices" disabled class="flex-1 px-3 py-2 rounded-xl bg-slate-800 text-slate-400 border border-slate-700 text-xs font-extrabold transition disabled:opacity-50" title="يُشغّل تسجيل صوتك ثم النطق الأمريكي الأصلي للمقارنة">
                     🔄 قارن بالأصلي
@@ -7164,10 +7164,10 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div class="space-y-1">
             <div class="inline-flex flex-wrap items-center gap-2">
-              <span class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold">▶️ القسم الثالث: كورس اليوتيوب الكامل للـ American Accent</span>
+              <span class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold">القسم الثالث: كورس اليوتيوب الكامل للـ American Accent</span>
               <span id="aa-yt-watched-badge" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">تمت مشاهدة: 0 / 20 فيديو</span>
             </div>
-            <h3 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">🎬 كورس الـ American Accent الكامل بالفيديو (جميع الحلقات بالترتيب من البداية للاحتراف)</h3>
+            <h3 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">كورس الـ American Accent الكامل بالفيديو (جميع الحلقات بالترتيب من البداية للاحتراف)</h3>
             <p class="text-xs sm:text-sm text-slate-600">شاهد جميع حلقات كورس اللهجة الأمريكية (أ. إبراهيم عادل ZAmericanEnglish + محاضرات تطبيقية على Flap T والـ Linking والـ Reductions) مباشرة هنا أو داخل قسم كورسات اليوتيوب.</p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -7222,7 +7222,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                     ➡️ الحلقة السابقة
                   </button>
                   <button type="button" id="btn-aa-yt-mark-done" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition shadow-md">
-                    ✅ أتممت مشاهدة هذه الحلقة (+25 XP)
+                    أتممت مشاهدة هذه الحلقة (+25 XP)
                   </button>
                   <button type="button" id="btn-aa-yt-next" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">
                     الحلقة التالية ⬅️
@@ -7233,7 +7233,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
 
             <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
-                <h5 class="text-sm sm:text-base font-extrabold text-slate-900">🗣️ جمل وتطبيقات النطق الأمريكي من هذه الحلقة (اضغط للاستماع):</h5>
+                <h5 class="text-sm sm:text-base font-extrabold text-slate-900">جمل وتطبيقات النطق الأمريكي من هذه الحلقة (اضغط للاستماع):</h5>
                 <span class="text-xs text-blue-700 font-bold">استماع عادي وبطيء</span>
               </div>
               <div id="aa-yt-active-ep-phrases" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -7279,7 +7279,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           </div>
 
           <div class="p-4 rounded-2xl bg-white/10 border border-white/15 space-y-1.5">
-            <span class="text-xs text-amber-300 font-bold block">✅ إجمالي الدروس والعناصر المكتملة</span>
+            <span class="text-xs text-amber-300 font-bold block">إجمالي الدروس والعناصر المكتملة</span>
             <strong id="sd-kpi-completed-total" class="text-xl sm:text-2xl font-black text-white block">0 درس مكتمل</strong>
             <span id="sd-kpi-xp-total" class="text-xs text-amber-200 font-bold block">نقاط الخبرة: 0 XP ⭐</span>
           </div>
@@ -7325,7 +7325,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                 <h3 class="text-base sm:text-lg font-black text-slate-900">🏆 سجل نتائج الاختبارات والامتحانات</h3>
                 <p class="text-xs text-slate-500">جميع نتائجك في اختبار تحديد المستوى، اختبارات المستويات، والامتحانات الـ 90:</p>
               </div>
-              <button type="button" data-tab-jump="exams" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition">📝 بنك الامتحانات</button>
+              <button type="button" data-tab-jump="exams" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition">بنك الامتحانات</button>
             </div>
             <div id="sd-test-results-list" class="space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar pr-1"></div>
           </div>
@@ -7535,7 +7535,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             <!-- Global Access Duration & Bulk Control Bar -->
             <div class="p-4 rounded-2xl bg-indigo-950 text-white border border-indigo-700 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div class="space-y-0.5">
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">⏱️ تحكم المدير الكامل في تشغيل وإيقاف الأكاديمية والمدة الزمنية لكل طالب</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">تحكم المدير الكامل في تشغيل وإيقاف الأكاديمية والمدة الزمنية لكل طالب</span>
                 <h5 class="text-xs sm:text-sm font-extrabold text-white">تحديد المدة الافتراضية لأي طالب جديد أو تشغيل/إيقاف جماعي لجميع الطلاب</h5>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -7543,8 +7543,8 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                 <select id="admin-default-new-student-duration" class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-300 border border-indigo-500 text-xs font-extrabold">
                   <option value="3_days_trial" selected>🎁 فترة تجريبية مجانية 3 أيام ثم تقفل الأكاديمية</option>
                   <option value="unlimited">♾️ مفتوح دائماً بلا انتهاء</option>
-                  <option value="30_min">⏱️ 30 دقيقة تجريبية</option>
-                  <option value="1_hour">⏱️ ساعة واحدة (1 Hour)</option>
+                  <option value="30_min">30 دقيقة تجريبية</option>
+                  <option value="1_hour">ساعة واحدة (1 Hour)</option>
                   <option value="1_day">📅 يوم واحد (24 ساعة)</option>
                   <option value="3_days">📅 3 أيام</option>
                   <option value="7_days">📅 أسبوع واحد (7 أيام)</option>
@@ -7557,7 +7557,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                   💾 حفظ الافتراضي
                 </button>
                 <button type="button" id="btn-admin-activate-all-students" class="px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold transition">
-                  ▶️ تشغيل الجميع
+                  تشغيل الجميع
                 </button>
                 <button type="button" id="btn-admin-pause-all-students" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">
                   ⏸️ إيقاف الجميع مؤقتاً
@@ -7582,7 +7582,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                   <input id="admin-edit-name-ar" type="text" placeholder="الاسم الكامل بالعربية" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
                 </div>
                 <div>
-                  <label class="block text-xs font-extrabold text-slate-700 mb-1">🔤 اسم الطالب بالإنجليزية:</label>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم الطالب بالإنجليزية:</label>
                   <input id="admin-edit-name-en" type="text" dir="ltr" placeholder="Student English Name" class="font-en w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
                 </div>
                 <div>
@@ -7612,7 +7612,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               <!-- Student Access Control & Custom Duration Box inside Editor -->
               <div class="p-4 rounded-2xl bg-indigo-50/90 border-2 border-indigo-200 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h6 class="text-xs sm:text-sm font-extrabold text-indigo-950">⏱️ التحكم في حالة الأكاديمية عند هذا الطالب ومدة التفعيل الزمنية:</h6>
+                  <h6 class="text-xs sm:text-sm font-extrabold text-indigo-950">التحكم في حالة الأكاديمية عند هذا الطالب ومدة التفعيل الزمنية:</h6>
                   <span id="admin-edit-current-access-pill" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">🟢 مفعّل ونشط</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -7628,7 +7628,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                     <div class="flex gap-1.5">
                       <input id="admin-edit-duration-value" type="number" min="1" value="30" class="font-en w-20 px-2 py-2 rounded-xl border border-indigo-300 bg-white text-xs font-extrabold" placeholder="المدة" />
                       <select id="admin-edit-duration-unit" class="flex-1 px-2 py-2 rounded-xl border border-indigo-300 bg-white text-xs font-extrabold">
-                        <option value="keep_current">⏱️ الاحتفاظ بوقت الانتهاء الحالي</option>
+                        <option value="keep_current">الاحتفاظ بوقت الانتهاء الحالي</option>
                         <option value="unlimited">♾️ مفتوح دائماً بلا انتهاء</option>
                         <option value="minutes">دقيقة (Minutes)</option>
                         <option value="hours">ساعة (Hours)</option>
@@ -7769,7 +7769,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                   <option value="american">🇺🇸 درس American Accent جديد</option>
                   <option value="vocab">🗂️ كلمة / مفردة جديدة (Vocabulary)</option>
                   <option value="daily">📅 جملة تدريب يومية جديدة (Daily Sentence)</option>
-                  <option value="ytvideo">🎬 فيديو يوتيوب جديد (YouTube Episode)</option>
+                  <option value="ytvideo">فيديو يوتيوب جديد (YouTube Episode)</option>
                   <option value="quiz">🏆 سؤال اختبار جديد (Quiz Question)</option>
                 </select>
               </div>
@@ -7806,7 +7806,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <span class="text-xs text-emerald-300 font-bold">✅ يتم دمج أي درس تضيفه هنا فوراً في قوائم الأكاديمية ويبقى محفوظاً دائماً بدون تعديل الكود.</span>
+              <span class="text-xs text-emerald-300 font-bold">يتم دمج أي درس تضيفه هنا فوراً في قوائم الأكاديمية ويبقى محفوظاً دائماً بدون تعديل الكود.</span>
               <button type="button" id="btn-admin-cms-add-save" class="px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition">
                 ➕ إضافة وحفظ الدرس في الأكاديمية فوراً
               </button>
@@ -7917,17 +7917,17 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <div class="space-y-2">
           <span class="text-xs font-black text-indigo-700 block">📚 مراحل الدراسة الأساسية للمستوى:</span>
           <div class="grid grid-cols-2 gap-2">
-                        <button type="button" data-mobile-tab="alphabet" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🔤 1. الصوتيات</button>
+                        <button type="button" data-mobile-tab="alphabet" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">1. الصوتيات</button>
             <button type="button" data-mobile-tab="vocab" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🗂️ 2. الكلمات</button>
             <button type="button" data-mobile-tab="grammar" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🧩 3. القواعد</button>
-            <button type="button" data-mobile-tab="sentences5000" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🗣️ 4. الجمل</button>
+            <button type="button" data-mobile-tab="sentences5000" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">4. الجمل</button>
             <button type="button" data-mobile-tab="dialogues" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">💬 5. المحادثات</button>
             <button type="button" data-mobile-tab="stories" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">📖 6. القصص</button>
             <button type="button" data-mobile-tab="books" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">📕 7. الكتب</button>
-            <button type="button" data-mobile-tab="videos" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🎬 8. الاستماع</button>
-            <button type="button" data-mobile-tab="exams" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">📝 9. الامتحانات</button>
+            <button type="button" data-mobile-tab="videos" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">8. الاستماع</button>
+            <button type="button" data-mobile-tab="exams" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">9. الامتحانات</button>
             <button type="button" data-mobile-tab="quiz" class="p-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-right">🏆 10. الاختبار</button>
-            <button type="button" data-mobile-tab="ytcourses" class="p-2.5 rounded-xl bg-red-50 text-red-900 text-xs font-extrabold text-right">▶️ كورسات اليوتيوب</button>
+            <button type="button" data-mobile-tab="ytcourses" class="p-2.5 rounded-xl bg-red-50 text-red-900 text-xs font-extrabold text-right">كورسات اليوتيوب</button>
             <button type="button" data-mobile-tab="allgrammar" class="p-2.5 rounded-xl bg-emerald-50 text-emerald-900 text-xs font-extrabold text-right">⚖️ موسوعة القواعد</button>
             <button type="button" data-mobile-tab="words5000" class="p-2.5 rounded-xl bg-indigo-50 text-indigo-900 text-xs font-bold text-right">📘 أهم الكلمات</button>
             <button type="button" data-mobile-tab="dialogues5000" class="p-2.5 rounded-xl bg-sky-50 text-sky-900 text-xs font-bold text-right">👔 المقابلات الشخصية</button>
@@ -7939,7 +7939,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       </div>
 
       <button type="button" id="btn-mobile-drawer-resume" class="w-full py-3 rounded-2xl bg-emerald-600 text-white text-xs font-black shadow-lg">
-        ▶️ أكمل من حيث توقفت
+        أكمل من حيث توقفت
       </button>
     </div>
   </div>
@@ -9804,8 +9804,8 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           if (showFeedbackToast) {
             showToast(
               newCount > 0
-                ? `✅ تم جلب وإظهار ${newCount} حساب طالب جديد في جدول تحكم المدير!`
-                : `✅ جميع الحسابات المسجلة (${Object.keys(localDb).length} حساب) ظاهرة أمامك في جدول تحكم المدير!`,
+                ? `تم جلب وإظهار ${newCount} حساب طالب جديد في جدول تحكم المدير!`
+                : `جميع الحسابات المسجلة (${Object.keys(localDb).length} حساب) ظاهرة أمامك في جدول تحكم المدير!`,
               'success'
             );
           }
@@ -9819,7 +9819,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         statusBadge.textContent = `🟢 نشط (${Object.keys(localDb).length} حساب) ✓`;
       }
       if (showFeedbackToast) {
-        showToast(`✅ تم تحديث جدول تحكم المدير (${Object.keys(localDb).length} طالب مسجل).`, 'success');
+        showToast(`تم تحديث جدول تحكم المدير (${Object.keys(localDb).length} طالب مسجل).`, 'success');
       }
     }
 
@@ -10750,7 +10750,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       if (bridge) {
         try {
           bridge.speak(String(text), Number(rate) || 1);
-          showToast('🔊 ' + text, 'info');
+          showToast('' + text, 'info');
           return;
         } catch (e) {}
       }
@@ -10779,7 +10779,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               };
               synth.speak(utter);
               try {
-                if (!document.body.classList.contains('me-tab-lesson')) showToast('🔊 جاري النطق: "' + text + '"', 'info');
+                if (!document.body.classList.contains('me-tab-lesson')) showToast('جاري النطق: "' + text + '"', 'info');
               } catch (e) {}
             } catch (e) {
               playChime('click');
@@ -11050,8 +11050,8 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       const vidStage = meta.stages.find(s => s.tab === 'videos') || meta.stages[7];
       const s5Badge = document.getElementById('stage5-level-badge');
       const s5Head = document.getElementById('stage5-heading');
-      if (s5Badge && vidStage) s5Badge.textContent = `🎧 المرحلة ${vidStage.num} في مستوى ${lv} (${meta.shortAr})`;
-      if (s5Head && vidStage) s5Head.textContent = `🎧🗣️ ${vidStage.title}`;
+      if (s5Badge && vidStage) s5Badge.textContent = `المرحلة ${vidStage.num} في مستوى ${lv} (${meta.shortAr})`;
+      if (s5Head && vidStage) s5Head.textContent = `${vidStage.title}`;
 
       const quizStage = meta.stages.find(s => s.tab === 'quiz') || meta.stages[9];
       const s6Badge = document.getElementById('stage6-level-badge');
@@ -11980,7 +11980,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                     renderLevelPhonetics();
                   } else {
                     fbEl.className = 'text-xs font-extrabold text-emerald-700';
-                    fbEl.textContent = `✅ صح — ${idx} من ${check.items.length}`;
+                    fbEl.textContent = `صح — ${idx} من ${check.items.length}`;
                     askItem();
                   }
                 } else {
@@ -12119,7 +12119,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               <p class="text-[11px] text-slate-500">${d.exPron} (${d.exAr})</p>
             </div>
             <button type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition shrink-0">
-              🔊 استمع
+              استمع
             </button>
           </div>
         `;
@@ -12331,7 +12331,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[11px] font-extrabold">جملة ${activeLv} #${idx + 1} • ${sObj.usage}</span>
-                ${isSentDone ? '<span class="text-xs font-extrabold text-emerald-400">✅ متقنة</span>' : ''}
+                ${isSentDone ? '<span class="text-xs font-extrabold text-emerald-400">متقنة</span>' : ''}
               </div>
               <p class="font-en text-sm sm:text-base font-extrabold text-white" dir="ltr">${sObj.en}</p>
               <p class="text-xs text-amber-300 font-bold">النطق: ${sObj.pron}</p>
@@ -12344,7 +12344,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               <button type="button" class="btn-master-lv-sent py-2 px-3.5 rounded-xl ${
                 isSentDone ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
               } text-xs font-extrabold transition">
-                ${isSentDone ? '✅ أتقنت الجملة' : '✔️ حفظت الجملة (+10 XP)'}
+                ${isSentDone ? 'أتقنت الجملة' : '✔️ حفظت الجملة (+10 XP)'}
               </button>
             </div>
           `;
@@ -12463,7 +12463,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             <button type="button" class="btn-s2w5k-master py-2 px-3 rounded-xl ${
               isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 hover:bg-emerald-600 hover:text-white text-slate-700'
             } text-xs font-bold transition">
-              ${isDone ? '✅ متقنة' : '✔️ حفظتها'}
+              ${isDone ? 'متقنة' : '✔️ حفظتها'}
             </button>
           </div>
         `;
@@ -13023,7 +13023,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       const iconEl = document.getElementById('vid-play-icon');
       const labelEl = document.getElementById('vid-play-label');
       const avatarEl = document.getElementById('vid-avatar-box');
-      if (iconEl) iconEl.textContent = '▶️';
+      if (iconEl) iconEl.textContent = '▶';
       if (labelEl) {
         var curVid = null;
         try { curVid = VIDEO_LESSONS_DATA.find(function (v) { return v.id === state.activeVideoId; }) || null; } catch (e) {}
@@ -13061,7 +13061,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             /* The curriculum lives on the server now. Until it lands the stage says so and asks for
                it again, instead of hiding itself and reading as "nothing here". */
             lisHost.style.display = '';
-            lisHost.innerHTML = '<div class="mc-empty"><span class="mc-empty-ico">🎧</span>' +
+            lisHost.innerHTML = '<div class="mc-empty"><span class="mc-empty-ico">◌</span>' +
               '<b>بنجهّز دروس الاستماع…</b>' +
               '<span>المحتوى بيتحمّل من سيرفر الأكاديمية. لو طولت ثانية، اضغط على المرحلة تاني.</span></div>';
             try { if (window.ME_PACKS && ME_PACKS.sync) ME_PACKS.sync(); } catch (e2) {}
@@ -13098,16 +13098,16 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           }`;
           itemBtn.innerHTML = `
             <div class="flex items-start gap-2.5">
-              <span class="text-2xl mt-0.5">${v.emoji}</span>
+              <span class="text-[11px] font-black mt-0.5">${(v.scenes || []).length} مشهد</span>
               <div>
                 <div class="flex items-center gap-1.5">
                   <span class="font-en text-[10px] font-extrabold px-2 py-0.5 rounded ${isSelected ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-800'}">${v.level}</span>
-                  <span class="font-en text-[11px] ${isSelected ? 'text-indigo-200' : 'text-slate-400'}">${meVidHasFilm(v) ? '⏱️ ' + v.duration : '🎧 استماع'}</span>
+                  <span class="font-en text-[11px] ${isSelected ? 'text-indigo-200' : 'text-slate-400'}">${meVidHasFilm(v) ? v.duration : 'استماع'}</span>
                 </div>
                 <h4 class="text-xs sm:text-sm font-extrabold mt-1 leading-snug">${v.title}</h4>
               </div>
             </div>
-            <span class="text-xs shrink-0">${isDone ? '✅' : '▶️'}</span>
+            <span class="text-xs shrink-0">${isDone ? 'تم' : '▶'}</span>
           `;
           itemBtn.addEventListener('click', () => {
             stopVideoAutoPlay();
@@ -13125,12 +13125,25 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       const safeSceneIdx = Math.min(activeVid.scenes.length - 1, Math.max(0, state.activeSceneIdx));
       state.activeSceneIdx = safeSceneIdx;
       const scene = activeVid.scenes[safeSceneIdx];
+      /* Course 8: the listened flag must be reachable with no voice at all. Seeing every scene of the
+         lesson counts the same as the audio reaching the end, so a silent WebView can still get there. */
+      try {
+        state.vidScenesSeen = state.vidScenesSeen || {};
+        const seenMap = state.vidScenesSeen[activeVid.id] = state.vidScenesSeen[activeVid.id] || {};
+        const wasListened = !!state.mastered['vidlistened_' + activeVid.id];
+        seenMap[safeSceneIdx] = true;
+        if (!wasListened && Object.keys(seenMap).length >= activeVid.scenes.length) {
+          state.mastered['vidlistened_' + activeVid.id] = true;
+          saveProgress();
+          showToast('شوفت كل مشاهد الدرس — دلوقتي اختبر نفسك', 'info');
+        }
+      } catch (e) {}
 
       document.getElementById('vid-stage-level-badge').textContent = `المستوى ${activeVid.level}`;
       document.getElementById('vid-stage-title').textContent = activeVid.title;
       document.getElementById('vid-play-label').textContent = meVidPlayLabel(activeVid);
       document.getElementById('vid-scene-counter').textContent = `المشهد ${safeSceneIdx + 1} من ${activeVid.scenes.length}`;
-      document.getElementById('vid-avatar-box').textContent = scene.avatar;
+      document.getElementById('vid-avatar-box').textContent = String(safeSceneIdx + 1);
       document.getElementById('vid-speaker-role').textContent = scene.role;
       document.getElementById('vid-scene-context').textContent = scene.context;
       document.getElementById('vid-caption-en').textContent = scene.en;
@@ -13157,31 +13170,73 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         });
       }
 
-      document.getElementById('vid-quiz-question').textContent = activeVid.quizQ;
+      /* Course 8: the lesson's own question first, then two derived from its scenes, so a card is
+         earned by understanding the lesson rather than by letting the player run to the end. */
+      var __vqItems = [];
+      (function () {
+        if (activeVid.quizQ && activeVid.quizOpts) {
+          __vqItems.push({ q: activeVid.quizQ, opts: activeVid.quizOpts.slice(), ans: activeVid.quizAns || 0 });
+        }
+        var other = (VIDEO_LESSONS_DATA.find(function (v) { return v.id !== activeVid.id && v.level === activeVid.level; }) || VIDEO_LESSONS_DATA.find(function (v) { return v.id !== activeVid.id; }) || null);
+        var otherScene = other && other.scenes && other.scenes[0] ? other.scenes[0] : null;
+        var sc = activeVid.scenes || [];
+        [0, 1].forEach(function (k) {
+          var line = sc[k];
+          if (!line || !line.en || !line.ar) return;
+          var wrongAr = otherScene && otherScene.ar && otherScene.ar !== line.ar ? otherScene.ar : 'معنى مختلف تماماً';
+          __vqItems.push({ q: line.en, hint: 'اختار المعنى الصح للجملة', opts: [line.ar, wrongAr], ans: 0 });
+        });
+      })();
+
       const qOptsEl = document.getElementById('vid-quiz-options');
       const qFbEl = document.getElementById('vid-quiz-feedback');
-      qFbEl.className = 'hidden';
-      qOptsEl.innerHTML = '';
-      activeVid.quizOpts.forEach((opt, oIdx) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'w-full text-right px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-200 text-xs font-bold text-slate-800 transition flex items-center justify-between';
-        b.innerHTML = `<span>${opt}</span><span class="vid-q-mark"></span>`;
-        b.addEventListener('click', () => {
-          if (oIdx === activeVid.quizAns) {
-            qFbEl.className = 'p-2.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 block';
-            qFbEl.textContent = '🎉 إجابة صحيحة! أتقنت استماع هذا الدرس بنجاح.';
-            markItemMastered('vid_' + activeVid.id, 20, `أتقنت استماع الدرس (${activeVid.level})`);
-            renderVideoModule();
-            renderLevelSelectorUI();
-          } else {
-            playChime('error');
-            qFbEl.className = 'p-2.5 rounded-xl text-xs font-extrabold bg-rose-100 text-rose-900 border border-rose-300 block';
-            qFbEl.textContent = 'حاول مرة أخرى! استمع للمشهد وركز في المعنى.';
-          }
+      const qTextEl = document.getElementById('vid-quiz-question');
+      var __vqIdx = 0, __vqMsg = '';
+      function drawVidQuiz() {
+        var it = __vqItems[__vqIdx];
+        if (!it) return;
+        qTextEl.textContent = (it.hint ? it.hint + ' (' + (__vqIdx + 1) + ' من ' + __vqItems.length + ') — ' : '') + it.q;
+        qOptsEl.innerHTML = '';
+        qFbEl.className = 'hidden';
+        if (__vqMsg) {
+          qFbEl.className = __vqMsg.charAt(0) === '✗'
+            ? 'p-2.5 rounded-xl text-xs font-extrabold bg-rose-100 text-rose-900 border border-rose-300 block'
+            : 'p-2.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 block';
+          qFbEl.textContent = __vqMsg;
+        }
+        it.opts.forEach((opt, oIdx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-full text-right px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-200 text-xs font-bold text-slate-800 transition';
+          b.innerHTML = `<span>${opt}</span><span class="vid-q-mark"></span>`;
+          b.addEventListener('click', () => {
+            if (oIdx === it.ans) {
+              __vqIdx += 1;
+              if (__vqIdx >= __vqItems.length) {
+                markItemMastered('vid_' + activeVid.id, 20, `أتقنت استماع الدرس (${activeVid.level})`);
+                renderVideoModule();
+                renderLevelSelectorUI();
+              } else { __vqMsg = '✓ صح — ' + __vqIdx + ' من ' + __vqItems.length; drawVidQuiz(); }
+            } else {
+              playChime('error');
+              __vqMsg = '✗ لأ، استمع للمشهد تاني وجرّب';
+              drawVidQuiz();
+            }
+          });
+          qOptsEl.appendChild(b);
         });
-        qOptsEl.appendChild(b);
-      });
+      }
+      if (!__vqItems.length) {
+        qTextEl.textContent = '';
+        qOptsEl.innerHTML = '';
+      } else if (!state.mastered['vidlistened_' + activeVid.id]) {
+        const __seen = (state.vidScenesSeen && state.vidScenesSeen[activeVid.id]) || {};
+        qTextEl.textContent = `اقرأ أو اتنقّل بين مشاهد الدرس الأول (${Object.keys(__seen).length} من ${activeVid.scenes.length} مشهد)، وبعدها يفتح الاختبار.`;
+        qOptsEl.innerHTML = '';
+        qFbEl.className = 'hidden';
+      } else {
+        drawVidQuiz();
+      }
     }
 
     // ==================== STAGE 6: INTERACTIVE QUIZ BY LEVEL ====================
@@ -13275,12 +13330,12 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <span class="text-[11px] font-extrabold px-2 py-0.5 rounded ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
-                    ${isCorrect ? '✅ إجابة صحيحة' : '❌ إجابة خاطئة'} • سؤال ${qIdx + 1} (${itemQ.level})
+                    ${isCorrect ? 'إجابة صحيحة' : '❌ إجابة خاطئة'} • سؤال ${qIdx + 1} (${itemQ.level})
                   </span>
                   <h5 class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">${itemQ.title}</h5>
                 </div>
                 <button type="button" class="btn-corr-speak px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0">
-                  🔊 النطق
+                  النطق
                 </button>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -13737,12 +13792,12 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
             <button type="button" class="btn-w5k-speak flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-              🔊 نطق الكلمة
+              نطق الكلمة
             </button>
             <button type="button" class="btn-w5k-master py-2 px-3 rounded-xl ${
               isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 hover:bg-emerald-600 hover:text-white text-slate-700'
             } text-xs font-bold transition">
-              ${isDone ? '✅ متقنة' : '✔️ حفظتها'}
+              ${isDone ? 'متقنة' : '✔️ حفظتها'}
             </button>
           </div>
         `;
@@ -14007,7 +14062,7 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
       const s5kTag = document.getElementById('s5000-active-level-tag');
       if (s5kTag) {
         s5kTag.textContent = state.s5000Level === 'all'
-          ? '🗣️ عرض جميع المستويات (5000 جملة)'
+          ? 'عرض جميع المستويات (5000 جملة)'
           : `ثانياً: جمل مستوى ${currentLv} من موسوعة الـ 5000 جملة`;
       }
       const s5kMainHead = document.getElementById('s5000-main-heading');
@@ -14053,7 +14108,7 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold">جملة ${currentLv} الأساسية #${idx + 1} • ${sObj.usage}</span>
-                ${isSentDone ? '<span class="text-xs font-extrabold text-emerald-400">✅ متقنة</span>' : ''}
+                ${isSentDone ? '<span class="text-xs font-extrabold text-emerald-400">متقنة</span>' : ''}
               </div>
               <p class="font-en text-sm sm:text-base font-extrabold text-white" dir="ltr">${sObj.en}</p>
               <p class="text-xs text-amber-300 font-bold">النطق: ${sObj.pron}</p>
@@ -14253,7 +14308,7 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
                 <span class="font-en text-[10px] font-extrabold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">${item.level}</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">${item.cat}</span>
               </div>
-              ${isDone ? '<span class="text-[11px] font-extrabold text-emerald-700">✅ متقنة</span>' : ''}
+              ${isDone ? '<span class="text-[11px] font-extrabold text-emerald-700">متقنة</span>' : ''}
             </div>
             <p class="font-en text-sm sm:text-base font-extrabold text-slate-900 pt-1">${item.en}</p>
             <p class="text-xs font-bold text-indigo-600">النطق: ${item.pron}</p>
@@ -14269,7 +14324,7 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
             <button type="button" class="btn-s5k-master py-2 px-3 rounded-xl ${
               isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-600 hover:bg-emerald-700 text-white'
             } text-xs font-bold transition">
-              ${isDone ? '✅ محفوظة' : '✔️ أتقنتها'}
+              ${isDone ? 'محفوظة' : '✔️ أتقنتها'}
             </button>
           </div>
         `;
@@ -15272,14 +15327,14 @@ var PERSONAL_INTERVIEWS_DATA = [];   /* the 30 interview questions live in data/
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2.5">
               <span class="px-3 py-1 rounded-full bg-sky-600 text-white text-xs font-extrabold">${item.badge}</span>
-              ${isDone ? '<span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">✅ متقن</span>' : '<span class="text-[11px] font-bold text-slate-400">سؤال وإجابة نموذجية</span>'}
+              ${isDone ? '<span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">متقن</span>' : '<span class="text-[11px] font-bold text-slate-400">سؤال وإجابة نموذجية</span>'}
             </div>
 
             <!-- Interviewer Question Box -->
             <div class="p-3.5 rounded-2xl bg-slate-900 text-white space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-extrabold text-amber-300">👨‍💼 سؤال المحاور (Interviewer Question):</span>
-                <button type="button" class="btn-int-speak-q px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">🔊 نطق السؤال</button>
+                <button type="button" class="btn-int-speak-q px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">نطق السؤال</button>
               </div>
               <p class="font-en text-sm sm:text-base font-extrabold text-white" dir="ltr">${item.qEn}</p>
               <p class="text-xs text-sky-300 font-bold">النطق: ${item.qPron}</p>
@@ -15294,11 +15349,11 @@ var PERSONAL_INTERVIEWS_DATA = [];   /* the 30 interview questions live in data/
             <!-- Model Answer Box -->
             <div class="p-3.5 rounded-2xl bg-emerald-50/80 border-2 border-emerald-300 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-emerald-900">✅ الإجابة النموذجية القوية (Model Answer):</span>
-                <button type="button" class="btn-int-speak-ans px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">🔊 اسمع الإجابة</button>
+                <span class="text-xs font-extrabold text-emerald-900">الإجابة النموذجية القوية (Model Answer):</span>
+                <button type="button" class="btn-int-speak-ans px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">اسمع الإجابة</button>
               </div>
               <p class="font-en text-xs sm:text-sm font-extrabold text-slate-900 leading-relaxed" dir="ltr">"${item.ansEn}"</p>
-              <p class="text-xs text-indigo-700 font-bold leading-relaxed">🗣️ <strong>النطق بالعربي:</strong> ${item.ansPron}</p>
+              <p class="text-xs text-indigo-700 font-bold leading-relaxed"><strong>النطق بالعربي:</strong> ${item.ansPron}</p>
               <p class="text-xs text-emerald-950 font-semibold leading-relaxed">🇸🇦 <strong>الترجمة:</strong> ${item.ansAr}</p>
             </div>
 
@@ -15310,12 +15365,12 @@ var PERSONAL_INTERVIEWS_DATA = [];   /* the 30 interview questions live in data/
 
           <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
             <button type="button" class="btn-int-speak-both flex-1 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition">
-              ▶️ استمع للسؤال والإجابة معاً
+              استمع للسؤال والإجابة معاً
             </button>
             <button type="button" class="btn-int-master py-2.5 px-4 rounded-xl ${
               isDone ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white'
             } text-xs font-extrabold transition">
-              ${isDone ? '✅ أتقنت هذا السؤال' : '✔️ أتقنت الإجابة (+15 XP)'}
+              ${isDone ? 'أتقنت هذا السؤال' : '✔️ أتقنت الإجابة (+15 XP)'}
             </button>
           </div>
         `;
@@ -15478,9 +15533,9 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
               '<span class="aa-row-title">' + meCoursesEsc(title) + '</span>' +
               (sub ? '<span class="aa-row-sub">' + meCoursesEsc(sub) + '</span>' : '') +
               '<span class="aa-row-meta">' +
-                (dur ? '<span class="mc-chip">⏱️ ' + meCoursesEsc(dur) + '</span>' : '') +
-                (own ? '<span class="mc-chip is-ours">🎬 درسنا</span>' : '') +
-                (done ? '<span class="mc-chip is-ok">✅ شاهدته</span>' : '') +
+                (dur ? '<span class="mc-chip">' + meCoursesEsc(dur) + '</span>' : '') +
+                (own ? '<span class="mc-chip is-ours">درسنا</span>' : '') +
+                (done ? '<span class="mc-chip is-ok">شاهدته</span>' : '') +
               '</span>' +
             '</span>' +
             '<span class="aa-row-play">' + (active ? '⏸' : '▶') + '</span>' +
@@ -15582,7 +15637,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
           const picked = YOUTUBE_FULL_COURSES.find(c => c.courseId === e.target.value);
           if (picked) {
             openYoutubeCourseAndScroll(picked, picked.episodes[0].id, true);
-            showToast(`🎬 تم اختيار وفتح: ${picked.shortTab}`, 'success');
+            showToast(`تم اختيار وفتح: ${picked.shortTab}`, 'success');
           }
         };
       }
@@ -15595,7 +15650,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
           const isDone = !!state.mastered['yt_' + ep.id];
           const opt = document.createElement('option');
           opt.value = ep.id;
-          opt.textContent = `${isDone ? '✅ ' : '▶️ '}حلقة ${ep.epNum} من ${activeCourseGroup.episodes.length}: ${ep.title} (${ep.duration})`;
+          opt.textContent = `${isDone ? '' : ''}حلقة ${ep.epNum} من ${activeCourseGroup.episodes.length}: ${ep.title} (${ep.duration})`;
           if (ep.id === state.activeYtCourseId) opt.selected = true;
           epSelectEl.appendChild(opt);
         });
@@ -15619,7 +15674,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
         btn.textContent = course.shortTab;
         btn.addEventListener('click', () => {
           openYoutubeCourseAndScroll(course, course.episodes[0].id, true);
-          showToast(`🎬 تم فتح كورس: ${course.shortTab}`, 'info');
+          showToast(`تم فتح كورس: ${course.shortTab}`, 'info');
         });
         trackTabsEl.appendChild(btn);
       });
@@ -15657,20 +15712,20 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
             </div>
             <div class="space-y-2 pt-2 border-t border-slate-200/70">
               <div class="flex items-center justify-between text-[11px] font-extrabold">
-                <span class="${isAct ? 'text-red-700' : 'text-slate-600'}">${isAct ? '▶️ الكورس المفتوح حالياً' : 'اضغط لفتح الكورس والفيديوهات'}</span>
+                <span class="${isAct ? 'text-red-700' : 'text-slate-600'}">${isAct ? 'الكورس المفتوح حالياً' : 'اضغط لفتح الكورس والفيديوهات'}</span>
                 <span class="text-emerald-700">${doneCount}/${course.episodes.length} (${pct}%)</span>
               </div>
               <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
                 <div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div>
               </div>
               <button type="button" class="w-full py-2 px-3 rounded-xl ${isAct ? 'bg-red-600 text-white' : 'bg-slate-900 hover:bg-red-600 text-white'} text-xs font-extrabold transition text-center shadow-sm">
-                ${isAct ? '🎬 مشاهدة حلقات الكورس الآن ▼' : '▶️ افتح الكورس وشاهد الفيديوهات كاملة'}
+                ${isAct ? 'مشاهدة حلقات الكورس الآن ▼' : 'افتح الكورس وشاهد الفيديوهات كاملة'}
               </button>
             </div>
           `;
           card.addEventListener('click', () => {
             openYoutubeCourseAndScroll(course, course.episodes[0].id, true);
-            showToast(`🎬 تم فتح كورس: ${course.shortTab} (${course.episodes.length} حلقة كاملة)`, 'success');
+            showToast(`تم فتح كورس: ${course.shortTab} (${course.episodes.length} حلقة كاملة)`, 'success');
           });
           coursesGridEl.appendChild(card);
         });
@@ -15704,7 +15759,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${isSel ? 'bg-white/20 text-white' : 'bg-red-100 text-red-800'}">حلقة ${ep.epNum} من ${activeCourseGroup.episodes.length}</span>
               <span class="font-en text-[10px] font-extrabold px-2 py-0.5 rounded ${isSel ? 'bg-black/25 text-amber-200' : 'bg-indigo-100 text-indigo-800'}">${ep.level}</span>
-              <span class="font-en text-[11px] ${isSel ? 'text-red-100' : 'text-slate-400'}">⏱️ ${ep.duration}</span>
+              <span class="font-en text-[11px] ${isSel ? 'text-red-100' : 'text-slate-400'}">${ep.duration}</span>
               ${ep.noVideo ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${isSel ? 'bg-black/25 text-amber-200' : 'bg-amber-100 text-amber-900'}">الفيديو لسه ما اتنزلش</span>` : ''}
             </div>
             <h4 class="text-xs font-extrabold leading-snug">${ep.title}</h4>
@@ -15803,7 +15858,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
       const markBtn = document.getElementById('btn-yt-mark-completed');
       if (markBtn) {
         const isDone = !!state.mastered['yt_' + activeEp.id];
-        markBtn.textContent = isDone ? '✅ تمت مشاهدة هذه الحلقة بنجاح' : '✅ أتممت مشاهدة هذه الحلقة (+25 XP)';
+        markBtn.textContent = isDone ? 'تمت مشاهدة هذه الحلقة بنجاح' : 'أتممت مشاهدة هذه الحلقة (+25 XP)';
       }
 
       const prevEpBtn = document.getElementById('btn-yt-prev-ep');
@@ -15856,7 +15911,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
               <p class="text-xs text-slate-600 mt-0.5">${p.ar}</p>
             </div>
             <button type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold shrink-0 transition">
-              🔊 انطق
+              انطق
             </button>
           `;
           card.querySelector('button').addEventListener('click', () => speakEnglish(p.en));
@@ -15917,7 +15972,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
               b.textContent = op;
               b.addEventListener('click', () => {
                 const right = oi === item.ans;
-                fb.textContent = (right ? '✅ صح. ' : '❌ ليست الصحيحة. ') + (item.exp || '');
+                fb.textContent = (right ? 'صح. ' : '❌ ليست الصحيحة. ') + (item.exp || '');
                 fb.className = 'text-[11px] font-bold ' + (right ? 'text-emerald-700' : 'text-rose-700');
                 [].slice.call(opts.children).forEach((c, ci) => {
                   c.className = 'text-right px-3 py-2 rounded-lg border text-xs font-bold transition ' +
@@ -16092,7 +16147,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
           ? 'text-xs font-extrabold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-md'
           : 'text-xs font-extrabold text-rose-800 bg-rose-100 px-3 py-1 rounded-md';
         statusPill.textContent = __certOpen
-          ? `✅ الشهادة مفعّلة ومعتمدة (${lv} مكتمل 100%)`
+          ? `الشهادة مفعّلة ومعتمدة (${lv} مكتمل 100%)`
           : (__certBlockView ? `🔒 الشهادة مقفولة — ${__certBlockView}` : `🔒 الشهادة مقفلة لحين إتمام مراحل ${lv} (${lvProg.pct}%)`);
       }
 
@@ -17537,10 +17592,10 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" data-speak-en="${(selectedRule.titleEn || selectedRule.title).replace(/"/g, '&quot;')}" class="px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-md">
-                  🔊 استمع لنطق اسم القاعدة
+                  استمع لنطق اسم القاعدة
                 </button>
                 <button type="button" data-speak-en="${selectedRule.examples.map(e => e.en).join('. ').replace(/"/g, '&quot;')}" class="px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-black transition shadow-md">
-                  🔊 استمع لجميع أمثلة القاعدة
+                  استمع لجميع أمثلة القاعدة
                 </button>
               </div>
             </div>
@@ -17565,7 +17620,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
                       <div class="flex items-start justify-between gap-2 mb-1.5">
                         <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black">مثال #${exIdx + 1}</span>
                         <button type="button" data-speak-en="${ex.en.replace(/"/g, '&quot;')}" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 text-xs font-black transition shrink-0">
-                          🔊 نطق
+                          نطق
                         </button>
                       </div>
                       <div class="text-sm font-black text-white font-en leading-relaxed" dir="ltr">${ex.en}</div>
@@ -17585,7 +17640,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
             <div class="p-5 rounded-2xl bg-slate-900/90 border border-indigo-500/40 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h4 class="text-base font-black text-indigo-300">📝 تدريب تطبيقي فوري على قاعدة «${selectedRule.titleAr || selectedRule.title}»</h4>
+                  <h4 class="text-base font-black text-indigo-300">تدريب تطبيقي فوري على قاعدة «${selectedRule.titleAr || selectedRule.title}»</h4>
                   <p class="text-xs text-slate-400">اختبر فهمك لهذه القاعدة الآن قبل الانتقال للقاعدة التالية:</p>
                 </div>
                 <span class="px-3.5 py-1 rounded-xl bg-indigo-950 border border-indigo-400/40 text-xs font-black text-amber-300">نتيجتك: ⁦${quizCorrect} / 3⁩</span>
@@ -17977,7 +18032,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
                     <div class="flex items-start justify-between gap-2 mb-2">
                       <h5 class="text-sm md:text-base font-black text-amber-300 font-en" dir="ltr">${item.en}</h5>
                       <button type="button" data-speak-en="${item.en.replace(/"/g, '&quot;')}" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 text-xs font-black transition shrink-0" title="نطق المصطلح">
-                        🔊 نطق
+                        نطق
                       </button>
                     </div>
                     <div class="text-sm font-black text-white mb-1">${item.ar}</div>
@@ -18050,10 +18105,10 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
               <button type="button" data-speak-en="${selectedJob.en.replace(/"/g, '&quot;')}" class="px-4 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-md">
-                🔊 استمع لنطق اسم الوظيفة
+                استمع لنطق اسم الوظيفة
               </button>
               <button type="button" data-speak-en="${selectedJob.duties.replace(/"/g, '&quot;')}" class="px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-black transition shadow-md">
-                🔊 استمع للمهام الوظيفية (Role)
+                استمع للمهام الوظيفية (Role)
               </button>
             </div>
           </div>
@@ -18070,7 +18125,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
                 <p class="text-xs text-slate-300 mt-1">${selectedJob.exAr}</p>
               </div>
               <button type="button" data-speak-en="${selectedJob.exEn.replace(/"/g, '&quot;')}" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 text-xs font-black transition shrink-0">
-                🔊 نطق
+                نطق
               </button>
             </div>
           </div>
@@ -18080,7 +18135,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
         <div class="p-5 md:p-6 rounded-3xl bg-slate-950/90 border border-sky-500/30 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h4 class="text-lg font-black text-sky-300">🛠️ أولاً: أهم المصطلحات والأدوات التخصصية لوظيفة «${selectedJob.ar}»</h4>
-            <span class="text-xs text-slate-400 font-bold">اضغط على زر الصوت 🔊 لسماع النطق الصحيح لكل مصطلح ومثاله</span>
+            <span class="text-xs text-slate-400 font-bold">اضغط على زر الصوت لسماع النطق الصحيح لكل مصطلح ومثاله</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             ${curriculum.baseTerms.map(t => `
@@ -18107,7 +18162,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
 
         <!-- Section B: Workplace Sentences & Interview Phrases for THIS Selected Job -->
         <div class="p-5 md:p-6 rounded-3xl bg-slate-950/90 border border-emerald-500/30 space-y-4">
-          <h4 class="text-lg font-black text-emerald-300">🗣️ ثانياً: جمل العمل اليومية ومقابلات التوظيف الخاصة بـ «${selectedJob.ar}»</h4>
+          <h4 class="text-lg font-black text-emerald-300">ثانياً: جمل العمل اليومية ومقابلات التوظيف الخاصة بـ «${selectedJob.ar}»</h4>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             ${curriculum.jobSentences.map((s, idx) => `
               <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-3">
@@ -18129,7 +18184,7 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
         <div class="p-5 md:p-6 rounded-3xl bg-slate-950/90 border border-purple-500/40 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h4 class="text-lg font-black text-purple-300">📝 ثالثاً: تدريب تفاعلي خاص بوظيفة «${selectedJob.ar}» (5 أسئلة)</h4>
+              <h4 class="text-lg font-black text-purple-300">ثالثاً: تدريب تفاعلي خاص بوظيفة «${selectedJob.ar}» (5 أسئلة)</h4>
               <p class="text-xs text-slate-400">اختبر إتقانك لمسمى ومهام ومصطلحات هذه الوظيفة قبل الانتقال لوظيفة أخرى:</p>
             </div>
             <span class="px-4 py-1.5 rounded-xl bg-purple-950 border border-purple-500/40 text-sm font-black text-amber-300">
@@ -19184,7 +19239,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       var id = String((lesson && lesson.ytVideoId) || '').trim();
       if (!id) {
         return '<div class="aa-lesson-video-empty">' +
-          '<b>🎬 فيديو الدرس لسه ما اتنزلش</b>' +
+          '<b>فيديو الدرس لسه ما اتنزلش</b>' +
           '<span>الشرح المكتوب والتدريبات تحت جاهزين. الفيديو بيتجهّز، وأول ما ينزل هيظهر هنا في مكانه.</span>' +
           '</div>';
       }
@@ -19192,9 +19247,9 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       try { lowBw = !!(typeof state !== 'undefined' && state && state.lowBandwidthMode); } catch (e) {}
       if (lowBw) {
         return '<div class="aa-lesson-video-empty">' +
-          '<b>🎬 فيديو الدرس</b>' +
+          '<b>فيديو الدرس</b>' +
           '<span>وضع توفير الباقة شغال، فالفيديو مش بيتحمّل لوحده.</span>' +
-          '<button type="button" class="aa-lesson-video-load" data-aa-load-lesson-video="' + id + '">▶️ شغّل الفيديو</button>' +
+          '<button type="button" class="aa-lesson-video-load" data-aa-load-lesson-video="' + id + '">شغّل الفيديو</button>' +
           '</div>';
       }
       return '<div class="aa-lesson-video"><iframe loading="lazy" src="https://www.youtube.com/embed/' + id +
@@ -19298,7 +19353,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       if (dropdownEl) {
         dropdownEl.innerHTML = list.map(l => {
           const isDone = !!state.mastered['aa_lesson_' + l.id];
-          return `<option value="${l.id}" ${l.id === activeLesson.id ? 'selected' : ''}>${isDone ? '✅ ' : '🇺🇸 '}${l.titleAr} (${l.ipa})</option>`;
+          return `<option value="${l.id}" ${l.id === activeLesson.id ? 'selected' : ''}>${isDone ? '' : '🇺🇸 '}${l.titleAr} (${l.ipa})</option>`;
         }).join('');
       }
 
@@ -19332,10 +19387,10 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           <td class="p-3 font-en text-indigo-700 font-bold text-xs">${w.ipa}</td>
           <td class="p-3 text-left whitespace-nowrap">
             <button type="button" data-aa-speak="${w.word.replace(/"/g, '&quot;')}" data-aa-rate="0.95" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold transition ml-1">
-              🔊 أمريكي
+              أمريكي
             </button>
             <button type="button" data-aa-speak="${w.word.replace(/"/g, '&quot;')}" data-aa-rate="0.62" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold transition">
-              🐢 بطيء
+              بطيء
             </button>
           </td>
         </tr>
@@ -19353,10 +19408,10 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           </div>
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
             <button type="button" data-aa-speak="${s.en.replace(/"/g, '&quot;')}" data-aa-rate="0.98" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">
-              🔊 اسمع بالنطق الأمريكي الطبيعي
+              اسمع بالنطق الأمريكي الطبيعي
             </button>
             <button type="button" data-aa-speak="${s.en.replace(/"/g, '&quot;')}" data-aa-rate="0.62" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold transition">
-              🐢 اسمع بالسرعة البطيئة
+              اسمع بالسرعة البطيئة
             </button>
           </div>
         </div>
@@ -19380,7 +19435,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         }).join('');
         return `
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <p class="text-xs sm:text-sm font-black text-slate-900">❓ سؤال الدرس ${qIdx + 1}: ${mq.q}</p>
+            <p class="text-xs sm:text-sm font-black text-slate-900">سؤال الدرس ${qIdx + 1}: ${mq.q}</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${optsHtml}</div>
           </div>
         `;
@@ -19397,7 +19452,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
               <span class="px-3 py-1 rounded-lg bg-blue-700 text-white text-xs font-black">🇺🇸 الدرس ${activeLesson.num} من ${AMERICAN_ACCENT_LESSONS.length}</span>
               <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-en text-xs font-black">IPA: ${activeLesson.ipa}</span>
               <span class="px-3 py-1 rounded-lg ${isLessonDone ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-900'} text-xs font-extrabold">
-                ${isLessonDone ? '✅ أتقنت هذا الدرس' : '🎯 درس قيد الدراسة'}
+                ${isLessonDone ? 'أتقنت هذا الدرس' : '🎯 درس قيد الدراسة'}
               </span>
             </div>
             <h3 class="text-lg sm:text-2xl font-black text-slate-900 mt-1">${activeLesson.titleAr}</h3>
@@ -19405,13 +19460,13 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button type="button" data-aa-speak="${activeLesson.sentences.map(s => s.en).join('. ').replace(/"/g, '&quot;')}" data-aa-rate="0.96" class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition">
-              🔊 استمع لجميع جمل الدرس
+              استمع لجميع جمل الدرس
             </button>
             ${String(activeLesson.ytVideoId || '').trim()
-              ? `<button type="button" data-aa-scroll-lesson-video="1" class="px-3.5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-sm transition">▶️ فيديو الدرس</button>`
-              : `<span class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-500 border border-slate-300 text-xs font-extrabold">🎬 فيديو الدرس لسه ما اتنزلش</span>`}
+              ? `<button type="button" data-aa-scroll-lesson-video="1" class="px-3.5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-sm transition">فيديو الدرس</button>`
+              : `<span class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-500 border border-slate-300 text-xs font-extrabold">فيديو الدرس لسه ما اتنزلش</span>`}
             <button type="button" data-aa-mark-lesson="${activeLesson.id}" class="px-4 py-2.5 rounded-xl ${isLessonDone ? 'bg-emerald-700 text-white' : 'bg-emerald-600 hover:bg-emerald-500 text-white'} text-xs font-black shadow transition">
-              ${isLessonDone ? '✅ تم إتقان الدرس' : '✅ سجّل إتقان هذا الدرس (+25 XP)'}
+              ${isLessonDone ? 'تم إتقان الدرس' : 'سجّل إتقان هذا الدرس (+25 XP)'}
             </button>
           </div>
         </div>
@@ -19452,7 +19507,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
 
         <!-- Sentences Practice Grid -->
         <div class="space-y-2.5">
-          <h4 class="text-sm sm:text-base font-black text-slate-900">🗣️ جمل تطبيقية كاملة باللهجة الأمريكية (استمع وقارن بين السرعة الطبيعية والسرعة البطيئة):</h4>
+          <h4 class="text-sm sm:text-base font-black text-slate-900">جمل تطبيقية كاملة باللهجة الأمريكية (استمع وقارن بين السرعة الطبيعية والسرعة البطيئة):</h4>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${sentencesHtml}</div>
         </div>
 
@@ -19501,7 +19556,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                   ${isCurr ? '📖 الدرس المفتوح حالياً' : '📖 فتح وشرح الدرس'}
                 </button>
                 <button type="button" data-aa-speak="${l.sentences[0].en.replace(/"/g, '&quot;')}" data-aa-rate="0.96" class="px-3 py-1.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-900 text-xs font-extrabold transition">
-                  🔊 اسمع مثالاً
+                  اسمع مثالاً
                 </button>
               </div>
             </div>
@@ -19578,15 +19633,15 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                 <span class="px-3 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-extrabold">السؤال ${safeIdx + 1} من ${list.length}</span>
                 <div class="flex flex-wrap gap-2">
                   <button type="button" data-aa-speak="${qObj.audio.replace(/"/g, '&quot;')}" data-aa-rate="0.98" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition">
-                    🔊 اسمع الجملة بالنطق الأمريكي
+                    اسمع الجملة بالنطق الأمريكي
                   </button>
                   <button type="button" data-aa-speak="${qObj.audio.replace(/"/g, '&quot;')}" data-aa-rate="0.62" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-extrabold transition">
-                    🐢 اسمع ببطء
+                    اسمع ببطء
                   </button>
                 </div>
               </div>
               <h4 class="text-base sm:text-lg font-black text-white leading-relaxed">${qObj.q}</h4>
-              <p class="font-en text-xs sm:text-sm text-blue-300 bg-slate-950 p-3 rounded-xl border border-blue-500/20">🎧 Example Audio: "${qObj.audio}"</p>
+              <p class="font-en text-xs sm:text-sm text-blue-300 bg-slate-950 p-3 rounded-xl border border-blue-500/20">Example Audio: "${qObj.audio}"</p>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${optsHtml}</div>
               ${chosen !== undefined ? `
                 <div class="p-4 rounded-2xl ${chosen === qObj.ans ? 'bg-emerald-950/80 border border-emerald-500/50 text-emerald-200' : 'bg-rose-950/80 border border-rose-500/50 text-rose-200'} text-xs sm:text-sm font-bold space-y-1">
@@ -19631,7 +19686,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
               <div>
-                <span class="text-xs font-black text-amber-300 block">🎧 تدريب فك شفرة السمع السريع (Fast Native Ear Decoder)</span>
+                <span class="text-xs font-black text-amber-300 block">تدريب فك شفرة السمع السريع (Fast Native Ear Decoder)</span>
                 <p class="text-xs text-slate-300">استمع للجملة كما ينطقها الأمريكيون بسرعة مع الدمج والاختصار، ثم اختر الجملة القواعدية الكاملة التي قالها المتحدث:</p>
               </div>
               <span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">تم فك شفرة: ⁦${solvedCount} / ${list.length}⁩</span>
@@ -19650,10 +19705,10 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                 </div>
                 <div class="flex flex-wrap gap-2 shrink-0">
                   <button type="button" data-aa-speak="${dObj.audioText.replace(/"/g, '&quot;')}" data-aa-rate="1.05" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black shadow transition">
-                    🔊 اسمع بالسرعة الأمريكية
+                    اسمع بالسرعة الأمريكية
                   </button>
                   <button type="button" data-aa-speak="${dObj.audioText.replace(/"/g, '&quot;')}" data-aa-rate="0.62" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-extrabold transition">
-                    🐢 اسمع ببطء
+                    اسمع ببطء
                   </button>
                 </div>
               </div>
@@ -19663,7 +19718,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
 
               ${chosen !== undefined ? `
                 <div class="p-4 rounded-2xl bg-emerald-950/70 border border-emerald-500/40 text-xs sm:text-sm space-y-1">
-                  <div class="font-black text-emerald-300">✅ الجملة الكاملة: <span class="font-en text-white">${dObj.answerEn}</span></div>
+                  <div class="font-black text-emerald-300">الجملة الكاملة: <span class="font-en text-white">${dObj.answerEn}</span></div>
                   <div class="text-slate-200 font-bold">المعنى بالعربية: ${dObj.answerAr}</div>
                   <div class="text-amber-300 text-xs">القاعدة الصوتية: ${dObj.ruleTag}</div>
                 </div>
@@ -19722,10 +19777,10 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                 </div>
                 <div class="flex flex-wrap gap-2">
                   <button type="button" data-aa-speak="${tObj.formalEn.replace(/"/g, '&quot;')}" data-aa-rate="1.0" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition">
-                    🔊 اسمع النطق الأمريكي
+                    اسمع النطق الأمريكي
                   </button>
                   <button type="button" data-aa-speak="${tObj.formalEn.replace(/"/g, '&quot;')}" data-aa-rate="0.62" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-extrabold transition">
-                    🐢 بطيء
+                    بطيء
                   </button>
                 </div>
               </div>
@@ -19768,7 +19823,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             <div class="p-5 rounded-2xl bg-slate-900 border border-emerald-500/30 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-en text-xs font-black">Focus: ${sObj.focus}</span>
-                <span class="text-xs font-extrabold ${isDone ? 'text-emerald-400' : 'text-amber-300'}">${isDone ? '✅ أتقنت نطق هذه الجملة' : '🎙️ جاهز للتدريب الصوتي'}</span>
+                <span class="text-xs font-extrabold ${isDone ? 'text-emerald-400' : 'text-amber-300'}">${isDone ? 'أتقنت نطق هذه الجملة' : 'جاهز للتدريب الصوتي'}</span>
               </div>
 
               <div class="space-y-2 bg-slate-950 p-4 rounded-2xl border border-slate-800">
@@ -19779,16 +19834,16 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
 
               <div class="flex flex-wrap items-center gap-2.5">
                 <button type="button" data-aa-speak="${sObj.en.replace(/"/g, '&quot;')}" data-aa-rate="0.98" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black shadow transition">
-                  🔊 1. اسمع بالسرعة الأمريكية
+                  1. اسمع بالسرعة الأمريكية
                 </button>
                 <button type="button" data-aa-speak="${sObj.en.replace(/"/g, '&quot;')}" data-aa-rate="0.6" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 text-xs font-extrabold transition">
-                  🐢 2. اسمع ببطء للتدريب (Shadowing)
+                  2. اسمع ببطء للتدريب (Shadowing)
                 </button>
                 <button type="button" id="btn-aa-start-mic-check" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-lg transition">
                   🎤 3. اختبر نطقي الآن بالمايكروفون
                 </button>
                 <button type="button" data-aa-mark-speaking="${sObj.id}" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition">
-                  ${isDone ? '✅ تم تسجيل إتقان النطق' : '✅ أتقنت نطقها (+20 XP)'}
+                  ${isDone ? 'تم تسجيل إتقان النطق' : 'أتقنت نطقها (+20 XP)'}
                 </button>
               </div>
 
@@ -19838,7 +19893,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${isSel ? 'bg-white/20 text-white' : 'bg-red-100 text-red-800'}">حلقة ${ep.epNum} من ${episodes.length}</span>
                 <span class="font-en text-[10px] font-extrabold px-2 py-0.5 rounded ${isSel ? 'bg-black/25 text-amber-200' : 'bg-indigo-100 text-indigo-800'}">${ep.level}</span>
-                <span class="font-en text-[11px] ${isSel ? 'text-red-100' : 'text-slate-400'}">⏱️ ${ep.duration}</span>
+                <span class="font-en text-[11px] ${isSel ? 'text-red-100' : 'text-slate-400'}">${ep.duration}</span>
               ${ep.noVideo ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${isSel ? 'bg-black/25 text-amber-200' : 'bg-amber-100 text-amber-900'}">الفيديو لسه ما اتنزلش</span>` : ''}
               </div>
               <h5 class="text-xs font-extrabold leading-snug">${ep.title}</h5>
@@ -19877,7 +19932,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       const markBtn = document.getElementById('btn-aa-yt-mark-done');
       if (markBtn) {
         const isDone = !!state.mastered['yt_' + activeEp.id];
-        markBtn.textContent = isDone ? '✅ تمت مشاهدة هذه الحلقة بنجاح' : '✅ أتممت مشاهدة هذه الحلقة (+25 XP)';
+        markBtn.textContent = isDone ? 'تمت مشاهدة هذه الحلقة بنجاح' : 'أتممت مشاهدة هذه الحلقة (+25 XP)';
       }
 
       const phrasesBox = document.getElementById('aa-yt-active-ep-phrases');
@@ -19889,8 +19944,8 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
               <p class="text-xs text-slate-600 mt-0.5">${p.ar}</p>
             </div>
             <div class="flex flex-col gap-1 shrink-0">
-              <button type="button" data-aa-speak="${p.en.replace(/"/g, '&quot;')}" data-aa-rate="0.98" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold transition">🔊 عادي</button>
-              <button type="button" data-aa-speak="${p.en.replace(/"/g, '&quot;')}" data-aa-rate="0.62" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold transition">🐢 بطيء</button>
+              <button type="button" data-aa-speak="${p.en.replace(/"/g, '&quot;')}" data-aa-rate="0.98" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold transition">عادي</button>
+              <button type="button" data-aa-speak="${p.en.replace(/"/g, '&quot;')}" data-aa-rate="0.62" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold transition">بطيء</button>
             </div>
           </div>
         `).join('');
@@ -20196,7 +20251,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             const sObj = list[safeIdx];
             const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRec) {
-              americanAccentState.speakingLastResult = '🎙️ متصفحك الحالي لا يدعم التعرف الصوتي المباشر؛ استمع للجملة ورددها بصوتك ثم اضغط "✅ أتقنت نطقها (+20 XP)".';
+              americanAccentState.speakingLastResult = 'متصفحك الحالي لا يدعم التعرف الصوتي المباشر؛ استمع للجملة ورددها بصوتك ثم اضغط "أتقنت نطقها (+20 XP)".';
               renderAmericanAccentExercisesArena();
               return;
             }
@@ -20204,7 +20259,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
               const rec = new SpeechRec();
               rec.lang = 'en-US';
               rec.interimResults = false;
-              americanAccentState.speakingLastResult = '🎙️ جاري الاستماع لنطقك باللهجة الأمريكية... تحدث الآن بوضوح!';
+              americanAccentState.speakingLastResult = 'جاري الاستماع لنطقك باللهجة الأمريكية... تحدث الآن بوضوح!';
               renderAmericanAccentExercisesArena();
               rec.onresult = (ev) => {
                 const heard = (ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) ? ev.results[0][0].transcript : '';
@@ -20212,7 +20267,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                 const heardLower = heard.toLowerCase();
                 const matched = targetWords.filter(w => heardLower.includes(w)).length;
                 const pct = Math.min(100, Math.round((matched / Math.max(1, targetWords.length)) * 100));
-                americanAccentState.speakingLastResult = `✅ ما سمعه النظام: "${heard}" — دقة النطق الأمريكي: ${pct}% ${pct >= 65 ? '🎉 ممتاز جداً!' : '💪 حاول مرة أخرى مع ربط الكلمات!'}`;
+                americanAccentState.speakingLastResult = `ما سمعه النظام: "${heard}" — دقة النطق الأمريكي: ${pct}% ${pct >= 65 ? '🎉 ممتاز جداً!' : '💪 حاول مرة أخرى مع ربط الكلمات!'}`;
                 if (pct >= 65) {
                   markItemMastered('aa_speak_' + sObj.id, 20, `نطق أمريكي رائع بدقة ${pct}%!`);
                 }
@@ -20366,7 +20421,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       }
       const targetTab = last.tab || 'alphabet';
       switchTab(targetTab);
-      showToast(`▶️ تم استئناف الدراسة من: ${last.titleAr} (${last.level || state.studentLevel})`, 'success');
+      showToast(`تم استئناف الدراسة من: ${last.titleAr} (${last.level || state.studentLevel})`, 'success');
     }
 
     function renderHomeQuickStudentDashboard() {
@@ -20572,7 +20627,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         } else {
           recentEl.innerHTML = log.slice(0, 15).map(item => `
             <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 flex items-center justify-between gap-2 text-xs">
-              <div class="font-bold text-slate-800 line-clamp-1">✅ ${item.labelAr}</div>
+              <div class="font-bold text-slate-800 line-clamp-1">${item.labelAr}</div>
               <span class="shrink-0 font-en text-[11px] font-extrabold text-emerald-700">+${item.xp} XP</span>
             </div>
           `).join('');
@@ -20703,10 +20758,10 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       if (modeNote) {
         const bridge = pronAppBridge();
         if (bridge && pronBridgeReady(bridge)) {
-          modeNote.textContent = '✅ التقييم شغال جوه التطبيق بالمايك: اضغط ابدأ، انطق الجملة، وبعدين اضغط إيقاف.';
+          modeNote.textContent = 'التقييم شغال جوه التطبيق بالمايك: اضغط ابدأ، انطق الجملة، وبعدين اضغط إيقاف.';
           modeNote.className = 'text-[11px] font-bold text-emerald-600 dark:text-emerald-300 leading-relaxed';
         } else if (window.SpeechRecognition || window.webkitSpeechRecognition) {
-          modeNote.textContent = '✅ التقييم شغال في المتصفح: اضغط ابدأ، انطق الجملة، وبعدين اضغط إيقاف.';
+          modeNote.textContent = 'التقييم شغال في المتصفح: اضغط ابدأ، انطق الجملة، وبعدين اضغط إيقاف.';
           modeNote.className = 'text-[11px] font-bold text-emerald-600 dark:text-emerald-300 leading-relaxed';
         } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
           modeNote.textContent = '⚠️ المتصفح ده مش بيحلّل الكلام: هنسجّل صوتك وتقدر تسمعه وتقارن، بس من غير نسبة.';
@@ -20759,8 +20814,8 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
 
       if (heardEl) {
         heardEl.textContent = heardTranscript
-          ? `🎙️ ما التقطه مدرب النطق من صوتك: "${heardTranscript}"`
-          : '🎙️ تم تسجيل صوتك بنجاح! اضغط «▶️ اسمع صوتي» أو «🔄 قارن بالأصلي» بالاعلى لمقارنة نطقك.';
+          ? `ما التقطه مدرب النطق من صوتك: "${heardTranscript}"`
+          : 'تم تسجيل صوتك بنجاح! اضغط «اسمع صوتي» أو «🔄 قارن بالأصلي» بالاعلى لمقارنة نطقك.';
       }
 
       breakdownEl.innerHTML = noCheck
@@ -20929,7 +20984,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       panel.classList.remove('hidden');
       if (scoreEl) scoreEl.textContent = '—';
       if (headline) headline.textContent = '🎤 سجلنا صوتك، بس المتصفح ده مش بيحلّل الكلام';
-      if (heardEl) heardEl.textContent = 'اضغط «▶️ اسمع صوتي» تسمع نفسك، و«🔄 قارن بالأصلي» تسمع النطق الصحيح بعده، وكرّر لحد ما يبقوا زي بعض.';
+      if (heardEl) heardEl.textContent = 'اضغط «اسمع صوتي» تسمع نفسك، و«🔄 قارن بالأصلي» تسمع النطق الصحيح بعده، وكرّر لحد ما يبقوا زي بعض.';
       if (breakdownEl) breakdownEl.innerHTML = '<div class="w-full text-[11px] leading-relaxed text-slate-600 dark:text-slate-300" dir="rtl">النسبة محتاجة متصفح بيدعم تحويل الكلام، زي Chrome على أندرويد.</div>';
     }
 
@@ -21399,13 +21454,13 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             <div class="flex flex-wrap gap-1.5">
               <button type="button" data-quick-search-term="Flap T" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold hover:border-indigo-500">🇺🇸 Flap T</button>
               <button type="button" data-quick-search-term="Wanna" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold hover:border-indigo-500">🇺🇸 Wanna & Gonna</button>
-              <button type="button" data-quick-search-term="Water" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold hover:border-indigo-500">🔊 كلمة Water</button>
+              <button type="button" data-quick-search-term="Water" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold hover:border-indigo-500">كلمة Water</button>
               <button type="button" data-quick-search-term="المضارع" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold hover:border-indigo-500">🧩 المضارع البسيط والتام</button>
               <button type="button" data-quick-search-term="مقابلة" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold hover:border-indigo-500">👔 المقابلات الشخصية</button>
               <button type="button" data-quick-search-term="مساحة" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold hover:border-indigo-500">📐 هندسة المساحة</button>
               <button type="button" data-quick-search-term="قصة" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold hover:border-indigo-500">📖 قصص المستويات</button>
               <button type="button" data-quick-search-term="كتاب" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold hover:border-indigo-500">📚 كتب PDF</button>
-              <button type="button" data-quick-search-term="امتحان" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold hover:border-indigo-500">📝 الامتحانات وتحديد المستوى</button>
+              <button type="button" data-quick-search-term="امتحان" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold hover:border-indigo-500">الامتحانات وتحديد المستوى</button>
             </div>
           </div>
         `;
@@ -21465,7 +21520,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           PRONUNCIATION_TRAINER_SENTENCES.forEach((pt, idx) => {
             if (safeTextMatch(pt.en, q) || safeTextMatch(pt.ar, q) || safeTextMatch(pt.focus, q) || safeTextMatch(pt.amGuide, q)) {
               results.push({
-                badge: '🎙️ مدرب النطق الأمريكي',
+                badge: 'مدرب النطق الأمريكي',
                 title: pt.en,
                 sub: `${pt.ar} • (${pt.amGuide})`,
                 tab: 'americanaccent',
@@ -21484,7 +21539,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           LEVEL_PHONETICS_DATA.forEach(ph => {
             if (safeTextMatch(ph.title, q) || safeTextMatch(ph.rule, q) || safeTextMatch(ph.exEn, q) || safeTextMatch(ph.exAr, q)) {
               results.push({
-                badge: `🔤 صوتيات مستوى ${ph.level}`,
+                badge: `صوتيات مستوى ${ph.level}`,
                 title: ph.title,
                 sub: `${ph.rule} — مثال: ${ph.exEn}`,
                 tab: 'alphabet',
@@ -21583,7 +21638,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             const s = s5k[i];
             if (safeTextMatch(s.en, q) || safeTextMatch(s.ar, q) || safeTextMatch(s.pron, q)) {
               results.push({
-                badge: `🗣️ موسوعة 5000 جملة (${s.level})`,
+                badge: `موسوعة 5000 جملة (${s.level})`,
                 title: s.en,
                 sub: `${s.ar} (${s.pron || ''})`,
                 tab: 'sentences5000',
@@ -21683,7 +21738,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           YOUTUBE_FULL_COURSES.forEach(c => {
             if (safeTextMatch(c.titleAr, q) || safeTextMatch(c.descAr, q)) {
               results.push({
-                badge: '🎬 كورس يوتيوب كامل',
+                badge: 'كورس يوتيوب كامل',
                 title: c.titleAr,
                 sub: c.descAr,
                 tab: 'ytcourses',
@@ -21694,7 +21749,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             c.episodes.forEach(ep => {
               if (safeTextMatch(ep.title, q) || safeTextMatch(ep.desc, q)) {
                 results.push({
-                  badge: '▶️ حلقة يوتيوب',
+                  badge: 'حلقة يوتيوب',
                   title: ep.title,
                   sub: c.titleAr,
                   tab: 'ytcourses',
@@ -21931,7 +21986,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         american: '🇺🇸 نطق أمريكي',
         vocab: '🗂️ كلمة ومفردة',
         daily: '📅 جملة يومية',
-        ytvideo: '🎬 فيديو يوتيوب',
+        ytvideo: 'فيديو يوتيوب',
         quiz: '🏆 سؤال اختبار'
       };
 
@@ -22057,7 +22112,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         todayDailyBtn.addEventListener('click', () => {
           state.dailyIdx = getTodayDailySentenceIndex();
           renderDailySentenceCard();
-          showToast('✅ تم عرض جملة التدريب الخاصة بتاريخ اليوم', 'success');
+          showToast('تم عرض جملة التدريب الخاصة بتاريخ اليوم', 'success');
         });
       }
       const practiceDailyBtn = document.getElementById('btn-practice-daily-in-trainer');
@@ -22147,7 +22202,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           if (player && pronTrainerState.recordedAudioUrl) {
             player.currentTime = 0;
             player.play();
-            showToast('▶️ جاري الاستماع لتسجيل صوتك...', 'info');
+            showToast('جاري الاستماع لتسجيل صوتك...', 'info');
           }
         });
       }
@@ -22492,7 +22547,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           document.getElementById('admin-cms-ar').value = '';
           document.getElementById('admin-cms-en-example').value = '';
           document.getElementById('admin-cms-pron').value = '';
-          showToast(`✅ تمت إضافة "${title}" إلى الأكاديمية فوراً دون تعديل الكود!`, 'success');
+          showToast(`تمت إضافة "${title}" إلى الأكاديمية فوراً دون تعديل الكود!`, 'success');
         });
       }
 
@@ -22648,7 +22703,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         state.slowSpeech = !state.slowSpeech;
         saveProgress();
         updateGlobalStatsUI();
-        showToast(state.slowSpeech ? '🐢 تم تفعيل النطق البطيء للمبتدئين' : '🐇 تم تفعيل السرعة الطبيعية للنطق', 'info');
+        showToast(state.slowSpeech ? 'تم تفعيل النطق البطيء للمبتدئين' : '🐇 تم تفعيل السرعة الطبيعية للنطق', 'info');
       });
 
       document.getElementById('btn-sfx-toggle').addEventListener('click', () => {
@@ -22868,7 +22923,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         const activeVid = VIDEO_LESSONS_DATA.find(v => v.id === state.activeVideoId) || VIDEO_LESSONS_DATA[0];
         state.activeSceneIdx = 0;
         renderVideoModule();
-        document.getElementById('vid-play-icon').textContent = '⏸️';
+        document.getElementById('vid-play-icon').textContent = 'II';
         document.getElementById('vid-play-label').textContent = 'إيقاف مؤقت للفيديو';
         document.getElementById('vid-avatar-box').classList.add('speaking-pulse');
         speakEnglish(activeVid.scenes[0].en);
@@ -22878,13 +22933,16 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           if (state.activeSceneIdx + 1 < curVid.scenes.length) {
             state.activeSceneIdx += 1;
             renderVideoModule();
-            document.getElementById('vid-play-icon').textContent = '⏸️';
+            document.getElementById('vid-play-icon').textContent = 'II';
             document.getElementById('vid-play-label').textContent = 'إيقاف مؤقت للفيديو';
             document.getElementById('vid-avatar-box').classList.add('speaking-pulse');
             speakEnglish(curVid.scenes[state.activeSceneIdx].en);
           } else {
             stopVideoAutoPlay();
-            markItemMastered('vid_' + curVid.id, 20, meVidHasFilm(curVid) ? `أكملت مشاهدة الفيديو (${curVid.level})` : `أكملت درس الاستماع (${curVid.level})`);
+            /* Listening is not earning: finishing the player records that the lesson was heard and pays
+               nothing. The lesson's quiz is the only thing that masters the card. */
+            try { state.mastered['vidlistened_' + curVid.id] = true; saveProgress(); } catch (e) {}
+            try { showToast(meVidHasFilm(curVid) ? `خلصت الفيديو (${curVid.level}) — دلوقتي اختبر نفسك` : `خلصت الاستماع (${curVid.level}) — دلوقتي اختبر نفسك`, 'info'); } catch (e) {}
             renderVideoModule();
             renderLevelSelectorUI();
           }
@@ -22916,28 +22974,28 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             rec.lang = 'en-US';
             rec.interimResults = false;
             fb.className = 'p-2.5 rounded-xl text-xs font-extrabold bg-indigo-100 text-indigo-900 border border-indigo-300 block';
-            fb.textContent = '🎙️ المايك يعمل الآن... انطق الجملة بالإنجليزية بصوت واضح!';
+            fb.textContent = 'المايك يعمل الآن... انطق الجملة بالإنجليزية بصوت واضح!';
             rec.onresult = (event) => {
               const transcript = event.results[0][0].transcript || '';
               fb.className = 'p-2.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 block';
-              fb.textContent = `✅ سمعناك تقول: "${transcript}" — نطق رائع! (+15 XP)`;
+              fb.textContent = `سمعناك تقول: "${transcript}" — نطق رائع! (+15 XP)`;
               markItemMastered('speak_' + activeVid.id + '_' + state.activeSceneIdx, 15, 'نطق ممتاز بالمايك');
             };
             rec.onerror = () => {
               speakEnglish(scene.en, 0.85);
               fb.className = 'p-2.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 block';
-              fb.textContent = '🔊 استمع للنطق الآن وكرره بصوتك، ثم اضغط "✅ نطقتها بنفسي".';
+              fb.textContent = 'استمع للنطق الآن وكرره بصوتك، ثم اضغط "نطقتها بنفسي".';
             };
             rec.start();
           } catch (e) {
             speakEnglish(scene.en, 0.85);
             fb.className = 'p-2.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 block';
-            fb.textContent = '🔊 استمع للنطق الآن وكرره بصوتك، ثم اضغط "✅ نطقتها بنفسي".';
+            fb.textContent = 'استمع للنطق الآن وكرره بصوتك، ثم اضغط "نطقتها بنفسي".';
           }
         } else {
           speakEnglish(scene.en, 0.85);
           fb.className = 'p-2.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 block';
-          fb.textContent = '🔊 استمع للنطق الآن وكرره بصوتك، ثم اضغط "✅ نطقتها بنفسي".';
+          fb.textContent = 'استمع للنطق الآن وكرره بصوتك، ثم اضغط "نطقتها بنفسي".';
         }
       });
 
@@ -23091,7 +23149,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             if (typeof window.meNoteDurableProgress === 'function') window.meNoteDurableProgress('quiz-mastery');
             updateGlobalStatsUI();
             playChime('success');
-            showToast(`✅ تم تسجيل إتقان ${added} سؤال ومقابلة شخصية!`, 'success');
+            showToast(`تم تسجيل إتقان ${added} سؤال ومقابلة شخصية!`, 'success');
           } else {
             showToast('جميع أسئلة هذا القسم مسجلة كمتقنة بالفعل', 'info');
           }
@@ -23166,7 +23224,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           saveProgress();
           updateGlobalStatsUI();
           playChime('success');
-          showToast(`✅ تم تسجيل إتقان ${added} كلمة جديدة من هذه الصفحة!`, 'success');
+          showToast(`تم تسجيل إتقان ${added} كلمة جديدة من هذه الصفحة!`, 'success');
           if (typeof window.meNoteDurableProgress === 'function') window.meNoteDurableProgress('word-mastery');
         } else {
           showToast('جميع كلمات هذه الصفحة مسجلة كمتقنة بالفعل', 'info');
@@ -23230,7 +23288,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             if (typeof window.meNoteDurableProgress === 'function') window.meNoteDurableProgress('sentence-mastery');
             updateGlobalStatsUI();
             playChime('success');
-            showToast(`✅ تم تسجيل إتقان ${added} جملة جديدة من هذه الصفحة!`, 'success');
+            showToast(`تم تسجيل إتقان ${added} جملة جديدة من هذه الصفحة!`, 'success');
           } else {
             showToast('جميع جمل هذه الصفحة مسجلة كمتقنة بالفعل', 'info');
           }
@@ -23687,7 +23745,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             } else {
               roleBadge.textContent = isAdm
                 ? '👑 حساب الإدارة الرسمي والمستقل (صلاحية كاملة على جميع الهواتف)'
-                : '✅ حساب طالب مسجل ومفعّل في ME Learning';
+                : 'حساب طالب مسجل ومفعّل في ME Learning';
               roleBadge.className = isAdm ? 'text-xs font-extrabold text-indigo-900' : 'text-xs font-bold text-emerald-700';
             }
           }
@@ -23764,7 +23822,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
               submitBtn.textContent = '👑 دخول حساب الإدارة الرسمي وفتح لوحة التحكم';
               submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-indigo-950 text-amber-300 border border-amber-400/50 font-extrabold text-xs sm:text-sm shadow-lg transition';
             } else if (isReg) {
-              submitBtn.textContent = '✅ تسجيل الحساب والدخول للأكاديمية الآن';
+              submitBtn.textContent = 'تسجيل الحساب والدخول للأكاديمية الآن';
               submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-lg transition';
             } else {
               submitBtn.textContent = '🔑 تسجيل الدخول واسترجاع تقدمي';
@@ -24439,7 +24497,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             return;
           }
           if (res && res.ok) {
-            paint('ok', '✅ بعتنالك رابط استعادة على البريد ده. افتح الرسالة واضغط اللينك، واكتب كلمة المرور الجديدة. لو مفيش رسالة، بُص في مجلد «السبام» أو «العروض».');
+            paint('ok', 'بعتنالك رابط استعادة على البريد ده. افتح الرسالة واضغط اللينك، واكتب كلمة المرور الجديدة. لو مفيش رسالة، بُص في مجلد «السبام» أو «العروض».');
             return;
           }
           const code = (res && res.code) || '';
@@ -24514,7 +24572,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             try {
               await u.updateEmail(mail);
               try { if (typeof window.meReserveIdentity === 'function') await window.meReserveIdentity(['email_' + mail]); } catch (e2) {}
-              paint('ok', '✅ اتسجل بريدك. من دلوقتي تقدر ترجّع كلمة المرور بنفسك من «نسيت كلمة المرور؟» من غير ما تحتاج حد.');
+              paint('ok', 'اتسجل بريدك. من دلوقتي تقدر ترجّع كلمة المرور بنفسك من «نسيت كلمة المرور؟» من غير ما تحتاج حد.');
             } catch (e0) {
               if ((e0 && e0.code) !== 'auth/operation-not-allowed') throw e0;
               await u.verifyBeforeUpdateEmail(mail);
@@ -24544,7 +24602,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           try {
             await reauth(u, cur);
             await u.updatePassword(nw);
-            paint('ok', '✅ اتغيرت كلمة المرور. استخدمها المرة الجاية لما تدخل.');
+            paint('ok', 'اتغيرت كلمة المرور. استخدمها المرة الجاية لما تدخل.');
             if (curPw) curPw.value = ''; if (newPw) newPw.value = '';
           } catch (e) {
             const c = (e && e.code) || '';
@@ -25939,7 +25997,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             URL.revokeObjectURL(url);
           }, 400);
           playChime('success');
-          showToast(`✅ تم تنزيل الكتاب بصيغة PDF بنجاح (${cleanName})!`, 'success');
+          showToast(`تم تنزيل الكتاب بصيغة PDF بنجاح (${cleanName})!`, 'success');
         } catch (err) {
           showToast('حدث خطأ غير متوقع أثناء تجهيز ملف الـ PDF', 'error');
         }
@@ -26105,8 +26163,8 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         '3_days_trial': { accountStatus: 'active', subscriptionType: 'trial', accessExpiresAt: now + 3 * 24 * 60 * 60 * 1000, accessDurationLabel: '🎁 فترة تجريبية مجانية (3 أيام)' },
         '7_days_trial': { accountStatus: 'active', subscriptionType: 'trial', accessExpiresAt: now + 3 * 24 * 60 * 60 * 1000, accessDurationLabel: '🎁 فترة تجريبية مجانية (3 أيام)' },
         '7_days':       { accountStatus: 'active', subscriptionType: 'paid', accessExpiresAt: now + 7 * 24 * 60 * 60 * 1000, accessDurationLabel: '💎 اشتراك أسبوع (7 أيام)' },
-        '30_min':       { accountStatus: 'active', subscriptionType: 'paid',  accessExpiresAt: now + 30 * 60 * 1000, accessDurationLabel: '⏱️ 30 دقيقة' },
-        '1_hour':       { accountStatus: 'active', subscriptionType: 'paid',  accessExpiresAt: now + 60 * 60 * 1000, accessDurationLabel: '⏱️ ساعة واحدة' },
+        '30_min':       { accountStatus: 'active', subscriptionType: 'paid',  accessExpiresAt: now + 30 * 60 * 1000, accessDurationLabel: '30 دقيقة' },
+        '1_hour':       { accountStatus: 'active', subscriptionType: 'paid',  accessExpiresAt: now + 60 * 60 * 1000, accessDurationLabel: 'ساعة واحدة' },
         '1_day':        { accountStatus: 'active', subscriptionType: 'paid',  accessExpiresAt: now + 24 * 60 * 60 * 1000, accessDurationLabel: '📅 يوم واحد (24 ساعة)' },
         '3_days':       { accountStatus: 'active', subscriptionType: 'paid',  accessExpiresAt: now + 3 * 24 * 60 * 60 * 1000, accessDurationLabel: '📅 3 أيام' },
         '30_days':      { accountStatus: 'active', subscriptionType: 'paid',  accessExpiresAt: now + 30 * 24 * 60 * 60 * 1000, accessDurationLabel: '💎 اشتراك شهر (30 يوماً)' },
@@ -26479,7 +26537,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           if (imported) {
             importTokenInput.value = '';
             playChime('success');
-            showToast(`✅ تم إظهار وإدراج حساب الطالب (⁦${imported.nameAr} - ${imported.gmail}⁩) في جدول الإدارة!`, 'success');
+            showToast(`تم إظهار وإدراج حساب الطالب (⁦${imported.nameAr} - ${imported.gmail}⁩) في جدول الإدارة!`, 'success');
           } else {
             showToast('⚠️ لم يتم العثور على كود تسجيل صالح في النص الملصق.', 'error');
           }
@@ -26775,13 +26833,13 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                       ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                       : 'bg-rose-600 hover:bg-rose-700 text-white'
                   } text-[11px] font-extrabold transition shadow-sm" title="${isPausedOrExpired ? 'تشغيل وتفعيل الأكاديمية لهذا الطالب' : 'إيقاف الأكاديمية فوراً عند هذا الطالب'}">
-                    ${isPausedOrExpired ? '▶️ تشغيل الأكاديمية' : '⏸️ إيقاف الأكاديمية'}
+                    ${isPausedOrExpired ? 'تشغيل الأكاديمية' : '⏸️ إيقاف الأكاديمية'}
                   </button>`}
                   ${isAdminSelfRow ? '' : `<select data-admin-quick-dur="${uKey}" class="sel-admin-row-dur px-2 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-950 text-[11px] font-extrabold cursor-pointer" title="تحديد أو تغيير مدة تشغيل الأكاديمية للطالب فوراً">
-                    <option value="">⏱️ اختر مدة التشغيل...</option>
+                    <option value="">اختر مدة التشغيل...</option>
                     <option value="unlimited">♾️ تفعيل مفتوح دائماً</option>
-                    <option value="30_min">⏱️ تشغيل لمدة 30 دقيقة</option>
-                    <option value="1_hour">⏱️ تشغيل لمدة ساعة واحدة</option>
+                    <option value="30_min">تشغيل لمدة 30 دقيقة</option>
+                    <option value="1_hour">تشغيل لمدة ساعة واحدة</option>
                     <option value="1_day">📅 تشغيل لمدة يوم واحد</option>
                     <option value="3_days">📅 تشغيل لمدة 3 أيام</option>
                     <option value="7_days">📅 تشغيل لمدة أسبوع (7 أيام)</option>
@@ -26825,7 +26883,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
               renderAppDownloadModule();
               checkAndEnforceStudentAccessLock();
               playChime('success');
-              showToast(`▶️ تم تشغيل وتفعيل الأكاديمية للطالب (${st.nameAr || uKey}) بنجاح!`, 'success');
+              showToast(`تم تشغيل وتفعيل الأكاديمية للطالب (${st.nameAr || uKey}) بنجاح!`, 'success');
             } else {
               // Pause account immediately
               st.accountStatus = 'suspended';
@@ -26861,7 +26919,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             if (cfg.accountStatus === 'suspended') {
               showToast(`⏸️ تم إيقاف الأكاديمية عند الطالب (${st.nameAr || uKey}).`, 'info');
             } else {
-              showToast(`⏱️ تم تشغيل الأكاديمية للطالب (${st.nameAr || uKey}) لمدة: ${cfg.accessDurationLabel}`, 'success');
+              showToast(`تم تشغيل الأكاديمية للطالب (${st.nameAr || uKey}) لمدة: ${cfg.accessDurationLabel}`, 'success');
             }
           });
         });
@@ -26890,7 +26948,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             updateGlobalStatsUI();
             renderAppDownloadModule();
             checkAndEnforceStudentAccessLock();
-            showToast(`✅ تم التبديل إلى حساب الطالب: ${state.studentNameAr} (${uKey})`, 'success');
+            showToast(`تم التبديل إلى حساب الطالب: ${state.studentNameAr} (${uKey})`, 'success');
           });
         });
 
@@ -27120,8 +27178,8 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           const db = getStudentsDB();
           playChime('success');
           const sync = await pushStudentsDBToCloudRegistry(db, true);
-          if (sync && sync.ok) showToast('✅ تم حفظ المدة الافتراضية على هذا الجهاز وعلى السيرفر.', 'success');
-          else if (sync && sync.reason === 'no-session') showToast('✅ تم حفظ المدة الافتراضية على هذا الجهاز فقط.', 'success');
+          if (sync && sync.ok) showToast('تم حفظ المدة الافتراضية على هذا الجهاز وعلى السيرفر.', 'success');
+          else if (sync && sync.reason === 'no-session') showToast('تم حفظ المدة الافتراضية على هذا الجهاز فقط.', 'success');
           else showToast('⚠️ تم حفظ المدة الافتراضية على هذا الجهاز فقط، والرفع للسيرفر فشل: ' + arabicSyncReason(sync), 'error');
         });
       }
@@ -27148,7 +27206,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           checkAndEnforceStudentAccessLock();
           playChime('success');
           const sync = await pushStudentsDBToCloudRegistry(db, true);
-          const said = `▶️ تم تشغيل وتفعيل الأكاديمية لجميع الطلاب (${cfg.accessDurationLabel})`;
+          const said = `تم تشغيل وتفعيل الأكاديمية لجميع الطلاب (${cfg.accessDurationLabel})`;
           if (sync && sync.ok) showToast(`${said} وتم حفظها على السيرفر.`, 'success');
           else if (sync && sync.reason === 'no-session') showToast(`${said} على هذا الجهاز فقط.`, 'success');
           else showToast(`⚠️ ${said} على هذا الجهاز فقط، والرفع للسيرفر فشل: ${arabicSyncReason(sync)}`, 'error');
@@ -27192,7 +27250,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           if (durUnitSel) durUnitSel.value = unitStr;
           if (durValIn && parseInt(valStr, 10) > 0) durValIn.value = parseInt(valStr, 10);
           playChime('click');
-          showToast(`⏱️ تم اختيار المدة: ${btn.textContent.trim()} — اضغط حفظ لتطبيقها على الطالب`, 'info');
+          showToast(`تم اختيار المدة: ${btn.textContent.trim()} — اضغط حفظ لتطبيقها على الطالب`, 'info');
         });
       });
 
@@ -27341,7 +27399,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           renderAppDownloadModule(true);
           checkAndEnforceStudentAccessLock();
           playChime('success');
-          showToast(`✅ تم حفظ بيانات الطالب (${nameAr}) وحالة التفعيل (${durLabel}) بنجاح!`, 'success');
+          showToast(`تم حفظ بيانات الطالب (${nameAr}) وحالة التفعيل (${durLabel}) بنجاح!`, 'success');
         });
       }
 
@@ -27636,7 +27694,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           ? 'text-xs font-extrabold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-md'
           : 'text-xs font-extrabold text-amber-900 bg-amber-100 px-3 py-1 rounded-md';
         statusPill.textContent = isUnlocked
-          ? `✅ شهادة المستوى (${lv}) مفعّلة وجاهزة للتحميل والطباعة`
+          ? `شهادة المستوى (${lv}) مفعّلة وجاهزة للتحميل والطباعة`
           : `🔒 شهادة المستوى (${lv}) قيد الإنجاز (${lvProg.pct}%)`;
       }
 
@@ -27911,7 +27969,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
               if (wsGrid) wsGrid.classList.remove('hidden');
               renderYoutubeCoursesModule();
               if (wsGrid) wsGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              showToast(`🎬 تم فتح كورس: ${targetCourse.shortTab} (${targetCourse.episodes.length} فيديو كامل)`, 'success');
+              showToast(`تم فتح كورس: ${targetCourse.shortTab} (${targetCourse.episodes.length} فيديو كامل)`, 'success');
             }
           }
         );
@@ -28157,7 +28215,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           PRONUNCIATION_TRAINER_SENTENCES.forEach((pt, idx) => {
             const sc = strictQueryMatchScore(`${pt.en} ${pt.ar}`, `${pt.focus} ${pt.amGuide}`, rawQ);
             addCandidate(sc, {
-              badge: '🎙️ مدرب النطق الأمريكي',
+              badge: 'مدرب النطق الأمريكي',
               title: pt.en,
               sub: `${pt.ar} • (${pt.amGuide})`,
               tab: 'americanaccent',
@@ -28175,7 +28233,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           LEVEL_PHONETICS_DATA.forEach(ph => {
             const sc = strictQueryMatchScore(`${ph.title} ${ph.exEn}`, `${ph.rule} ${ph.exAr}`, rawQ);
             addCandidate(sc, {
-              badge: `🔤 صوتيات مستوى ${ph.level}`,
+              badge: `صوتيات مستوى ${ph.level}`,
               title: ph.title,
               sub: `${ph.rule} — مثال: ${ph.exEn}`,
               tab: 'alphabet',
@@ -28279,7 +28337,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             if (sc > 0) {
               sMatches++;
               addCandidate(sc, {
-                badge: `🗣️ موسوعة 5000 جملة (${s.level})`,
+                badge: `موسوعة 5000 جملة (${s.level})`,
                 title: s.en,
                 sub: `${s.ar} (${s.pron || ''})`,
                 tab: 'sentences5000',
@@ -28382,7 +28440,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           YOUTUBE_FULL_COURSES.forEach(c => {
             const cSc = strictQueryMatchScore(c.titleAr, c.descAr, rawQ);
             addCandidate(cSc, {
-              badge: '🎬 كورس يوتيوب كامل',
+              badge: 'كورس يوتيوب كامل',
               title: c.titleAr,
               sub: c.descAr,
               tab: 'ytcourses',
@@ -28392,7 +28450,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             c.episodes.forEach(ep => {
               const epSc = strictQueryMatchScore(ep.title, ep.desc, rawQ);
               addCandidate(epSc, {
-                badge: '▶️ حلقة يوتيوب',
+                badge: 'حلقة يوتيوب',
                 title: ep.title,
                 sub: c.titleAr,
                 tab: 'ytcourses',
@@ -28960,7 +29018,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       }
       if (showFeedbackToast) {
         showToast(
-          `✅ تم توحيد قاعدة بيانات الإدارة والاشتراكات على جميع الهواتف (${Object.keys(localDb).length} طالب مسجل)!`,
+          `تم توحيد قاعدة بيانات الإدارة والاشتراكات على جميع الهواتف (${Object.keys(localDb).length} طالب مسجل)!`,
           'success'
         );
       }
@@ -29109,7 +29167,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             <select id="admin-sort-select" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-extrabold text-slate-800">
               <option value="newest">🕒 الأحدث تسجيلاً ودخولاً</option>
               <option value="xp">⭐ الأعلى نقاط XP</option>
-              <option value="name">🔤 ترتيب أبجدي بالاسم</option>
+              <option value="name">ترتيب أبجدي بالاسم</option>
               <option value="level">📊 حسب المستوى الدراسي</option>
             </select>
             <button type="button" id="btn-admin-export-csv" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1">
@@ -29137,7 +29195,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           </div>
           <textarea id="admin-bulk-students-textarea" rows="5" placeholder="أحمد محمد علي | Ahmed Mohamed Ali | ahmed2026@gmail.com | 123456 | A1&#10;سارة محمود حسن | Sara Mahmoud | sara.m@gmail.com | 123456 | B1&#10;محمود السيد | Mahmoud Elsayed | mahmoud@gmail.com | 123456 | A2" class="w-full p-3.5 rounded-2xl border border-slate-300 bg-white text-xs font-bold leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <span class="text-xs font-bold text-emerald-700">✅ يظهر جميع الطلاب المضافين فوراً في جدول الإدارة مع حفظهم الدائم.</span>
+            <span class="text-xs font-bold text-emerald-700">يظهر جميع الطلاب المضافين فوراً في جدول الإدارة مع حفظهم الدائم.</span>
             <button type="button" id="btn-admin-run-bulk-import" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-black shadow-md transition">
               🚀 تسجيل وإظهار دفعة الطلاب الآن
             </button>
@@ -29347,7 +29405,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           renderAppDownloadModule();
           switchAdminErpSubTab('students');
           playChime('success');
-          showToast(`✅ تم تسجيل وإظهار ${addedCount} طالب جديد في جدول الإدارة بنجاح!`, 'success');
+          showToast(`تم تسجيل وإظهار ${addedCount} طالب جديد في جدول الإدارة بنجاح!`, 'success');
         });
       }
 
@@ -29673,7 +29731,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                   ${isAdminSelfRow ? '' : `<button type="button" data-admin-toggle-pause="${uKey}" class="btn-admin-row-pause px-2 py-1 rounded-lg ${
                     isPausedOrExpired ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-rose-100 hover:bg-rose-600 text-rose-800 hover:text-white'
                   } text-[10px] font-extrabold transition">
-                    ${isPausedOrExpired ? '▶️ تشغيل الحساب' : '⏸️ إيقاف مؤقت'}
+                    ${isPausedOrExpired ? 'تشغيل الحساب' : '⏸️ إيقاف مؤقت'}
                   </button>`}
                   <button type="button" data-admin-edit="${uKey}" class="btn-admin-row-edit px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-200 text-[10px] font-extrabold transition">
                     ✏️ تاريخ مخصص / تعديل
@@ -29734,9 +29792,9 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           const sync = await pushStudentsDBToCloudRegistry(freshDb, true, mKey);
           const who = st.nameAr || mKey;
           if (sync && sync.ok) {
-            showToast(`✅ تم تحديث اشتراك (${who}) إلى: ${cfg.accessDurationLabel} وتم حفظها على السيرفر.`, 'success');
+            showToast(`تم تحديث اشتراك (${who}) إلى: ${cfg.accessDurationLabel} وتم حفظها على السيرفر.`, 'success');
           } else if (sync && sync.reason === 'no-session') {
-            showToast(`✅ تم تحديث اشتراك (${who}) إلى: ${cfg.accessDurationLabel} على هذا الجهاز فقط.`, 'success');
+            showToast(`تم تحديث اشتراك (${who}) إلى: ${cfg.accessDurationLabel} على هذا الجهاز فقط.`, 'success');
           } else {
             showToast(`⚠️ تم تحديث اشتراك (${who}) إلى: ${cfg.accessDurationLabel} على هذا الجهاز فقط، والرفع للسيرفر فشل: ${arabicSyncReason(sync)}`, 'error');
           }
@@ -29766,7 +29824,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
               st.accessDurationLabel = '💎 اشتراك شهر (30 يوماً)';
             }
             st.suspensionReason = '';
-            saidIt = `▶️ تم تفعيل اشتراك الطالب (${st.nameAr || mKey})`;
+            saidIt = `تم تفعيل اشتراك الطالب (${st.nameAr || mKey})`;
           } else {
             st.accountStatus = 'suspended';
             st.subscriptionType = 'locked';
@@ -30325,7 +30383,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                     المرحلة ${st.idx} من ${CORE_TEN_STAGES.length} • مستوى ${lv}
                   </span>
                   <span class="text-xs font-extrabold ${isDone ? 'text-emerald-700' : 'text-indigo-700'}">
-                    ${isDone ? '✅ مكتملة' : (stat.total ? `${stat.pct}% (⁦${stat.done} / ${stat.total}⁩)` : '🔒 للمشتركين')}
+                    ${isDone ? 'مكتملة' : (stat.total ? `${stat.pct}% (⁦${stat.done} / ${stat.total}⁩)` : '🔒 للمشتركين')}
                   </span>
                 </div>
                 <h4 class="text-sm sm:text-base font-black text-slate-900">${st.icon} ${st.titleAr}</h4>
@@ -30533,7 +30591,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
             saveProgress();
             updateGlobalStatsUI();
             playChime('success');
-            showToast(`✅ ممتاز! تم تسجيل إتقان ${added} كلمة جديدة في مستوى ${activeLv}!`, 'success');
+            showToast(`ممتاز! تم تسجيل إتقان ${added} كلمة جديدة في مستوى ${activeLv}!`, 'success');
             if (typeof window.meNoteDurableProgress === 'function') window.meNoteDurableProgress('level-word-mastery');
           } else {
             showToast(`جميع كلمات هذا الجزء في مستوى ${activeLv} متقنة بالفعل`, 'info');
@@ -30883,10 +30941,10 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           '<button type="button" class="mc-fs-btn" data-mc-fs aria-label="تكبير الشاشة">⛶</button></div>';
       }
       if (lesson.openStage) {
-        return '<div class="mc-slot">▶️ الدرس التفاعلي ده بيتشغل جوه المرحلة نفسها — <button type="button" data-mc="open-stage" data-mc-level="' +
+        return '<div class="mc-slot">الدرس التفاعلي ده بيتشغل جوه المرحلة نفسها — <button type="button" data-mc="open-stage" data-mc-level="' +
           meCoursesEsc(lesson.level || '') + '" data-mc-tab="' + meCoursesEsc(lesson.openStage) + '" class="mc-inline-open">افتح المرحلة</button></div>';
       }
-      return '<div class="mc-slot">🎬 فيديو الدرس لسه ما اتنزلش. أول ما ينزل هيظهر هنا في مكانه.</div>';
+      return '<div class="mc-slot">فيديو الدرس لسه ما اتنزلش. أول ما ينزل هيظهر هنا في مكانه.</div>';
     }
 
 
@@ -31300,7 +31358,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         var right = meLisNorm(pair.getAttribute('data-lis-pair')) === meLisNorm(want);
         pair.classList.add(right ? 'is-ok' : 'is-no');
         var res = pbox.querySelector('.lis-check-res');
-        if (res) { res.textContent = right ? '✅ صح' : '❌ الصح: ' + want; res.className = 'lis-check-res ' + (right ? 'is-ok' : 'is-no'); }
+        if (res) { res.textContent = right ? 'صح' : '❌ الصح: ' + want; res.className = 'lis-check-res ' + (right ? 'is-ok' : 'is-no'); }
         return;
       }
       var chk = t.closest('[data-lis-check]');
@@ -31313,7 +31371,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         var ok = meLisNorm(input ? input.value : '') === meLisNorm(wantLine);
         var out = cbox.querySelector('.lis-check-res');
         if (out) {
-          out.textContent = ok ? '✅ صح' : '❌ الصح: ' + wantLine;
+          out.textContent = ok ? 'صح' : '❌ الصح: ' + wantLine;
           out.className = 'lis-check-res ' + (ok ? 'is-ok' : 'is-no');
         }
         if (ok) { try { markItemMastered('lis_step_' + meLisNorm(wantLine).slice(0, 24), 5, 'خطوة استماع'); } catch (e) {} }
@@ -31486,7 +31544,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           '<div class="mc-lesson-body">' +
             '<span class="mc-lesson-title">' + meCoursesEsc(l.titleAr || 'درس') + '</span>' +
             '<div class="mc-lesson-meta">' +
-              (l.minutesAr ? '<span class="mc-chip">⏱️ ' + meCoursesEsc(l.minutesAr) + '</span>' : '') +
+              (l.minutesAr ? '<span class="mc-chip">' + meCoursesEsc(l.minutesAr) + '</span>' : '') +
             '</div>' +
             meCoursesVideoSlot(l) +
           '</div></div>';
@@ -31515,7 +31573,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                 '<span class="mc-title">' + meCoursesEsc(meCoursesStageName(stage.title)) + '</span>' +
                 '<span class="mc-chips">' +
                   '<span class="mc-chip">' + meCoursesEsc(meCoursesCountAr(lis.length, LESSON_UNITS)) + ' استماع</span>' +
-                  '<span class="mc-chip is-accent">🎬 7 خطوات في كل درس</span>' +
+                  '<span class="mc-chip is-accent">7 خطوات في كل درس</span>' +
                 '</span>' +
                 '<span class="mc-bar' + (lisDone < 1 ? ' is-low' : '') + '"><i style="width:' + (lis.length ? Math.round(lisDone / lis.length * 100) : 0) + '%"></i></span>' +
               '</span>' +
@@ -31535,14 +31593,14 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         chips += '<span class="mc-chip is-lock">🔒 للمشتركين</span>';
       } else {
         chips += meCoursesCountChips(code, stage.tab, stats);
-        if (stats.done >= stats.total && stats.total > 0) chips += '<span class="mc-chip is-ok">✅ مكتمل</span>';
+        if (stats.done >= stats.total && stats.total > 0) chips += '<span class="mc-chip is-ok">مكتمل</span>';
       }
       /* Say a film is in here in plain words: a student cannot tell that «درس تفاعلي واحد» is a film. */
       var films = shelf.filter(function (l) { return String(l.videoUrl || '').trim(); }).length;
       if (films) {
-        chips += '<span class="mc-chip is-accent">🎬 ' + meCoursesEsc(meCoursesCountAr(films, FILM_UNITS)) + '</span>';
+        chips += '<span class="mc-chip is-accent">' + meCoursesEsc(meCoursesCountAr(films, FILM_UNITS)) + '</span>';
       } else if (shelf.length) {
-        chips += '<span class="mc-chip is-accent">🎬 ' + meCoursesEsc(meCoursesCountAr(shelf.length, COURSE_UNITS.videos)) + '</span>';
+        chips += '<span class="mc-chip is-accent">' + meCoursesEsc(meCoursesCountAr(shelf.length, COURSE_UNITS.videos)) + '</span>';
       }
       var right = gated
         ? ''
@@ -31693,7 +31751,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       var ready = !!String(body).replace(/<p class="lis-note">[\s\S]*?<\/p>/, '').trim();
       return '' +
         '<li class="lis-step' + (ready ? ' is-ready' : '') + '">' +
-          '<span class="lis-step-ico">' + step.ico + '</span>' +
+          '<span class="lis-step-ico">' + (LISTENING_STEPS.indexOf(step) + 1) + '</span>' +
           '<div class="lis-step-body">' +
             '<b>' + meCoursesEsc(step.ar) + '</b>' +
             '<span>' + meCoursesEsc(step.hint) + '</span>' +
@@ -31715,10 +31773,10 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
               '<span class="lis-sum-title">' + meCoursesEsc(lesson.titleAr) + '</span>' +
               '<span class="lis-sum-en">' + meCoursesEsc(lesson.titleEn) + '</span>' +
               '<span class="lis-sum-meta">' +
-                '<span class="mc-chip">⏱️ ' + meCoursesEsc(lesson.minutesAr) + '</span>' +
+                '<span class="mc-chip">' + meCoursesEsc(lesson.minutesAr) + '</span>' +
                 '<span class="mc-chip">' + meCoursesEsc(lesson.paceAr) + '</span>' +
                 '<span class="mc-chip is-lock">7 خطوات</span>' +
-                (done ? '<span class="mc-chip is-ok">✅ خلصته</span>' : '') +
+                (done ? '<span class="mc-chip is-ok">خلصته</span>' : '') +
               '</span>' +
             '</span>' +
             '<span class="lis-chev">‹</span>' +
@@ -31726,7 +31784,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           '<ol class="lis-steps">' + steps + '</ol>' +
           '<div class="lis-done-row">' +
             '<button type="button" class="lis-done-btn" data-lis-done="' + meCoursesEsc(lesson.id) + '">' +
-              (done ? '✅ خلصت الدرس ده' : '✅ خلّصت الدرس ده') +
+              (done ? 'خلصت الدرس ده' : 'خلّصت الدرس ده') +
             '</button>' +
           '</div>' +
         '</details>';
@@ -32341,7 +32399,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
               '<div class="mc-lesson-body">' +
                 '<span class="mc-lesson-title">' + meCoursesEsc(l.titleAr || 'درس') + '</span>' +
                 '<div class="mc-lesson-meta">' +
-                  (l.minutesAr ? '<span class="mc-chip">⏱️ ' + meCoursesEsc(l.minutesAr) + ' دقيقة</span>' : '') +
+                  (l.minutesAr ? '<span class="mc-chip">' + meCoursesEsc(l.minutesAr) + ' دقيقة</span>' : '') +
                   (l.summaryAr ? '<span class="mc-chip">' + meCoursesEsc(l.summaryAr) + '</span>' : '') +
                   (l.status === 'coming' ? '<span class="mc-chip is-lock">قريباً</span>' : '') +
                 '</div>' +
@@ -32376,7 +32434,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           '<p>' + meCoursesEsc(stage.desc || '') + '</p>' +
         '</div>' +
         '<div class="mc-btn-row">' +
-          '<button type="button" class="mc-btn" data-mc="open-stage" data-mc-level="' + code + '" data-mc-tab="' + meCoursesEsc(stageTab) + '">▶️ افتح الكورس في المنصة</button>' +
+          '<button type="button" class="mc-btn" data-mc="open-stage" data-mc-level="' + code + '" data-mc-tab="' + meCoursesEsc(stageTab) + '">افتح الكورس في المنصة</button>' +
           '<button type="button" class="mc-btn is-ghost" data-mc="level" data-mc-level="' + code + '">📋 كل كورسات المستوى</button>' +
         '</div>' +
         storyHtml +
@@ -32400,7 +32458,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                 '<div class="mc-lesson-body">' +
                   '<span class="mc-lesson-title">' + meCoursesEsc(l.titleAr || 'درس') + '</span>' +
                   '<div class="mc-lesson-meta">' +
-                    (l.minutesAr ? '<span class="mc-chip">⏱️ ' + meCoursesEsc(l.minutesAr) + ' دقيقة</span>' : '') +
+                    (l.minutesAr ? '<span class="mc-chip">' + meCoursesEsc(l.minutesAr) + ' دقيقة</span>' : '') +
                     (l.summaryAr ? '<span class="mc-chip">' + meCoursesEsc(l.summaryAr) + '</span>' : '') +
                     (l.status === 'coming' ? '<span class="mc-chip is-lock">قريباً</span>' : '') +
                   '</div>' +
@@ -32837,7 +32895,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         const p = new URLSearchParams(location.search || '');
         if (p.get('mode') !== 'verifyEmail' || !p.get('oobCode')) return;
         ready().then(() => auth.applyActionCode(p.get('oobCode'))).then(() => {
-          if (typeof showToast === 'function') showToast('✅ تم تأكيد الإيميل. سجّل الدخول وهتلاقي الدروس مفتوحة.', 'success');
+          if (typeof showToast === 'function') showToast('تم تأكيد الإيميل. سجّل الدخول وهتلاقي الدروس مفتوحة.', 'success');
         }).catch(() => {
           if (typeof showToast === 'function') showToast('⚠️ رابط التحقق غير صالح أو استُخدم قبل كده.', 'error');
         });
@@ -32915,7 +32973,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         }
         if (showMessage) {
           try {
-            showToast('✅ اتغير بريدك لـ ' + mail + '. من دلوقتي تقدر ترجّع كلمة المرور بنفسك من «نسيت كلمة المرور؟».', 'success');
+            showToast('اتغير بريدك لـ ' + mail + '. من دلوقتي تقدر ترجّع كلمة المرور بنفسك من «نسيت كلمة المرور؟».', 'success');
           } catch (e5) {}
         }
         return out;
@@ -33301,7 +33359,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       isAdmin = true;
       try { await window.ME_ADMIN.check(); } catch (e) {}
       try { if (typeof activateOfficialAdminAccountSession === 'function') activateOfficialAdminAccountSession(true); } catch (e) {}
-      try { showToast('✅ تم الدخول بحساب جوجل', 'success'); } catch (e) {}
+      try { showToast('تم الدخول بحساب جوجل', 'success'); } catch (e) {}
       return true;
     } catch (e) {
       const code = (e && (e.code || e.message)) || 'error';
@@ -33770,7 +33828,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         }
       }
       refreshUI();
-      if (showToastFlag && typeof showToast === 'function') showToast('✅ تم تحديث البيانات من السيرفر', 'success');
+      if (showToastFlag && typeof showToast === 'function') showToast('تم تحديث البيانات من السيرفر', 'success');
     } catch (e) {
       setBadge('🔴 تعذر التحديث', false);
       window.__meServerCountState = 'error';
@@ -34596,7 +34654,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
 
   function statusText(packId) {
     if (ADMIN_GATE.state !== 'ok') return adminGateText(true);
-    if (memory[packId]) return '✅ المحتوى محمّل من السيرفر (' + countOf(memory[packId]) + ' عنصر)';
+    if (memory[packId]) return 'المحتوى محمّل من السيرفر (' + countOf(memory[packId]) + ' عنصر)';
     if (hasEmbedded(packId)) return '📦 البيلد ده لسه شايل نسخته (' + embeddedCount[packId] + ' عنصر) — المحتوى مش متحمي لسه';
     if (locked[packId]) return '🔒 مقفول — الحساب الحالي مش مشترك مفعّل';
     const code = errors[packId];
@@ -34630,7 +34688,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         btn.textContent = '⏳ جاري الرفع...';
         try {
           const r = await seed(packId);
-          if (typeof showToast === 'function') showToast('✅ تم رفع ' + r.items + ' عنصر إلى Firestore وتم التحقق منهم.', 'success');
+          if (typeof showToast === 'function') showToast('تم رفع ' + r.items + ' عنصر إلى Firestore وتم التحقق منهم.', 'success');
         } catch (e) {
           const msg = (e && e.ar) || (e && e.message) || String(e);
           if (typeof showToast === 'function') showToast('⚠️ الرفع مكملش: ' + msg, 'error');
@@ -35715,7 +35773,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold shrink-0';
-        btn.textContent = '✅ فعّل';
+        btn.textContent = 'فعّل';
         btn.addEventListener('click', async function () {
           btn.disabled = true;
           btn.textContent = '⏳';
@@ -35730,11 +35788,11 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
               }
             });
             if (typeof saveStudentsDB === 'function') saveStudentsDB(db, true);
-            if (typeof showToast === 'function') showToast('✅ اتفعّل حساب ' + (r.nameAr || r.gmail), 'success');
+            if (typeof showToast === 'function') showToast('اتفعّل حساب ' + (r.nameAr || r.gmail), 'success');
             renderAdminActivationRows(window.__meActivationFilter || '');
           } else {
             btn.disabled = false;
-            btn.textContent = '✅ فعّل';
+            btn.textContent = 'فعّل';
             if (typeof showToast === 'function') showToast('تعذر التفعيل: ' + ((res && res.code) || 'error'), 'error');
           }
         });
@@ -36264,7 +36322,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       go.disabled = true;
       try {
         await auth.confirmPasswordReset(code, a);
-        paint(msg, 'ok', '✅ اتغيرت كلمة المرور. بنسجّل دخولك دلوقتي…');
+        paint(msg, 'ok', 'اتغيرت كلمة المرور. بنسجّل دخولك دلوقتي…');
         /* A reset link can be opened on a phone that is already signed in as someone else. Nothing of
            that session may survive into the account this link belongs to, so the previous session and
            the record this device keeps for it are cleared before the new sign-in. */
@@ -36287,7 +36345,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           setTimeout(function () { location.replace(url); }, 900);
           return;
         } catch (e2) { /* fall through to the manual sign-in hint */ }
-        paint(msg, 'ok', '✅ اتغيرت كلمة المرور. سجّل الدخول من الشاشة بكلمة المرور الجديدة.');
+        paint(msg, 'ok', 'اتغيرت كلمة المرور. سجّل الدخول من الشاشة بكلمة المرور الجديدة.');
         var em = document.getElementById('auth-input-username');
         if (em && email) em.value = email;
       } catch (e) {
