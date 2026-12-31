@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T15:45">
+  <meta name="me-build" content="2026-12-31T16:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -11519,6 +11519,8 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       try {
         /* كلاس على الـ body، لأن أي كود تاني بيشيل/يحط كلاسات الزرار نفسه */
         document.body.classList.toggle('me-tab-books', tabId === 'books');
+        /* Card views: the floating controls sat on top of the mastery button at 360 wide. */
+        try { document.body.classList.toggle('me-tab-lesson', tabId === 'vocab' || tabId === 'alphabet' || tabId === 'words5000' || tabId === 'sentences5000'); } catch (e) {}
       } catch (e) {}
       try { mePaidApplyGates(); } catch (e) {}
       try { if (window.ME_PACKS) window.ME_PACKS.sync(); } catch (e) {}
@@ -34715,6 +34717,8 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
     '#me-fab.me-fab-hidden,#me-theme-fab.me-fab-hidden{display:none !important;}',
     /* تاب الكتب: الزرار العائم بيتنحّى تماماً بدل ما يقعد فوق سطر البحث */
     'body.me-tab-books #me-fab{display:none !important;}',
+    'body.me-tab-lesson #me-fab,body.me-tab-lesson #me-theme-fab{display:none !important;}',
+    '@media (max-width:1023px){body.me-tab-lesson .tab-panel{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)) !important;}}',
     /* slide the floating buttons out of the way while the page scrolls down */
     '#me-fab,#me-theme-fab{transition:transform .28s ease,opacity .28s ease;}',
     '#me-fab.me-fab-away,#me-theme-fab.me-fab-away{transform:translateX(-130%) scale(.9) !important;opacity:0 !important;pointer-events:none !important;animation:none !important;}',
