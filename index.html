@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T16:45">
+  <meta name="me-build" content="2026-12-31T17:15">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -11779,6 +11779,21 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           { say: 'he', opts: ['he', 'she'], ar: ['هو', 'هي'], ans: 0 },
           { say: 'she', opts: ['he', 'she'], ar: ['هو', 'هي'], ans: 1 },
           { say: 'it', opts: ['it', 'he'], ar: ['لغير العاقل', 'هو'], ans: 0 }
+        ]
+      },
+      /* Lesson 2: greetings, and the two times of day where the trap is morning against night. */
+      v_a1_3: {
+        prompt: 'اسمع الكلمة واختار اللي سمعته',
+        items: [
+          { say: 'hello', opts: ['hello', 'welcome'], ar: ['مرحباً', 'أهلاً بك'], ans: 0 },
+          { say: 'welcome', opts: ['hello', 'welcome'], ar: ['مرحباً', 'أهلاً بك'], ans: 1 }
+        ]
+      },
+      v_a1_4: {
+        prompt: 'اسمع التحية واختار الوقت الصح',
+        items: [
+          { say: 'good morning', opts: ['good morning', 'good night'], ar: ['صباح الخير', 'تصبح على خير'], ans: 0 },
+          { say: 'good night', opts: ['good morning', 'good night'], ar: ['صباح الخير', 'تصبح على خير'], ans: 1 }
         ]
       },
       ph_a1_1: {
