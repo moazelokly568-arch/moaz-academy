@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T19:45">
+  <meta name="me-build" content="2026-12-31T20:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -5412,10 +5412,10 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           <div>
             <span class="text-xs text-indigo-200 block">كوّن هذه الجملة بالإنجليزية:</span>
             <p id="sb-target-ar" class="text-lg sm:text-xl font-extrabold text-amber-300 mt-0.5">أنا طالب.</p>
-            <p id="sb-hint-ar" class="text-xs text-indigo-200 mt-1">💡 تلميح القاعدة:</p>
+            <p id="sb-hint-ar" class="text-xs text-indigo-200 mt-1">تلميح القاعدة:</p>
           </div>
           <button type="button" id="btn-sb-listen-answer" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition shrink-0">
-            🔊 اسمع الجملة لمساعدتك
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-0.15em"><path d="M4 9.5v5h3.2L12 18V6L7.2 9.5H4z"/><path d="M15.2 9a4.2 4.2 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> اسمع الجملة لمساعدتك
           </button>
         </div>
 
@@ -5444,7 +5444,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               ✔️ تحقق من الجملة
             </button>
             <button type="button" id="btn-sb-clear" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition">
-              🔄 مسح وإعادة
+              مسح وإعادة
             </button>
           </div>
           <div class="flex items-center gap-2">
@@ -10819,7 +10819,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         btn.className = isAct
           ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition'
           : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
-        btn.textContent = `${meta.icon} ${lv}`;
+        btn.textContent = `${lv}`;
         btn.addEventListener('click', () => {
           selectStudentLevel(lv, 'stay');
         });
@@ -10882,12 +10882,12 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       if (mode === 'scroll_stages') {
         const box = document.getElementById('selected-level-stages-box');
         if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        showToast(`${meta.icon} تم فتح المراحل الـ 10 الشاملة الخاصة بمستوى ${cleanLv}`, 'success');
+        showToast(`تم فتح المراحل الـ 10 الشاملة الخاصة بمستوى ${cleanLv}`, 'success');
       } else if (mode === 'start_stage1') {
         switchTab('alphabet');
-        showToast(`${meta.icon} بدأت المرحلة 1 في ${meta.shortAr}`, 'success');
+        showToast(`بدأت المرحلة 1 في ${meta.shortAr}`, 'success');
       } else {
-        showToast(`${meta.icon} تم التبديل إلى ${meta.shortAr}`, 'info');
+        showToast(`تم التبديل إلى ${meta.shortAr}`, 'info');
       }
     }
 
@@ -10906,7 +10906,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         btn.className = isAct
           ? 'global-level-pill px-3 py-1 rounded-lg text-xs font-extrabold transition bg-emerald-400 text-slate-950 shadow-sm'
           : 'global-level-pill px-3 py-1 rounded-lg text-xs font-bold transition bg-white/10 hover:bg-white/20 text-white';
-        if (bMeta) btn.textContent = `${bMeta.icon} ${bLv}`;
+        if (bMeta) btn.textContent = `${bLv}`;
       });
 
       // Update Nav Stage Labels with current level code
@@ -10949,7 +10949,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               <button type="button" data-jump-lv="${code}" data-jump-tab="${st.tab}" class="btn-card-stage-jump w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition flex items-center justify-between gap-1 ${
                 isStDone ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-slate-50 hover:bg-indigo-50 text-slate-700 border border-slate-200/80'
               }">
-                <span class="truncate">${st.icon} ${st.title}</span>
+                <span class="truncate">${st.title}</span>
                 <span class="shrink-0 text-[10px] font-extrabold ${isStDone ? 'text-emerald-700' : 'text-indigo-600'}">${stageFractionText(stStat.done, stStat.total)} ${isStDone ? '✅' : '⬅️'}</span>
               </button>
             `;
@@ -11026,23 +11026,23 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       const s1Badge = document.getElementById('stage1-level-badge');
       const s1Head = document.getElementById('stage1-heading');
       if (s1Badge) s1Badge.textContent = `المرحلة 1 في مستوى ${lv} (${meta.shortAr})`;
-      if (s1Head) s1Head.textContent = `${meta.stages[0].icon} ${meta.stages[0].title}`;
+      if (s1Head) s1Head.textContent = `${meta.stages[0].title}`;
 
       const s2Badge = document.getElementById('stage2-level-badge');
       const s2Head = document.getElementById('stage2-heading');
       if (s2Badge) s2Badge.textContent = `المرحلة 2 في مستوى ${lv} (${meta.shortAr})`;
-      if (s2Head) s2Head.textContent = `${meta.stages[1].icon} ${meta.stages[1].title}`;
+      if (s2Head) s2Head.textContent = `${meta.stages[1].title}`;
 
       const s3Badge = document.getElementById('stage3-level-badge');
       const s3Head = document.getElementById('stage3-heading');
       if (s3Badge) s3Badge.textContent = `المرحلة 3 في مستوى ${lv} (${meta.shortAr})`;
-      if (s3Head) s3Head.textContent = `${meta.stages[2].icon} ${meta.stages[2].title}`;
+      if (s3Head) s3Head.textContent = `${meta.stages[2].title}`;
 
       const dlgStage = meta.stages.find(s => s.tab === 'dialogues') || meta.stages[4];
       const s4Badge = document.getElementById('stage4-level-badge');
       const s4Head = document.getElementById('stage4-heading');
       if (s4Badge && dlgStage) s4Badge.textContent = `المرحلة ${dlgStage.num} في مستوى ${lv} (${meta.shortAr})`;
-      if (s4Head && dlgStage) s4Head.textContent = `${dlgStage.icon} ${dlgStage.title}`;
+      if (s4Head && dlgStage) s4Head.textContent = `${dlgStage.title}`;
 
       const vidStage = meta.stages.find(s => s.tab === 'videos') || meta.stages[7];
       const s5Badge = document.getElementById('stage5-level-badge');
@@ -12553,7 +12553,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
 
       if (userSentence === targetSentence) {
         fb.className = 'p-3.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500/20 border border-emerald-400 text-emerald-200 block';
-        fb.textContent = `🎉 إجابة صحيحة وممتازة! "${targetSentence}"`;
+        fb.textContent = `إجابة صحيحة وممتازة! "${targetSentence}"`;
         speakEnglish(targetSentence);
         markItemMastered(`sb_${challenge.id}`, 15, `بنيت جملة صحيحة في مستوى ${challenge.level}`);
         renderLevelSelectorUI();
@@ -12652,7 +12652,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       selectWrapper.className = 'w-full mb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-indigo-50/90 p-3.5 rounded-2xl border-2 border-indigo-200';
       selectWrapper.innerHTML = `
         <div>
-          <label for="stage3-grammar-dropdown" class="text-xs sm:text-sm font-extrabold text-indigo-950 block">📌 اختر القاعدة من منهج قواعد المستوى (${lv}) الشامل (${levelLessons.length} قاعدة مشروحة بالتفصيل):</label>
+          <label for="stage3-grammar-dropdown" class="text-xs sm:text-sm font-extrabold text-indigo-950 block">اختر القاعدة من منهج قواعد المستوى (${lv}) الشامل (${levelLessons.length} قاعدة مشروحة بالتفصيل):</label>
           <span class="text-[11px] font-bold text-emerald-700">تم إتقان: ${masteredCount} من ${levelLessons.length} قاعدة في مستوى ${lv}</span>
         </div>
         <select id="stage3-grammar-dropdown" class="px-3.5 py-2 rounded-xl border-2 border-indigo-400 bg-white text-slate-900 text-xs sm:text-sm font-extrabold focus:outline-none shadow-sm sm:w-96"></select>
@@ -12665,7 +12665,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         const opt = document.createElement('option');
         opt.value = lesson.id;
         opt.selected = lesson.id === state.activeGrammarId;
-        opt.textContent = `${idx + 1}. ${lesson.title} ${isDone ? '✅' : ''}`;
+        opt.textContent = `${idx + 1}. ${lesson.title} ${isDone ? meIcon('check') : ''}`;
         stage3Dropdown.appendChild(opt);
       });
       stage3Dropdown.addEventListener('change', (e) => {
@@ -12682,7 +12682,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         btn.className = isActive
           ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-300 transition'
           : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 transition';
-        btn.textContent = `${lesson.title} ${isDone ? '✅' : ''}`;
+        btn.textContent = `${lesson.title} ${isDone ? meIcon('check') : ''}`;
         btn.addEventListener('click', () => {
           state.activeGrammarId = lesson.id;
           playChime('click');
@@ -12705,7 +12705,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             </div>
             <div class="flex items-center gap-2">
               <button type="button" id="btn-stage3-speak-title" class="px-3 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-extrabold transition">
-                🔊 نطق العنوان والأمثلة
+                ${meIcon('speaker')} نطق العنوان والأمثلة
               </button>
             </div>
           </div>
@@ -12714,35 +12714,35 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
 
           <!-- 1. Formula & Structure Box -->
           <div class="p-4 rounded-2xl bg-slate-900 text-white border border-indigo-400/40 space-y-1.5">
-            <span class="text-xs text-indigo-300 font-extrabold block">📐 أولاً: معادلة التكوين القياسي للقاعدة (Formula & Structure):</span>
+            <span class="text-xs text-indigo-300 font-extrabold block">أولاً: معادلة التكوين القياسي للقاعدة (Formula & Structure):</span>
             <p class="font-en text-sm sm:text-base font-extrabold text-amber-300" dir="ltr">${activeLesson.formula || deep.affNegQ}</p>
             <p class="text-xs text-slate-300">${deep.affNegQ}</p>
           </div>
 
           <!-- 2. Comprehensive Step-by-Step Explanation -->
           <div class="p-4 rounded-2xl bg-white border-2 border-indigo-100 space-y-2 shadow-sm">
-            <span class="text-xs font-extrabold text-indigo-700 block">📘 ثانياً: الشرح التفصيلي الكامل ومتى نستخدم هذه القاعدة:</span>
+            <span class="text-xs font-extrabold text-indigo-700 block">ثانياً: الشرح التفصيلي الكامل ومتى نستخدم هذه القاعدة:</span>
             <p class="text-xs sm:text-sm text-slate-800 font-bold leading-relaxed">${activeLesson.summary}</p>
-            <p class="text-xs text-slate-600 leading-relaxed pt-1 border-t border-slate-100">🎯 <strong>سياق الاستخدام العملي:</strong> ${deep.deepUsage}</p>
+            <p class="text-xs text-slate-600 leading-relaxed pt-1 border-t border-slate-100"><strong>سياق الاستخدام العملي:</strong> ${deep.deepUsage}</p>
           </div>
 
           <!-- 3. Common Mistakes vs Correct Usage -->
           <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-2">
-            <span class="text-xs font-extrabold text-rose-900 block">⚠️ ثالثاً: انتبه للأخطاء الشائعة وتصحيحها في مستوى ${activeLesson.level}:</span>
+            <span class="text-xs font-extrabold text-rose-900 block">ثالثاً: انتبه للأخطاء الشائعة وتصحيحها في مستوى ${activeLesson.level}:</span>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               <div class="p-2.5 rounded-xl bg-white border border-rose-300 text-rose-800 font-bold" dir="ltr">
-                ❌ Avoid: <span class="font-en font-extrabold">${deep.commonWrong}</span>
+                ✗ Avoid: <span class="font-en font-extrabold">${deep.commonWrong}</span>
               </div>
               <div class="p-2.5 rounded-xl bg-white border border-emerald-400 text-emerald-900 font-bold" dir="ltr">
-                ✅ Correct: <span class="font-en font-extrabold">${deep.commonRight}</span>
+                ${meIcon('check')} Correct: <span class="font-en font-extrabold">${deep.commonRight}</span>
               </div>
             </div>
-            <p class="text-xs text-slate-700 font-semibold">🔍 <strong>السبب النحوي:</strong> ${deep.commonWhy}</p>
+            <p class="text-xs text-slate-700 font-semibold"><strong>السبب النحوي:</strong> ${deep.commonWhy}</p>
           </div>
 
           <!-- 4. Spoken Examples List -->
           <div class="space-y-2">
-            <span class="text-xs font-extrabold text-indigo-950 block">🗣️ رابعاً: الجمل والأمثلة التطبيقية المنطوقة (اضغط لسماع النطق الصحيح):</span>
+            <span class="text-xs font-extrabold text-indigo-950 block">رابعاً: الجمل والأمثلة التطبيقية المنطوقة (اضغط لسماع النطق الصحيح):</span>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="grammar-examples-list"></div>
           </div>
 
@@ -12751,13 +12751,13 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
 
           <!-- 5. Golden Tip & Mastery Action -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-950 text-xs sm:text-sm font-bold">
-            <span>💡 <strong>الخلاصة الذهبية:</strong> ${activeLesson.tip}</span>
+            <span><strong>الخلاصة الذهبية:</strong> ${activeLesson.tip}</span>
             <div class="flex items-center gap-2 shrink-0">
               <button type="button" id="btn-mark-grammar-lesson" ${(ME_GRAMMAR_CHECKS[activeLesson.id] && !state.mastered['gram_' + activeLesson.id] && !state.mastered['gcheck_' + activeLesson.id]) ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl ${state.mastered['gram_' + activeLesson.id] ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : ((ME_GRAMMAR_CHECKS[activeLesson.id] && !state.mastered['gcheck_' + activeLesson.id]) ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow')} text-xs font-extrabold transition">
-                ${state.mastered['gram_' + activeLesson.id] ? '✅ تم إتقان هذه القاعدة' : ((ME_GRAMMAR_CHECKS[activeLesson.id] && !state.mastered['gcheck_' + activeLesson.id]) ? 'اختبر نفسك الأول' : '✔️ أتممت فهم وإتقان القاعدة (+15 XP)')}
+                ${state.mastered['gram_' + activeLesson.id] ? (meIcon('check') + ' تم إتقان هذه القاعدة') : ((ME_GRAMMAR_CHECKS[activeLesson.id] && !state.mastered['gcheck_' + activeLesson.id]) ? 'اختبر نفسك الأول' : '✔️ أتممت فهم وإتقان القاعدة (+15 XP)')}
               </button>
               <button type="button" id="btn-next-grammar-lesson" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
-                القاعدة التالية ⬅️
+                القاعدة التالية
               </button>
             </div>
           </div>
@@ -12783,7 +12783,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             <p class="text-xs text-slate-600 mt-0.5">${r.ar}</p>
           </div>
           <button type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold shrink-0">
-            🔊 انطق
+            ${meIcon('speaker')} انطق
           </button>
         `;
         item.querySelector('button').addEventListener('click', () => {
@@ -27673,8 +27673,8 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           'subnav-grammar',
           'قائمة مرحلة القواعد وتكوين الجمل — اختر ما تريد دراسته',
           [
-            { key: 'lessons', label: '📘 1. شرح دروس القواعد للمستوى' },
-            { key: 'builder', label: '🧱 2. مختبر تكوين وترتيب الجمل التفاعلي' }
+            { key: 'lessons', label: '1. شرح دروس القواعد للمستوى' },
+            { key: 'builder', label: '2. مختبر تكوين وترتيب الجمل التفاعلي' }
           ],
           (key) => {
             if (gramCards) gramCards.classList.toggle('hidden', key !== 'lessons');
@@ -30010,7 +30010,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       if (nextBtn) {
         if (currentStageIdx >= 0 && currentStageIdx < CORE_TEN_STAGES.length - 1) {
           const nextSt = CORE_TEN_STAGES[currentStageIdx + 1];
-          nextBtn.textContent = `⏭️ التالية: مرحلة ${nextSt.idx} (${nextSt.shortAr})`;
+          nextBtn.textContent = `التالية: مرحلة ${nextSt.idx} (${nextSt.shortAr})`;
         } else if (currentStageIdx === CORE_TEN_STAGES.length - 1) {
           nextBtn.textContent = certificateOfferable() ? `🎓 استلام شهادة ${lv}` : `📊 مراحل ${lv}`;
         } else {
@@ -30056,7 +30056,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         footer.className = 'stage-bottom-stepper-bar p-4 sm:p-5 rounded-3xl bg-gradient-to-l from-indigo-950 via-slate-900 to-indigo-950 text-white border-2 border-amber-400/50 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3 no-print';
         footer.innerHTML = `
           <div class="text-center sm:text-right">
-            <span class="text-[11px] font-extrabold text-amber-300 block">🧭 التنقل المنظم بين المراحل الـ 10</span>
+            <span class="text-[11px] font-extrabold text-amber-300 block">التنقل المنظم بين المراحل الـ 10</span>
             <h4 class="text-xs sm:text-sm font-black text-white">أنت الآن في: ${stObj.titleAr}</h4>
           </div>
           <div class="flex flex-wrap items-center justify-center gap-2">
