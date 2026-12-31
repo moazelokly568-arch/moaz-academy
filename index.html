@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T04:40">
+  <meta name="me-build" content="2027-01-01T05:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -13268,6 +13268,22 @@ if (it.type === 'type') {
           if (!line || !line.ar || !other || !other.ar || other.ar === line.ar) return;
           items.push({ q: line.en, hint: 'اختار الترجمة الصح', opts: [line.ar, other.ar], ans: 0 });
         });
+        /* Course 5: one line of the dialogue with its key word missing, produced rather than picked. */
+        (function () {
+          var first = lines[0];
+          var words = String((first && first.en) || '').split(/\s+/);
+          var bi = -1;
+          for (var k = words.length - 1; k >= 0; k--) {
+            var w = words[k].replace(/[^A-Za-z']/g, '');
+            if (w.length >= 3) { bi = k; break; }
+          }
+          if (bi > 0) {
+            var ansW = words[bi].replace(/[^A-Za-z']/g, '');
+            var tailW = words[bi].replace(/[A-Za-z']/g, '');
+            var gapW = words.slice(0, bi).join(' ') + ' ___' + tailW + (words.length > bi + 1 ? ' ' + words.slice(bi + 1).join(' ') : '');
+            items.push({ type: 'type', hint: 'اكتب الكلمة الناقصة من أول سطر', q: gapW, answer: ansW });
+          }
+        })();
       } catch (e) {}
       return items;
     }
@@ -13362,6 +13378,51 @@ if (it.type === 'type') {
         function draw() {
           var it = items[ci];
           if (!it) return;
+
+              if (it.type === 'type') {
+                box.innerHTML = '<p class="text-xs font-extrabold text-indigo-900">' + (it.hint || 'اكتب الإجابة') + ' (' + (ci + 1) + ' من ' + items.length + ')</p>'
+                  + '<p class="font-en text-sm font-extrabold text-slate-900" dir="ltr">' + it.q + '</p>'
+                  + '<div class="flex gap-2" data-dopts></div>'
+                  + '<p class="text-xs font-extrabold" data-dfb></p>';
+                var dOpts = box.querySelector('[data-dopts]');
+                var dFb = box.querySelector('[data-dfb]');
+                var dinp = document.createElement('input');
+                dinp.type = 'text'; dinp.dir = 'ltr'; dinp.autocomplete = 'off'; dinp.spellcheck = false;
+                dinp.className = 'flex-1 px-3 py-2 rounded-xl border border-indigo-300 text-sm font-bold text-slate-900';
+                dinp.placeholder = 'write it in English';
+                var dgo = document.createElement('button');
+                dgo.type = 'button';
+                dgo.className = 'px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold';
+                dgo.textContent = 'تحقق';
+                var dnorm = function (v) { return String(v == null ? '' : v).toLowerCase().replace(/[.!?,'"]/g, '').replace(/\s+/g, ' ').trim(); };
+                var dtries = 0;
+                var dsubmit = function () {
+                  if (dnorm(dinp.value) === dnorm(it.answer)) {
+                    ci += 1;
+                    if (ci >= items.length) {
+                      state.mastered['dcheck_' + activeSc.id] = true;
+                      try { saveProgress(); } catch (e) {}
+                      renderDialogues();
+                    } else {
+                      msg = '✓ صح — ' + ci + ' من ' + items.length;
+                      draw();
+                    }
+                  } else {
+                    dtries += 1;
+                    dFb.className = 'text-xs font-extrabold text-rose-700';
+                    dFb.textContent = dtries >= 2
+                      ? '✗ لأ — الكلمة تبدأ بـ «' + String(it.answer).charAt(0) + '» وعدد حروفها ' + String(it.answer).length + '. جرّب تاني.'
+                      : '✗ لأ — جرّب تاني.';
+                    try { dinp.focus(); } catch (e) {}
+                  }
+                };
+                dgo.addEventListener('click', dsubmit);
+                dinp.addEventListener('keydown', function (e) { if (e.key === 'Enter') dsubmit(); });
+                dOpts.appendChild(dinp);
+                dOpts.appendChild(dgo);
+                setTimeout(function () { try { dinp.focus(); } catch (e) {} }, 30);
+                return;
+              }
 
           box.innerHTML = '<p class="text-xs font-extrabold text-indigo-900">' + it.hint + ' (' + (ci + 1) + ' من ' + items.length + ')</p>'
             + '<p class="font-en text-sm font-extrabold text-slate-900" dir="ltr">' + it.q + '</p>'
