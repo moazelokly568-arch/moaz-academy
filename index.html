@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T14:00">
+  <meta name="me-build" content="2026-12-31T14:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -11761,6 +11761,24 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
        mastery button unlocks, so the stage counter counts a passed check rather than a button press.
        The self-report stays, behind the check. */
     var ME_LESSON_CHECKS = {
+      /* Course 2, lesson 1: the two pronoun cards. The trap for an Arabic speaker is not the
+         meaning, it is hearing he from she - the same way P and B were the trap in course 1. */
+      v_a1_1: {
+        prompt: 'اسمع الضمير واختار اللي سمعته',
+        items: [
+          { say: 'we', opts: ['we', 'you'], ans: 0 },
+          { say: 'they', opts: ['they', 'we'], ans: 0 },
+          { say: 'you', opts: ['we', 'you'], ans: 1 }
+        ]
+      },
+      v_a1_2: {
+        prompt: 'اسمع الضمير واختار اللي سمعته',
+        items: [
+          { say: 'he', opts: ['he', 'she'], ans: 0 },
+          { say: 'she', opts: ['he', 'she'], ans: 1 },
+          { say: 'it', opts: ['it', 'he'], ans: 0 }
+        ]
+      },
       ph_a1_1: {
         prompt: 'اسمع الكلمة واختار اللي سمعته فعلاً',
         items: [
@@ -12060,6 +12078,8 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
 
         list.forEach(item => {
           const isMastered = !!state.mastered[`vocab_${item.id}`];
+          const check = (typeof ME_LESSON_CHECKS !== 'undefined' && ME_LESSON_CHECKS[item.id]) ? ME_LESSON_CHECKS[item.id] : null;
+          const passed = isMastered || !!state.mastered[`check_${item.id}`];
           const card = document.createElement('div');
           card.className = `p-4 rounded-2xl border transition flex flex-col justify-between gap-3 ${
             isMastered ? 'bg-emerald-50/40 border-emerald-300' : 'bg-slate-50/70 hover:bg-white border-slate-200'
@@ -12084,14 +12104,19 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                 <p class="text-[11px] text-slate-500">${item.exAr}</p>
               </div>
             </div>
+            ${check ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+              <p class="text-xs font-extrabold text-indigo-900">🎧 ${check.prompt}</p>
+              <div class="flex gap-2" data-check-opts></div>
+              <p class="text-xs font-extrabold" data-check-fb></p>
+            </div>` : ''}
             <div class="flex items-center justify-between gap-2 pt-1">
               <button type="button" class="btn-speak-word flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
                 🔊 اسمع الكلمة والمثال
               </button>
               <button type="button" class="btn-master-word py-2 px-3 rounded-xl ${
-                isMastered ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 hover:bg-emerald-600 hover:text-white text-slate-700'
-              } text-xs font-bold transition">
-                ${isMastered ? '✅ متقنة' : '✔️ حفظتها'}
+                isMastered ? 'bg-emerald-100 text-emerald-800' : (check && !passed ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-slate-200 hover:bg-emerald-600 hover:text-white text-slate-700')
+              } text-xs font-bold transition" ${check && !passed && !isMastered ? 'disabled' : ''}>
+                ${isMastered ? '✅ متقنة' : (check && !passed ? '🔒 اختبر نفسك الأول' : '✔️ حفظتها')}
               </button>
             </div>
           `;
@@ -12099,11 +12124,50 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           card.querySelector('.btn-speak-word').addEventListener('click', () => {
             speakEnglish(`${item.en}. ${item.exEn}`);
           });
-          card.querySelector('.btn-master-word').addEventListener('click', () => {
+          card.querySelector('.btn-master-word').addEventListener('click', (ev) => {
+            if (check && !passed) { ev.preventDefault(); return; }
             markItemMastered(`vocab_${item.id}`, 10, `حفظت كلمة ${item.en} (${item.level})`);
             renderVocabSection();
             renderLevelSelectorUI();
           });
+          if (check) {
+            const optsEl = card.querySelector('[data-check-opts]');
+            const fbEl = card.querySelector('[data-check-fb]');
+            let idx = 0;
+            const askItem = () => {
+              const it = check.items[idx];
+              if (!it) return;
+              speakEnglish(it.say);
+              optsEl.innerHTML = '';
+              it.opts.forEach((word, wi) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'flex-1 py-2 rounded-xl bg-white border border-indigo-300 text-xs font-extrabold text-indigo-900';
+                b.textContent = word;
+                b.addEventListener('click', () => {
+                  if (wi === it.ans) {
+                    idx += 1;
+                    if (idx >= check.items.length) {
+                      state.mastered[`check_${item.id}`] = true;
+                      saveProgress();
+                      renderVocabSection();
+                      renderLevelSelectorUI();
+                    } else {
+                      fbEl.className = 'text-xs font-extrabold text-emerald-700';
+                      fbEl.textContent = `✅ صح — ${idx} من ${check.items.length}`;
+                      askItem();
+                    }
+                  } else {
+                    fbEl.className = 'text-xs font-extrabold text-rose-700';
+                    fbEl.textContent = `❌ لأ، اللي سمعته كان «${it.say}» — جرّب تاني`;
+                    askItem();
+                  }
+                });
+                optsEl.appendChild(b);
+              });
+            };
+            askItem();
+          }
 
           gridView.appendChild(card);
         });
