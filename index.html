@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-30T23:00">
+  <meta name="me-build" content="2026-12-31T11:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -1713,6 +1713,25 @@ html[data-theme="dark"] .lis-step-body b { color: #e5e7eb; }
   background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 800;
   padding: 10px; text-align: center;
 }
+
+/* ---- the course's own story: one short reading, inside its own course ---- */
+.mc-story { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px; margin-top: 8px; }
+.mc-story-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.mc-story-head h4 { margin: 0; font-size: 15px; font-weight: 900; color: #0f172a; }
+.mc-story-en { font-size: 11px; font-weight: 800; color: #64748b; direction: ltr; }
+.mc-story-body { direction: ltr; text-align: left; }
+.mc-story-body p { font-size: 13.5px; line-height: 2; color: #1e293b; margin: 0 0 10px; }
+.mc-story-body p:last-child { margin-bottom: 0; }
+.mc-story-gloss { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mc-story-label { font-size: 11px; font-weight: 900; color: #3730a3; }
+.mc-story-word { font-size: 11px; font-weight: 800; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 9px; padding: 3px 8px; }
+.mc-story-word b { color: #0f172a; direction: ltr; }
+.mc-story-qs { margin-top: 10px; }
+.mc-story-qs summary { font-size: 12px; font-weight: 900; color: #3730a3; cursor: pointer; }
+.mc-story-qs ol { margin: 8px 0 0; padding-inline-start: 18px; }
+.mc-story-qs li { font-size: 12.5px; line-height: 1.9; color: #334155; margin-bottom: 6px; }
+.mc-story-qs li b { display: block; color: #0f172a; direction: ltr; text-align: left; }
+.mc-story-qs li span { display: block; color: #475569; direction: ltr; text-align: left; }
 .mc-video { border-radius: 14px; overflow: hidden; background: #0f172a; margin-top: 8px; }
 .mc-video iframe, .mc-video video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 /* Our own fullscreen control: in the Android shell the native one is missing or dead. */
@@ -1828,6 +1847,15 @@ html[data-theme="dark"] .mc-chip { background: #16233c; border-color: #23304a; c
 html[data-theme="dark"] .mc-chip.is-lock { background: #2a1418; border-color: #5b2b2f; color: #fda4af; }
 html[data-theme="dark"] .mc-chip.is-ok { background: #12251f; border-color: #1f4a3a; color: #6ee7b7; }
 html[data-theme="dark"] .mc-chip.is-accent { background: #0f2333; border-color: #1f4a63; color: #93c5fd; }
+
+html[data-theme="dark"] .mc-story { background: #111c33; border-color: #23304a; }
+html[data-theme="dark"] .mc-story-head h4 { color: #e8eefb; }
+html[data-theme="dark"] .mc-story-body p { color: #cbd5e1; }
+html[data-theme="dark"] .mc-story-word { background: #16233c; border-color: #23304a; color: #cbd5e1; }
+html[data-theme="dark"] .mc-story-word b { color: #e8eefb; }
+html[data-theme="dark"] .mc-story-qs li { color: #cbd5e1; }
+html[data-theme="dark"] .mc-story-qs li b { color: #e8eefb; }
+html[data-theme="dark"] .mc-story-qs li span { color: #9fb0c9; }
 html[data-theme="dark"] .mc-chip.is-target { background: #2a2011; border-color: #6b5320; color: #fcd34d; }
 html[data-theme="dark"] .mc-pct { background: #16233c; border-color: #23304a; color: #cbd5e1; }
 html[data-theme="dark"] .mc-sect span { color: #a5b4fc; }
@@ -29381,6 +29409,546 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         '</div>';
     }
 
+
+    /* ==================== THE COURSE'S OWN STORY ====================
+       One short reading per course, sitting inside the course page rather than in a section of its
+       own. Each A1 text was written from that course's own material, so the reading is practice for
+       the course it sits in: the alphabet story is the 26 letter words, the grammar story needs the
+       ten A1 grammar points to happen, the dialogues story is the five A1 dialogues, the exams story
+       is the five question types, and the stories story uses the three stories already in the level.
+
+       Shape, one entry per course stage:
+         titleAr, titleEn, words,
+         paragraphs: [ '...' ],       // English only; a \n inside a paragraph is a line break
+         glossary:   [ [en, ar] ],    // the words in it that sit above the level
+         questions:  [ [q, a] ]       // comprehension questions with their answers
+
+       Adding a story is one entry here. Nothing else in the page changes. */
+    var A1_COURSE_STORIES = {
+  "alphabet": {
+    "titleAr": "قائمة سلمى",
+    "titleEn": "Salma's List",
+    "courseAr": "الحروف الأبجدية",
+    "words": 258,
+    "paragraphs": [
+      "Salma lives in a small house with her mother, her father and a cat.",
+      "It is Saturday morning. The sun is hot, and the house is quiet. Her mother is tired. She gives Salma a paper. \"This is a list,\" she says. \"Please go to the shop.\"",
+      "Salma looks at the paper in her room. The letters are English. She knows the letters, not the words.",
+      "She says the letters in a loud voice: \"M, I, L, K.\" Then she stops. \"Milk!\" She smiles. She says the next letters: \"E, G, G.\" \"Egg!\" Then \"T, E, A.\" \"Tea!\" Then \"F, I, S, H.\" \"Fish!\" Her cat looks at her.",
+      "She goes to the shop. The shop is small, but it has many things. She opens the door. \"Good morning,\" the man says. \"Good morning,\" Salma says.",
+      "She reads her list: milk, eggs, tea, fish, an apple, an orange, a lemon, juice, water and ice. She puts the eggs in a box. She puts the apple, the orange and the lemon in a bag. The man asks: \"Do you have a bag for the milk?\" \"Yes,\" Salma says.",
+      "Then it rains. Salma has no umbrella. \"Take this,\" the man says. \"Thank you,\" Salma says.",
+      "She runs home. The cat waits at the door. The door is closed. Salma has no key. She waits under the umbrella with the cat. Then her mother opens the door.",
+      "In her room Salma writes her name in her book with a pen. \"Salma.\" She can read it. Her mother says: \"Good! Zero mistakes!\""
+    ],
+    "glossary": [
+      [
+        "list",
+        "قائمة"
+      ],
+      [
+        "quiet",
+        "هادئ"
+      ],
+      [
+        "letter",
+        "حرف"
+      ],
+      [
+        "mistakes",
+        "أخطاء"
+      ],
+      [
+        "shop",
+        "محل"
+      ]
+    ],
+    "questions": [
+      [
+        "Why does Salma go to the shop?",
+        "Her mother gives her a list and asks her to go."
+      ],
+      [
+        "How does Salma read the words on the list?",
+        "She says the letters in a loud voice and hears the word: M, I, L, K, milk."
+      ],
+      [
+        "What does she do at home at the end?",
+        "She writes her name in her book with a pen and reads it."
+      ]
+    ]
+  },
+  "vocab": {
+    "titleAr": "الكتاب الجديد",
+    "titleEn": "The New Book",
+    "courseAr": "الكلمات المكثفة والبطاقات",
+    "words": 350,
+    "paragraphs": [
+      "Youssef is a student. He lives in a small village near Zagazig. His house is small. His father is an engineer. His sister Mona is a nurse.",
+      "It is Friday. The week is long, but no school today. On Sunday he has school. Mother is in the kitchen. Breakfast is bread and milk. The bread is hot. The milk is cold. His father sits on a chair in the living room and reads.",
+      "He has an old, short English book. His friend Omar has a new book. On Monday his teacher said: \"Listen and repeat. Read your book every night.\" He wants a new book. It is ten pounds. He has no money. He is sad.",
+      "His mother puts bread, food and milk in a bag. \"Mona is tired,\" she says. \"She works with three doctors. Please take this bag to her. She is in the hospital.\"",
+      "He puts on his white shirt, black shoes and old coat. \"Good night,\" he says. She laughs. \"No, Youssef! It is morning. Good morning!\"",
+      "He goes to the street. He waits. The bus is late. He stands in the street. A car stops. A woman asks: \"Where is the hospital? Who can help me?\" \"I go to the hospital too,\" he says. \"Come. We can go together.\" They go to the city.",
+      "Zagazig is a big town in a big country. The bus stops at a red light. Then he sees the hospital. It is white, with a blue door and a long window.",
+      "Mona is at her desk, with a computer and a phone. \"Hello! Welcome!\" she says. \"How are you?\" She opens the bag. \"What is in this bag? Bread! Thank you.\" They have lunch. They are happy.",
+      "Mona looks at his book. \"Your book is old,\" she says. She gives him ten pounds. \"Buy your new book. The shop is near here.\"",
+      "In the afternoon he buys it. He writes his name in it. At night, in his bedroom, he reads it. Then he has dinner with his family. There are two books on his table: one old, one new."
+    ],
+    "glossary": [
+      [
+        "pounds",
+        "جنيه"
+      ],
+      [
+        "hospital",
+        "مستشفى"
+      ],
+      [
+        "shop",
+        "محل"
+      ],
+      [
+        "laughs",
+        "يضحك"
+      ],
+      [
+        "money",
+        "فلوس / نقود"
+      ],
+      [
+        "Zagazig",
+        "الزقازيق (اسم مكان)"
+      ]
+    ],
+    "questions": [
+      [
+        "Where does Youssef live?",
+        "In a small village near Zagazig."
+      ],
+      [
+        "Why is Youssef sad?",
+        "He wants a new book, but he has no money."
+      ],
+      [
+        "Who gives Youssef the money, and what does he buy?",
+        "His sister Mona gives him ten pounds, and he buys the new book."
+      ]
+    ]
+  },
+  "grammar": {
+    "titleAr": "فطور لأمي",
+    "titleEn": "Breakfast for Mother",
+    "courseAr": "القواعد المشروحة",
+    "words": 254,
+    "paragraphs": [
+      "Omar is a good boy. He is ten. He lives in a small house with his mother and his sister Dina.",
+      "It is Friday. The sun is hot and the house is quiet. His mother is tired. She works at night in a big hospital, and she sleeps in the morning. Omar wants to make breakfast for her. He wakes up at seven o'clock.",
+      "\"Can you help me?\" he asks Dina.\n\"Yes,\" she says. \"But there are no eggs in the box.\"",
+      "Omar looks in the kitchen. \"There are three eggs on the table,\" he says. \"And there are two small plates.\"\n\"Please open the window,\" Dina says. \"The kitchen is hot.\"\n\"Please close the door,\" Omar says. \"The cat is here.\"",
+      "The tea is hot. \"This is my new cup,\" Omar says. \"It is for Mother. She is tired.\"",
+      "\"Do you have a big plate?\" Dina asks.\n\"No,\" Omar says. \"We have two small plates.\"",
+      "Then Omar looks for bread. There is no bread in the kitchen. He puts on his shoes and goes to the neighbor's house. \"Good morning,\" he says. \"Do you have bread?\" \"Yes,\" she says. \"Here you are.\" \"Thank you,\" Omar says.",
+      "Dina puts the bread on the table, near the tea. At eight o'clock his mother wakes up. She comes to the kitchen and sees the tea, the eggs and the bread. \"This is my breakfast!\" she says. \"Thank you, Omar. Thank you, Dina.\" She sits with them at the table. She is happy. They are happy children."
+    ],
+    "glossary": [],
+    "questions": [
+      [
+        "Why does Omar make breakfast?",
+        "His mother is tired, and she sleeps in the morning."
+      ],
+      [
+        "What is missing in the kitchen?",
+        "The eggs are not in the box, and there is no bread."
+      ],
+      [
+        "Where does the bread come from?",
+        "From the neighbor. Omar asks her, \"Do you have bread?\""
+      ]
+    ]
+  },
+  "sentences5000": {
+    "titleAr": "هدية وقطار",
+    "titleEn": "A Gift and a Train",
+    "courseAr": "الجمل اليومية",
+    "words": 303,
+    "paragraphs": [
+      "Karim lives in Zagazig. Today he goes to Cairo. He wants to buy a jacket for his sister, and he needs to take the six o'clock train home.",
+      "In the morning he goes to a small shop. \"Good morning. How are you today?\" he says. \"Everything is going well, thank you,\" the woman says.",
+      "He sees a blue jacket. \"Excuse me, I am looking for a jacket for my sister. How much does this jacket cost?\" \"Two hundred pounds,\" she says. \"Do you have it in a different size? My sister is small.\" \"Yes. Here you are.\" He buys it. \"Thank you so much for your help,\" he says.",
+      "Then he is hungry. He goes to a café near the shop. \"I would like to order a cup of tea and some bread, please,\" he says. It is a hot day in Cairo. Karim usually eats at home, but today he eats in a café. The tea is hot. He eats and looks at the street. Then he says: \"Can I have the bill, please?\"",
+      "He looks at his phone. It is five o'clock. He needs the station, and he does not know the street. \"Excuse me, how can I get to the main train station from here?\" he asks a man. \"Go straight, then left at the corner,\" the man says. \"Is it far from here?\" \"No. Ten minutes.\"",
+      "Karim says thank you and walks. Then he stops. His bag! It is in the café. He runs back. \"Excuse me, I am looking for a blue bag,\" he says. \"Here you are,\" the waiter says. \"Thank you so much!\"",
+      "At the station he asks: \"What time does the train to Zagazig leave?\" \"At six o'clock,\" a woman says. He sits down with his bag. His sister is going to like the jacket."
+    ],
+    "glossary": [
+      [
+        "jacket",
+        "جاكيت / سترة"
+      ],
+      [
+        "bill",
+        "فاتورة"
+      ],
+      [
+        "waiter",
+        "نادل"
+      ],
+      [
+        "café",
+        "مقهى"
+      ],
+      [
+        "pounds",
+        "جنيه"
+      ]
+    ],
+    "questions": [
+      [
+        "What does Karim want to buy?",
+        "A jacket for his sister."
+      ],
+      [
+        "Why does he run back to the café?",
+        "He leaves his bag there, and the jacket is in the bag."
+      ],
+      [
+        "What time does the train leave?",
+        "At six o'clock."
+      ]
+    ]
+  },
+  "dialogues": {
+    "titleAr": "يوم واحد في مصر",
+    "titleEn": "One Day in Egypt",
+    "courseAr": "المحادثات الواقعية",
+    "words": 287,
+    "paragraphs": [
+      "Sam is from London. He is in Egypt for three days. Tomorrow he goes home. He wants one real day in Egypt, not a day in a hotel.",
+      "In the morning he meets Ali at the academy. \"Hello! My name is Sam. What is your name?\" \"Hi Sam! My name is Ali. Nice to meet you.\" \"Nice to meet you too. Where are you from?\" \"I am from Egypt. Welcome!\"",
+      "Ali shows him a photo. \"Is this your family photo?\" Sam asks. \"Yes, it is. This is my father and my mother.\" \"What is your father's job?\" \"He is an engineer, and my mother is a teacher.\"",
+      "Then they go to Ali's English class. The teacher says: \"Good morning, class! Please open your books to page ten.\" Sam has no book, so Ali gives him one. A student asks: \"Excuse me, teacher. How do we spell this word?\" \"It is S-C-H-O-O-L, school. Repeat after me, please.\" Sam repeats. Now he understands.",
+      "After class they walk in the street. \"What time do you wake up every day?\" Ali asks. \"I wake up at six o'clock in the morning,\" Sam says. \"Do you go to the university on Friday?\" \"No, Friday is a holiday. I visit my family on Friday.\"",
+      "At six they go to a small shop. \"Welcome! Do you need any fresh fruit today?\" the seller asks. \"Yes, please. I want five apples and two bottles of water,\" Sam says. He speaks slowly, but the seller understands him. \"Here you are. Anything else?\" \"No, thank you. Have a nice day!\"",
+      "At night Sam says: \"Thank you, Ali. This is a good day.\" Ali says: \"Next year, come again. Or come to London.\" \"Welcome to London!\" Sam says."
+    ],
+    "glossary": [
+      [
+        "academy",
+        "أكاديمية"
+      ],
+      [
+        "photo",
+        "صورة"
+      ],
+      [
+        "spell",
+        "يتهجى الكلمة"
+      ],
+      [
+        "seller",
+        "بائع"
+      ],
+      [
+        "fresh",
+        "طازج"
+      ],
+      [
+        "hotel",
+        "فندق"
+      ]
+    ],
+    "questions": [
+      [
+        "How long is Sam in Egypt?",
+        "Three days. He goes home tomorrow."
+      ],
+      [
+        "Why does Ali give Sam a book?",
+        "The teacher says \"open your books\", and Sam has no book."
+      ],
+      [
+        "Who understands Sam in the shop?",
+        "The seller understands him, but Sam speaks slowly."
+      ]
+    ]
+  },
+  "books": {
+    "titleAr": "الكتاب الأحمر",
+    "titleEn": "The Red Book",
+    "courseAr": "كتب المستوى",
+    "words": 281,
+    "paragraphs": [
+      "Hassan is seventeen. He is a student in Zagazig. His cousin Adam lives in London, and Adam writes to him: \"Come to London next year.\" Hassan wants to write back in English. He sits at his desk with a pen and a paper.",
+      "He writes: \"Hello. My name is Hassan.\" Then he stops. He does not know the next word.",
+      "His brother has three books on the shelf. The first one is big and red. Hassan opens it at page one. The page is about sounds: SH, CH, TH. He says them in a low voice: \"Shop. Chair. Three.\" Then: \"Thank you.\" He smiles, because the sound is right.",
+      "Page two is about the verb to be: I am, you are, he is. He writes: \"I am a student. I am from Egypt. My father is an engineer.\"",
+      "He wants to write \"I live in a small house near the school\", but he is not sure about a and the. The book has a page for that too. \"A house. The house is small.\" Good.",
+      "Then he wants to ask Adam a question: \"When do you come?\" The book has questions: what, where, when, who, how.",
+      "At night he opens the second book, the grammar book. It is difficult. He reads one page: I am doing, I do. He writes: \"I am learning English.\"",
+      "The third book has pages about the day, food and travel. He finds the words he needs: village, bread, train.",
+      "In the morning his letter is ready. He reads it to his mother. She does not understand English, but she smiles. He sends it. Two days later Adam writes back: \"Your English is good! Welcome to London!\""
+    ],
+    "glossary": [
+      [
+        "shelf",
+        "رف"
+      ],
+      [
+        "letter",
+        "رسالة / خطاب"
+      ],
+      [
+        "grammar",
+        "قواعد"
+      ],
+      [
+        "sound",
+        "صوت"
+      ]
+    ],
+    "questions": [
+      [
+        "Why does Hassan want to write in English?",
+        "His cousin Adam invites him to London, and he wants to write back."
+      ],
+      [
+        "What does Hassan find on page one of the first book?",
+        "The sounds SH, CH and TH."
+      ],
+      [
+        "Which book helps him with words like village, bread and train?",
+        "The third book, the one about the day, food and travel."
+      ]
+    ]
+  },
+  "videos": {
+    "titleAr": "ضيف من أمريكا",
+    "titleEn": "A Guest from America",
+    "courseAr": "استوديو الاستماع",
+    "words": 254,
+    "paragraphs": [
+      "Omar is fifteen. His cousin Adam is coming from America. Adam speaks English, and Omar speaks a little English. Omar wants to speak to him without his sister's help.",
+      "Three days before the visit, Omar watches three short lessons on the academy, one every night. The first lesson is about sounds: SH, CH, TH. He says them ten times: \"Shop. Fish. Chair. Teacher. Three.\" His sister hears him and laughs, but he does not stop.",
+      "The second lesson is about introducing yourself. Omar says it to the mirror: \"Hello everyone! My name is Omar. I am from Egypt, and I am happy to learn English. Nice to meet you!\"",
+      "The third lesson is about jobs and numbers. \"What do you do? I am a student. My father is an engineer. How old are you? I am fifteen years old.\"",
+      "On Friday Adam arrives. \"Hello! I am Adam.\" Omar says: \"Hello! My name is Omar. Nice to meet you.\" Adam says: \"Nice to meet you too. How old are you?\" \"I am fifteen.\" Adam smiles: \"Me too!\"",
+      "Then Adam asks: \"What do you do?\" \"I am a student. My father is an engineer, and my mother is a teacher.\" Adam says: \"Your English is good!\"",
+      "At dinner Adam says: \"Thank you.\" Omar says \"Thank you\" with the same TH sound, not \"sank you\". His sister looks at him. This time she does not help.",
+      "At night Omar says to his mother: \"I spoke English today.\" She says: \"Good!\" Then he watches the first lesson again."
+    ],
+    "glossary": [
+      [
+        "cousin",
+        "ابن العم / ابن الخال"
+      ],
+      [
+        "academy",
+        "أكاديمية"
+      ],
+      [
+        "lesson",
+        "درس"
+      ],
+      [
+        "mirror",
+        "مرآة"
+      ]
+    ],
+    "questions": [
+      [
+        "How many lessons does Omar watch?",
+        "Three lessons, one every night."
+      ],
+      [
+        "What does Adam ask Omar first?",
+        "He asks \"How old are you?\", and Omar answers \"I am fifteen.\""
+      ],
+      [
+        "Why does his sister not help him at dinner?",
+        "He says \"Thank you\" with the right TH sound by himself."
+      ]
+    ]
+  },
+  "exams": {
+    "titleAr": "خمسة عشر سؤالاً",
+    "titleEn": "Fifteen Questions",
+    "courseAr": "بنك الامتحانات",
+    "words": 253,
+    "paragraphs": [
+      "Hazem is twenty. He studies English at the academy in Zagazig. Today is his A1 exam. The bus is late, and he runs to the academy. He opens the door at nine o'clock. \"I am sorry,\" he says. \"Please sit down,\" the teacher says. \"You have one hour.\"",
+      "The paper is on the desk. Fifteen questions, four answers for every question. Hazem reads question one. It is a word: \"door\". He chooses the Arabic word. Question two is a sentence: \"She is a nurse.\" He chooses the rule: the verb to be. Question three is a job. Question four is a short sentence with a hole in it. Question five is Arabic, and he must find the English word.",
+      "His pen is fast. Then question eight. The word is new, and he does not know it. He looks at the four answers. Two are the same word, almost. He remembers his teacher: \"Read the sentence, not the word.\" He reads the sentence again. Now he understands. He chooses the answer.",
+      "At question twelve the teacher says: \"Ten minutes.\" Hazem is tired. His hand is hot. He looks at the clock and writes faster. Question fifteen is a short reading. He reads it twice.",
+      "Then: \"Stop. Please give me your paper.\" Hazem gives his paper to the teacher. He waits in the street with three students. They do not talk.",
+      "At five o'clock the teacher opens the door. \"Hazem, thirteen from fifteen. Good.\" Hazem smiles. He calls his mother from the street: \"I passed!\""
+    ],
+    "glossary": [
+      [
+        "exam",
+        "امتحان"
+      ],
+      [
+        "paper",
+        "ورقة"
+      ],
+      [
+        "question",
+        "سؤال"
+      ],
+      [
+        "rule",
+        "قاعدة"
+      ],
+      [
+        "clock",
+        "ساعة (حائط)"
+      ]
+    ],
+    "questions": [
+      [
+        "Why does Hazem run to the academy?",
+        "The bus is late, and his exam starts at nine."
+      ],
+      [
+        "What does he do at question eight?",
+        "He reads the sentence again, remembers his teacher's words, and chooses the answer."
+      ],
+      [
+        "What is his result?",
+        "Thirteen from fifteen. He passes."
+      ]
+    ]
+  },
+  "quiz": {
+    "titleAr": "الشهادة",
+    "titleEn": "The Certificate",
+    "courseAr": "الاختبار النهائي",
+    "words": 264,
+    "paragraphs": [
+      "Rana is twenty-two. She works in a small office in Zagazig, and she wants a better job. A good job needs English. Her father says: \"You cannot learn English. You are too old.\" Rana does not answer him. She studies every night for four months.",
+      "Tonight is the last test: the A1 quiz, at home, on her computer. One question, one answer, then the next question. She cannot go back. Her hands are cold.",
+      "Question one is easy. Question two is easy too. Then a question about a picture: a man is at a door with a bag. She chooses: \"He is going to work.\" Question nine is a word she does not know. She looks at it for one minute. Then she remembers: the word is in a story she read last week, about a girl and a shop. She chooses, and she is not sure.",
+      "The last question is a short reading about a family in Alexandria. She reads it slowly. She chooses the answer. Then the screen says: \"Finish?\" She looks at her hands. She moves the mouse.",
+      "The screen is white for a long time. Then it shows: fourteen from fifteen. And under the number: \"A1 certificate.\"",
+      "Rana sits and looks at the screen. Then she calls her father. \"Come here, please,\" she says. He comes into the room. She shows him the screen. He reads it twice. Then he says: \"Good. Very good.\"",
+      "In the morning Rana puts the certificate on the wall of her room, near the window. Her father looks at it before he goes to work."
+    ],
+    "glossary": [
+      [
+        "certificate",
+        "شهادة"
+      ],
+      [
+        "quiz",
+        "اختبار قصير"
+      ],
+      [
+        "screen",
+        "شاشة"
+      ],
+      [
+        "office",
+        "مكتب"
+      ]
+    ],
+    "questions": [
+      [
+        "Why does Rana study English?",
+        "She wants a better job, and a good job needs English."
+      ],
+      [
+        "What does her father say at the start?",
+        "He says she cannot learn English and she is too old."
+      ],
+      [
+        "How does she answer question nine?",
+        "She remembers the word from a story she read last week and chooses."
+      ]
+    ]
+  },
+  "stories": {
+    "titleAr": "القصة الأخيرة",
+    "titleEn": "The Last Story",
+    "courseAr": "قصص المستوى",
+    "words": 288,
+    "paragraphs": [
+      "Farida is new at the academy. She is seventeen. She reads English at home every night, but in front of people her voice stops. Last year at school she did not read at all.",
+      "Tonight is the story evening. Four students read in front of the class, and the teacher gives a book to every reader. On the paper near the door there are four names: Omar, Hassan, Salma, Farida. Farida reads her name three times. Her hands are cold. The room is small and hot, and twenty students sit near the window.",
+      "Omar reads first. He has a small blue notebook in his hand. He reads about his first day at the academy and about the tea with milk in the morning.",
+      "Hassan reads second. He puts a yellow helmet on the table before he starts. He reads about the sun, the garden and the new street.",
+      "Salma reads third. She shows a photo: the sea in Alexandria, and her brother near the water. The students smile.",
+      "Then the teacher says: \"Farida.\"",
+      "Farida stands up. Her paper is in her hand, and the paper moves. She looks at the door. She can go now. She does not go. She looks at the three students: a notebook, a helmet, a photo. She has a small paper with eight lines.",
+      "She reads the first line. Her voice is very low. \"Again,\" the teacher says. \"Slowly.\"",
+      "She reads again. Now the room is quiet. She reads the last line and sits down. Nobody talks. Then the students smile.",
+      "After the evening the teacher gives her a book. It is red and small. Farida puts it in her bag, and she goes to the bus with the book in her hand."
+    ],
+    "glossary": [
+      [
+        "academy",
+        "أكاديمية"
+      ],
+      [
+        "helmet",
+        "خوذة"
+      ],
+      [
+        "photo",
+        "صورة"
+      ],
+      [
+        "evening",
+        "أمسية"
+      ]
+    ],
+    "questions": [
+      [
+        "Why is Farida afraid?",
+        "She can read at home, but in front of people her voice stops."
+      ],
+      [
+        "What do the three students bring with them?",
+        "Omar brings a blue notebook, Hassan a yellow helmet, and Salma a photo of the sea."
+      ],
+      [
+        "What does Farida do when the teacher says her name?",
+        "She stands up, looks at the door, stays, and reads her eight lines."
+      ]
+    ]
+  }
+};
+
+    function meCoursesStoryHtml(code, stageTab) {
+      var book = (code === 'A1' && typeof A1_COURSE_STORIES !== 'undefined') ? A1_COURSE_STORIES[stageTab] : null;
+      if (!book) return '';
+      var paras = (book.paragraphs || []).map(function (p) {
+        return '<p>' + meCoursesEsc(p).replace(/\n/g, '<br>') + '</p>';
+      }).join('');
+      var gloss = (book.glossary || []).length
+        ? '<div class="mc-story-gloss"><span class="mc-story-label">كلمات مساعدة</span>' +
+            book.glossary.map(function (g) {
+              return '<span class="mc-story-word"><b>' + meCoursesEsc(g[0]) + '</b> = ' + meCoursesEsc(g[1]) + '</span>';
+            }).join('') + '</div>'
+        : '';
+      var qs = (book.questions || []).length
+        ? '<details class="mc-story-qs"><summary>أسئلة الفهم (' + book.questions.length + ')</summary><ol>' +
+            book.questions.map(function (q) {
+              return '<li><b>' + meCoursesEsc(q[0]) + '</b><span>' + meCoursesEsc(q[1]) + '</span></li>';
+            }).join('') + '</ol></details>'
+        : '';
+      return '' +
+        '<div class="mc-sect"><span>قصة الكورس</span><i></i><em>' + (book.words ? (meCoursesEsc(String(book.words)) + ' كلمة') : '') + '</em></div>' +
+        '<div class="mc-story">' +
+          '<div class="mc-story-head">' +
+            '<h4>' + meCoursesEsc(book.titleAr || '') + '</h4>' +
+            (book.titleEn ? '<span class="mc-story-en">' + meCoursesEsc(book.titleEn) + '</span>' : '') +
+          '</div>' +
+          '<div class="mc-story-body">' + paras + '</div>' +
+          gloss + qs +
+        '</div>';
+    }
+
     function meCoursesCourseHtml(code, stageTab) {
       var stage = meCoursesFindCourse(code, stageTab);
       var meta = CEFR_LEVELS_META[code];
@@ -29453,6 +30021,10 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           '</div>';
       }
 
+      /* The course's own story sits above its video shelf, and only where the course itself is open:
+         a locked stage keeps its lock and shows nothing else. */
+      var storyHtml = gated ? '' : meCoursesStoryHtml(code, stageTab);
+
       return '' +
         '<button type="button" class="mc-back" data-mc="level" data-mc-level="' + code + '">‹ رجوع لكورسات ' + meCoursesEsc(code) + '</button>' +
         '<div class="mc-head">' +
@@ -29470,6 +30042,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           '<button type="button" class="mc-btn" data-mc="open-stage" data-mc-level="' + code + '" data-mc-tab="' + meCoursesEsc(stageTab) + '">▶️ افتح الكورس في المنصة</button>' +
           '<button type="button" class="mc-btn is-ghost" data-mc="level" data-mc-level="' + code + '">📋 كل كورسات المستوى</button>' +
         '</div>' +
+        storyHtml +
         '<div class="mc-sect"><span>' + (isListening ? 'منهج الاستماع — 3 دروس × 7 خطوات' : 'دروس الفيديو في الكورس') + '</span><i></i><em>' + (gated ? 'للمشتركين' : (isListening ? meListeningLessons(code).length + ' دروس' : (lessons.length ? meCoursesCountAr(lessons.length, COURSE_UNITS.videos) : 'لسه فاضية'))) + '</em></div>' +
         lessonsHtml;
     }
