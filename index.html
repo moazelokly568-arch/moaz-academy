@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T05:30">
+  <meta name="me-build" content="2027-01-01T05:55">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -13253,6 +13253,27 @@ if (it.type === 'type') {
     // ==================== STAGE 4: REAL-LIFE DIALOGUES BY LEVEL ====================
     /* Course 5 checks are derived from the dialogue's own lines: three lines, each shown in English
        with two Arabic translations to choose from. Text only, so no audio is needed. */
+    /* Course 6: one word from the story's own opening, produced rather than picked. */
+    function meStoryProdItem(story) {
+      try {
+        var p0 = ((story && story.paragraphs) || [])[0];
+        var text = typeof p0 === 'string' ? p0 : String((p0 && (p0.en || p0.text || p0.body)) || '');
+        var sentences = text.split(/(?<=[.!?])\s+/);
+        var line = sentences.find(function (x) { return x.split(/\s+/).length >= 6; }) || sentences[0] || text;
+        var words = String(line).split(/\s+/);
+        var bi = -1;
+        for (var i = words.length - 1; i >= 0; i--) {
+          var w = words[i].replace(/[^A-Za-z']/g, '');
+          if (w.length >= 4) { bi = i; break; }
+        }
+        if (bi < 0) return null;
+        var answer = words[bi].replace(/[^A-Za-z']/g, '');
+        var tail = words[bi].replace(/[A-Za-z']/g, '');
+        var gap = words.slice(0, bi).join(' ') + ' ___' + tail + (words.length > bi + 1 ? ' ' + words.slice(bi + 1).join(' ') : '');
+        return { q: gap, answer: answer };
+      } catch (e) { return null; }
+    }
+
     function meDialogueCheckItems(sc) {
       var items = [];
       try {
@@ -19531,7 +19552,55 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
            score is recorded but nothing is mastered and no XP is paid, because the quiz is what earns it. */
         var STORY_PASS = 7;
         var __storyPassed = score >= STORY_PASS;
-        if (__storyPassed) markItemMastered('story_' + story.id, 25, `أتممت قراءة وتدريب قصة: ${story.titleAr}`);
+        /* Course 6: passing the quiz earns the card only after one word from the story is produced.
+           The quiz proves it was read; the typed word proves something stuck. */
+        var __prodItem = meStoryProdItem(story);
+        var __prodDone = !!state.mastered['storyprod_' + story.id];
+        var __awardStory = function () {
+          markItemMastered('story_' + story.id, 25, `أتممت قراءة وتدريب قصة: ${story.titleAr}`);
+          var rb = document.getElementById("story-quiz-result-box");
+          if (rb) {
+            rb.classList.remove("hidden");
+            rb.className = "mt-4 p-4 rounded-2xl border bg-emerald-950/60 border-emerald-500/40 text-emerald-200 text-sm font-black";
+            rb.innerHTML = `تم اعتماد نتيجتك في تدريب قصة «${story.titleAr}»: حصلت على ${score} من 10 (${score * 10}%)!`;
+          }
+        };
+        if (__storyPassed && __prodItem && !__prodDone) {
+          var rb0 = document.getElementById("story-quiz-result-box");
+          if (rb0) {
+            rb0.classList.remove("hidden");
+            rb0.className = "mt-4 p-4 rounded-2xl border bg-indigo-950/70 border-indigo-500/40 text-indigo-100 text-sm font-black space-y-2";
+            rb0.innerHTML = '<div>عدّيت اختبار القصة (' + score + ' من 10). فاضل خطوة واحدة: اكتب الكلمة الناقصة من أول القصة.</div>'
+              + '<div class="font-en text-white" dir="ltr">' + __prodItem.q + '</div>'
+              + '<div class="flex gap-2"><input id="story-prod-input" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="write it in English" class="flex-1 px-3 py-2 rounded-xl border border-indigo-400/60 bg-slate-900 text-white text-sm font-bold"><button type="button" id="story-prod-go" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">تحقق</button></div>'
+              + '<div id="story-prod-fb" class="text-xs font-extrabold"></div>';
+            var pInp = document.getElementById('story-prod-input');
+            var pFb = document.getElementById('story-prod-fb');
+            var pTries = 0;
+            var norm = function (v) { return String(v == null ? '' : v).toLowerCase().replace(/[.!?,'"]/g, '').replace(/\s+/g, ' ').trim(); };
+            var pGo = function () {
+              if (norm(pInp.value) === norm(__prodItem.answer)) {
+                state.mastered['storyprod_' + story.id] = true;
+                try { saveProgress(); } catch (e) {}
+                __awardStory();
+                renderLevelSelectorUI();
+                renderStoriesModule();
+              } else {
+                pTries += 1;
+                pFb.className = 'text-xs font-extrabold text-rose-300';
+                pFb.textContent = pTries >= 2
+                  ? '✗ الكلمة تبدأ بـ «' + String(__prodItem.answer).charAt(0) + '» وعدد حروفها ' + String(__prodItem.answer).length + '. جرّب تاني.'
+                  : '✗ جرّب تاني.';
+              }
+            };
+            document.getElementById('story-prod-go').addEventListener('click', pGo);
+            pInp.addEventListener('keydown', function (e) { if (e.key === 'Enter') pGo(); });
+          }
+          renderLevelSelectorUI();
+          renderStoriesModule();
+          return;
+        }
+        if (__storyPassed) __awardStory();
         renderLevelSelectorUI();
         renderStoriesModule();
         const resBox = document.getElementById("story-quiz-result-box");
