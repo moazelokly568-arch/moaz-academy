@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T17:15">
+  <meta name="me-build" content="2026-12-31T17:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -11794,6 +11794,39 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         items: [
           { say: 'good morning', opts: ['good morning', 'good night'], ar: ['صباح الخير', 'تصبح على خير'], ans: 0 },
           { say: 'good night', opts: ['good morning', 'good night'], ar: ['صباح الخير', 'تصبح على خير'], ans: 1 }
+        ]
+      },
+      /* Lesson 3: politeness and the numbers, where the trap is hearing three from ten. */
+      v_a1_5: {
+        prompt: 'اسمع العبارة واختار اللي سمعته',
+        items: [
+          { say: 'thank you', opts: ['thank you', 'please'], ar: ['شكراً لك', 'من فضلك'], ans: 0 },
+          { say: 'please', opts: ['thank you', 'please'], ar: ['شكراً لك', 'من فضلك'], ans: 1 }
+        ]
+      },
+      v_a1_6: {
+        prompt: 'اسمع الرقم واختار اللي سمعته',
+        items: [
+          { say: 'one', opts: ['one', 'two'], ar: ['واحد', 'اثنان'], ans: 0 },
+          { say: 'three', opts: ['three', 'ten'], ar: ['ثلاثة', 'عشرة'], ans: 0 },
+          { say: 'ten', opts: ['ten', 'two'], ar: ['عشرة', 'اثنان'], ans: 0 }
+        ]
+      },
+      /* Lesson 4: colours and the three family words. */
+      v_a1_7: {
+        prompt: 'اسمع اللون واختار اللي سمعته',
+        items: [
+          { say: 'red', opts: ['red', 'blue'], ar: ['أحمر', 'أزرق'], ans: 0 },
+          { say: 'white', opts: ['white', 'black'], ar: ['أبيض', 'أسود'], ans: 0 },
+          { say: 'blue', opts: ['blue', 'white'], ar: ['أزرق', 'أبيض'], ans: 0 }
+        ]
+      },
+      v_a1_8: {
+        prompt: 'اسمع الكلمة واختار معناها',
+        items: [
+          { say: 'family', opts: ['family', 'house'], ar: ['عائلة', 'منزل'], ans: 0 },
+          { say: 'house', opts: ['house', 'friend'], ar: ['منزل', 'صديق'], ans: 0 },
+          { say: 'friend', opts: ['friend', 'family'], ar: ['صديق', 'عائلة'], ans: 0 }
         ]
       },
       ph_a1_1: {
