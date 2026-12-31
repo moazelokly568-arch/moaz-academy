@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T05:55">
+  <meta name="me-build" content="2027-01-01T06:25">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -13644,6 +13644,22 @@ if (it.type === 'type') {
         var other = (VIDEO_LESSONS_DATA.find(function (v) { return v.id !== activeVid.id && v.level === activeVid.level; }) || VIDEO_LESSONS_DATA.find(function (v) { return v.id !== activeVid.id; }) || null);
         var otherScene = other && other.scenes && other.scenes[0] ? other.scenes[0] : null;
         var sc = activeVid.scenes || [];
+        /* Course 8: one scene line with its key word blanked, produced rather than picked. */
+        (function () {
+          var line0 = sc[0];
+          if (!line0 || !line0.en) return;
+          var words = String(line0.en).trim().split(/\s+/);
+          var bi = -1;
+          for (var q = words.length - 1; q >= 0; q--) {
+            var w = words[q].replace(/[^A-Za-z']/g, '');
+            if (w.length >= 4) { bi = q; break; }
+          }
+          if (bi < 0) return;
+          var ansW = words[bi].replace(/[^A-Za-z']/g, '');
+          var tailW = words[bi].replace(/[A-Za-z']/g, '');
+          var gapW = words.slice(0, bi).join(' ') + ' ___' + tailW + (words.length > bi + 1 ? ' ' + words.slice(bi + 1).join(' ') : '');
+          __vqItems.push({ type: 'type', hint: 'اكتب الكلمة الناقصة من أول مشهد', q: gapW, answer: ansW });
+        })();
         [0, 1].forEach(function (k) {
           var line = sc[k];
           if (!line || !line.en || !line.ar) return;
@@ -13659,6 +13675,55 @@ if (it.type === 'type') {
       function drawVidQuiz() {
         var it = __vqItems[__vqIdx];
         if (!it) return;
+        if (it.type === 'type') {
+          /* Arabic hint on its own line, the English gap sentence on its own LTR line: mixed in one
+             RTL paragraph the bidi algorithm reorders the words and the student reads nonsense. */
+          qTextEl.textContent = '';
+          var vHead = document.createElement('span');
+          vHead.textContent = (it.hint || 'اكتب الإجابة') + ' (' + (__vqIdx + 1) + ' من ' + __vqItems.length + ')';
+          qTextEl.appendChild(vHead);
+          var vLine = document.createElement('span');
+          vLine.dir = 'ltr';
+          vLine.className = 'block mt-1.5 font-en text-slate-900';
+          vLine.style.textAlign = 'left';
+          vLine.textContent = it.q;
+          qTextEl.appendChild(vLine);
+          qOptsEl.innerHTML = '';
+          var vInp = document.createElement('input');
+          vInp.type = 'text'; vInp.dir = 'ltr'; vInp.autocomplete = 'off'; vInp.spellcheck = false;
+          vInp.className = 'flex-1 px-3 py-2 rounded-xl border border-amber-300 text-sm font-bold text-slate-900';
+          vInp.placeholder = 'write it in English';
+          var vGo = document.createElement('button');
+          vGo.type = 'button';
+          vGo.className = 'px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-extrabold';
+          vGo.textContent = 'تحقق';
+          var vNorm = function (v) { return String(v == null ? '' : v).toLowerCase().replace(/[.!?,'"]/g, '').replace(/\s+/g, ' ').trim(); };
+          var vTries = 0;
+          var vSubmit = function () {
+            if (vNorm(vInp.value) === vNorm(it.answer)) {
+              __vqIdx += 1;
+              __vqMsg = '';
+              if (__vqIdx >= __vqItems.length) {
+                markItemMastered('vid_' + activeVid.id, 20, 'أتقنت استماع الدرس (' + activeVid.level + ')');
+                renderVideoModule();
+                renderLevelSelectorUI();
+              } else { drawVidQuiz(); }
+            } else {
+              vTries += 1;
+              qFbEl.className = 'p-2.5 rounded-xl text-xs font-extrabold bg-rose-100 text-rose-900 border border-rose-300 block';
+              qFbEl.textContent = vTries >= 2
+                ? '✗ الكلمة تبدأ بـ «' + String(it.answer).charAt(0) + '» وعدد حروفها ' + String(it.answer).length + '. جرّب تاني.'
+                : '✗ جرّب تاني.';
+            }
+          };
+          vGo.addEventListener('click', vSubmit);
+          vInp.addEventListener('keydown', function (e) { if (e.key === 'Enter') vSubmit(); });
+          qOptsEl.appendChild(vInp);
+          qOptsEl.appendChild(vGo);
+          qFbEl.className = 'hidden';
+          setTimeout(function () { try { vInp.focus(); } catch (e) {} }, 30);
+          return;
+        }
         qTextEl.textContent = (it.hint ? it.hint + ' (' + (__vqIdx + 1) + ' من ' + __vqItems.length + ') — ' : '') + it.q;
         qOptsEl.innerHTML = '';
         qFbEl.className = 'hidden';
