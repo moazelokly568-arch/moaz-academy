@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T23:50">
+  <meta name="me-build" content="2026-12-31T23:59">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -6459,34 +6459,34 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div class="space-y-1">
             <div class="inline-flex flex-wrap items-center gap-2">
-              <span class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold">📕 مكتبة الكتب بصيغة PDF داخل أكاديمية ME Learning</span>
+              <span class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold"> مكتبة الكتب بصيغة PDF داخل أكاديمية ME Learning</span>
               <span id="books-mastered-pill" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">تمت قراءة ودراسة: 0 / 0 كتب PDF</span>
             </div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">📕 مكتبة كتب الإنجليزية بصيغة PDF (خيار قراءة PDF مباشرة + خيار تنزيل PDF)</h2>
-            <p class="text-xs sm:text-sm text-slate-600"><span id="books-count-inline">5</span> كتاباً في المكتبة، منها <span id="books-level-count-inline">0</span> لمستوى <span id="books-level-name-inline">A1</span> — كلها متوفرة الآن بنسخة <strong>PDF كاملة داخل الأكاديمية</strong>: يمكنك الضغط على <strong>«📖 قراءة الكتاب PDF»</strong> لفتحه وقراءته مباشرة داخل الأكاديمية، أو الضغط على <strong>«📥 تنزيل الكتاب PDF»</strong> لتحميل ملف الـ PDF الكامل على جهازك.</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1"> مكتبة كتب الإنجليزية بصيغة PDF (خيار قراءة PDF مباشرة + خيار تنزيل PDF)</h2>
+            <p class="text-xs sm:text-sm text-slate-600"><span id="books-count-inline">5</span> كتاباً في المكتبة، منها <span id="books-level-count-inline">0</span> لمستوى <span id="books-level-name-inline">A1</span> — كلها متوفرة الآن بنسخة <strong>PDF كاملة داخل الأكاديمية</strong>: يمكنك الضغط على <strong>« قراءة الكتاب PDF»</strong> لفتحه وقراءته مباشرة داخل الأكاديمية، أو الضغط على <strong>« تنزيل الكتاب PDF»</strong> لتحميل ملف الـ PDF الكامل على جهازك.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-books-mode-shelf" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition flex items-center gap-1.5">
-              <span>📚</span>
+              <span></span>
               <span>عرض مكتبة الكتب + القارئ</span>
             </button>
             <button type="button" id="btn-books-mode-reader-only" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
-              <span>📖</span>
+              <span></span>
               <span>وضع القراءة الكامل للكتاب (ملء الشاشة)</span>
             </button>
             <button type="button" id="btn-books-speak-all" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
-              🔊 اقرأ الصفحة الحالية صوتياً
+               اقرأ الصفحة الحالية صوتياً
             </button>
             <button type="button" id="btn-books-go-yt" class="px-3.5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-sm transition">
-              ▶️ كورسات الفيديو
+              ▶ كورسات الفيديو
             </button>
           </div>
         </div>
 
         <div id="books-shelf-container" class="space-y-3 pt-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="books-grid-heading" class="text-base sm:text-lg font-extrabold text-slate-900">📚 مكتبة الأكاديمية</h3>
-            <span class="text-xs font-bold text-teal-700">مقسمة حسب المستويات (A1 → C2)</span>
+            <h3 id="books-grid-heading" class="text-base sm:text-lg font-extrabold text-slate-900"> مكتبة الأكاديمية</h3>
+            <span class="text-xs font-bold text-teal-700">مقسمة حسب المستويات (A1  C2)</span>
           </div>
           <div id="books-shelf-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
             <!-- Rendered dynamically by JS -->
@@ -6509,15 +6509,15 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <!-- Quick Book Selector & Reader Appearance Toolbar -->
         <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-teal-950 text-white border border-teal-700 shadow-sm">
           <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-            <label for="books-quick-select-dropdown" class="text-xs font-extrabold text-amber-300 shrink-0">📖 اختر الكتاب المفتوح للقراءة:</label>
+            <label for="books-quick-select-dropdown" class="text-xs font-extrabold text-amber-300 shrink-0"> اختر الكتاب المفتوح للقراءة:</label>
             <select id="books-quick-select-dropdown" class="flex-1 max-w-xl px-3.5 py-2 rounded-xl bg-slate-900 border border-teal-400 text-white text-xs sm:text-sm font-extrabold focus:outline-none"></select>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-book-theme-toggle" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-sm" title="تبديل لون صفحة الكتاب (ورقي نهاري / ليلي)">
-              ☀️ صفحة ورقية مريحة
+               صفحة ورقية مريحة
             </button>
             <button type="button" id="btn-book-trans-toggle" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition" title="إظهار أو إخفاء الترجمة العربية والنطق">
-              🌐 الترجمة والنطق: مفعّل
+               الترجمة والنطق: مفعّل
             </button>
             <div class="inline-flex items-center rounded-xl bg-white/10 p-0.5 border border-white/15">
               <button type="button" id="btn-book-font-dec" class="px-2.5 py-1 rounded-lg hover:bg-white/20 text-xs font-extrabold" title="تصغير الخط">A-</button>
@@ -14304,6 +14304,10 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
     }
 
     // Helper that guarantees every single chapter/page of all 16 books has complete textbook content, reading passage, vocabulary table, and interactive page quiz
+    // Book pack strings carry leading emoji that the device font may not have; print the words only.
+    function meNoEmoji(v) {
+      return String(v == null ? '' : v).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
+    }
     function getEnrichedBookChapter(book, chIdx) {
       const ch = book.chapters[chIdx] || book.chapters[0];
       const lessonBodyAr = ch.lessonBodyAr || (
@@ -14328,7 +14332,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
           ar: 'اقرأ كل جملة بصوت مرتفع، وانتبه للتركيب اللغوي، وطبّقه في محادثاتك اليومية.'
         });
         readingPassage = {
-          title: `📖 نص القراءة التطبيقي من الكتاب (${ch.title})`,
+          title: `نص القراءة التطبيقي من الكتاب (${ch.title})`,
           lines: lines
         };
       }
@@ -14416,14 +14420,14 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
       // Update Reader Appearance Toolbar buttons
       const btnTheme = document.getElementById('btn-book-theme-toggle');
       if (btnTheme) {
-        btnTheme.textContent = state.bookPaperTheme ? '☀️ وضع الصفحة الورقية (نهاري)' : '🌙 الوضع الليلي للقراءة';
+        btnTheme.textContent = state.bookPaperTheme ? ' وضع الصفحة الورقية (نهاري)' : ' الوضع الليلي للقراءة';
         btnTheme.className = state.bookPaperTheme
           ? 'px-3 py-1.5 rounded-xl bg-amber-300 text-slate-950 text-xs font-extrabold transition shadow-sm'
           : 'px-3 py-1.5 rounded-xl bg-indigo-900 text-indigo-100 border border-indigo-400 text-xs font-extrabold transition shadow-sm';
       }
       const btnTrans = document.getElementById('btn-book-trans-toggle');
       if (btnTrans) {
-        btnTrans.textContent = state.bookShowTranslation ? '🌐 الترجمة والنطق: مفعّل ✓' : '🌐 الترجمة والنطق: مخفي (إنجليزي فقط)';
+        btnTrans.textContent = state.bookShowTranslation ? ' الترجمة والنطق: مفعّل ' : ' الترجمة والنطق: مخفي (إنجليزي فقط)';
       }
       const fontLbl = document.getElementById('book-font-size-label');
       if (fontLbl) {
@@ -14444,7 +14448,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
       ENGLISH_BOOKS_LIBRARY.forEach(b => {
         if (b.cat && !__bookCats.some(c => c.id === b.cat)) __bookCats.push({ id: b.cat, label: b.catLabel || b.cat });
       });
-      const booksCategoryList = [{ id: 'all', label: `📚 كل الكتب (${ENGLISH_BOOKS_LIBRARY.length} كتاباً كاملاً للقراءة)` }].concat(__bookCats);
+      const booksCategoryList = [{ id: 'all', label: ` كل الكتب (${ENGLISH_BOOKS_LIBRARY.length} كتاباً كاملاً للقراءة)` }].concat(__bookCats);
       if (!booksCategoryList.some(c => c.id === state.booksCategory)) state.booksCategory = 'all';
 
       const levelCountEl = document.getElementById('books-level-count-inline');
@@ -14565,7 +14569,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
               }">صفحة ${idx + 1} من ${totalPages}</span>
               <p class="text-xs leading-snug mt-1">${ch.title.replace(/^صفحة \d+ \([^)]+\):\s*/, '')}</p>
             </div>
-            <span class="text-xs shrink-0 mt-0.5">${pDone ? '✅' : isCurr ? '📖' : '📄'}</span>
+            <span class="text-xs shrink-0 mt-0.5">${pDone ? '' : isCurr ? '' : ''}</span>
           </button>
         `;
       }).join('');
@@ -14586,7 +14590,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
             ${showTrans ? `<p class="text-xs sm:text-sm font-semibold ${isPaper ? 'text-slate-700' : 'text-slate-200'} pr-8">${ln.ar}</p>` : ''}
           </div>
           <button type="button" data-speak-book-ex="${ln.en.replace(/"/g, '&quot;')}" class="btn-speak-book-ex px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold shrink-0 transition shadow-sm" title="استمع لنطق هذه الجملة">
-            🔊 استمع
+             استمع
           </button>
         </div>
       `).join('');
@@ -14594,7 +14598,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
       // Key Points HTML
       const keyPointsHtml = activeChapter.keyPoints.map(kp => `
         <li class="flex items-start gap-2.5 leading-relaxed ${isPaper ? 'text-slate-800' : 'text-slate-100'}" style="font-size: ${Math.round(14 * fontScale / 100)}px">
-          <span class="text-teal-600 font-black mt-0.5 shrink-0">✔</span>
+          <span class="text-teal-600 font-black mt-0.5 shrink-0"></span>
           <span class="font-semibold">${kp}</span>
         </li>
       `).join('');
@@ -14610,7 +14614,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
             ${showTrans ? `<p class="text-xs font-bold ${isPaper ? 'text-emerald-800' : 'text-emerald-300'} mt-0.5">${v.ar}</p>` : ''}
           </div>
           <button type="button" data-speak-book-ex="${v.en.split('/')[0].replace(/\([^)]*\)/g, '').trim().replace(/"/g, '&quot;')}" class="btn-speak-book-ex w-8 h-8 rounded-xl bg-teal-600/15 hover:bg-teal-600 text-teal-700 hover:text-white flex items-center justify-center text-xs font-bold transition shrink-0">
-            🔊
+            
           </button>
         </div>
       `).join('');
@@ -14626,7 +14630,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
             ${showTrans ? `<p class="text-xs sm:text-sm ${isPaper ? 'text-slate-700' : 'text-white'} font-semibold">${ex.ar}</p>` : ''}
           </div>
           <button type="button" data-speak-book-ex="${ex.en.replace(/"/g, '&quot;')}" class="btn-speak-book-ex px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold shrink-0 transition">
-            🔊 انطق
+             انطق
           </button>
         </div>
       `).join('');
@@ -14666,7 +14670,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
                   ? 'bg-emerald-50 text-emerald-900 border border-emerald-300'
                   : 'bg-amber-50 text-amber-900 border border-amber-300'
               }">
-                💡 ${qObj.exp}
+                 ${qObj.exp}
               </div>
             ` : ''}
           </div>
@@ -14685,14 +14689,14 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
           <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
             <div class="flex items-start gap-4">
               <div class="w-16 h-20 sm:w-20 sm:h-24 rounded-2xl bg-gradient-to-br ${activeBook.coverGradient} border-2 border-amber-300/70 shadow-xl flex flex-col items-center justify-center shrink-0 text-center p-2.5">
-                <span class="text-3xl sm:text-4xl">${activeBook.coverEmoji}</span>
+                <span class="text-2xl sm:text-3xl font-black">${String(activeBook.level || '')}</span>
                 <span class="font-en text-[11px] font-black text-amber-200 mt-1">${activeBook.level}</span>
               </div>
               <div class="space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black">📖 قارئ الكتاب المفتوح داخل الأكاديمية</span>
+                  <span class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black"> قارئ الكتاب المفتوح داخل الأكاديمية</span>
                   <span class="px-2.5 py-0.5 rounded-lg bg-teal-500/20 border border-teal-400/40 text-teal-200 text-xs font-bold">${activeBook.levelBadge}</span>
-                  <span class="text-xs text-slate-300 font-bold">✍️ ${activeBook.author}</span>
+                  <span class="text-xs text-slate-300 font-bold"> ${activeBook.author}</span>
                 </div>
                 <h3 class="text-lg sm:text-2xl font-extrabold text-white">${activeBook.titleAr}</h3>
                 <p class="font-en text-xs sm:text-sm font-bold text-teal-300" dir="ltr">${activeBook.titleEn}</p>
@@ -14709,21 +14713,21 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               ${isReaderOnly ? `
                 <button type="button" id="btn-exit-reader-only" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow transition">
-                  📚 العودة لرفوف مكتبة الكتب
+                   العودة لرفوف مكتبة الكتب
                 </button>
               ` : ''}
               <button type="button" id="btn-open-pdf-modal-active" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold transition shadow-md flex items-center gap-1.5">
-                <span>📖</span>
+                <span></span>
                 <span>قراءة الكتاب PDF (عارض الـ PDF)</span>
               </button>
               <button type="button" id="btn-download-pdf-active" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold transition shadow-md flex items-center gap-1.5">
-                <span>📥</span>
+                <span></span>
                 <span>تنزيل الكتاب PDF</span>
               </button>
               <button type="button" id="btn-mark-active-book-done" class="px-4 py-2.5 rounded-xl ${
                 isBookDone ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
               } text-xs sm:text-sm font-extrabold transition shadow-md">
-                ${isBookDone ? '✅ أتممت قراءة الكتاب بالكامل' : '✔️ سجّل إتمام الكتاب (+30 XP)'}
+                ${isBookDone ? ' أتممت قراءة الكتاب بالكامل' : ' سجّل إتمام الكتاب (+30 XP)'}
               </button>
             </div>
           </div>
@@ -14736,7 +14740,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
             isPaper ? 'bg-[#f5efe2] border-amber-200/80' : 'bg-slate-950/90 border-slate-800'
           } space-y-4">
             <div class="flex items-center justify-between">
-              <h4 class="text-xs sm:text-sm font-extrabold ${isPaper ? 'text-slate-900' : 'text-amber-300'}">📑 فهرس صفحات وفصول الكتاب (${totalPages})</h4>
+              <h4 class="text-xs sm:text-sm font-extrabold ${isPaper ? 'text-slate-900' : 'text-amber-300'}"> فهرس صفحات وفصول الكتاب (${totalPages})</h4>
               <span class="text-[11px] font-bold ${isPaper ? 'text-teal-800' : 'text-teal-300'}">اختر صفحة للقراءة</span>
             </div>
             <div class="space-y-2">
@@ -14745,7 +14749,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
             <div class="p-3.5 rounded-2xl border ${
               isPaper ? 'bg-white border-amber-200 text-slate-700' : 'bg-slate-900 border-slate-800 text-slate-300'
             } space-y-1.5 text-xs">
-              <span class="font-extrabold ${isPaper ? 'text-teal-800' : 'text-teal-300'} block">🧭 خطة قراءة ومذاكرة الكتاب:</span>
+              <span class="font-extrabold ${isPaper ? 'text-teal-800' : 'text-teal-300'} block"> خطة قراءة ومذاكرة الكتاب:</span>
               <p class="leading-relaxed">${activeBook.studyPlanAr}</p>
             </div>
           </div>
@@ -14758,8 +14762,8 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
             }">
               <div>
                 <div class="inline-flex items-center gap-2">
-                  <span class="px-3 py-1 rounded-full bg-teal-600 text-white text-xs font-extrabold">📖 صفحة ${safeChIdx + 1} من ${totalPages}</span>
-                  ${isPageDone ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">✅ تمت قراءة هذه الصفحة</span>' : ''}
+                  <span class="px-3 py-1 rounded-full bg-teal-600 text-white text-xs font-extrabold"> صفحة ${safeChIdx + 1} من ${totalPages}</span>
+                  ${isPageDone ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold"> تمت قراءة هذه الصفحة</span>' : ''}
                 </div>
                 <h4 class="text-lg sm:text-2xl font-extrabold mt-2 ${isPaper ? 'text-slate-950' : 'text-amber-300'}">${activeChapter.title}</h4>
               </div>
@@ -14771,7 +14775,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
                 <button type="button" id="btn-read-current-page-slow" class="px-3 py-2.5 rounded-xl ${
                   isPaper ? 'bg-amber-100 hover:bg-amber-200 text-amber-950' : 'bg-white/10 hover:bg-white/20 text-white'
                 } text-xs font-extrabold transition">
-                  🐢 قراءة بطيئة
+                   قراءة بطيئة
                 </button>
               </div>
             </div>
@@ -14783,14 +14787,14 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
                 : 'bg-slate-900/90 border-slate-800'
             }">
               <div class="flex items-center justify-between">
-                <span class="text-xs sm:text-sm font-extrabold ${isPaper ? 'text-teal-800' : 'text-teal-300'}">📘 أولاً: نص الشرح الكامل للدرس في هذه الصفحة من الكتاب:</span>
+                <span class="text-xs sm:text-sm font-extrabold ${isPaper ? 'text-teal-800' : 'text-teal-300'}"> أولاً: نص الشرح الكامل للدرس في هذه الصفحة من الكتاب:</span>
                 <span class="text-[11px] font-bold ${isPaper ? 'text-slate-400' : 'text-slate-500'}">صفحة ${safeChIdx + 1}</span>
               </div>
               <p class="leading-loose font-medium ${isPaper ? 'text-slate-800' : 'text-slate-100'}" style="font-size: ${Math.round(15.5 * fontScale / 100)}px">
                 ${activeChapter.lessonBodyAr}
               </p>
               <div class="pt-3 border-t ${isPaper ? 'border-slate-100' : 'border-slate-800'} space-y-2">
-                <span class="text-xs font-extrabold ${isPaper ? 'text-indigo-900' : 'text-emerald-400'} block">📌 القواعد والنقاط الأساسية المشروحة في الصفحة:</span>
+                <span class="text-xs font-extrabold ${isPaper ? 'text-indigo-900' : 'text-emerald-400'} block"> القواعد والنقاط الأساسية المشروحة في الصفحة:</span>
                 <ul class="space-y-2">
                   ${keyPointsHtml}
                 </ul>
@@ -14806,10 +14810,10 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span class="text-xs font-extrabold text-teal-600 uppercase tracking-wider block">ثانياً: الفقرة القرائية والمحادثة التطبيقية داخل الكتاب</span>
-                  <h5 class="text-base sm:text-lg font-extrabold ${isPaper ? 'text-slate-900' : 'text-white'} mt-0.5">${activeChapter.readingPassage.title}</h5>
+                  <h5 class="text-base sm:text-lg font-extrabold ${isPaper ? 'text-slate-900' : 'text-white'} mt-0.5">${meNoEmoji(activeChapter.readingPassage.title)}</h5>
                 </div>
                 <button type="button" id="btn-speak-passage-only" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition">
-                  ▶️ تشغيل الفقرة القرائية كاملة
+                  ▶ تشغيل الفقرة القرائية كاملة
                 </button>
               </div>
               <div class="space-y-2.5">
@@ -14820,7 +14824,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
             <!-- 3. Page Vocabulary Table -->
             <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <h5 class="text-sm sm:text-base font-extrabold ${isPaper ? 'text-slate-900' : 'text-amber-300'}">🗂️ ثالثاً: قاموس كلمات ومصطلحات هذه الصفحة (اضغط 🔊 لسماع النطق):</h5>
+                <h5 class="text-sm sm:text-base font-extrabold ${isPaper ? 'text-slate-900' : 'text-amber-300'}"> ثالثاً: قاموس كلمات ومصطلحات هذه الصفحة (اضغط  لسماع النطق):</h5>
                 <span class="text-xs font-bold ${isPaper ? 'text-teal-700' : 'text-teal-300'}">${activeChapter.vocabTable.length} مصطلحات أساسية</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -14830,7 +14834,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
 
             <!-- 4. Book Examples -->
             <div class="space-y-3">
-              <h5 class="text-sm sm:text-base font-extrabold ${isPaper ? 'text-slate-900' : 'text-sky-300'}">📐 رابعاً: أمثلة الكتاب التطبيقية المنطوقة:</h5>
+              <h5 class="text-sm sm:text-base font-extrabold ${isPaper ? 'text-slate-900' : 'text-sky-300'}"> رابعاً: أمثلة الكتاب التطبيقية المنطوقة:</h5>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 ${examplesHtml}
               </div>
@@ -14844,7 +14848,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
             }">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span class="text-xs font-extrabold text-indigo-600 block">✍️ خامساً: تدريبات وتمارين نهاية الصفحة (اختبر فهمك لما قرأته الآن)</span>
+                  <span class="text-xs font-extrabold text-indigo-600 block"> خامساً: تدريبات وتمارين نهاية الصفحة (اختبر فهمك لما قرأته الآن)</span>
                   <h5 class="text-sm sm:text-base font-extrabold ${isPaper ? 'text-slate-900' : 'text-white'}">حل أسئلة الصفحة للتحقق من استيعابك قبل الانتقال للصفحة التالية:</h5>
                 </div>
               </div>
@@ -14862,7 +14866,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
                   ? 'bg-slate-900 hover:bg-slate-800 text-white shadow-sm'
                   : 'bg-white/15 hover:bg-white/25 text-white'
               }">
-                <span>➡️</span>
+                <span></span>
                 <span>الصفحة السابقة</span>
               </button>
 
@@ -14872,13 +14876,13 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                     : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
                 }">
-                  ${isPageDone ? '✅ تمت قراءة هذه الصفحة' : '✔️ أتممت قراءة هذه الصفحة (+15 XP)'}
+                  ${isPageDone ? ' تمت قراءة هذه الصفحة' : ' أتممت قراءة هذه الصفحة'}
                 </button>
               </div>
 
               <button type="button" id="btn-book-next-page" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
                 <span>${safeChIdx + 1 < totalPages ? `الصفحة التالية (${safeChIdx + 2} من ${totalPages})` : 'إتمام الكتاب والعودة للصفحة 1'}</span>
-                <span>⬅️</span>
+                <span></span>
               </button>
             </div>
           </div>
@@ -14962,7 +14966,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
       const btnMarkPage = document.getElementById('btn-mark-current-page-read');
       if (btnMarkPage) {
         btnMarkPage.addEventListener('click', () => {
-          markItemMastered(pageMasteryKey, 15, `أتممت قراءة الصفحة ${safeChIdx + 1} من ${activeBook.titleAr}`);
+          markItemMastered(pageMasteryKey, 0, `قريت الصفحة ${safeChIdx + 1} من ${activeBook.titleAr}`);
           renderBooksModule();
         });
       }
@@ -14970,13 +14974,15 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
       const btnNextPage = document.getElementById('btn-book-next-page');
       if (btnNextPage) {
         btnNextPage.addEventListener('click', () => {
-          markItemMastered(pageMasteryKey, 15, `أتممت قراءة الصفحة ${safeChIdx + 1}`);
+          /* Reading a page is reading, not earning: it records the page at 0 XP. The book's own
+             questions are what the card is worth. */
+          markItemMastered(pageMasteryKey, 0, `قريت الصفحة ${safeChIdx + 1}`);
           if (safeChIdx + 1 < totalPages) {
             state.activeBookChapterIdx = safeChIdx + 1;
             renderBooksModule();
             workspaceEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
           } else {
-            markItemMastered('book_' + activeBook.id, 30, `🎉 مبارك! أتممت قراءة كتاب ${activeBook.titleAr} بالكامل!`);
+            markItemMastered('book_' + activeBook.id, 30, ` مبارك! أتممت قراءة كتاب ${activeBook.titleAr} بالكامل!`);
             state.activeBookChapterIdx = 0;
             renderBooksModule();
           }
@@ -15003,9 +15009,26 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
           downloadBookAsPdfFile(activeBook.id);
         });
       }
+      /* Course 7: the book is earned by its own questions. Every pageQuiz answer in the book has to be
+         passed - a wrong answer re-asks the same item, so this is mastery rather than an exam - and the
+         button only opens when the last one is in. */
       const markBookBtn = document.getElementById('btn-mark-active-book-done');
       if (markBookBtn) {
-        markBookBtn.addEventListener('click', () => {
+        const __bookQs = [];
+        (activeBook.chapters || []).forEach((ch, chIdx) => {
+          (ch.pageQuiz || []).forEach((q, qIdx) => { __bookQs.push(`${activeBook.id}_${chIdx}_${qIdx}`); });
+        });
+        const __passed = __bookQs.filter(k => state.mastered[`bookquiz_${k}`]).length;
+        const __allDone = __bookQs.length > 0 && __passed >= __bookQs.length;
+        if (!__allDone && !state.mastered['book_' + activeBook.id]) {
+          markBookBtn.disabled = true;
+          markBookBtn.className = 'px-3.5 py-2.5 rounded-xl bg-slate-200 text-slate-500 text-xs font-extrabold cursor-not-allowed';
+          markBookBtn.textContent = __bookQs.length
+            ? `اختبر نفسك الأول (${__passed} من ${__bookQs.length} سؤال)`
+            : 'اختبر نفسك الأول';
+        }
+        markBookBtn.addEventListener('click', (ev) => {
+          if (!__allDone && !state.mastered['book_' + activeBook.id]) { ev.preventDefault(); return; }
           for (let i = 0; i < totalPages; i++) {
             state.mastered[`bookpage_${activeBook.id}_${i}`] = true;
           }
@@ -15042,21 +15065,21 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
         tile.innerHTML = `
           <button type="button" class="me-book-tile-open w-full h-full flex flex-col items-center gap-1.5 active:scale-95 transition" title="${book.titleAr}">
             <span class="relative w-full aspect-square rounded-2xl bg-gradient-to-br ${book.coverGradient} shadow-md flex items-center justify-center overflow-hidden">
-              <span class="text-[26px] leading-none">${book.coverEmoji || '📘'}</span>
+              <span class="text-base font-black leading-none">${String(book.level || '')}</span>
               <span class="absolute top-1 right-1 px-1.5 py-[1px] rounded-md bg-white/95 text-slate-900 text-[9px] font-black font-en">${book.level}</span>
               ${book.pdf ? '<span class="absolute top-1 left-1 px-1 py-[1px] rounded bg-black/35 text-white text-[8px] font-black font-en">PDF</span>' : ''}
-              ${isDone ? '<span class="absolute bottom-1 right-1 text-[11px]">✅</span>' : bReadPages > 0 ? `<span class="absolute bottom-1 right-1 px-1 py-[1px] rounded bg-black/40 text-white text-[9px] font-bold font-en">${bReadPages}/${(book.chapters || []).length}</span>` : ''}
+              ${isDone ? '<span class="absolute bottom-1 right-1 text-[11px]"></span>' : bReadPages > 0 ? `<span class="absolute bottom-1 right-1 px-1 py-[1px] rounded bg-black/40 text-white text-[9px] font-bold font-en">${bReadPages}/${(book.chapters || []).length}</span>` : ''}
             </span>
             <span class="w-full text-[10.5px] font-extrabold text-slate-800 leading-snug text-center line-clamp-3 min-h-[44px]">${shortTitle}</span>
           </button>
           <span class="grid grid-cols-2 gap-1 w-full">
-            <button type="button" class="me-book-tile-read py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[9.5px] font-black transition">📖 اقرأ</button>
-            <button type="button" class="me-book-tile-dl py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[9.5px] font-black transition">📥 تنزيل</button>
+            <button type="button" class="me-book-tile-read py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[9.5px] font-black transition"> اقرأ</button>
+            <button type="button" class="me-book-tile-dl py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[9.5px] font-black transition"> تنزيل</button>
           </span>
         `;
         tile.querySelector('.me-book-tile-open').addEventListener('click', () => {
           openBookInAcademyReader(book.id, 0, false);
-          showToast(`📖 تم فتح الكتاب: ${book.titleAr}`, 'success');
+          showToast(` تم فتح الكتاب: ${book.titleAr}`, 'success');
         });
         tile.querySelector('.me-book-tile-read').addEventListener('click', () => {
           openBookPdfReaderModal(book.id);
@@ -15072,7 +15095,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
       allShelfBooks.forEach(book => shelfGridEl.appendChild(meMakeBookTile(book)));
 
       const headingEl = document.getElementById('books-grid-heading');
-      if (headingEl) headingEl.textContent = `📚 مكتبة الأكاديمية — ${allShelfBooks.length} كتاب`;
+      if (headingEl) headingEl.textContent = ` مكتبة الأكاديمية — ${allShelfBooks.length} كتاب`;
     }
 
     // ==================== PERSONAL & JOB INTERVIEWS MASTERY ENGINE (المقابلات الشخصية واجتياز الـ INTERVIEW) ====================
@@ -24827,7 +24850,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
       cCtx.lineWidth = 4;
       cCtx.strokeRect(W / 2 - 110, 220, 220, 220);
       cCtx.font = '95px sans-serif';
-      cCtx.fillText(book.coverEmoji || '📕', W / 2, 360);
+      cCtx.fillText(String(book.level || ''), W / 2, 360);
 
       cCtx.fillStyle = '#ffffff';
       cCtx.font = 'bold 34px Cairo, sans-serif';
@@ -24932,7 +24955,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
 
         ctx.fillStyle = '#065f46';
         ctx.font = 'bold 19px Cairo, sans-serif';
-        ctx.fillText(`📖 ثانياً: نص القراءة والمحادثة (${ch.readingPassage.title}):`, W - 60, y + 6);
+        ctx.fillText(`ثانياً: نص القراءة والمحادثة (${meNoEmoji(ch.readingPassage.title)}):`, W - 60, y + 6);
         y += 38;
 
         (ch.readingPassage.lines || []).slice(0, 4).forEach(ln => {
@@ -24983,7 +25006,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         ctx.textAlign = 'right';
         ctx.fillStyle = '#b45309';
         ctx.font = 'bold 19px Cairo, sans-serif';
-        ctx.fillText('📐 رابعاً: أمثلة وجمل الكتاب التطبيقية:', W - 48, y);
+        ctx.fillText('رابعاً: أمثلة وجمل الكتاب التطبيقية:', W - 48, y);
         y += 30;
 
         (ch.examples || []).slice(0, 3).forEach(ex => {
@@ -25746,7 +25769,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         '</div>' +
         '<div class="p-5 sm:p-8 space-y-4 text-center">' +
           '<p class="text-[10px] font-black tracking-wide text-indigo-700">ME LEARNING ENGLISH ACADEMY</p>' +
-          '<div class="text-4xl">' + meEsc(book.coverEmoji || '📘') + '</div>' +
+          '<div class="text-xl font-black">' + meEsc(String(book.level || '')) + '</div>' +
           '<h2 class="text-lg sm:text-2xl font-black leading-snug">' + meEsc(book.titleAr) + '</h2>' +
           '<p class="text-[11px] sm:text-sm font-bold text-teal-700" dir="ltr">' + meEsc(book.titleEn) + '</p>' +
           '<p class="text-[11px] font-bold text-slate-600">' + meEsc(book.author) + '</p>' +
@@ -25757,7 +25780,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
     function meBookChapterCard(book, ch, idx) {
       const pts = (ch.keyPoints || []).map(p => '<li>' + meEsc(p) + '</li>').join('');
       const pass = ch.readingPassage ? (
-        '<h4 class="text-[12px] font-black text-indigo-800 mt-4 mb-1">' + meEsc(ch.readingPassage.title || 'نص القراءة') + '</h4>' +
+        '<h4 class="text-[12px] font-black text-indigo-800 mt-4 mb-1">' + meEsc(meNoEmoji(ch.readingPassage.title) || 'نص القراءة') + '</h4>' +
         (ch.readingPassage.lines || []).map(l =>
           '<div class="py-1.5 border-b border-slate-100 last:border-0">' +
             '<p class="text-[12px] font-bold text-slate-900" dir="ltr">' + meEsc(l.en) + '</p>' +
