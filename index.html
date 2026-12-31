@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T21:00">
+  <meta name="me-build" content="2026-12-31T22:00">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -5819,7 +5819,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         <!-- Core Sentences of the Selected Level inside the Sentences Stage -->
         <div class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="stage-sent-core-title" class="text-sm sm:text-base font-extrabold text-amber-300">🌟 أولاً: الجمل والتراكيب التأسيسية المحورية للمستوى الحالي (10 جمل أساسية):</h3>
+            <h3 id="stage-sent-core-title" class="text-sm sm:text-base font-extrabold text-amber-300">أولاً: الجمل والتراكيب التأسيسية المحورية للمستوى الحالي (10 جمل أساسية):</h3>
             <span class="text-xs text-emerald-200 font-bold">اسمع، كرر، وعلّم الجملة كمتقنة</span>
           </div>
           <div id="stage-sent-core-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -5840,13 +5840,13 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-s5000-play-page" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
-              🔊 استمع لجمل الصفحة
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-0.15em"><path d="M4 9.5v5h3.2L12 18V6L7.2 9.5H4z"/><path d="M15.2 9a4.2 4.2 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> استمع لجمل الصفحة
             </button>
             <button type="button" id="btn-s5000-mark-page" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
-              ✅ إتقان جمل الصفحة
+              إتقان جمل الصفحة
             </button>
             <button type="button" id="btn-s5000-random" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition">
-              🎲 مجموعة عشوائية
+              مجموعة عشوائية
             </button>
           </div>
         </div>
@@ -12915,7 +12915,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             <p class="text-xs sm:text-sm text-slate-700">${line.ar}</p>
           </div>
           <button type="button" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
-            🔊 استمع للجملة
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-0.15em"><path d="M4 9.5v5h3.2L12 18V6L7.2 9.5H4z"/><path d="M15.2 9a4.2 4.2 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> استمع للجملة
           </button>
         `;
         row.querySelector('button').addEventListener('click', () => {
@@ -13108,7 +13108,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         { id: 'C1', label: 'اختبار إتقان C1 (12 سؤالاً)' },
         { id: 'C2', label: 'اختبار إتقان C2 (12 سؤالاً)' },
         { id: 'AmericanAccent', label: '🇺🇸 تدريبات American Accent (12 سؤالاً)' },
-        { id: 'all', label: '🏆 شامل كل المستويات (72 سؤالاً)' }
+        { id: 'all', label: 'شامل كل المستويات (72 سؤالاً)' }
       ];
       cats.forEach(c => {
         const isAct = state.quizCat === c.id;
@@ -13775,27 +13775,27 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         // ==================== AUTHENTIC TOP 5000 ENGLISH SENTENCES ENGINE ====================
     // Keep SENTENCE_5000_TOPICS for the 5000 Dialogues module compatibility
     const SENTENCE_5000_CATEGORIES = [
-      { id: 'all', label: '🌟 كل المواقف (5000 جملة)' },
-      { id: 'التحيات والتعارف اليومي', label: '👋 التحيات والتعارف' },
-      { id: 'المحادثات والأسئلة اليومية', label: '💬 الأسئلة اليومية' },
-      { id: 'الطلب المهذب والشكر والاعتذار', label: '🙏 الطلب والاعتذار' },
+      { id: 'all', label: 'كل المواقف (5000 جملة)' },
+      { id: 'التحيات والتعارف اليومي', label: 'التحيات والتعارف' },
+      { id: 'المحادثات والأسئلة اليومية', label: 'الأسئلة اليومية' },
+      { id: 'الطلب المهذب والشكر والاعتذار', label: 'الطلب والاعتذار' },
       { id: 'في المطعم والمقهى', label: 'المطعم والمقهى' },
       { id: 'التسوق والأسعار والدفع', label: 'التسوق والأسعار' },
       { id: 'السفر والمطار والطيران', label: 'السفر والمطار' },
-      { id: 'الفندق والإقامة', label: '🏨 الفندق والإقامة' },
-      { id: 'الاتجاهات والمواصلات والشارع', label: '🚕 الاتجاهات والمواصلات' },
-      { id: 'عند الطبيب والصيدلية والصحة', label: '🩺 الطبيب والصحة' },
-      { id: 'المنزل والعائلة والروتين اليومي', label: '🏠 المنزل والعائلة' },
-      { id: 'الهاتف والإنترنت والرسائل', label: '📱 الهاتف والإنترنت' },
+      { id: 'الفندق والإقامة', label: 'الفندق والإقامة' },
+      { id: 'الاتجاهات والمواصلات والشارع', label: 'الاتجاهات والمواصلات' },
+      { id: 'عند الطبيب والصيدلية والصحة', label: 'الطبيب والصحة' },
+      { id: 'المنزل والعائلة والروتين اليومي', label: 'المنزل والعائلة' },
+      { id: 'الهاتف والإنترنت والرسائل', label: 'الهاتف والإنترنت' },
       { id: 'في العمل والشركات والاجتماعات', label: 'العمل والاجتماعات' },
-      { id: 'مقابلات العمل والسيرة الذاتية', label: '👔 مقابلات العمل' },
+      { id: 'مقابلات العمل والسيرة الذاتية', label: 'مقابلات العمل' },
       { id: 'المشاعر والانفعالات والحالة النفسية', label: 'المشاعر والحالة' },
-      { id: 'إبداء الرأي والاتفاق والاختلاف', label: '💡 الرأي والنقاش' },
-      { id: 'الوقت والمواعيد والطقس', label: '⏰ الوقت والطقس' },
-      { id: 'البنك والمال والمعاملات', label: '🏦 البنك والمال' },
+      { id: 'إبداء الرأي والاتفاق والاختلاف', label: 'الرأي والنقاش' },
+      { id: 'الوقت والمواعيد والطقس', label: 'الوقت والطقس' },
+      { id: 'البنك والمال والمعاملات', label: 'البنك والمال' },
       { id: 'الدراسة والجامعة والامتحانات', label: 'الدراسة والجامعة' },
-      { id: 'الطوارئ والمساعدة السريعة', label: '🚨 الطوارئ والمساعدة' },
-      { id: 'التعبيرات الشائعة والطلاقة المتقدمة', label: '🔥 التعبيرات والطلاقة' }
+      { id: 'الطوارئ والمساعدة السريعة', label: 'الطوارئ والمساعدة' },
+      { id: 'التعبيرات الشائعة والطلاقة المتقدمة', label: 'التعبيرات والطلاقة' }
     ];
 
     // 100 High-Frequency Real-Life English Conversation Patterns across 20 Situations & Levels A1..C2
@@ -13859,6 +13859,40 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
       return list;
     }
 
+    /* Course 4 checks are derived from the sentence bank itself: one item blanks the last content
+       word of the sentence, one asks which English sentence matches the Arabic. Nothing is spoken,
+       so they work in the APK, and nothing has to be authored per sentence. */
+    function meSentenceCheckItems(sObj, coreSents, idx) {
+      var items = [];
+      try {
+        var words = String(sObj.en || '').split(/\s+/);
+        var bi = -1;
+        for (var i = words.length - 1; i >= 0; i--) {
+          var w = words[i].replace(/[^A-Za-z']/g, '');
+          if (w.length >= 3) { bi = i; break; }
+        }
+        var other = coreSents[(idx + 1) % coreSents.length] || null;
+        if (bi > 0 && other) {
+          var answer = words[bi].replace(/[^A-Za-z']/g, '');
+          var ow = String(other.en || '').split(/\s+/);
+          var distr = '';
+          for (var j = ow.length - 1; j >= 0; j--) {
+            var c = ow[j].replace(/[^A-Za-z']/g, '');
+            if (c.length >= 3 && c.toLowerCase() !== answer.toLowerCase()) { distr = c; break; }
+          }
+          if (distr) {
+            var tail = words[bi].replace(/[A-Za-z']/g, '');
+            var blanked = words.slice(0, bi).join(' ') + ' ___' + tail + (words.length > bi + 1 ? ' ' + words.slice(bi + 1).join(' ') : '');
+            items.push({ q: blanked, hint: 'اختار الكلمة الناقصة', opts: [answer, distr], ans: 0 });
+          }
+        }
+        if (other && other.en && other.en !== sObj.en) {
+          items.push({ q: sObj.ar, hint: 'اختار الجملة الإنجليزية اللي معناها كده', opts: [sObj.en, other.en], ans: 0 });
+        }
+      } catch (e) {}
+      return items;
+    }
+
     function renderSentences5000Module() {
       const allSents = getAll5000Sentences();
       const pillsEl = document.getElementById('s5000-level-pills');
@@ -13875,22 +13909,22 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
 
       // Update Stage 3 (Sentences Stage) Header & Core Level Sentences Grid
       const stBadge = document.getElementById('stage-sent-level-badge');
-      if (stBadge) stBadge.textContent = `🗣️ المرحلة 4 في مستوى ${currentLv} (${lvMeta.shortAr})`;
+      if (stBadge) stBadge.textContent = `المرحلة 4 في مستوى ${currentLv} (${lvMeta.shortAr})`;
       const stHead = document.getElementById('stage-sent-heading');
-      if (stHead) stHead.textContent = `🗣️ المرحلة 4 (${currentLv}): إتقان الجمل الخاصة بمستوى ${currentLv} (الجمل المحورية + جمل المستوى من الـ 5000 جملة)`;
+      if (stHead) stHead.textContent = `المرحلة 4 (${currentLv}): إتقان الجمل الخاصة بمستوى ${currentLv} (الجمل المحورية + جمل المستوى من الـ 5000 جملة)`;
       const coreTitle = document.getElementById('stage-sent-core-title');
-      if (coreTitle) coreTitle.textContent = `🌟 أولاً: الجمل والتراكيب التأسيسية المحورية لمستوى ${currentLv} (10 جمل أساسية للمستوى):`;
+      if (coreTitle) coreTitle.textContent = `أولاً: الجمل والتراكيب التأسيسية المحورية لمستوى ${currentLv} (10 جمل أساسية للمستوى):`;
       const s5kTag = document.getElementById('s5000-active-level-tag');
       if (s5kTag) {
         s5kTag.textContent = state.s5000Level === 'all'
           ? '🗣️ عرض جميع المستويات (5000 جملة)'
-          : `🗣️ ثانياً: جمل مستوى ${currentLv} من موسوعة الـ 5000 جملة`;
+          : `ثانياً: جمل مستوى ${currentLv} من موسوعة الـ 5000 جملة`;
       }
       const s5kMainHead = document.getElementById('s5000-main-heading');
       if (s5kMainHead) {
         s5kMainHead.textContent = state.s5000Level === 'all'
-          ? '🗣️ موسوعة 5000 جملة تطبيقية في اللغة الإنجليزية (جميع المستويات A1 → C2)'
-          : `🗣️ جميع جمل المواقف الحياتية الخاصة بمستوى ${currentLv} (${lvMeta.shortAr})`;
+          ? 'موسوعة 5000 جملة تطبيقية في اللغة الإنجليزية (جميع المستويات A1 → C2)'
+          : `جميع جمل المواقف الحياتية الخاصة بمستوى ${currentLv} (${lvMeta.shortAr})`;
       }
 
       // Render top level switcher pills in the Sentences Stage Header
@@ -13905,7 +13939,7 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
           btn.className = isAct
             ? 'px-3 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 shadow-sm transition'
             : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition';
-          btn.textContent = `${m.icon} جمل ${code}`;
+          btn.textContent = `جمل ${code}`;
           btn.addEventListener('click', () => {
             state.__userManuallyPickedAllS5000 = false;
             selectStudentLevel(code, 'stay');
@@ -13934,20 +13968,66 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
               <p class="font-en text-sm sm:text-base font-extrabold text-white" dir="ltr">${sObj.en}</p>
               <p class="text-xs text-amber-300 font-bold">النطق: ${sObj.pron}</p>
               <p class="text-xs text-slate-300">${sObj.ar}</p>
+              <div class="mt-2 p-3 rounded-xl bg-indigo-950/60 border border-indigo-500/40 space-y-1.5" data-scheck></div>
             </div>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
               <button type="button" class="btn-speak-st3-core flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-0.15em"><path d="M4 9.5v5h3.2L12 18V6L7.2 9.5H4z"/><path d="M15.2 9a4.2 4.2 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> استمع للجملة
               </button>
               <button type="button" class="btn-master-st3-core py-2 px-3.5 rounded-xl ${
-                isSentDone ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-              } text-xs font-extrabold transition">
-                ${isSentDone ? '✅ أتقنت الجملة' : '✔️ حفظت الجملة (+10 XP)'}
+                isSentDone ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : (state.mastered['scheck_' + sObj.id] ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' : 'bg-slate-700 text-slate-400 cursor-not-allowed')
+              } text-xs font-extrabold transition" ${(!isSentDone && !state.mastered['scheck_' + sObj.id]) ? 'disabled' : ''}>
+                ${isSentDone ? 'أتقنت الجملة' : (state.mastered['scheck_' + sObj.id] ? 'حفظت الجملة (+10 XP)' : 'اختبر نفسك الأول')}
               </button>
             </div>
           `;
           card.querySelector('.btn-speak-st3-core').addEventListener('click', () => speakEnglish(sObj.en));
-          card.querySelector('.btn-master-st3-core').addEventListener('click', () => {
+          (function () {
+            var box = card.querySelector('[data-scheck]');
+            var items = meSentenceCheckItems(sObj, coreSents, idx);
+            if (!box) return;
+            if (!items.length) { box.remove(); return; }
+            if (state.mastered['scheck_' + sObj.id] || isSentDone) {
+              box.innerHTML = '<p class="text-[11px] font-extrabold text-emerald-300">' + meIcon('check') + ' عدّيت اختبار الجملة</p>';
+              return;
+            }
+            var ci = 0, msg = '';
+            function draw() {
+              var it = items[ci];
+              if (!it) return;
+              box.innerHTML = '<p class="text-[11px] font-extrabold text-indigo-200">' + (it.hint || '') + ' (' + (ci + 1) + ' من ' + items.length + ')</p>'
+                + '<p class="font-en text-sm font-extrabold text-white" dir="ltr">' + it.q + '</p>'
+                + '<div class="flex gap-2" data-sopts></div>'
+                + '<p class="text-[11px] font-extrabold" data-sfb></p>';
+              var optsEl = box.querySelector('[data-sopts]');
+              var fbEl = box.querySelector('[data-sfb]');
+              if (msg) {
+                fbEl.className = msg.charAt(0) === '✗' ? 'text-[11px] font-extrabold text-rose-400' : 'text-[11px] font-extrabold text-emerald-300';
+                fbEl.textContent = msg;
+              }
+              it.opts.forEach(function (word, wi) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'flex-1 py-2 rounded-xl bg-slate-800 border border-indigo-400/50 text-[11px] font-extrabold text-white';
+                b.textContent = word;
+                b.addEventListener('click', function () {
+                  if (wi === it.ans) {
+                    ci += 1;
+                    if (ci >= items.length) {
+                      state.mastered['scheck_' + sObj.id] = true;
+                      try { saveProgress(); } catch (e) {}
+                      renderSentences5000Module();
+                      renderLevelSelectorUI();
+                    } else { msg = '✓ صح — ' + ci + ' من ' + items.length; draw(); }
+                  } else { msg = '✗ لأ، جرّب تاني'; draw(); }
+                });
+                optsEl.appendChild(b);
+              });
+            }
+            draw();
+          })();
+          card.querySelector('.btn-master-st3-core').addEventListener('click', (ev) => {
+            if (!isSentDone && !state.mastered['scheck_' + sObj.id]) { ev.preventDefault(); return; }
             markItemMastered('ls_' + sObj.id, 10, `أتقنت جملة أساسية في مستوى ${currentLv}`);
             renderSentences5000Module();
             renderLevelSelectorUI();
@@ -13986,7 +14066,7 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
         { id: 'B2', label: 'جمل B2' },
         { id: 'C1', label: 'جمل C1' },
         { id: 'C2', label: 'جمل C2' },
-        { id: 'all', label: '🌍 كل المستويات (5000 جملة)' }
+        { id: 'all', label: 'كل المستويات (5000 جملة)' }
       ];
       pillsEl.innerHTML = '';
       lvOpts.forEach(opt => {
@@ -14091,10 +14171,10 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
           </div>
           <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
             <button type="button" class="btn-s5k-speak flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-              🔊 استمع للجملة
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-0.15em"><path d="M4 9.5v5h3.2L12 18V6L7.2 9.5H4z"/><path d="M15.2 9a4.2 4.2 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> استمع للجملة
             </button>
             <button type="button" class="btn-s5k-slow py-2 px-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
-              🐢 ببطء
+              ببطء
             </button>
             <button type="button" class="btn-s5k-master py-2 px-3 rounded-xl ${
               isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-600 hover:bg-emerald-700 text-white'
@@ -14119,9 +14199,9 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
     const BOOKS_CATEGORIES = [
       { id: 'all', label: 'كل الكتب (16 كتاباً كاملاً للقراءة)' },
       { id: 'ibrahim_adel', label: '🇺🇸 كتب أ. إبراهيم عادل للمستويات (ZAmericanEnglish)' },
-      { id: 'global_grammar', label: '🧩 كتب القواعد العالمية (Grammar in Use)' },
+      { id: 'global_grammar', label: 'كتب القواعد العالمية (Grammar in Use)' },
       { id: 'global_vocab', label: 'كتب المفردات والمحادثة (Oxford & Cambridge)' },
-      { id: 'global_skills', label: '🎧 كتب القراءة والصوتيات والقصص والمهارات' }
+      { id: 'global_skills', label: 'كتب القراءة والصوتيات والقصص والمهارات' }
     ];
 var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_library.json and loads with the books tab */;
 
@@ -14905,13 +14985,13 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
 
     // ==================== PERSONAL & JOB INTERVIEWS MASTERY ENGINE (المقابلات الشخصية واجتياز الـ INTERVIEW) ====================
     const INTERVIEW_TRACKS_META = [
-      { id: 'all',         label: '👔 كل المقابلات الشخصية (30 سؤالاً وجواباً نموذجياً)', desc: 'جميع أسئلة وإجابات المقابلات الشخصية والعامة والفنية والقيادية' },
-      { id: 'hr_general',  label: '🤝 أسئلة HR والتعارف الأساسية', desc: 'عرف نفسك، نقاط القوة والضعف، لماذا اخترت شركتنا، وأهدافك المهنية' },
-      { id: 'engineering', label: '📐 مقابلات الهندسة والمساحة والـ GIS', desc: 'أسئلة فنية لمهندسي المساحة والمدني والمكتب الفني والتوتال ستيشن والـ GNSS' },
-      { id: 'behavioral',  label: '⚡ المواقف الصعبة وضغط العمل (STAR)', desc: 'كيف تتعامل مع ضغط العمل، المواعيد الضيقة، الخلافات، وحل المشكلات' },
+      { id: 'all',         label: 'كل المقابلات الشخصية (30 سؤالاً وجواباً نموذجياً)', desc: 'جميع أسئلة وإجابات المقابلات الشخصية والعامة والفنية والقيادية' },
+      { id: 'hr_general',  label: 'أسئلة HR والتعارف الأساسية', desc: 'عرف نفسك، نقاط القوة والضعف، لماذا اخترت شركتنا، وأهدافك المهنية' },
+      { id: 'engineering', label: 'مقابلات الهندسة والمساحة والـ GIS', desc: 'أسئلة فنية لمهندسي المساحة والمدني والمكتب الفني والتوتال ستيشن والـ GNSS' },
+      { id: 'behavioral',  label: 'المواقف الصعبة وضغط العمل (STAR)', desc: 'كيف تتعامل مع ضغط العمل، المواعيد الضيقة، الخلافات، وحل المشكلات' },
       { id: 'academic',    label: 'مقابلات المنح والجامعات والدراسات العليا', desc: 'أسئلة القبول الجامعي، المنح الدولية، الدافع الأكاديمي، والبحث العلمي' },
-      { id: 'customer',    label: '💬 مقابلات خدمة العملاء والمبيعات والإدارة', desc: 'التعامل مع العميل الغاضب، التفاوض، الإقناع، وقيادة فرق العمل' },
-      { id: 'closing',     label: '💰 التفاوض على الراتب وأسئلة ختام المقابلة', desc: 'توقعات الراتب، متى يمكنك البدء، والأسئلة الذكية التي تطرحها على المحاور' }
+      { id: 'customer',    label: 'مقابلات خدمة العملاء والمبيعات والإدارة', desc: 'التعامل مع العميل الغاضب، التفاوض، الإقناع، وقيادة فرق العمل' },
+      { id: 'closing',     label: 'التفاوض على الراتب وأسئلة ختام المقابلة', desc: 'توقعات الراتب، متى يمكنك البدء، والأسئلة الذكية التي تطرحها على المحاور' }
     ];
 var PERSONAL_INTERVIEWS_DATA = [];   /* the 30 interview questions live in data/personal_interviews_data.json and load with the dialogues5000 tab */;
 
@@ -18848,12 +18928,12 @@ var YOUTUBE_FULL_COURSES = [];   /* the hub's courses live in data/youtube_full_
     // ============================================================================
     const AMERICAN_ACCENT_CATEGORIES = [
       { id: 'ALL', label: '🇺🇸 كل الدروس (20 درساً)' },
-      { id: 'T_RULES', label: '⚡ أسرار حرف T الـ 5 (5 دروس)' },
-      { id: 'VOWELS_R', label: '👄 الشوا والـ R والمتحركات (5 دروس)' },
-      { id: 'LINKING', label: '🔗 دمج وربط الكلمات (4 دروس)' },
-      { id: 'REDUCTIONS', label: '🚀 الاختصارات السريعة (4 دروس)' },
-      { id: 'INTONATION', label: '🎵 الإيقاع والـ Stress (4 دروس)' },
-      { id: 'US_VS_UK', label: '🌎 مخارج دقيقة وأمريكي vs بريطاني (2 درس)' }
+      { id: 'T_RULES', label: 'أسرار حرف T الـ 5 (5 دروس)' },
+      { id: 'VOWELS_R', label: 'الشوا والـ R والمتحركات (5 دروس)' },
+      { id: 'LINKING', label: 'دمج وربط الكلمات (4 دروس)' },
+      { id: 'REDUCTIONS', label: 'الاختصارات السريعة (4 دروس)' },
+      { id: 'INTONATION', label: 'الإيقاع والـ Stress (4 دروس)' },
+      { id: 'US_VS_UK', label: 'مخارج دقيقة وأمريكي vs بريطاني (2 درس)' }
     ];
 var AMERICAN_ACCENT_LESSONS = [];   /* the 24 lessons live in data/american_accent_lessons.json and load with the accent tab */;
 
@@ -21129,7 +21209,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
               <span class="text-xs font-extrabold text-indigo-700">${qObj.skill}</span>
             </div>
             <button type="button" data-placement-speak="${qObj.audio.replace(/"/g, '&quot;')}" class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold transition">
-              🔊 استمع للجملة
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-0.15em"><path d="M4 9.5v5h3.2L12 18V6L7.2 9.5H4z"/><path d="M15.2 9a4.2 4.2 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> استمع للجملة
             </button>
           </div>
 
@@ -27742,7 +27822,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           'subnav-exams',
           'قائمة امتحانات المستوى (15 امتحاناً لكل مستوى) — اختر المستوى ورقم الامتحان ثم ابدأ الحل',
           [
-            { key: 'pick', label: '📋 1. اختيار المستوى ورقم الامتحان (1 – 15)' },
+            { key: 'pick', label: '1. اختيار المستوى ورقم الامتحان (1 – 15)' },
             { key: 'solve', label: '2. ورقة أسئلة الامتحان المختار حالياً' }
           ],
           (key) => {
@@ -27766,7 +27846,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           'قائمة القصص التفاعلية — اختر القصة من القائمة لدراستها',
           [
             { key: 'pick', label: '1. اختيار المستوى والقصة المراد قراءتها' },
-            { key: 'read', label: '📖 2. قراءة واستماع القصة وحل أسئلة الفهم' }
+            { key: 'read', label: '2. قراءة واستماع القصة وحل أسئلة الفهم' }
           ],
           (key) => {
             if (storiesPickerBox) storiesPickerBox.classList.toggle('hidden', key !== 'pick');
