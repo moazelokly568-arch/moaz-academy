@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
- <meta name="me-build" content="2027-01-01T02:05">
+ <meta name="me-build" content="2027-01-01T02:35">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
  // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -11904,9 +11904,65 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
  /* A2 and above ship without hand-written items. Every card that pays XP still needs a check, so
  derive two from the card's own example sentence and a sibling card's, and let the same runner
  do the work: earned rather than tapped. */
+/* A2 course 1: the ten pronunciation rules, hand-written. Two recognition items from the rule's
+   own minimal pairs, then one production item the learner has to type - so the rule cannot be
+   passed by picking between two options. */
+var ME_PHON_A2_CHECKS = {
+  ph_a2_1: { prompt: 'اختار معنى الكلمة اللي شفتها أو سمعتها', items: [
+    { say: 'know', opts: ['know', 'now'], ar: ['يعرف', 'الآن'], ans: 0 },
+    { say: 'write', opts: ['write', 'right'], ar: ['يكتب', 'صحيح'], ans: 0 },
+    { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'I ___ how to write the right answer.', answer: 'know' }
+  ] },
+  ph_a2_2: { prompt: 'اختار معنى الكلمة اللي شفتها أو سمعتها', items: [
+    { say: 'photo', opts: ['photo', 'fight'], ar: ['صورة', 'يقاتل'], ans: 0 },
+    { say: 'night', opts: ['night', 'light'], ar: ['ليل', 'ضوء'], ans: 0 },
+    { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Take a ___ of the bright light at night.', answer: 'photo' }
+  ] },
+  ph_a2_3: { prompt: 'اختار معنى الكلمة اللي شفتها أو سمعتها', items: [
+    { say: 'worked', opts: ['worked', 'wanted'], ar: ['عمل (ماضي)', 'أراد (ماضي)'], ans: 0 },
+    { say: 'played', opts: ['played', 'needed'], ar: ['لعب (ماضي)', 'احتاج (ماضي)'], ans: 0 },
+    { type: 'type', prompt: 'اكتب الفعل في الماضي', q: 'He ___ (work) hard yesterday.', answer: 'worked' }
+  ] },
+  ph_a2_4: { prompt: 'اختار معنى الكلمة اللي شفتها أو سمعتها', items: [
+    { say: 'station', opts: ['station', 'decision'], ar: ['محطة', 'قرار'], ans: 0 },
+    { say: 'information', opts: ['information', 'television'], ar: ['معلومات', 'تلفاز'], ans: 0 },
+    { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'We need clear ___ before making a decision.', answer: 'information' }
+  ] },
+  ph_a2_5: { prompt: 'اختار معنى الكلمة اللي شفتها أو سمعتها', items: [
+    { say: 'climb', opts: ['climb', 'clap'], ar: ['يتسلّق', 'يصفّق'], ans: 0 },
+    { say: 'calm', opts: ['calm', 'call'], ar: ['هادئ', 'يتصل'], ans: 0 },
+    { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Please stay ___ while we walk and talk.', answer: 'calm' }
+  ] },
+  ph_a2_6: { prompt: 'اختار معنى الكلمة اللي شفتها أو سمعتها', items: [
+    { say: 'books', opts: ['books', 'boxes'], ar: ['كتب', 'صناديق'], ans: 0 },
+    { say: 'dogs', opts: ['dogs', 'dishes'], ar: ['كلاب', 'أطباق'], ans: 0 },
+    { type: 'type', prompt: 'اكتب الجمع', q: 'one book → two ___', answer: 'books' }
+  ] },
+  ph_a2_7: { prompt: 'اختار معنى الكلمة اللي شفتها أو سمعتها', items: [
+    { say: 'picture', opts: ['picture', 'pleasure'], ar: ['صورة', 'متعة'], ans: 0 },
+    { say: 'future', opts: ['future', 'nature'], ar: ['مستقبل', 'طبيعة'], ans: 0 },
+    { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'It is a ___ to see this beautiful picture.', answer: 'pleasure' }
+  ] },
+  ph_a2_8: { prompt: 'اختار معنى الكلمة اللي شفتها أو سمعتها', items: [
+    { say: 'fifteen', opts: ['fifteen', 'fifty'], ar: ['خمسة عشر', 'خمسون'], ans: 0 },
+    { say: 'forty', opts: ['forty', 'fourteen'], ar: ['أربعون', 'أربعة عشر'], ans: 0 },
+    { type: 'type', prompt: 'اكتب الرقم بالإنجليزية', q: '50', answer: 'fifty' }
+  ] },
+  ph_a2_9: { prompt: 'اختار معنى الكلمة اللي شفتها أو سمعتها', items: [
+    { say: 'house', opts: ['house', 'horse'], ar: ['منزل', 'حصان'], ans: 0 },
+    { say: 'boy', opts: ['boy', 'buy'], ar: ['ولد', 'يشتري'], ans: 0 },
+    { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Enjoy your time in our ___ right now.', answer: 'house' }
+  ] },
+  ph_a2_10: { prompt: 'اختار معنى الكلمة اللي شفتها أو سمعتها', items: [
+    { say: 'hour', opts: ['hour', 'our'], ar: ['ساعة زمنية', 'ملكنا'], ans: 0 },
+    { say: 'honest', opts: ['honest', 'oldest'], ar: ['أمين', 'الأقدم'], ans: 0 },
+    { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'He is an ___ man who waited for an hour.', answer: 'honest' }
+  ] }
+};
  function meLessonCheck(obj) {
  if (!obj) return null;
  if (typeof ME_LESSON_CHECKS !== 'undefined' && ME_LESSON_CHECKS[obj.id]) return ME_LESSON_CHECKS[obj.id];
+ if (typeof ME_PHON_A2_CHECKS !== 'undefined' && ME_PHON_A2_CHECKS[obj.id]) return ME_PHON_A2_CHECKS[obj.id];
  var pool = [];
  if (String(obj.id).indexOf('v_') === 0) pool = (typeof VOCAB_DATA !== 'undefined' ? VOCAB_DATA : []);
  else if (String(obj.id).indexOf('ph_') === 0) pool = (typeof LEVEL_PHONETICS_DATA !== 'undefined' ? LEVEL_PHONETICS_DATA : []);
@@ -11997,6 +12053,51 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
  const askItem = () => {
  const it = check.items[idx];
  if (!it) return;
+ if (it.type === 'type') {
+ /* Production: the learner writes the word. Two misses unlock a hint, not the answer. */
+ optsEl.innerHTML = '';
+ fbEl.className = 'text-xs font-extrabold text-indigo-900';
+ fbEl.textContent = (it.prompt || 'اكتب الإجابة') + (it.q ? ' — ' + it.q : '');
+ const inp = document.createElement('input');
+ inp.type = 'text'; inp.dir = 'ltr'; inp.autocomplete = 'off'; inp.spellcheck = false;
+ inp.className = 'flex-1 px-3 py-2 rounded-xl border border-indigo-300 text-sm font-bold text-slate-900';
+ inp.placeholder = 'write it in English';
+ const go = document.createElement('button');
+ go.type = 'button';
+ go.className = 'px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold';
+ go.textContent = 'تحقق';
+ const norm = v => String(v == null ? '' : v).toLowerCase().replace(/[.!?,'"]/g, '').replace(/\s+/g, ' ').trim();
+ let tries = 0;
+ const submit = () => {
+ if (norm(inp.value) === norm(it.answer)) {
+ idx += 1;
+ if (idx >= check.items.length) {
+ state.mastered['check_' + r.id] = true;
+ saveProgress();
+ fbEl.className = 'text-xs font-extrabold text-emerald-700';
+ fbEl.textContent = 'عدّيت الاختبار — دلوقتي تقدر تسجّل إتقانك';
+ renderLevelPhonetics();
+ } else {
+ fbEl.className = 'text-xs font-extrabold text-emerald-700';
+ fbEl.textContent = 'صح — ' + idx + ' من ' + check.items.length;
+ askItem();
+ }
+ } else {
+ tries += 1;
+ fbEl.className = 'text-xs font-extrabold text-rose-700';
+ fbEl.textContent = tries >= 2
+ ? 'لأ — الكلمة تبدأ بـ «' + String(it.answer).charAt(0) + '» وعدد حروفها ' + String(it.answer).length + '. جرّب تاني.'
+ : 'لأ — جرّب تاني.';
+ try { inp.focus(); } catch (e) {}
+ }
+ };
+ go.addEventListener('click', submit);
+ inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+ optsEl.appendChild(inp);
+ optsEl.appendChild(go);
+ setTimeout(() => { try { inp.focus(); } catch (e) {} }, 30);
+ return;
+ }
  speakEnglish(it.say);
  optsEl.innerHTML = '';
  it.opts.forEach((word, wi) => {
