@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T22:00">
+  <meta name="me-build" content="2026-12-31T22:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -10590,7 +10590,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         /* A mastered rule is real progress: send it now instead of waiting for the debounce. */
         if (typeof window.meNoteDurableProgress === 'function') window.meNoteDurableProgress('mastery');
         playChime('success');
-        if (toastMsg) showToast(`${toastMsg} (+${xpReward} XP ⭐)`, 'success');
+        if (toastMsg) showToast(xpReward > 0 ? `${toastMsg} (+${xpReward} XP ⭐)` : toastMsg, 'success');
       } else {
         playChime('click');
       }
@@ -13661,7 +13661,8 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           speakEnglish(`${item.speakEn}. ${item.exEn}`);
         });
         card.querySelector('.btn-w5k-master').addEventListener('click', () => {
-          markItemMastered(item.id, 5, `حفظت الكلمة #${item.num}: ${item.speakEn}`);
+          /* Same rule as the sentence bank: a 5000-word encyclopedia is reading, not earned progress. */
+          markItemMastered(item.id, 0, `قريت الكلمة #${item.num}: ${item.speakEn}`);
           renderWords5000Module();
         });
         gridEl.appendChild(card);
@@ -14186,7 +14187,9 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
         card.querySelector('.btn-s5k-speak').addEventListener('click', () => speakEnglish(item.en, 0.95));
         card.querySelector('.btn-s5k-slow').addEventListener('click', () => speakEnglish(item.en, 0.65));
         card.querySelector('.btn-s5k-master').addEventListener('click', () => {
-          markItemMastered(item.id, 5, `أتقنت الجملة #${item.num}`);
+          /* Reading, not earning: the 5000-sentence bank is a reading list, so it records as read
+             and awards nothing, keeping XP and the progress bar tied to the gated teaching items. */
+          markItemMastered(item.id, 0, `قريت الجملة #${item.num}`);
           renderSentences5000Module();
         });
         listEl.appendChild(card);
