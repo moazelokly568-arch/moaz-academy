@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T17:45">
+  <meta name="me-build" content="2026-12-31T18:35">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -10736,6 +10736,12 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
 
     function speakEnglish(text, customRate) {
       if (!text) return;
+      /* Card views carry an inline notice when there is no speech; a toast on every attempt just
+         stacks over the card and hides the check it is warning about. */
+      var __ttsHere = !!window.speechSynthesis || !!(window.MEAndroid && typeof window.MEAndroid.speak === 'function');
+      if (!__ttsHere) {
+        try { if (document.body.classList.contains('me-tab-lesson')) return; } catch (e) {}
+      }
       const rate = customRate || (state.slowSpeech ? 0.78 : 1.0);
       const bridge = (window.MEAndroid && typeof window.MEAndroid.speak === 'function') ? window.MEAndroid : null;
       if (bridge) {
@@ -10762,10 +10768,16 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               utter.onerror = function (ev) {
                 const code = (ev && ev.error) || 'unknown';
                 if (code === 'interrupted' || code === 'canceled') return;
-                showToast('النطق مش متاح على المتصفح ده، افتح الموقع من Chrome أو حدّث التطبيق', 'error');
+                try {
+                  if (!document.body.classList.contains('me-tab-lesson')) {
+                    showToast('النطق مش متاح على المتصفح ده، افتح الموقع من Chrome أو حدّث التطبيق', 'error');
+                  }
+                } catch (e) {}
               };
               synth.speak(utter);
-              showToast('🔊 جاري النطق: "' + text + '"', 'info');
+              try {
+                if (!document.body.classList.contains('me-tab-lesson')) showToast('🔊 جاري النطق: "' + text + '"', 'info');
+              } catch (e) {}
             } catch (e) {
               playChime('click');
               showToast('النطق الصوتي: ' + text, 'info');
@@ -11848,7 +11860,15 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       };
       return '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-0.16em;flex:none">' + (p[name] || '') + '</svg>';
     }
-    function meTtsOk(){ try { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); } catch(e){ return false; } }
+    function meTtsOk(){
+      try {
+        if (window.MEAndroid && typeof window.MEAndroid.speak === 'function') return true;
+        if (!(window.speechSynthesis && window.SpeechSynthesisUtterance)) return false;
+        /* The API can exist with no voices installed, which is the state a bare WebView is often in. */
+        var v = window.speechSynthesis.getVoices ? (window.speechSynthesis.getVoices() || []) : [];
+        return v.length > 0;
+      } catch (e) { return false; }
+    }
     function meSpeechNotice(){ return '<div class="w-full mb-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900 leading-relaxed">النطق مش متاح على المتصفح ده، فالاختبار هنا نسخة مقروءة: الكلمة مكتوبة وانت تختار معناها الصح. لو عايز تسمع، افتح الموقع من Chrome.</div>'; }
     function renderLevelPhonetics() {
       const lv = normalizeLevel(state.studentLevel);
