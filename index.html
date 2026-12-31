@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T14:55">
+  <meta name="me-build" content="2026-12-31T15:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -11789,6 +11789,15 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       }
     };
 
+    function meIcon(name){
+      var p = {
+        speaker: '<path d="M4 9.5v5h3.2L12 18V6L7.2 9.5H4z"/><path d="M15.2 9a4.2 4.2 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+        check: '<path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+        headphones: '<path d="M4.5 13a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="3" y="12.6" width="4" height="6.4" rx="1.6"/><rect x="17" y="12.6" width="4" height="6.4" rx="1.6"/>',
+        lock: '<rect x="5" y="10.5" width="14" height="8.5" rx="2"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+      };
+      return '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-0.16em;flex:none">' + (p[name] || '') + '</svg>';
+    }
     function renderLevelPhonetics() {
       const lv = normalizeLevel(state.studentLevel);
       const grid = document.getElementById('level-phonetics-grid');
@@ -11808,7 +11817,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">${r.badge}</span>
-              ${isDone ? '<span class="text-xs font-extrabold text-emerald-700">✅ متقنة</span>' : ''}
+              ${isDone ? '<span class="text-xs font-extrabold text-emerald-700">' + meIcon('check') + ' متقنة</span>' : ''}
             </div>
             <h4 class="text-base font-extrabold text-slate-900">${r.title}</h4>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${r.rule}</p>
@@ -11819,18 +11828,18 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             </div>
           </div>
           ${check ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
-            <p class="text-xs font-extrabold text-indigo-900">🎧 ${check.prompt}</p>
+            <p class="text-xs font-extrabold text-indigo-900">${meIcon('headphones')} ${check.prompt}</p>
             <div class="flex gap-2" data-check-opts></div>
             <p class="text-xs font-extrabold" data-check-fb></p>
           </div>` : ''}
           <div class="flex items-center justify-between gap-2 pt-1">
             <button type="button" class="btn-phon-speak flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
-              🔊 استمع للنطق الصحيح
+              ${meIcon('speaker')} استمع للنطق الصحيح
             </button>
             <button type="button" class="btn-phon-master py-2.5 px-3.5 rounded-xl ${
               isDone ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : (check && !passed ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white')
             } text-xs font-extrabold transition" ${check && !passed && !isDone ? 'disabled' : ''}>
-              ${isDone ? '✅ تم الإتقان' : (check && !passed ? '🔒 اختبر نفسك الأول' : '✔️ أتقنت القاعدة (+10 XP)')}
+              ${isDone ? (meIcon('check') + ' تم الإتقان') : (check && !passed ? (meIcon('lock') + ' اختبر نفسك الأول') : (meIcon('check') + ' أتقنت القاعدة (+10 XP)'))}
             </button>
           </div>
         `;
@@ -11864,7 +11873,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                     state.mastered['check_' + r.id] = true;
                     saveProgress();
                     fbEl.className = 'text-xs font-extrabold text-emerald-700';
-                    fbEl.textContent = '✅ عدّيت الاختبار — دلوقتي تقدر تسجّل إتقانك';
+                    fbEl.textContent = 'عدّيت الاختبار — دلوقتي تقدر تسجّل إتقانك';
                     renderLevelPhonetics();
                   } else {
                     fbEl.className = 'text-xs font-extrabold text-emerald-700';
@@ -11873,7 +11882,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                   }
                 } else {
                   fbEl.className = 'text-xs font-extrabold text-rose-700';
-                  fbEl.textContent = `❌ لأ، اللي سمعته كان «${it.say}» — جرّب تاني`;
+                  fbEl.textContent = `✗ لأ، اللي سمعته كان «${it.say}» — جرّب تاني`;
                   askItem();
                 }
               });
@@ -11915,13 +11924,13 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           </div>
           <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <button type="button" id="btn-spot-speak-letter" class="flex-1 md:flex-initial px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-              🔊 انطق الحرف والكلمة
+              ${meIcon('speaker')} انطق الحرف والكلمة
             </button>
             <button type="button" id="btn-spot-speak-sentence" class="flex-1 md:flex-initial px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
-              🔊 انطق الجملة
+              ${meIcon('speaker')} انطق الجملة
             </button>
             <button type="button" id="btn-spot-master" class="flex-1 md:flex-initial px-3.5 py-2.5 rounded-xl ${isMastered ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} text-xs font-bold transition">
-              ${isMastered ? '✅ تم إتقان الحرف' : '✔️ علّم كمتقن'}
+              ${isMastered ? (meIcon('check') + ' تم إتقان الحرف') : (meIcon('check') + ' علّم كمتقن')}
             </button>
           </div>
         </div>
@@ -12088,7 +12097,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             <div>
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2.5">
-                  <span class="text-2xl">${item.emoji}</span>
+                  
                   <div>
                     <div class="flex items-center gap-1.5">
                       <span class="font-en text-[10px] font-extrabold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">${item.level}</span>
@@ -12105,18 +12114,18 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               </div>
             </div>
             ${check ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
-              <p class="text-xs font-extrabold text-indigo-900">🎧 ${check.prompt}</p>
+              <p class="text-xs font-extrabold text-indigo-900">${meIcon('headphones')} ${check.prompt}</p>
               <div class="flex gap-2" data-check-opts></div>
               <p class="text-xs font-extrabold" data-check-fb></p>
             </div>` : ''}
             <div class="flex items-center justify-between gap-2 pt-1">
               <button type="button" class="btn-speak-word flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-                🔊 اسمع الكلمة والمثال
+                ${meIcon('speaker')} اسمع الكلمة والمثال
               </button>
               <button type="button" class="btn-master-word py-2 px-3 rounded-xl ${
                 isMastered ? 'bg-emerald-100 text-emerald-800' : (check && !passed ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-slate-200 hover:bg-emerald-600 hover:text-white text-slate-700')
               } text-xs font-bold transition" ${check && !passed && !isMastered ? 'disabled' : ''}>
-                ${isMastered ? '✅ متقنة' : (check && !passed ? 'اختبر نفسك الأول' : '✔️ حفظتها')}
+                ${isMastered ? (meIcon('check') + ' متقنة') : (check && !passed ? 'اختبر نفسك الأول' : (meIcon('check') + ' حفظتها'))}
               </button>
             </div>
           `;
@@ -12154,7 +12163,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                       renderLevelSelectorUI();
                     } else {
                       fbEl.className = 'text-xs font-extrabold text-emerald-700';
-                      fbEl.textContent = `✅ صح — ${idx} من ${check.items.length}`;
+                      fbEl.textContent = `صح — ${idx} من ${check.items.length}`;
                       askItem();
                     }
                   } else {
