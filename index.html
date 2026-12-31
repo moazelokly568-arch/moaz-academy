@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T15:20">
+  <meta name="me-build" content="2026-12-31T15:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -10762,7 +10762,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               utter.onerror = function (ev) {
                 const code = (ev && ev.error) || 'unknown';
                 if (code === 'interrupted' || code === 'canceled') return;
-                showToast('🔇 النطق مش متاح على المتصفح ده — افتح الموقع من Chrome أو حدّث التطبيق', 'error');
+                showToast('النطق مش متاح على المتصفح ده، افتح الموقع من Chrome أو حدّث التطبيق', 'error');
               };
               synth.speak(utter);
               showToast('🔊 جاري النطق: "' + text + '"', 'info');
@@ -11766,17 +11766,17 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       v_a1_1: {
         prompt: 'اسمع الضمير واختار اللي سمعته',
         items: [
-          { say: 'we', opts: ['we', 'you'], ans: 0 },
-          { say: 'they', opts: ['they', 'we'], ans: 0 },
-          { say: 'you', opts: ['we', 'you'], ans: 1 }
+          { say: 'we', opts: ['we', 'you'], ar: ['نحن', 'أنت'], ans: 0 },
+          { say: 'they', opts: ['they', 'we'], ar: ['هم', 'نحن'], ans: 0 },
+          { say: 'you', opts: ['we', 'you'], ar: ['نحن', 'أنت'], ans: 1 }
         ]
       },
       v_a1_2: {
         prompt: 'اسمع الضمير واختار اللي سمعته',
         items: [
-          { say: 'he', opts: ['he', 'she'], ans: 0 },
-          { say: 'she', opts: ['he', 'she'], ans: 1 },
-          { say: 'it', opts: ['it', 'he'], ans: 0 }
+          { say: 'he', opts: ['he', 'she'], ar: ['هو', 'هي'], ans: 0 },
+          { say: 'she', opts: ['he', 'she'], ar: ['هو', 'هي'], ans: 1 },
+          { say: 'it', opts: ['it', 'he'], ar: ['لغير العاقل', 'هو'], ans: 0 }
         ]
       },
       ph_a1_1: {
@@ -11798,6 +11798,8 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       };
       return '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-0.16em;flex:none">' + (p[name] || '') + '</svg>';
     }
+    function meTtsOk(){ try { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); } catch(e){ return false; } }
+    function meSpeechNotice(){ return '<div class="w-full mb-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900 leading-relaxed">النطق مش متاح على المتصفح ده، فالاختبار هنا نسخة مقروءة: الكلمة مكتوبة وانت تختار معناها الصح. لو عايز تسمع، افتح الموقع من Chrome.</div>'; }
     function renderLevelPhonetics() {
       const lv = normalizeLevel(state.studentLevel);
       const grid = document.getElementById('level-phonetics-grid');
@@ -11827,7 +11829,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
               <p class="text-xs text-slate-500">المعنى: ${r.exAr}</p>
             </div>
           </div>
-          ${check ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+          ${runnable ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
             <p class="text-xs font-extrabold text-indigo-900">${meIcon('headphones')} ${check.prompt}</p>
             <div class="flex gap-2" data-check-opts></div>
             <p class="text-xs font-extrabold" data-check-fb></p>
@@ -12079,6 +12081,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         gridView.classList.remove('hidden');
         fcView.classList.add('hidden');
         gridView.innerHTML = '';
+        if (!meTtsOk()) gridView.insertAdjacentHTML('afterbegin', meSpeechNotice());
 
         if (list.length === 0) {
           gridView.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-500">لا توجد كلمات مطابقة لبحثك. جرّب كلمة أخرى.</div>`;
@@ -12088,7 +12091,8 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         list.forEach(item => {
           const isMastered = !!state.mastered[`vocab_${item.id}`];
           const check = (typeof ME_LESSON_CHECKS !== 'undefined' && ME_LESSON_CHECKS[item.id]) ? ME_LESSON_CHECKS[item.id] : null;
-          const passed = isMastered || !!state.mastered[`check_${item.id}`];
+          const runnable = !!(check && check.items && check.items.length);
+          const passed = isMastered || !runnable || !!state.mastered[`check_${item.id}`];
           const card = document.createElement('div');
           card.className = `p-4 rounded-2xl border transition flex flex-col justify-between gap-3 ${
             isMastered ? 'bg-emerald-50/40 border-emerald-300' : 'bg-slate-50/70 hover:bg-white border-slate-200'
@@ -12113,7 +12117,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
                 <p class="text-[11px] text-slate-500">${item.exAr}</p>
               </div>
             </div>
-            ${check ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+            ${runnable ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
               <p class="text-xs font-extrabold text-indigo-900">${meIcon('headphones')} ${check.prompt}</p>
               <div class="flex gap-2" data-check-opts></div>
               <p class="text-xs font-extrabold" data-check-fb></p>
@@ -12139,16 +12143,22 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             renderVocabSection();
             renderLevelSelectorUI();
           });
-          if (check) {
+          if (runnable) {
             const optsEl = card.querySelector('[data-check-opts]');
             const fbEl = card.querySelector('[data-check-fb]');
+            const tts = meTtsOk();
+            const wordEl = document.createElement('p');
+            wordEl.className = 'text-center text-lg font-extrabold text-indigo-900';
+            if (!tts) optsEl.parentNode.insertBefore(wordEl, optsEl);
             let idx = 0;
             const askItem = () => {
               const it = check.items[idx];
               if (!it) return;
-              speakEnglish(it.say);
+              if (tts) { speakEnglish(it.say); wordEl.textContent = ''; }
+              else { wordEl.textContent = it.say; }
               optsEl.innerHTML = '';
-              it.opts.forEach((word, wi) => {
+              const labels = (!tts && it.ar) ? it.ar : it.opts;
+              labels.forEach((word, wi) => {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'flex-1 py-2 rounded-xl bg-white border border-indigo-300 text-xs font-extrabold text-indigo-900';
