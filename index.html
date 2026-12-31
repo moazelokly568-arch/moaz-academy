@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2026-12-31T22:20">
+  <meta name="me-build" content="2026-12-31T22:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -569,7 +569,7 @@
     qs.forEach(function (q, qi) { if (st[qi] === q.answer) right++; });
     var lv = levelDone(sc.level);
     var html = '<div class="flex items-center justify-between gap-2 flex-wrap">'
-      + '<div class="text-xs sm:text-sm font-extrabold text-indigo-800 dark:text-indigo-200">\uD83E\uDDE0 \u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u0641\u0647\u0645</div>'
+      + '<div class="text-xs sm:text-sm font-extrabold text-indigo-800 dark:text-indigo-200">\u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u0641\u0647\u0645</div>'
       + '<div class="text-[11px] font-bold text-slate-600 dark:text-slate-300">' + right + ' \u0645\u0646 ' + qs.length + ' \u0635\u062d\u064A\u062D\u0629</div>'
       + '</div>'
       + '<div class="mt-1 text-[11px] text-slate-600 dark:text-slate-300">\u0645\u0633\u0627\u0631 \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062A \u2014 \u0627\u0644\u0645\u0633\u062A\u0648\u0649 ' + sc.level + ': \u0623\u0643\u0645\u0644\u062A ' + lv.done + ' \u0645\u0646 ' + lv.total + '</div>';
@@ -5489,13 +5489,16 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-jump-d5000-from-stage4" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition">
-              👔 افتح قسم المقابلات الشخصية واجتياز الـ Interview
+              افتح قسم المقابلات الشخصية واجتياز الـ Interview
             </button>
             <div class="flex flex-wrap gap-1.5" id="stage4-level-pills">
               <!-- Rendered by JS -->
             </div>
           </div>
         </div>
+
+        <!-- Course 5 check: earned before the dialogue can be marked done. -->
+        <div id="dialogue-check" class="hidden p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 space-y-2"></div>
 
         <!-- Scenario Selector Buttons + Play All -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -12867,6 +12870,27 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
     }
 
     // ==================== STAGE 4: REAL-LIFE DIALOGUES BY LEVEL ====================
+    /* Course 5 checks are derived from the dialogue's own lines: three lines, each shown in English
+       with two Arabic translations to choose from. Text only, so no audio is needed. */
+    function meDialogueCheckItems(sc) {
+      var items = [];
+      try {
+        var lines = (sc && sc.lines) || [];
+        if (lines.length < 2) return items;
+        var picks = [0, Math.floor(lines.length / 2), lines.length - 1];
+        var seen = {};
+        picks.forEach(function (i) {
+          if (seen[i]) return;
+          seen[i] = 1;
+          var line = lines[i];
+          var other = lines[(i + 1) % lines.length];
+          if (!line || !line.ar || !other || !other.ar || other.ar === line.ar) return;
+          items.push({ q: line.en, hint: 'اختار الترجمة الصح', opts: [line.ar, other.ar], ans: 0 });
+        });
+      } catch (e) {}
+      return items;
+    }
+
     function renderDialogues() {
       const lv = normalizeLevel(state.studentLevel);
       const scenarioContainer = document.getElementById('dialogue-scenarios');
@@ -12887,7 +12911,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         btn.className = isActive
           ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm shrink-0'
           : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0';
-        btn.textContent = `${sc.title} ${isDone ? '✅' : ''}`;
+        btn.textContent = `${String(sc.title || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim()} ${isDone ? meIcon('check') : ''}`;
         btn.addEventListener('click', () => {
           state.activeDialogueId = sc.id;
           playChime('click');
@@ -12923,6 +12947,71 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
         });
         linesContainer.appendChild(row);
       });
+
+      /* The dialogue's own check, and the mastery button that waits for it. */
+      (function () {
+        var box = document.getElementById('dialogue-check');
+        var markBtn = document.getElementById('btn-mark-dialogue-done');
+        var done = !!state.mastered['dlg_' + activeSc.id];
+        var passed = !!state.mastered['dcheck_' + activeSc.id];
+        if (markBtn) {
+          if (done) {
+            markBtn.disabled = true;
+            markBtn.className = 'px-3.5 py-2.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold';
+            markBtn.textContent = 'تم إتمام المحادثة';
+          } else if (!passed) {
+            markBtn.disabled = true;
+            markBtn.className = 'px-3.5 py-2.5 rounded-xl bg-slate-200 text-slate-500 text-xs font-extrabold cursor-not-allowed';
+            markBtn.textContent = 'اختبر نفسك الأول';
+          } else {
+            markBtn.disabled = false;
+            markBtn.className = 'px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold';
+            markBtn.textContent = 'إتمام المحادثة';
+          }
+        }
+        if (!box) return;
+        var items = meDialogueCheckItems(activeSc);
+        if (!items.length) { box.classList.add('hidden'); if (markBtn && !done) { markBtn.disabled = false; markBtn.textContent = 'إتمام المحادثة'; markBtn.className = 'px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold'; } return; }
+        box.classList.remove('hidden');
+        if (passed || done) {
+          box.innerHTML = '<p class="text-xs font-extrabold text-emerald-800">' + meIcon('check') + ' عدّيت اختبار المحادثة</p>';
+          return;
+        }
+        var ci = 0, msg = '';
+        function draw() {
+          var it = items[ci];
+          if (!it) return;
+          box.innerHTML = '<p class="text-xs font-extrabold text-indigo-900">' + it.hint + ' (' + (ci + 1) + ' من ' + items.length + ')</p>'
+            + '<p class="font-en text-sm font-extrabold text-slate-900" dir="ltr">' + it.q + '</p>'
+            + '<div class="flex flex-col sm:flex-row gap-2" data-dopts></div>'
+            + '<p class="text-xs font-extrabold" data-dfb></p>';
+          var optsEl = box.querySelector('[data-dopts]');
+          var fbEl = box.querySelector('[data-dfb]');
+          if (msg) {
+            fbEl.className = msg.charAt(0) === '✗' ? 'text-xs font-extrabold text-rose-700' : 'text-xs font-extrabold text-emerald-700';
+            fbEl.textContent = msg;
+          }
+          it.opts.forEach(function (word, wi) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'flex-1 py-2 px-3 rounded-xl bg-white border border-indigo-300 text-xs font-extrabold text-indigo-900 text-right';
+            b.textContent = word;
+            b.addEventListener('click', function () {
+              if (wi === it.ans) {
+                ci += 1;
+                if (ci >= items.length) {
+                  state.mastered['dcheck_' + activeSc.id] = true;
+                  try { saveProgress(); } catch (e) {}
+                  renderDialogues();
+                  renderLevelSelectorUI();
+                } else { msg = '✓ صح — ' + ci + ' من ' + items.length; draw(); }
+              } else { msg = '✗ لأ، جرّب تاني'; draw(); }
+            });
+            optsEl.appendChild(b);
+          });
+        }
+        draw();
+      })();
     }
 
     // ==================== STAGE 5: HEARING & SPEAKING VIDEOS BY LEVEL ====================
@@ -22689,7 +22778,8 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         speakEnglish(fullText);
       });
 
-      document.getElementById('btn-mark-dialogue-done').addEventListener('click', () => {
+      document.getElementById('btn-mark-dialogue-done').addEventListener('click', (ev) => {
+        if (!state.mastered['dcheck_' + state.activeDialogueId] && !state.mastered['dlg_' + state.activeDialogueId]) { ev.preventDefault(); return; }
         markItemMastered(`dlg_${state.activeDialogueId}`, 20, `أتممت المحادثة بنجاح (${state.studentLevel})`);
         renderDialogues();
         renderLevelSelectorUI();
