@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T03:45">
+  <meta name="me-build" content="2027-01-01T04:10">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -11904,6 +11904,20 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
     /* A2 and above ship without hand-written items. Every card that pays XP still needs a check, so
        derive two from the card's own example sentence and a sibling card's, and let the same runner
        do the work: earned rather than tapped. */
+    /* A2 course 3: the two A2 grammar rules, hand-written. Two recognition items then one the
+       learner has to produce - the rule's own sentence with the verb missing. */
+    var ME_GRAM_A2_CHECKS = {
+      g_a2_1: [
+        { prompt: 'اختار اللي يكمل الجملة صح', q: 'She ___ in a bank every day.', opts: ['works', 'work'], ans: 0 },
+        { prompt: 'اختار اللي يكمل الجملة صح', q: '___ he live here?', opts: ['Does', 'Do'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الفعل الصح', q: 'He ___ (work) in a bank every day.', answer: 'works' }
+      ],
+      g_a2_2: [
+        { prompt: 'اختار اللي يكمل الجملة صح', q: 'I ___ Cairo last week.', opts: ['visited', 'visit'], ans: 0 },
+        { prompt: 'اختار اللي يكمل الجملة صح', q: '___ you watch the movie yesterday?', opts: ['Did', 'Do'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الفعل في الماضي', q: 'I ___ (visit) Cairo last week.', answer: 'visited' }
+      ]
+    };
     /* A2 course 2: one hand-written check per vocabulary card. Two recognition items and one
        production item the learner types, and the card hides its own answer key until it passes. */
     var ME_VOCAB_A2_CHECKS = {
@@ -12115,6 +12129,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
     function meGrammarCheck(lesson) {
       if (!lesson) return null;
       if (typeof ME_GRAMMAR_CHECKS !== 'undefined' && ME_GRAMMAR_CHECKS[lesson.id]) return ME_GRAMMAR_CHECKS[lesson.id];
+      if (typeof ME_GRAM_A2_CHECKS !== 'undefined' && ME_GRAM_A2_CHECKS[lesson.id]) return ME_GRAM_A2_CHECKS[lesson.id];
       var rows = (lesson.rows || []).filter(function (r) { return r && r.en && r.ar; });
       if (rows.length < 2) return null;
       var items = [];
@@ -13130,6 +13145,52 @@ if (it.type === 'type') {
         function draw() {
           var it = items[idx];
           if (!it) return;
+          if (it.type === 'type') {
+            /* Production: the rule's own sentence with the verb missing, typed by the learner. */
+            box.innerHTML = '<p class="text-xs font-extrabold text-indigo-900">' + (it.prompt || 'اكتب الإجابة') + ' (' + (idx + 1) + ' من ' + items.length + ')</p>'
+              + '<p class="font-en text-base font-extrabold text-slate-900" dir="ltr">' + it.q + '</p>'
+              + '<div class="flex gap-2" data-gopts></div>'
+              + '<p class="text-xs font-extrabold" data-gfb></p>';
+            var oEl = box.querySelector('[data-gopts]');
+            var fEl = box.querySelector('[data-gfb]');
+            var inp = document.createElement('input');
+            inp.type = 'text'; inp.dir = 'ltr'; inp.autocomplete = 'off'; inp.spellcheck = false;
+            inp.className = 'flex-1 px-3 py-2 rounded-xl border border-indigo-300 text-sm font-bold text-slate-900';
+            inp.placeholder = 'write it in English';
+            var go = document.createElement('button');
+            go.type = 'button';
+            go.className = 'px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold';
+            go.textContent = 'تحقق';
+            var norm = function (v) { return String(v == null ? '' : v).toLowerCase().replace(/[.!?,'"]/g, '').replace(/\s+/g, ' ').trim(); };
+            var tries = 0;
+            var submit = function () {
+              if (norm(inp.value) === norm(it.answer)) {
+                idx += 1;
+                if (idx >= items.length) {
+                  state.mastered['gcheck_' + activeLesson.id] = true;
+                  try { saveProgress(); } catch (e) {}
+                  renderGrammarLessons();
+                  renderLevelSelectorUI();
+                } else {
+                  msg = '✓ صح — ' + idx + ' من ' + items.length;
+                  draw();
+                }
+              } else {
+                tries += 1;
+                fEl.className = 'text-xs font-extrabold text-rose-700';
+                fEl.textContent = tries >= 2
+                  ? '✗ لأ — الكلمة تبدأ بـ «' + String(it.answer).charAt(0) + '» وعدد حروفها ' + String(it.answer).length + '. جرّب تاني.'
+                  : '✗ لأ — جرّب تاني.';
+                try { inp.focus(); } catch (e) {}
+              }
+            };
+            go.addEventListener('click', submit);
+            inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+            oEl.appendChild(inp);
+            oEl.appendChild(go);
+            setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30);
+            return;
+          }
           box.innerHTML = '<p class="text-xs font-extrabold text-indigo-900">' + (it.prompt || 'اختار اللي يكمل الجملة صح') + ' (' + (idx + 1) + ' من ' + items.length + ')</p>'
             + '<p class="font-en text-base font-extrabold text-slate-900" dir="ltr">' + it.q + '</p>'
             + '<div class="flex gap-2" data-gopts></div>'
