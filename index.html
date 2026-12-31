@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T04:10">
+  <meta name="me-build" content="2027-01-01T04:40">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -13362,6 +13362,7 @@ if (it.type === 'type') {
         function draw() {
           var it = items[ci];
           if (!it) return;
+
           box.innerHTML = '<p class="text-xs font-extrabold text-indigo-900">' + it.hint + ' (' + (ci + 1) + ' من ' + items.length + ')</p>'
             + '<p class="font-en text-sm font-extrabold text-slate-900" dir="ltr">' + it.q + '</p>'
             + '<div class="flex flex-col sm:flex-row gap-2" data-dopts></div>'
@@ -14410,6 +14411,9 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
             var tail = words[bi].replace(/[A-Za-z']/g, '');
             var blanked = words.slice(0, bi).join(' ') + ' ___' + tail + (words.length > bi + 1 ? ' ' + words.slice(bi + 1).join(' ') : '');
             items.push({ q: blanked, hint: 'اختار الكلمة الناقصة', opts: [answer, distr], ans: 0 });
+            /* Course 4: the same sentence, the same blank, but the learner has to produce the word
+               instead of picking it. Derived from the sentence itself, so it works at every level. */
+            items.push({ type: 'type', hint: 'اكتب الكلمة الناقصة', q: blanked, answer: answer });
           }
         }
         if (other && other.en && other.en !== sObj.en) {
@@ -14521,6 +14525,50 @@ var REAL_LIFE_CONTEXT_SETS_50 = [];   /* lives in data/real_life_context_sets_50
             function draw() {
               var it = items[ci];
               if (!it) return;
+              if (it.type === 'type') {
+                box.innerHTML = '<p class="text-[11px] font-extrabold text-indigo-200">' + (it.hint || 'اكتب الإجابة') + ' (' + (ci + 1) + ' من ' + items.length + ')</p>'
+                  + '<p class="font-en text-sm font-extrabold text-white" dir="ltr">' + it.q + '</p>'
+                  + '<div class="flex gap-2" data-sopts></div>'
+                  + '<p class="text-[11px] font-extrabold" data-sfb></p>';
+                var tOpts = box.querySelector('[data-sopts]');
+                var tFb = box.querySelector('[data-sfb]');
+                var tinp = document.createElement('input');
+                tinp.type = 'text'; tinp.dir = 'ltr'; tinp.autocomplete = 'off'; tinp.spellcheck = false;
+                tinp.className = 'flex-1 px-3 py-2 rounded-xl border border-indigo-400/60 bg-slate-900 text-sm font-bold text-white';
+                tinp.placeholder = 'write it in English';
+                var tgo = document.createElement('button');
+                tgo.type = 'button';
+                tgo.className = 'px-3 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold';
+                tgo.textContent = 'تحقق';
+                var tnorm = function (v) { return String(v == null ? '' : v).toLowerCase().replace(/[.!?,'"]/g, '').replace(/\s+/g, ' ').trim(); };
+                var ttries = 0;
+                var tsubmit = function () {
+                  if (tnorm(tinp.value) === tnorm(it.answer)) {
+                    ci += 1;
+                    if (ci >= items.length) {
+                      state.mastered['scheck_' + sObj.id] = true;
+                      try { saveProgress(); } catch (e) {}
+                      renderSentences5000Module();
+                    } else {
+                      msg = '✓ صح — ' + ci + ' من ' + items.length;
+                      draw();
+                    }
+                  } else {
+                    ttries += 1;
+                    tFb.className = 'text-[11px] font-extrabold text-rose-400';
+                    tFb.textContent = ttries >= 2
+                      ? '✗ لأ — الكلمة تبدأ بـ «' + String(it.answer).charAt(0) + '» وعدد حروفها ' + String(it.answer).length + '. جرّب تاني.'
+                      : '✗ لأ — جرّب تاني.';
+                    try { tinp.focus(); } catch (e) {}
+                  }
+                };
+                tgo.addEventListener('click', tsubmit);
+                tinp.addEventListener('keydown', function (e) { if (e.key === 'Enter') tsubmit(); });
+                tOpts.appendChild(tinp);
+                tOpts.appendChild(tgo);
+                setTimeout(function () { try { tinp.focus(); } catch (e) {} }, 30);
+                return;
+              }
               box.innerHTML = '<p class="text-[11px] font-extrabold text-indigo-200">' + (it.hint || '') + ' (' + (ci + 1) + ' من ' + items.length + ')</p>'
                 + '<p class="font-en text-sm font-extrabold text-white" dir="ltr">' + it.q + '</p>'
                 + '<div class="flex gap-2" data-sopts></div>'
