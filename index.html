@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
- <meta name="me-build" content="2027-01-01T01:40">
+ <meta name="me-build" content="2027-01-01T02:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
  // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -36409,10 +36409,21 @@ var AMERICAN_ACCENT_QUIZ_BANK = []; /* the 30 questions live in data/american_ac
     function clean(v) { return v.replace(EMO, function (m) { return KEEP.test(m) ? m : ''; }); }
     function walk(root) {
       if (!root) return;
-      if (root.nodeType === 3) { if (root.nodeValue && HAS.test(root.nodeValue)) root.nodeValue = clean(root.nodeValue); return; }
+      if (root.nodeType === 3) {
+        var pe = root.parentElement;
+        if (!pe || pe.isContentEditable || /^(INPUT|TEXTAREA|SELECT|OPTION|SCRIPT|STYLE|NOSCRIPT)$/.test(pe.tagName)) return;
+        if (root.nodeValue && HAS.test(root.nodeValue)) root.nodeValue = clean(root.nodeValue);
+        return;
+      }
       if (root.nodeType !== 1 && root.nodeType !== 9) return;
       var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
-      while ((n = w.nextNode())) { if (n.nodeValue && HAS.test(n.nodeValue)) n.nodeValue = clean(n.nodeValue); }
+      while ((n = w.nextNode())) {
+        if (!n.nodeValue || !HAS.test(n.nodeValue)) continue;
+        /* Never touch what a student typed: no field value, no editable region, no code. */
+        var p = n.parentElement;
+        if (p && (p.isContentEditable || /^(INPUT|TEXTAREA|SELECT|OPTION|SCRIPT|STYLE|NOSCRIPT)$/.test(p.tagName))) continue;
+        n.nodeValue = clean(n.nodeValue);
+      }
     }
     function start() {
       /* A bounded sweep, not an observer: a subtree observer on this app re-walks thousands of
