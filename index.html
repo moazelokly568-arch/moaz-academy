@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T03:00">
+  <meta name="me-build" content="2027-01-01T03:45">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -11904,6 +11904,140 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
     /* A2 and above ship without hand-written items. Every card that pays XP still needs a check, so
        derive two from the card's own example sentence and a sibling card's, and let the same runner
        do the work: earned rather than tapped. */
+    /* A2 course 2: one hand-written check per vocabulary card. Two recognition items and one
+       production item the learner types, and the card hides its own answer key until it passes. */
+    var ME_VOCAB_A2_CHECKS = {
+      v_a2_1: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'want', opts: ['want', 'need'], ar: ['يريد', 'يحتاج'], ans: 0 },
+        { say: 'I want to learn English every day.', opts: ['أريد أن أتعلم الإنجليزية كل يوم.', 'أحتاج إلى تعلم الإنجليزية كل يوم.'], ar: ['أريد أن أتعلم الإنجليزية كل يوم.', 'أحتاج إلى تعلم الإنجليزية كل يوم.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'I ___ to learn English every day.', answer: 'want' }
+      ] },
+      v_a2_2: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'speak', opts: ['speak', 'understand'], ar: ['يتحدث', 'يفهم'], ans: 0 },
+        { say: 'Do you speak English?', opts: ['هل تتحدث الإنجليزية؟', 'هل تفهم الإنجليزية؟'], ar: ['هل تتحدث الإنجليزية؟', 'هل تفهم الإنجليزية؟'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Do you ___ English? Yes, I understand you.', answer: 'speak' }
+      ] },
+      v_a2_3: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'coffee', opts: ['coffee', 'tea'], ar: ['قهوة', 'شاي'], ans: 0 },
+        { say: 'Would you like tea or coffee?', opts: ['هل تحب الشاي أم القهوة؟', 'هل تحب الماء أم الخبز؟'], ar: ['هل تحب الشاي أم القهوة؟', 'هل تحب الماء أم الخبز؟'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Would you like tea or ___?', answer: 'coffee' }
+      ] },
+      v_a2_4: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'yesterday', opts: ['yesterday', 'tomorrow'], ar: ['أمس', 'غداً'], ans: 0 },
+        { say: 'I worked yesterday, and I am free today.', opts: ['عملتُ أمس، وأنا متفرغ اليوم.', 'سأعمل غداً، وأنا مشغول اليوم.'], ar: ['عملتُ أمس، وأنا متفرغ اليوم.', 'سأعمل غداً، وأنا مشغول اليوم.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'I worked ___, and I am free today.', answer: 'yesterday' }
+      ] },
+      v_a2_5: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'price', opts: ['price', 'cheap'], ar: ['سعر', 'رخيص'], ans: 0 },
+        { say: 'How much is the price of this jacket?', opts: ['كم يبلغ سعر هذا المعطف؟', 'كم عدد المعاطف في السوق؟'], ar: ['كم يبلغ سعر هذا المعطف؟', 'كم عدد المعاطف في السوق؟'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'How much is the ___ of this jacket?', answer: 'price' }
+      ] },
+      v_a2_6: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'station', opts: ['station', 'street'], ar: ['محطة', 'شارع'], ans: 0 },
+        { say: 'Where is the train station?', opts: ['أين محطة القطار؟', 'أين تذكرة القطار؟'], ar: ['أين محطة القطار؟', 'أين تذكرة القطار؟'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Excuse me, where is the train ___?', answer: 'station' }
+      ] },
+      v_a2_7: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'weather', opts: ['weather', 'cold'], ar: ['الطقس', 'بارد'], ans: 0 },
+        { say: 'The weather is very nice and warm today.', opts: ['الطقس لطيف ودافئ جداً اليوم.', 'الطقس بارد جداً اليوم.'], ar: ['الطقس لطيف ودافئ جداً اليوم.', 'الطقس بارد جداً اليوم.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'The ___ is very nice and warm today.', answer: 'weather' }
+      ] },
+      v_a2_8: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'usually', opts: ['usually', 'always'], ar: ['عادةً', 'دائماً'], ans: 0 },
+        { say: 'I usually wake up at seven o’clock.', opts: ['أنا عادةً أستيقظ في السابعة صباحاً.', 'أنا دائماً أستيقظ في السابعة مساءً.'], ar: ['أنا عادةً أستيقظ في السابعة صباحاً.', 'أنا دائماً أستيقظ في السابعة مساءً.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'I ___ wake up at seven o’clock.', answer: 'usually' }
+      ] },
+      v_a2_9: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'medicine', opts: ['medicine', 'doctor'], ar: ['دواء', 'طبيب'], ans: 0 },
+        { say: 'The doctor told me to take this medicine twice a day.', opts: ['أخبرني الطبيب أن أتناول هذا الدواء مرتين يومياً.', 'أخبرني الطبيب أن أذهب إلى المستشفى غداً.'], ar: ['أخبرني الطبيب أن أتناول هذا الدواء مرتين يومياً.', 'أخبرني الطبيب أن أذهب إلى المستشفى غداً.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'The doctor told me to take this ___ twice a day.', answer: 'medicine' }
+      ] },
+      v_a2_10: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'passport', opts: ['passport', 'airport'], ar: ['جواز سفر', 'مطار'], ans: 0 },
+        { say: 'Don’t forget your passport before going to the airport.', opts: ['لا تنسَ جواز سفرك قبل الذهاب إلى المطار.', 'لا تنسَ تذكرتك قبل الذهاب إلى الفندق.'], ar: ['لا تنسَ جواز سفرك قبل الذهاب إلى المطار.', 'لا تنسَ تذكرتك قبل الذهاب إلى الفندق.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Don’t forget your ___ before going to the airport.', answer: 'passport' }
+      ] },
+      v_a2_11: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'cash', opts: ['cash', 'receipt'], ar: ['نقداً', 'إيصال'], ans: 0 },
+        { say: 'Would you like to pay in cash or by credit card?', opts: ['هل تود الدفع نقداً أم ببطاقة الائتمان؟', 'هل تود استلام إيصال أم فاتورة؟'], ar: ['هل تود الدفع نقداً أم ببطاقة الائتمان؟', 'هل تود استلام إيصال أم فاتورة؟'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Would you like to pay in ___ or by credit card?', answer: 'cash' }
+      ] },
+      v_a2_12: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'neighbor', opts: ['neighbor', 'garden'], ar: ['جار', 'حديقة'], ans: 0 },
+        { say: 'Our neighbor has a beautiful garden.', opts: ['لدى جارنا حديقة جميلة.', 'لدى جارنا شقة كبيرة.'], ar: ['لدى جارنا حديقة جميلة.', 'لدى جارنا شقة كبيرة.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Our ___ has a beautiful garden next to our apartment.', answer: 'neighbor' }
+      ] },
+      v_a2_13: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'weekend', opts: ['weekend', 'holiday'], ar: ['نهاية الأسبوع', 'عطلة'], ans: 0 },
+        { say: 'I invited my cousins to spend the weekend with us.', opts: ['دعوت أبناء عمي لقضاء عطلة نهاية الأسبوع معنا.', 'دعوت أصدقائي لقضاء العطلة في الفندق.'], ar: ['دعوت أبناء عمي لقضاء عطلة نهاية الأسبوع معنا.', 'دعوت أصدقائي لقضاء العطلة في الفندق.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'I invited my cousins to spend the ___ with us.', answer: 'weekend' }
+      ] },
+      v_a2_14: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'forget', opts: ['forget', 'remember'], ar: ['ينسى', 'يتذكر'], ans: 0 },
+        { say: 'Can you explain this rule again so I don’t forget it?', opts: ['هل يمكنك شرح هذه القاعدة مرة أخرى حتى لا أنساها؟', 'هل يمكنك كتابة هذه القاعدة حتى أتذكرها؟'], ar: ['هل يمكنك شرح هذه القاعدة مرة أخرى حتى لا أنساها؟', 'هل يمكنك كتابة هذه القاعدة حتى أتذكرها؟'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Can you explain this rule again so I don’t ___ it?', answer: 'forget' }
+      ] },
+      v_a2_15: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'expensive', opts: ['expensive', 'discount'], ar: ['غالي الثمن', 'خصم'], ans: 0 },
+        { say: 'This laptop is expensive, but there is a big discount today.', opts: ['هذا الحاسوب المحمول غالي الثمن، لكن يوجد خصم كبير اليوم.', 'هذا الحاسوب المحمول رخيص، لكنه قديم اليوم.'], ar: ['هذا الحاسوب المحمول غالي الثمن، لكن يوجد خصم كبير اليوم.', 'هذا الحاسوب المحمول رخيص، لكنه قديم اليوم.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'This laptop is ___, but there is a big discount today.', answer: 'expensive' }
+      ] },
+      v_a2_16: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'straight', opts: ['straight', 'left'], ar: ['مباشرة للأمام', 'يسار'], ans: 0 },
+        { say: 'Go straight ahead and turn left at the corner.', opts: ['امشِ للأمام مباشرة ثم اتجه يساراً عند الناصية.', 'اتجه يميناً ثم امشِ للأمام عند الناصية.'], ar: ['امشِ للأمام مباشرة ثم اتجه يساراً عند الناصية.', 'اتجه يميناً ثم امشِ للأمام عند الناصية.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Go ___ ahead and turn left at the corner.', answer: 'straight' }
+      ] },
+      v_a2_17: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'luggage', opts: ['luggage', 'key'], ar: ['أمتعة السفر', 'مفتاح'], ans: 0 },
+        { say: 'Leave your luggage at the hotel reception.', opts: ['اترك أمتعتك في استقبال الفندق.', 'اترك مفتاحك في غرفة الفندق.'], ar: ['اترك أمتعتك في استقبال الفندق.', 'اترك مفتاحك في غرفة الفندق.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Leave your ___ at the hotel reception.', answer: 'luggage' }
+      ] },
+      v_a2_18: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'headache', opts: ['headache', 'fever'], ar: ['صداع', 'حمى'], ans: 0 },
+        { say: 'I have a headache, so I need some rest.', opts: ['لدي صداع، لذا أحتاج إلى بعض الراحة.', 'لدي حمى، لذا أحتاج إلى دواء.'], ar: ['لدي صداع، لذا أحتاج إلى بعض الراحة.', 'لدي حمى، لذا أحتاج إلى دواء.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'I have a ___, so I need some rest and medicine.', answer: 'headache' }
+      ] },
+      v_a2_19: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'sunny', opts: ['sunny', 'rainy'], ar: ['مشمس', 'ممطر'], ans: 0 },
+        { say: 'It was rainy yesterday, but today it is sunny and warm.', opts: ['كان الجو ممطراً أمس، لكنه اليوم مشمس ودافئ.', 'كان الجو مشمساً أمس، لكنه اليوم بارد وممطر.'], ar: ['كان الجو ممطراً أمس، لكنه اليوم مشمس ودافئ.', 'كان الجو مشمساً أمس، لكنه اليوم بارد وممطر.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'It was ___ yesterday, but today it is sunny and warm.', answer: 'rainy' }
+      ] },
+      v_a2_20: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'email', opts: ['email', 'message'], ar: ['بريد إلكتروني', 'رسالة'], ans: 0 },
+        { say: 'I sent you an email this morning; please reply soon.', opts: ['أرسلت لك بريداً إلكترونياً هذا الصباح؛ يرجى الرد قريباً.', 'أرسلت لك رسالة أمس؛ يرجى الاتصال قريباً.'], ar: ['أرسلت لك بريداً إلكترونياً هذا الصباح؛ يرجى الرد قريباً.', 'أرسلت لك رسالة أمس؛ يرجى الاتصال قريباً.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'I sent you an ___ this morning; please reply soon.', answer: 'email' }
+      ] },
+      v_a2_21: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'tidy', opts: ['tidy', 'wash'], ar: ['يرتب', 'يغسل'], ans: 0 },
+        { say: 'We tidy our rooms and help cook lunch on Friday.', opts: ['نرتب غرفنا ونساعد في طهي الغداء يوم الجمعة.', 'نغسل غرفنا ونطهو العشاء يوم السبت.'], ar: ['نرتب غرفنا ونساعد في طهي الغداء يوم الجمعة.', 'نغسل غرفنا ونطهو العشاء يوم السبت.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'We ___ our rooms and help cook lunch on Friday.', answer: 'tidy' }
+      ] },
+      v_a2_22: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'subway', opts: ['subway', 'bridge'], ar: ['مترو', 'جسر'], ans: 0 },
+        { say: 'I took the subway to avoid the heavy traffic.', opts: ['ركبت المترو لتجنب الازدحام المروري الشديد.', 'عبرت الجسر لتجنب التأخير.'], ar: ['ركبت المترو لتجنب الازدحام المروري الشديد.', 'عبرت الجسر لتجنب التأخير.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'I took the ___ to avoid the heavy traffic.', answer: 'subway' }
+      ] },
+      v_a2_23: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'exam', opts: ['exam', 'grade'], ar: ['امتحان', 'درجة'], ans: 0 },
+        { say: 'He studied hard and passed the university exam.', opts: ['درس بجد واجتاز امتحان الجامعة.', 'درس قليلاً ورسب في امتحان الجامعة.'], ar: ['درس بجد واجتاز امتحان الجامعة.', 'درس قليلاً ورسب في امتحان الجامعة.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'He studied hard and passed the university ___.', answer: 'exam' }
+      ] },
+      v_a2_24: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'borrow', opts: ['borrow', 'lend'], ar: ['يستعير', 'يُقرض'], ans: 0 },
+        { say: 'Can I borrow your pen? I will return it in ten minutes.', opts: ['هل يمكنني استعارة قلمك؟ سأعيده خلال عشر دقائق.', 'هل يمكنني شراء قلمك؟ سأدفع ثمنه الآن.'], ar: ['هل يمكنني استعارة قلمك؟ سأعيده خلال عشر دقائق.', 'هل يمكنني شراء قلمك؟ سأدفع ثمنه الآن.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Can I ___ your pen? I will return it in ten minutes.', answer: 'borrow' }
+      ] },
+      v_a2_25: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'hobby', opts: ['hobby', 'sport'], ar: ['هواية', 'رياضة'], ans: 0 },
+        { say: 'Reading and swimming are my favorite hobbies.', opts: ['القراءة والسباحة هما هوايتاي المفضلتان.', 'القراءة والسباحة هما رياضتاي المفضلتان.'], ar: ['القراءة والسباحة هما هوايتاي المفضلتان.', 'القراءة والسباحة هما رياضتاي المفضلتان.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'Reading and swimming are my favorite ___.', answer: 'hobbies' }
+      ] },
+      v_a2_26: { derived: true, prompt: 'اختار المعنى الصح', items: [
+        { say: 'agree', opts: ['agree', 'prefer'], ar: ['يوافق', 'يفضّل'], ans: 0 },
+        { say: 'I agree with you, and I prefer the morning class.', opts: ['أتفق معك، وأفضّل حصة الصباح.', 'أختلف معك، وأفضّل حصة المساء.'], ar: ['أتفق معك، وأفضّل حصة الصباح.', 'أختلف معك، وأفضّل حصة المساء.'], ans: 0 },
+        { type: 'type', prompt: 'اكتب الكلمة الناقصة', q: 'I ___ with you, and I prefer the morning class.', answer: 'agree' }
+      ] },
+    };
     /* A2 course 1: the ten pronunciation rules, hand-written. Two recognition items from the rule's
        own minimal pairs, then one production item the learner has to type - so the rule cannot be
        passed by picking between two options. */
@@ -11963,6 +12097,7 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       if (!obj) return null;
       if (typeof ME_LESSON_CHECKS !== 'undefined' && ME_LESSON_CHECKS[obj.id]) return ME_LESSON_CHECKS[obj.id];
       if (typeof ME_PHON_A2_CHECKS !== 'undefined' && ME_PHON_A2_CHECKS[obj.id]) return ME_PHON_A2_CHECKS[obj.id];
+      if (typeof ME_VOCAB_A2_CHECKS !== 'undefined' && ME_VOCAB_A2_CHECKS[obj.id]) return ME_VOCAB_A2_CHECKS[obj.id];
       var pool = [];
       if (String(obj.id).indexOf('v_') === 0) pool = (typeof VOCAB_DATA !== 'undefined' ? VOCAB_DATA : []);
       else if (String(obj.id).indexOf('ph_') === 0) pool = (typeof LEVEL_PHONETICS_DATA !== 'undefined' ? LEVEL_PHONETICS_DATA : []);
@@ -12390,9 +12525,55 @@ if (it.type === 'type') {
             if (!tts) optsEl.parentNode.insertBefore(wordEl, optsEl);
             let idx = 0;
             const askItem = () => {
-              const it = check.items[idx];
+              
+            const it = check.items[idx];
               if (!it) return;
-              if (tts) { speakEnglish(it.say); wordEl.textContent = ''; }
+if (it.type === 'type') {
+              /* Production: the learner writes the word, and the card's answer key stays hidden until it lands. */
+              optsEl.innerHTML = '';
+              fbEl.className = 'text-xs font-extrabold text-indigo-900';
+              fbEl.textContent = (it.prompt || 'اكتب الإجابة') + (it.q ? ' — ' + it.q : '');
+              const inp = document.createElement('input');
+              inp.type = 'text'; inp.dir = 'ltr'; inp.autocomplete = 'off'; inp.spellcheck = false;
+              inp.className = 'flex-1 px-3 py-2 rounded-xl border border-indigo-300 text-sm font-bold text-slate-900';
+              inp.placeholder = 'write it in English';
+              const go = document.createElement('button');
+              go.type = 'button';
+              go.className = 'px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold';
+              go.textContent = 'تحقق';
+              const norm = v => String(v == null ? '' : v).toLowerCase().replace(/[.!?,'"]/g, '').replace(/\s+/g, ' ').trim();
+              let tries = 0;
+              const submit = () => {
+                if (norm(inp.value) === norm(it.answer)) {
+                  idx += 1;
+                  if (idx >= check.items.length) {
+                    state.mastered[`check_${item.id}`] = true;
+                    saveProgress();
+                    renderVocabSection();
+                    renderLevelSelectorUI();
+                  } else {
+                    fbEl.className = 'text-xs font-extrabold text-emerald-700';
+                    fbEl.textContent = `صح — ${idx} من ${check.items.length}`;
+                    askItem();
+                  }
+                } else {
+                  tries += 1;
+                  fbEl.className = 'text-xs font-extrabold text-rose-700';
+                  fbEl.textContent = tries >= 2
+                    ? 'لأ — الكلمة تبدأ بـ «' + String(it.answer).charAt(0) + '» وعدد حروفها ' + String(it.answer).length + '. جرّب تاني.'
+                    : 'لأ — جرّب تاني.';
+                  try { inp.focus(); } catch (e) {}
+                }
+              };
+              go.addEventListener('click', submit);
+              inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+              optsEl.appendChild(inp);
+              optsEl.appendChild(go);
+              setTimeout(() => { try { inp.focus(); } catch (e) {} }, 30);
+              return;
+            }
+              if (tts)
+ { speakEnglish(it.say); wordEl.textContent = ''; }
               else { wordEl.textContent = it.say; }
               optsEl.innerHTML = '';
               const labels = (!tts && it.ar) ? it.ar : it.opts;
