@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T06:25">
+  <meta name="me-build" content="2027-01-01T07:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -15018,6 +15018,40 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
       if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    /* Course 7: one line from the book itself with its last long word blanked, so the card asks the
+       student to produce a word they have just read rather than pick one. Books whose passages are
+       missing give no item, and then the card is gated by the book's own questions alone. */
+    function meBookProductionItem(book) {
+      const chapters = (book && book.chapters) || [];
+      /* A reader-only book carries its English in its examples instead of a reading passage, and the
+         card still has to ask for a word: both are scanned before giving up. */
+      const enLines = [];
+      for (let c = 0; c < chapters.length; c++) {
+        const lines = (((chapters[c] || {}).readingPassage || {}).lines) || [];
+        for (let l = 0; l < lines.length; l++) enLines.push((lines[l] || {}).en);
+        const exs = (chapters[c] || {}).examples || [];
+        for (let e = 0; e < exs.length; e++) enLines.push((exs[e] || {}).en);
+      }
+      {
+        for (let l = 0; l < enLines.length; l++) {
+          const en = String(enLines[l] || '').trim();
+          if (!en) continue;
+          const words = en.split(/\s+/);
+          let bi = -1;
+          for (let q = words.length - 1; q >= 0; q--) {
+            const w = words[q].replace(/[^A-Za-z']/g, '');
+            if (w.length >= 4) { bi = q; break; }
+          }
+          if (bi < 0) continue;
+          const ansW = words[bi].replace(/[^A-Za-z']/g, '');
+          const tailW = words[bi].replace(/[A-Za-z']/g, '');
+          const gap = words.slice(0, bi).join(' ') + ' ___' + tailW + (words.length > bi + 1 ? ' ' + words.slice(bi + 1).join(' ') : '');
+          return { q: gap, answer: ansW };
+        }
+      }
+      return null;
+    }
+
     function renderBooksModule() {
       /* The shelf lives in data/english_books_library.json and arrives when the tab opens. With
          no shelf yet there is nothing to draw, and the reader below assumes at least one book. */
@@ -15361,6 +15395,7 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
                 ${isBookDone ? ' أتممت قراءة الكتاب بالكامل' : ' سجّل إتمام الكتاب (+30 XP)'}
               </button>
             </div>
+            <div id="book-production-host" class="mt-3 w-full"></div>
           </div>
         </div>
 
@@ -15613,7 +15648,19 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
             renderBooksModule();
             workspaceEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
           } else {
-            markItemMastered('book_' + activeBook.id, 30, ` مبارك! أتممت قراءة كتاب ${activeBook.titleAr} بالكامل!`);
+            /* Finishing the last page is reading, not earning. The card opens only when the book's
+               own questions are answered and its word is produced - the same gate as the button. */
+            const __qs2 = [];
+            (activeBook.chapters || []).forEach((ch, ci) => {
+              (ch.pageQuiz || []).forEach((q, qi) => { __qs2.push(`${activeBook.id}_${ci}_${qi}`); });
+            });
+            const __quizOk2 = __qs2.length === 0 || __qs2.every(k => state.mastered[`bookquiz_${k}`]);
+            const __prodOk2 = !!state.mastered['bookprod_' + activeBook.id] || !meBookProductionItem(activeBook);
+            if ((__quizOk2 && __prodOk2) || state.mastered['book_' + activeBook.id]) {
+              markItemMastered('book_' + activeBook.id, 30, ` مبارك! أتممت قراءة كتاب ${activeBook.titleAr} بالكامل!`);
+            } else {
+              showToast('خلصت صفحات الكتاب. جاوب أسئلته واكتب الكلمة الناقصة عشان الكارت يتفتح', 'info');
+            }
             state.activeBookChapterIdx = 0;
             renderBooksModule();
           }
@@ -15640,32 +15687,100 @@ var ENGLISH_BOOKS_LIBRARY = [];   /* the shelf lives in data/english_books_libra
           downloadBookAsPdfFile(activeBook.id);
         });
       }
-      /* Course 7: the book is earned by its own questions. Every pageQuiz answer in the book has to be
-         passed - a wrong answer re-asks the same item, so this is mastery rather than an exam - and the
-         button only opens when the last one is in. */
+      /* Course 7: the book is earned by its own questions, and by one word produced from its own
+         text. Every pageQuiz answer has to be passed - a wrong answer re-asks the same item, so this
+         is mastery rather than an exam - and a book that carries no page quiz at all (a reader-only
+         shelf book) is gated by the produced word alone, so no card is locked for ever. */
+      const __bookQs = [];
+      (activeBook.chapters || []).forEach((ch, chIdx) => {
+        (ch.pageQuiz || []).forEach((q, qIdx) => { __bookQs.push(`${activeBook.id}_${chIdx}_${qIdx}`); });
+      });
+      const __passed = __bookQs.filter(k => state.mastered[`bookquiz_${k}`]).length;
+      const __quizDone = __bookQs.length === 0 || __passed >= __bookQs.length;
+      const __prodKey = 'bookprod_' + activeBook.id;
+      const __prodItem = meBookProductionItem(activeBook);
+      const __prodPassed = !!state.mastered[__prodKey];
+      const __checkReady = __quizDone && (__prodPassed || !__prodItem);
+      const __doneAlready = !!state.mastered['book_' + activeBook.id];
+
       const markBookBtn = document.getElementById('btn-mark-active-book-done');
       if (markBookBtn) {
-        const __bookQs = [];
-        (activeBook.chapters || []).forEach((ch, chIdx) => {
-          (ch.pageQuiz || []).forEach((q, qIdx) => { __bookQs.push(`${activeBook.id}_${chIdx}_${qIdx}`); });
-        });
-        const __passed = __bookQs.filter(k => state.mastered[`bookquiz_${k}`]).length;
-        const __allDone = __bookQs.length > 0 && __passed >= __bookQs.length;
-        if (!__allDone && !state.mastered['book_' + activeBook.id]) {
+        if (!__checkReady && !__doneAlready) {
           markBookBtn.disabled = true;
           markBookBtn.className = 'px-3.5 py-2.5 rounded-xl bg-slate-200 text-slate-500 text-xs font-extrabold cursor-not-allowed';
-          markBookBtn.textContent = __bookQs.length
+          markBookBtn.textContent = !__quizDone
             ? `اختبر نفسك الأول (${__passed} من ${__bookQs.length} سؤال)`
-            : 'اختبر نفسك الأول';
+            : 'اكتب الكلمة الناقصة من الكتاب';
         }
         markBookBtn.addEventListener('click', (ev) => {
-          if (!__allDone && !state.mastered['book_' + activeBook.id]) { ev.preventDefault(); return; }
+          if (!__checkReady && !__doneAlready) { ev.preventDefault(); return; }
           for (let i = 0; i < totalPages; i++) {
             state.mastered[`bookpage_${activeBook.id}_${i}`] = true;
           }
           markItemMastered('book_' + activeBook.id, 30, `أتممت قراءة ودراسة ${activeBook.titleAr}`);
           renderBooksModule();
         });
+      }
+
+      /* The produced word sits under the book header, where the student already is. It pays nothing:
+         the book's own 30 XP is the card's, and this is the door to it. */
+      const __prodHost = document.getElementById('book-production-host');
+      if (__prodHost) {
+        __prodHost.innerHTML = '';
+        if (__prodItem && !__prodPassed) {
+          const box = document.createElement('div');
+          box.className = 'p-3 rounded-2xl border border-amber-300 bg-amber-50 text-slate-900';
+          const head = document.createElement('div');
+          head.className = 'text-[11px] font-extrabold text-amber-900';
+          head.textContent = 'اكتب الكلمة الناقصة من الكتاب' + (__quizDone ? '' : ' (بعد أسئلة الكتاب)');
+          box.appendChild(head);
+          const line = document.createElement('div');
+          line.dir = 'ltr';
+          line.className = 'mt-1.5 font-en text-sm font-bold text-slate-900';
+          line.style.textAlign = 'left';
+          line.textContent = __prodItem.q;
+          box.appendChild(line);
+          const row = document.createElement('div');
+          row.className = 'mt-2 flex items-center gap-2';
+          const inp = document.createElement('input');
+          inp.type = 'text'; inp.dir = 'ltr'; inp.autocomplete = 'off'; inp.spellcheck = false;
+          inp.id = 'book-prod-input';
+          inp.placeholder = 'write it in English';
+          inp.className = 'flex-1 px-3 py-2 rounded-xl border border-amber-300 text-sm font-bold text-slate-900';
+          const go = document.createElement('button');
+          go.type = 'button'; go.id = 'book-prod-check';
+          go.className = 'px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-extrabold';
+          go.textContent = 'تحقق';
+          const fb = document.createElement('div');
+          fb.id = 'book-prod-feedback';
+          fb.className = 'hidden';
+          let tries = 0;
+          const norm = (v) => String(v == null ? '' : v).toLowerCase().replace(/[.!?,'"]/g, '').replace(/\s+/g, ' ').trim();
+          const submit = () => {
+            if (norm(inp.value) === norm(__prodItem.answer)) {
+              markItemMastered(__prodKey, 0, 'كتبت الكلمة الناقصة من الكتاب');
+              renderBooksModule();
+            } else {
+              tries += 1;
+              fb.className = 'mt-2 p-2 rounded-xl text-xs font-extrabold bg-rose-100 text-rose-900 border border-rose-300 block';
+              fb.textContent = tries >= 2
+                ? '✗ الكلمة تبدأ بـ «' + String(__prodItem.answer).charAt(0) + '» وعدد حروفها ' + String(__prodItem.answer).length + '. جرّب تاني.'
+                : '✗ جرّب تاني.';
+            }
+          };
+          go.addEventListener('click', submit);
+          inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+          row.appendChild(inp);
+          row.appendChild(go);
+          box.appendChild(row);
+          box.appendChild(fb);
+          __prodHost.appendChild(box);
+        } else if (__prodItem && __prodPassed) {
+          const ok = document.createElement('div');
+          ok.className = 'p-2.5 rounded-2xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-[11px] font-extrabold';
+          ok.textContent = '✓ كتبت الكلمة الناقصة من الكتاب' + (__quizDone ? ' — الكتاب جاهز للإتمام' : '');
+          __prodHost.appendChild(ok);
+        }
       }
 
       // Render Books Shelf Grid
