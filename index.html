@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T16:05">
+  <meta name="me-build" content="2027-01-01T16:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2004,7 +2004,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           </div>
 
           <!-- Student Account Button -->
-          <button id="btn-open-auth-modal" type="button" class="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition shrink-0">
+          <button id="btn-open-auth-modal" type="button" aria-label="حساب الطالب" title="حساب الطالب" class="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition shrink-0">
             <span class="inline-flex w-5 h-5 items-center justify-center shrink-0"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span>
             <span id="header-student-label" class="hidden sm:inline max-w-[130px] truncate">حساب الطالب</span>
           </button>
@@ -11209,6 +11209,9 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
 
       const studentLabel = document.getElementById('header-student-label');
       const openAuthBtn = document.getElementById('btn-open-auth-modal');
+      /* The label span is hidden below sm, so on a phone this control is icon-only. Name it here,
+         in the same pass that writes the icon, so no redraw can leave it anonymous. */
+      if (openAuthBtn) openAuthBtn.setAttribute('aria-label', '\u062d\u0633\u0627\u0628 \u0627\u0644\u0637\u0627\u0644\u0628');
       if (studentLabel) {
         if (isAdminAccountActive()) {
           studentLabel.textContent = 'الإدارة: أ. معاذ';
