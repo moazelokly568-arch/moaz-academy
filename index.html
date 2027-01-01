@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T15:10">
+  <meta name="me-build" content="2027-01-01T15:35">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2005,8 +2005,8 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
           <!-- Student Account Button -->
           <button id="btn-open-auth-modal" type="button" class="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition shrink-0">
-            <span>‍</span>
-            <span id="header-student-label" class="max-w-[68px] sm:max-w-[130px] truncate">حساب الطالب</span>
+            <span class="inline-flex w-5 h-5 items-center justify-center shrink-0"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span>
+            <span id="header-student-label" class="hidden sm:inline max-w-[130px] truncate">حساب الطالب</span>
           </button>
 
           <!-- Compact Tools & Settings Popover Button -->
@@ -2017,7 +2017,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
           <!-- Mobile All-Sections Button -->
           <button type="button" id="btn-open-mobile-drawer-top" class="xl:hidden px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-900 text-amber-300 border border-amber-400/40 flex items-center gap-1 shadow-sm shrink-0">
-            <span></span>
+            <span class="inline-flex w-5 h-5 items-center justify-center shrink-0"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
             <span>القوائم</span>
           </button>
         </div>
