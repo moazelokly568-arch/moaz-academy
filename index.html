@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T16:20">
+  <meta name="me-build" content="2027-01-01T16:30">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -11209,9 +11209,13 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
 
       const studentLabel = document.getElementById('header-student-label');
       const openAuthBtn = document.getElementById('btn-open-auth-modal');
-      /* The label span is hidden below sm, so on a phone this control is icon-only. Name it here,
-         in the same pass that writes the icon, so no redraw can leave it anonymous. */
-      if (openAuthBtn) openAuthBtn.setAttribute('aria-label', '\u062d\u0633\u0627\u0628 \u0627\u0644\u0637\u0627\u0644\u0628');
+      /* The label span is hidden below sm, so on a phone this control is icon-only. Its spoken name
+         must match the words the branch prints, so it is set from the label text below, in this same
+         pass; this line only covers a page that has no label span at all. */
+      if (openAuthBtn && !studentLabel) {
+        openAuthBtn.setAttribute('aria-label', '\u062d\u0633\u0627\u0628 \u0627\u0644\u0637\u0627\u0644\u0628');
+        openAuthBtn.setAttribute('title', '\u062d\u0633\u0627\u0628 \u0627\u0644\u0637\u0627\u0644\u0628');
+      }
       if (studentLabel) {
         if (isAdminAccountActive()) {
           studentLabel.textContent = 'الإدارة: أ. معاذ';
@@ -11228,6 +11232,14 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
             if (iconSpan) iconSpan.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>';
           }
         }
+      }
+
+      /* Spoken name mirrors the printed label of whichever branch just ran, so a redraw cannot leave
+         the button saying one thing on screen and another to a screen reader. */
+      if (openAuthBtn && studentLabel) {
+        var spokenLabel = String(studentLabel.textContent || '').replace(/\s+/g, ' ').trim() || '\u062d\u0633\u0627\u0628 \u0627\u0644\u0637\u0627\u0644\u0628';
+        openAuthBtn.setAttribute('aria-label', spokenLabel);
+        openAuthBtn.setAttribute('title', spokenLabel);
       }
 
       const heroBadge = document.getElementById('hero-welcome-badge');
