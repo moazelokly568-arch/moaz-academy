@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T15:35">
+  <meta name="me-build" content="2027-01-01T15:50">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -11215,14 +11215,14 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
           if (openAuthBtn) {
             openAuthBtn.className = 'inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-900 text-amber-300 border border-amber-400/60 hover:bg-indigo-950 shadow-sm transition shrink-0';
             const iconSpan = openAuthBtn.querySelector('span:first-child');
-            if (iconSpan) iconSpan.textContent = '';
+            if (iconSpan) iconSpan.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>';
           }
         } else {
           studentLabel.textContent = state.studentNameAr ? `الطالب: ${state.studentNameAr.split(/\s+/)[0]}` : 'تسجيل الدخول';
           if (openAuthBtn) {
             openAuthBtn.className = 'inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition shrink-0';
             const iconSpan = openAuthBtn.querySelector('span:first-child');
-            if (iconSpan) iconSpan.textContent = '‍';
+            if (iconSpan) iconSpan.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>';
           }
         }
       }
