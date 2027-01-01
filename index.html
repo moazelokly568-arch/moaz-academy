@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T08:25">
+  <meta name="me-build" content="2027-01-02T09:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2011,7 +2011,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
           <!-- Compact Tools & Settings Popover Button -->
           <button type="button" id="btn-toggle-header-tools-menu" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-[11px] sm:text-xs font-extrabold transition flex items-center gap-1 shrink-0" title="الأدوات والإعدادات والقوائم">
-            <span class="inline-flex h-5 w-5 shrink-0" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></span>
+            <span></span>
             <span class="hidden md:inline">الأدوات</span>
           </button>
 
@@ -10739,7 +10739,96 @@ try { window.meEarlySignup.bind(); } catch (e) { console.error("early bind", e);
       });
     }
 
+    var ME_CLIPS = {
+      "we": "/audio/w/we.mp3",
+      "they": "/audio/w/they.mp3",
+      "you": "/audio/w/you.mp3",
+      "he": "/audio/w/he.mp3",
+      "she": "/audio/w/she.mp3",
+      "it": "/audio/w/it.mp3",
+      "hello": "/audio/w/hello.mp3",
+      "welcome": "/audio/w/welcome.mp3",
+      "please": "/audio/w/please.mp3",
+      "one": "/audio/w/one.mp3",
+      "three": "/audio/w/three.mp3",
+      "ten": "/audio/w/ten.mp3",
+      "red": "/audio/w/red.mp3",
+      "white": "/audio/w/white.mp3",
+      "blue": "/audio/w/blue.mp3",
+      "family": "/audio/w/family.mp3",
+      "house": "/audio/w/house.mp3",
+      "friend": "/audio/w/friend.mp3",
+      "pen": "/audio/w/pen.mp3",
+      "park": "/audio/w/park.mp3",
+      "big": "/audio/w/big.mp3",
+      "good-morning": "/audio/s/good-morning.mp3",
+      "good-night": "/audio/s/good-night.mp3",
+      "thank-you": "/audio/s/thank-you.mp3",
+      "i-am-from-egypt-and-we-are-friends": "/audio/s/i-am-from-egypt-and-we-are-friends.mp3",
+      "he-is-a-doctor-and-she-is-kind": "/audio/s/he-is-a-doctor-and-she-is-kind.mp3",
+      "hello-nice-to-meet-you": "/audio/s/hello-nice-to-meet-you.mp3",
+      "good-morning-everyone": "/audio/s/good-morning-everyone.mp3",
+      "help-me-please-thank-you": "/audio/s/help-me-please-thank-you.mp3",
+      "i-have-two-brothers-and-ten-books": "/audio/s/i-have-two-brothers-and-ten-books.mp3",
+      "i-like-the-blue-shirt": "/audio/s/i-like-the-blue-shirt.mp3",
+      "i-love-my-family-and-my-house": "/audio/s/i-love-my-family-and-my-house.mp3"
+    };
+    /* ---------- the recorded clips ----------
+       Thirty-two voiced clips sit in the app at audio/w and audio/s. A clip wins wherever one
+       exists; the synthetic voice stays as the fallback, so a clip that fails to load can never
+       leave a card silent. The slug is derived from the text, so a new clip needs a file and one
+       line here and nothing else. */
+    var ME_CLIP_AUDIO = null;
+    function meClipSlug(s) {
+      return String(s == null ? '' : s).toLowerCase()
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[^a-z0-9' ]+/g, ' ')
+        .replace(/'/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+    function meClipFor(text) {
+      try { return ME_CLIPS[meClipSlug(text)] || null; } catch (e) { return null; }
+    }
+    /* Returns true when a clip was started. onDone(false) fires when the clip could not play, so
+       the caller can fall back to the synthetic voice instead of leaving a silence. */
+    function mePlayClip(text, onDone) {
+      var src = meClipFor(text);
+      if (!src) return false;
+      try {
+        if (!ME_CLIP_AUDIO) { ME_CLIP_AUDIO = new Audio(); ME_CLIP_AUDIO.preload = 'auto'; }
+        var a = ME_CLIP_AUDIO;
+        a.onerror = function () { try { if (onDone) onDone(false); } catch (e) {} };
+        a.onended = function () { try { if (onDone) onDone(true); } catch (e) {} };
+        a.src = src;
+        var pr = a.play();
+        if (pr && pr.catch) pr.catch(function () { try { if (onDone) onDone(false); } catch (e) {} });
+        return true;
+      } catch (e) { return false; }
+    }
+    /* The word, then its example: the card's own two sounds, in the order a learner needs them. */
+    function mePlayWordThenExample(word, example) {
+      /* A card whose own text is a phrase ("I / You / We / They") has no clip of its own, but its
+         example does - so the example is what plays, rather than dropping the card to the synthetic
+         voice for the sake of the first half. */
+      if (!meClipFor(word) && example && meClipFor(example)) { mePlayClip(example); return; }
+      var started = mePlayClip(word, function (ok) {
+        if (!ok) { speakEnglish(word); return; }
+        if (example) setTimeout(function () { if (!mePlayClip(example)) speakEnglish(example); }, 140);
+      });
+      if (!started) speakEnglish(example ? (word + '. ' + example) : word);
+    }
+
     function speakEnglish(text, customRate) {
+      if (!text) return;
+      /* Clip first. A slow request has no slow clip, so it stays on the synthetic voice. */
+      if (!customRate || Number(customRate) >= 0.95) {
+        var __clipped = mePlayClip(text, function (ok) { if (!ok) meSpeakSynth(text, customRate); });
+        if (__clipped) return;
+      }
+      meSpeakSynth(text, customRate);
+    }
+    function meSpeakSynth(text, customRate) {
       if (!text) return;
       /* Card views carry an inline notice when there is no speech; a toast on every attempt just
          stacks over the card and hides the check it is warning about. */
@@ -12525,7 +12614,7 @@ if (it.type === 'type') {
           `;
 
           card.querySelector('.btn-speak-word').addEventListener('click', () => {
-            speakEnglish(`${item.en}. ${item.exEn}`);
+            mePlayWordThenExample(item.en, item.exEn);
           });
           card.querySelector('.btn-master-word').addEventListener('click', (ev) => {
             if (check && !passed) { ev.preventDefault(); return; }
@@ -12644,6 +12733,13 @@ if (it.type === 'type') {
 
         const inner = document.getElementById('fc-card-inner');
         inner.classList.toggle('rotate-y-180', state.fcFlipped);
+        /* A card sounds as it opens: the word, then its example, with no second tap. Keyed on the
+           card so re-renders of the same card do not replay it. */
+        var __fcKey = String(safeIdx) + '|' + String(item.id);
+        if (window.__meFcLast !== __fcKey) {
+          window.__meFcLast = __fcKey;
+          mePlayWordThenExample(item.en, item.exEn);
+        }
       }
 
       // Render Stage 2 Intensive Level Sentences & Expressions Bank
@@ -23601,7 +23697,7 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         if (!list.length) return;
         const safeIdx = ((state.fcIndex % list.length) + list.length) % list.length;
         const item = list[safeIdx];
-        speakEnglish(`${item.en}. ${item.exEn}`);
+        mePlayWordThenExample(item.en, item.exEn);
       });
 
       document.getElementById('btn-fc-master').addEventListener('click', () => {
@@ -27628,9 +27724,11 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                   <button type="button" data-admin-edit="${uKey}" class="btn-admin-row-edit px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold transition">
                      تعديل شامل
                   </button>
-
+                  <button type="button" data-admin-switch="${uKey}" class="btn-admin-row-switch px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold transition" title="الدخول بحساب هذا الطالب">
+                     فتح الحساب
+                  </button>
                   ${isAdminSelfRow ? '' : `<button type="button" data-admin-del="${uKey}" class="btn-admin-row-del px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-[11px] font-extrabold transition">
-                    حذف
+                    
                   </button>`}
                 </div>
               </td>
@@ -27699,13 +27797,33 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           });
         });
 
-                // Bind Edit / Delete buttons
+                // Bind Edit / Switch / Delete buttons
         tbody.querySelectorAll('.btn-admin-row-edit').forEach(btn => {
           btn.addEventListener('click', () => {
             openAdminStudentEditor(btn.getAttribute('data-admin-edit'));
           });
         });
 
+        tbody.querySelectorAll('.btn-admin-row-switch').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const uKey = btn.getAttribute('data-admin-switch');
+            const st = db[uKey];
+            if (!st) return;
+            try { localStorage.setItem('moaz_academy_active_student_v1', uKey); } catch (e) {}
+            state.currentStudentUser = uKey;
+            state.studentNameAr = st.nameAr || uKey;
+            state.studentNameEn = st.nameEn || st.nameAr || uKey;
+            state.xp = typeof st.xp === 'number' ? st.xp : 0;
+            state.mastered = st.mastered || {};
+            state.bestQuizScore = st.bestQuizScore || 0;
+            state.studentLevel = normalizeLevel(st.studentLevel || 'A1');
+            selectStudentLevel(state.studentLevel, 'stay');
+            updateGlobalStatsUI();
+            renderAppDownloadModule();
+            checkAndEnforceStudentAccessLock();
+            showToast(`تم التبديل إلى حساب الطالب: ${state.studentNameAr} (${uKey})`, 'success');
+          });
+        });
 
         tbody.querySelectorAll('.btn-admin-row-del').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -30494,9 +30612,11 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                   <button type="button" data-admin-report="${uKey}" class="btn-admin-row-report px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-400 text-amber-900 border border-amber-200 text-[10px] font-extrabold transition">
                      التقرير والشهادة
                   </button>
-
+                  <button type="button" data-admin-switch="${uKey}" class="btn-admin-row-switch px-2 py-1 rounded-lg bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white border border-teal-200 text-[10px] font-extrabold transition">
+                     فتح
+                  </button>
                   ${isAdminSelfRow ? '' : `<button type="button" data-admin-del="${uKey}" class="btn-admin-row-del px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-extrabold transition" title="حذف الحساب نهائياً">
-                    حذف
+                    
                   </button>`}
                 </div>
               </div>
@@ -30608,6 +30728,22 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         btn.addEventListener('click', () => openAdminStudentEditor(btn.getAttribute('data-admin-edit')));
       });
 
+      tbody.querySelectorAll('.btn-admin-row-switch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const freshDb = getStudentsDB();
+          const uKey = btn.getAttribute('data-admin-switch');
+          const mKey = findExistingStudentKeyByGmail(freshDb, uKey) || uKey;
+          const st = freshDb[mKey];
+          if (!st) return;
+          // Keep Admin unlocked while previewing student's level & progress
+          state.studentLevel = normalizeLevel(st.studentLevel || 'A1');
+          selectStudentLevel(state.studentLevel, 'roadmap');
+          updateGlobalStatsUI();
+          renderAppDownloadModule(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast(` تم فتح ومعاينة مستوى الطالب: ${st.nameAr || mKey} (${state.studentLevel}) مع بقاء حساب الإدارة مفعّلاً`, 'success');
+        });
+      });
 
       tbody.querySelectorAll('.btn-admin-row-del').forEach(btn => {
         btn.addEventListener('click', async () => {
