@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T08:15">
+  <meta name="me-build" content="2027-01-01T08:20">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -2011,7 +2011,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
 
           <!-- Compact Tools & Settings Popover Button -->
           <button type="button" id="btn-toggle-header-tools-menu" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-[11px] sm:text-xs font-extrabold transition flex items-center gap-1 shrink-0" title="الأدوات والإعدادات والقوائم">
-            <span></span>
+            <span class="inline-flex h-4 w-4 shrink-0" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></span>
             <span class="hidden md:inline">الأدوات</span>
           </button>
 
@@ -27628,11 +27628,9 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                   <button type="button" data-admin-edit="${uKey}" class="btn-admin-row-edit px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold transition">
                      تعديل شامل
                   </button>
-                  <button type="button" data-admin-switch="${uKey}" class="btn-admin-row-switch px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold transition" title="الدخول بحساب هذا الطالب">
-                     فتح الحساب
-                  </button>
+
                   ${isAdminSelfRow ? '' : `<button type="button" data-admin-del="${uKey}" class="btn-admin-row-del px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-[11px] font-extrabold transition">
-                    
+                    حذف
                   </button>`}
                 </div>
               </td>
@@ -27701,33 +27699,13 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
           });
         });
 
-                // Bind Edit / Switch / Delete buttons
+                // Bind Edit / Delete buttons
         tbody.querySelectorAll('.btn-admin-row-edit').forEach(btn => {
           btn.addEventListener('click', () => {
             openAdminStudentEditor(btn.getAttribute('data-admin-edit'));
           });
         });
 
-        tbody.querySelectorAll('.btn-admin-row-switch').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const uKey = btn.getAttribute('data-admin-switch');
-            const st = db[uKey];
-            if (!st) return;
-            try { localStorage.setItem('moaz_academy_active_student_v1', uKey); } catch (e) {}
-            state.currentStudentUser = uKey;
-            state.studentNameAr = st.nameAr || uKey;
-            state.studentNameEn = st.nameEn || st.nameAr || uKey;
-            state.xp = typeof st.xp === 'number' ? st.xp : 0;
-            state.mastered = st.mastered || {};
-            state.bestQuizScore = st.bestQuizScore || 0;
-            state.studentLevel = normalizeLevel(st.studentLevel || 'A1');
-            selectStudentLevel(state.studentLevel, 'stay');
-            updateGlobalStatsUI();
-            renderAppDownloadModule();
-            checkAndEnforceStudentAccessLock();
-            showToast(`تم التبديل إلى حساب الطالب: ${state.studentNameAr} (${uKey})`, 'success');
-          });
-        });
 
         tbody.querySelectorAll('.btn-admin-row-del').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -30516,11 +30494,9 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
                   <button type="button" data-admin-report="${uKey}" class="btn-admin-row-report px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-400 text-amber-900 border border-amber-200 text-[10px] font-extrabold transition">
                      التقرير والشهادة
                   </button>
-                  <button type="button" data-admin-switch="${uKey}" class="btn-admin-row-switch px-2 py-1 rounded-lg bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white border border-teal-200 text-[10px] font-extrabold transition">
-                     فتح
-                  </button>
+
                   ${isAdminSelfRow ? '' : `<button type="button" data-admin-del="${uKey}" class="btn-admin-row-del px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-extrabold transition" title="حذف الحساب نهائياً">
-                    
+                    حذف
                   </button>`}
                 </div>
               </div>
@@ -30632,22 +30608,6 @@ var AMERICAN_ACCENT_QUIZ_BANK = [];   /* the 30 questions live in data/american_
         btn.addEventListener('click', () => openAdminStudentEditor(btn.getAttribute('data-admin-edit')));
       });
 
-      tbody.querySelectorAll('.btn-admin-row-switch').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const freshDb = getStudentsDB();
-          const uKey = btn.getAttribute('data-admin-switch');
-          const mKey = findExistingStudentKeyByGmail(freshDb, uKey) || uKey;
-          const st = freshDb[mKey];
-          if (!st) return;
-          // Keep Admin unlocked while previewing student's level & progress
-          state.studentLevel = normalizeLevel(st.studentLevel || 'A1');
-          selectStudentLevel(state.studentLevel, 'roadmap');
-          updateGlobalStatsUI();
-          renderAppDownloadModule(true);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          showToast(` تم فتح ومعاينة مستوى الطالب: ${st.nameAr || mKey} (${state.studentLevel}) مع بقاء حساب الإدارة مفعّلاً`, 'success');
-        });
-      });
 
       tbody.querySelectorAll('.btn-admin-row-del').forEach(btn => {
         btn.addEventListener('click', async () => {
