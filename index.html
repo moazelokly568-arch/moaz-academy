@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="me-build" content="2027-01-01T15:50">
+  <meta name="me-build" content="2027-01-01T16:05">
 <!-- ===== إعدادات Firebase: الصق هنا بيانات مشروعك (الخطوة 4 في دليل الإعداد) ===== -->
 <script id="me-firebase-config">
   // عدد أيام التجربة المجانية للحساب الجديد (اكتب 0 لو مفيش تجربة وكل حساب جديد يتقفل لحد ما تفعّله)
@@ -816,7 +816,7 @@
     card.id = CARD;
     card.setAttribute('dir', 'rtl');
     card.className = 'rounded-2xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-slate-900 p-3 flex items-center gap-3';
-    card.innerHTML = '<div class="shrink-0 w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl"></div>'
+    card.innerHTML = '<div class="shrink-0 w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>'
       + '<div class="min-w-0 flex-1">'
       + '<div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">\u062b\u0628\u0651\u062a \u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u0623\u0643\u0627\u062f\u064a\u0645\u064a\u0629 \u0639\u0644\u0649 \u0647\u0627\u062a\u0641\u0643</div>'
       + '<div id="me-install-sub" class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">\u064a\u0641\u062a\u062d \u0628\u0636\u063a\u0637\u0629 \u0648\u0627\u062d\u062f\u0629 \u0648\u064a\u0639\u0645\u0644 \u0623\u0633\u0631\u0639 \u0645\u0646 \u0627\u0644\u0645\u062a\u0635\u0641\u062d.</div>'
@@ -2016,7 +2016,7 @@ body:has(#student-auth-modal:not(.hidden)) { overflow: hidden !important; }
           </button>
 
           <!-- Mobile All-Sections Button -->
-          <button type="button" id="btn-open-mobile-drawer-top" class="xl:hidden px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-900 text-amber-300 border border-amber-400/40 flex items-center gap-1 shadow-sm shrink-0">
+          <button type="button" id="btn-open-mobile-drawer-top" class="hidden md:inline-flex xl:hidden px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-900 text-amber-300 border border-amber-400/40 items-center gap-1 shadow-sm shrink-0">
             <span class="inline-flex w-5 h-5 items-center justify-center shrink-0"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
             <span>القوائم</span>
           </button>
